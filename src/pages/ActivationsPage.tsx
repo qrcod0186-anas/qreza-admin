@@ -6,48 +6,39 @@ import { Pagination } from '@/src/components/Pagination';
 import { SlideOverDrawer } from '@/src/components/SlideOverDrawer';
 import { StatusTag } from '@/src/components/StatusTag';
 import { useAsyncData } from '@/src/hooks/useAsyncData';
-import { useCurrentAdmin } from '@/src/hooks/useCurrentAdmin';
 import { useToast } from '@/src/hooks/useToast';
 import { useLanguage } from '@/src/i18n/LanguageContext';
-import { activationsService, auditLogsService, servicesService } from '@/src/services';
-import type { ActivationStatus, CardActivation, ViewLoadMode } from '@/src/types';
+import { activationsService, servicesService } from '@/src/services';
+import type { ActivationStatus, CardActivation } from '@/src/types';
 import { formatDateTime } from '@/src/utils/formatters';
 import { getActivationStatusTone } from '@/src/utils/statusHelpers';
 
-interface ActivationsPageProps {
-  loadMode: ViewLoadMode;
-  resetKey: number;
-}
-
-export function ActivationsPage({ loadMode, resetKey }: ActivationsPageProps) {
+export function ActivationsPage() {
   const { language, t } = useLanguage();
   const { pushToast } = useToast();
-  const { currentAdmin } = useCurrentAdmin();
 
   const [search, setSearch] = useState('');
   const [serviceFilter, setServiceFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState<ActivationStatus | 'all'>('all');
   const [page, setPage] = useState(1);
-  const pageSize = 8;
+  const pageSize = 10;
 
   const [selectedActivation, setSelectedActivation] = useState<CardActivation | null>(null);
   const [pendingRevoke, setPendingRevoke] = useState<CardActivation | null>(null);
 
-  const { data: servicesData } = useAsyncData(() => servicesService.listServices(), [resetKey]);
+  const { data: servicesData } = useAsyncData(() => servicesService.listServices(), []);
   const servicesList = servicesData ?? [];
 
-  const { data: activations, loading, error, reload } = useAsyncData(
+  const { data: activations, loading, error, isPermissionError, reload } = useAsyncData(
     () =>
       activationsService.listActivations({
         search,
         serviceId: serviceFilter,
         status: statusFilter,
       }),
-    [search, serviceFilter, statusFilter, resetKey],
+    [search, serviceFilter, statusFilter],
   );
 
-  const effectiveLoading = loadMode === 'loading' || loading;
-  const effectiveError = loadMode === 'error' ? 'SIMULATED_ERROR' : error;
   const rows = activations ?? [];
   const totalPages = Math.max(1, Math.ceil(rows.length / pageSize));
   const paginatedRows = rows.slice((page - 1) * pageSize, page * pageSize);
@@ -61,29 +52,27 @@ export function ActivationsPage({ loadMode, resetKey }: ActivationsPageProps) {
 
   const executeRevoke = async () => {
     if (!pendingRevoke) return;
-    const res = await activationsService.revokeActivation(
-      pendingRevoke.id,
-      'إلغاء التفعيل تجريبيًا من لوحة الإدارة.',
-      'Revoked in UI preview by administrator.',
-    );
-    auditLogsService.appendPreviewLog({
-      adminId: currentAdmin.id,
-      adminName: currentAdmin.fullName,
-      adminRole: currentAdmin.role,
-      actionType: 'card_status_changed',
-      entityType: 'activation',
-      entityLabel: pendingRevoke.serialNumber,
-      summaryAr: `إلغاء تفعيل البطاقة ${pendingRevoke.serialNumber} (معاينة).`,
-      summaryEn: `Revoked activation for ${pendingRevoke.serialNumber} (preview).`,
-      metadata: { activationId: pendingRevoke.id },
-    });
-    if (selectedActivation?.id === pendingRevoke.id) setSelectedActivation(res.data);
-    await reload();
-    pushToast({
-      variant: 'warning',
-      title: `${t.common.demoToastPrefix} ${pendingRevoke.serialNumber}`,
-      description: t.common.demoToastNotSaved,
-    });
+    try {
+      const res = await activationsService.revokeActivation(
+        pendingRevoke.id,
+        'Revoked by administrator',
+      );
+      await reload();
+      if (selectedActivation?.id === pendingRevoke.id) {
+        setSelectedActivation(res.data ?? { ...pendingRevoke, status: 'revoked' });
+      }
+      pushToast({
+        variant: 'success',
+        title: t.common.savedSuccess,
+        description: pendingRevoke.serialNumber,
+      });
+    } catch (err) {
+      pushToast({
+        variant: 'error',
+        title: t.common.operationFailed,
+        description: err instanceof Error ? err.message : undefined,
+      });
+    }
   };
 
   return (
@@ -93,7 +82,6 @@ export function ActivationsPage({ loadMode, resetKey }: ActivationsPageProps) {
         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{t.activations.subtitle}</p>
       </div>
 
-      {/* Filters */}
       <div className="grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:grid-cols-3 dark:border-slate-800 dark:bg-slate-900">
         <div className="relative">
           <Search className="pointer-events-none absolute top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 start-3" />
@@ -141,14 +129,14 @@ export function ActivationsPage({ loadMode, resetKey }: ActivationsPageProps) {
       </div>
 
       <DataStateWrapper
-        loading={effectiveLoading}
-        error={effectiveError}
+        loading={loading}
+        error={error}
+        isPermissionError={isPermissionError}
         isEmpty={rows.length === 0}
         onRetry={reload}
         onResetFilters={handleResetFilters}
       >
         <div className="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
-          {/* Desktop Table */}
           <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-start text-xs">
               <thead className="border-b border-slate-200 bg-slate-50/80 text-slate-500 dark:border-slate-800 dark:bg-slate-800/60 dark:text-slate-400">
@@ -222,7 +210,6 @@ export function ActivationsPage({ loadMode, resetKey }: ActivationsPageProps) {
             </table>
           </div>
 
-          {/* Mobile Cards */}
           <div className="divide-y divide-slate-200 md:hidden dark:divide-slate-800">
             {paginatedRows.map((item) => (
               <div key={item.id} className="space-y-2 p-4">
@@ -265,7 +252,6 @@ export function ActivationsPage({ loadMode, resetKey }: ActivationsPageProps) {
         </div>
       </DataStateWrapper>
 
-      {/* Details Drawer */}
       <SlideOverDrawer
         open={Boolean(selectedActivation)}
         onClose={() => setSelectedActivation(null)}
@@ -321,8 +307,8 @@ export function ActivationsPage({ loadMode, resetKey }: ActivationsPageProps) {
                 </div>
                 <p className="text-red-700 dark:text-red-200">
                   {language === 'ar'
-                    ? selectedActivation.deactivationReasonAr
-                    : selectedActivation.deactivationReasonEn}
+                    ? selectedActivation.deactivationReasonAr ?? t.common.none
+                    : selectedActivation.deactivationReasonEn ?? t.common.none}
                 </p>
                 <div className="tabular-nums text-[11px] text-red-600/80 dark:text-red-300/80">
                   {formatDateTime(selectedActivation.deactivatedAt, language)}

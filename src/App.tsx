@@ -3,9 +3,9 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useState } from 'react';
-import { CurrentAdminProvider } from '@/src/hooks/useCurrentAdmin';
-import { ToastProvider, useToast } from '@/src/hooks/useToast';
+import { useEffect, useState } from 'react';
+import { CurrentAdminProvider, useCurrentAdmin } from '@/src/hooks/useCurrentAdmin';
+import { ToastProvider } from '@/src/hooks/useToast';
 import { LanguageProvider, useLanguage } from '@/src/i18n/LanguageContext';
 import { AdminLayout } from '@/src/layout/AdminLayout';
 import { ActivationsPage } from '@/src/pages/ActivationsPage';
@@ -13,71 +13,64 @@ import { AdminManagementPage } from '@/src/pages/AdminManagementPage';
 import { AuditLogsPage } from '@/src/pages/AuditLogsPage';
 import { CardsPage } from '@/src/pages/CardsPage';
 import { DashboardPage } from '@/src/pages/DashboardPage';
+import { LoginPage } from '@/src/pages/LoginPage';
 import { ServicesPage } from '@/src/pages/ServicesPage';
 import { SettingsPage } from '@/src/pages/SettingsPage';
 import { UsersPage } from '@/src/pages/UsersPage';
 import { VisitorAlertsPage } from '@/src/pages/VisitorAlertsPage';
 import { VisitorProtectionPage } from '@/src/pages/VisitorProtectionPage';
-import { resetAllDemoStores } from '@/src/services';
-import type { NavSectionId, ViewLoadMode } from '@/src/types';
+import type { NavSectionId } from '@/src/types';
 
 function AdminAppShell() {
   const { t } = useLanguage();
-  const { pushToast } = useToast();
+  const { authState, currentAdmin } = useCurrentAdmin();
   const [activeSection, setActiveSection] = useState<NavSectionId>('dashboard');
-  const [loadMode, setLoadMode] = useState<ViewLoadMode>('ready');
-  const [resetKey, setResetKey] = useState(0);
 
-  const handleResetDemo = () => {
-    resetAllDemoStores();
-    setLoadMode('ready');
-    setResetKey((k) => k + 1);
-    pushToast({
-      variant: 'info',
-      title: `${t.common.demoToastPrefix} ${t.demoBanner.resetState}`,
-      description: t.common.demoToastNotSaved,
-    });
-  };
+  useEffect(() => {
+    if (authState !== 'active_admin') {
+      setActiveSection('dashboard');
+    }
+  }, [authState]);
+
+  if (authState === 'checking' || authState === 'authenticated') {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4 text-sm text-slate-600 dark:bg-slate-950 dark:text-slate-300">
+        {t.auth.verifyingAccess}
+      </div>
+    );
+  }
+
+  if (authState !== 'active_admin' || !currentAdmin?.isActive) {
+    return <LoginPage />;
+  }
 
   const renderSection = () => {
     switch (activeSection) {
       case 'dashboard':
-        return (
-          <DashboardPage
-            loadMode={loadMode}
-            resetKey={resetKey}
-            onNavigate={setActiveSection}
-          />
-        );
+        return <DashboardPage onNavigate={setActiveSection} />;
       case 'cards':
-        return <CardsPage loadMode={loadMode} resetKey={resetKey} />;
+        return <CardsPage />;
       case 'users':
-        return <UsersPage loadMode={loadMode} resetKey={resetKey} />;
+        return <UsersPage />;
       case 'services':
-        return <ServicesPage loadMode={loadMode} resetKey={resetKey} />;
+        return <ServicesPage />;
       case 'activations':
-        return <ActivationsPage loadMode={loadMode} resetKey={resetKey} />;
+        return <ActivationsPage />;
       case 'visitor-protection':
-        return <VisitorProtectionPage loadMode={loadMode} resetKey={resetKey} />;
+        return <VisitorProtectionPage />;
       case 'alerts':
-        return <VisitorAlertsPage loadMode={loadMode} resetKey={resetKey} />;
+        return <VisitorAlertsPage />;
       case 'audit-logs':
-        return <AuditLogsPage loadMode={loadMode} resetKey={resetKey} />;
+        return <AuditLogsPage />;
       case 'admin-management':
-        return <AdminManagementPage loadMode={loadMode} resetKey={resetKey} />;
+        return <AdminManagementPage />;
       case 'settings':
-        return <SettingsPage loadMode={loadMode} resetKey={resetKey} />;
+        return <SettingsPage />;
     }
   };
 
   return (
-    <AdminLayout
-      activeSection={activeSection}
-      onSelectSection={setActiveSection}
-      loadMode={loadMode}
-      onChangeLoadMode={setLoadMode}
-      onResetDemo={handleResetDemo}
-    >
+    <AdminLayout activeSection={activeSection} onSelectSection={setActiveSection}>
       {renderSection()}
     </AdminLayout>
   );

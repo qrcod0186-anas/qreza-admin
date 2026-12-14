@@ -13,6 +13,7 @@ export type AdminPermission =
 
 export interface AdminAccount {
   id: string;
+  userId?: string;
   fullName: string;
   email: string;
   role: AdminRole;

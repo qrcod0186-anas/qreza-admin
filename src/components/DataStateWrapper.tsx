@@ -1,10 +1,11 @@
 import React from 'react';
-import { AlertCircle, Inbox, RotateCcw } from 'lucide-react';
+import { AlertCircle, Inbox, Lock, RotateCcw } from 'lucide-react';
 import { useLanguage } from '@/src/i18n/LanguageContext';
 
 interface DataStateWrapperProps {
   loading: boolean;
   error: string | null;
+  isPermissionError?: boolean;
   isEmpty: boolean;
   onRetry: () => void;
   onResetFilters?: () => void;
@@ -15,6 +16,7 @@ interface DataStateWrapperProps {
 export function DataStateWrapper({
   loading,
   error,
+  isPermissionError = false,
   isEmpty,
   onRetry,
   onResetFilters,
@@ -47,13 +49,16 @@ export function DataStateWrapper({
     return (
       <div className="flex flex-col items-center justify-center rounded-xl border border-red-200 bg-white px-6 py-12 text-center dark:border-red-900/60 dark:bg-slate-900">
         <div className="flex h-11 w-11 items-center justify-center rounded-full bg-red-50 text-red-600 dark:bg-red-950/60 dark:text-red-400">
-          <AlertCircle className="h-5 w-5" />
+          {isPermissionError ? <Lock className="h-5 w-5" /> : <AlertCircle className="h-5 w-5" />}
         </div>
         <h3 className="mt-3 text-base font-semibold text-slate-900 dark:text-slate-100">
-          {t.common.errorTitle}
+          {isPermissionError ? t.common.permissionDeniedTitle : t.common.errorTitle}
         </h3>
         <p className="mt-1 max-w-md text-sm text-slate-500 dark:text-slate-400">
           {t.common.errorDescription}
+        </p>
+        <p className="mt-2 max-w-lg rounded-md bg-red-50 px-3 py-1.5 font-mono text-xs text-red-700 dark:bg-red-950/40 dark:text-red-300">
+          {error}
         </p>
         <button
           type="button"

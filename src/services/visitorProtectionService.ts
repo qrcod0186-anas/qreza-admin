@@ -1,10 +1,4 @@
-import {
-  DEMO_BANS,
-  DEMO_PROTECTION_DECISIONS,
-  DEMO_REPORTS,
-  DEMO_UNBLOCK_REQUESTS,
-  DEMO_VISITOR_DEVICES,
-} from '@/src/data/demoData';
+import { callAdminRpc, callListRpc } from '@/src/lib/supabase';
 import type {
   BanScope,
   OwnerReport,
@@ -12,17 +6,20 @@ import type {
   ReportStatus,
   ServiceResult,
   UnblockRequest,
+  UnblockRequestStatus,
   VisitorBanRecord,
   VisitorDevice,
+  VisitorDeviceStatus,
+  VisitorRiskLevel,
 } from '@/src/types';
-
-let devicesStore: VisitorDevice[] = structuredClone(DEMO_VISITOR_DEVICES);
-let bansStore: VisitorBanRecord[] = structuredClone(DEMO_BANS);
-let reportsStore: OwnerReport[] = structuredClone(DEMO_REPORTS);
-let unblockStore: UnblockRequest[] = structuredClone(DEMO_UNBLOCK_REQUESTS);
-let decisionsStore: ProtectionDecisionLog[] = structuredClone(DEMO_PROTECTION_DECISIONS);
-
-const delay = (ms = 170) => new Promise((resolve) => setTimeout(resolve, ms));
+import {
+  asRecordArray,
+  pickBoolean,
+  pickNullableString,
+  pickNumber,
+  pickString,
+  type DbRecord,
+} from '@/src/utils/mappers';
 
 export interface VisitorProtectionBundle {
   devices: VisitorDevice[];
@@ -32,160 +29,202 @@ export interface VisitorProtectionBundle {
   decisions: ProtectionDecisionLog[];
 }
 
+function normalizeRisk(raw: string): VisitorRiskLevel {
+  const lower = raw.toLowerCase();
+  if (lower === 'critical' || lower === 'high' || lower === 'medium') return lower;
+  return 'low';
+}
+
+function normalizeDeviceStatus(rec: DbRecord): VisitorDeviceStatus {
+  const raw = pickString(rec, ['status'], '').toLowerCase();
+  if (raw === 'globally_blocked' || raw === 'global_blocked') return 'globally_blocked';
+  if (raw === 'card_blocked') return 'card_blocked';
+  if (raw === 'monitored') return 'monitored';
+  if (pickBoolean(rec, ['is_globally_blocked', 'globally_blocked'], false)) return 'globally_blocked';
+  if (pickBoolean(rec, ['is_blocked', 'blocked'], false)) return 'card_blocked';
+  return 'trusted';
+}
+
+function mapDeviceRow(rec: DbRecord): VisitorDevice {
+  return {
+    id: pickString(rec, ['id', 'device_id', 'visitor_device_id']),
+    deviceFingerprint: pickString(rec, ['device_fingerprint', 'fingerprint', 'device_hash', 'id']),
+    deviceLabel: pickString(rec, ['device_label', 'user_agent', 'platform', 'device_name'], '—'),
+    ipMasked: pickString(rec, ['ip_masked', 'ip_address', 'last_ip'], '—'),
+    riskLevel: normalizeRisk(pickString(rec, ['risk_level', 'riskLevel'], 'low')),
+    status: normalizeDeviceStatus(rec),
+    totalScans: pickNumber(rec, ['total_scans', 'scan_count', 'visits_count'], 0),
+    reportsCount: pickNumber(rec, ['reports_count', 'report_count'], 0),
+    lastSeenAt: pickString(rec, ['last_seen_at', 'updated_at', 'created_at']),
+  };
+}
+
+function mapBlockRow(rec: DbRecord): VisitorBanRecord {
+  const cardSerial = pickNullableString(rec, ['card_serial_number', 'serial_number']);
+  const cardId = pickNullableString(rec, ['card_id', 'qr_card_id']);
+  const scopeRaw = pickString(rec, ['scope', 'block_scope'], cardId || cardSerial ? 'card_specific' : 'global');
+  const scope: BanScope = scopeRaw === 'card_specific' || scopeRaw === 'card' ? 'card_specific' : 'global';
+
+  return {
+    id: pickString(rec, ['id', 'block_id']),
+    visitorDeviceId: pickString(rec, ['visitor_device_id', 'device_id']),
+    deviceFingerprint: pickString(rec, ['device_fingerprint', 'fingerprint', 'visitor_device_id']),
+    scope,
+    cardId,
+    cardSerialNumber: cardSerial,
+    reasonAr: pickString(rec, ['reason_ar', 'reason', 'block_reason'], '—'),
+    reasonEn: pickString(rec, ['reason_en', 'reason', 'block_reason'], '—'),
+    createdByAdmin: pickString(rec, ['created_by_admin', 'admin_name', 'blocked_by'], '—'),
+    createdAt: pickString(rec, ['created_at', 'blocked_at']),
+    expiresAt: pickNullableString(rec, ['expires_at']),
+    isActive: pickBoolean(rec, ['is_active', 'active'], true),
+  };
+}
+
+function normalizeReportStatus(raw: string): ReportStatus {
+  const lower = raw.toLowerCase();
+  if (lower === 'under_review' || lower === 'reviewing') return 'under_review';
+  if (lower === 'resolved' || lower === 'accepted' || lower === 'actioned') return 'resolved';
+  if (lower === 'dismissed' || lower === 'rejected') return 'dismissed';
+  return 'new';
+}
+
+function mapReportRow(rec: DbRecord): OwnerReport {
+  return {
+    id: pickString(rec, ['id', 'report_id']),
+    cardSerialNumber: pickString(rec, ['card_serial_number', 'serial_number'], '—'),
+    ownerName: pickString(rec, ['owner_name', 'reporter_name'], '—'),
+    visitorDeviceId: pickString(rec, ['visitor_device_id', 'device_id']),
+    deviceFingerprint: pickString(rec, ['device_fingerprint', 'fingerprint', 'visitor_device_id']),
+    reasonCategoryAr: pickString(rec, ['reason_category', 'category', 'reason'], '—'),
+    reasonCategoryEn: pickString(rec, ['reason_category', 'category', 'reason'], '—'),
+    detailsAr: pickString(rec, ['details', 'description', 'note', 'reason'], '—'),
+    detailsEn: pickString(rec, ['details', 'description', 'note', 'reason'], '—'),
+    status: normalizeReportStatus(pickString(rec, ['status'], 'new')),
+    submittedAt: pickString(rec, ['created_at', 'submitted_at']),
+  };
+}
+
+function normalizeUnblockStatus(raw: string): UnblockRequestStatus {
+  const lower = raw.toLowerCase();
+  if (lower === 'approved' || lower === 'accepted') return 'approved';
+  if (lower === 'rejected' || lower === 'denied') return 'rejected';
+  return 'pending';
+}
+
+function mapUnblockRow(rec: DbRecord): UnblockRequest {
+  const cardSerial = pickNullableString(rec, ['card_serial_number', 'serial_number']);
+  const scopeRaw = pickString(rec, ['ban_scope', 'scope'], cardSerial ? 'card_specific' : 'global');
+  return {
+    id: pickString(rec, ['id', 'request_id']),
+    visitorDeviceId: pickString(rec, ['visitor_device_id', 'device_id']),
+    deviceFingerprint: pickString(rec, ['device_fingerprint', 'fingerprint', 'visitor_device_id']),
+    banScope: scopeRaw === 'card_specific' || scopeRaw === 'card' ? 'card_specific' : 'global',
+    cardSerialNumber: cardSerial,
+    requesterNoteAr: pickString(rec, ['requester_note', 'reason', 'message'], '—'),
+    requesterNoteEn: pickString(rec, ['requester_note', 'reason', 'message'], '—'),
+    status: normalizeUnblockStatus(pickString(rec, ['status'], 'pending')),
+    submittedAt: pickString(rec, ['created_at', 'submitted_at']),
+    reviewedBy: pickNullableString(rec, ['reviewed_by_name', 'reviewed_by']) ?? undefined,
+    reviewedAt: pickNullableString(rec, ['reviewed_at']) ?? undefined,
+    decisionNoteAr: pickNullableString(rec, ['decision_note', 'review_note']) ?? undefined,
+    decisionNoteEn: pickNullableString(rec, ['decision_note', 'review_note']) ?? undefined,
+  };
+}
+
+function mapAuditDecisionRow(rec: DbRecord): ProtectionDecisionLog {
+  const action = pickString(rec, ['action_type', 'action'], 'decision');
+  return {
+    id: pickString(rec, ['id']),
+    decisionType: action,
+    targetRef: pickString(rec, ['entity_label', 'target_id', 'entity_id'], '—'),
+    adminName: pickString(rec, ['admin_name', 'actor_name', 'admin_email'], '—'),
+    noteAr: pickString(rec, ['summary_ar', 'summary', 'description', 'action_type'], action),
+    noteEn: pickString(rec, ['summary_en', 'summary', 'description', 'action_type'], action),
+    decidedAt: pickString(rec, ['created_at', 'executed_at']),
+  };
+}
+
 export const visitorProtectionService = {
   async fetchProtectionData(): Promise<ServiceResult<VisitorProtectionBundle>> {
-    await delay();
+    const [devicesRaw, blocksRaw, reportsRaw, unblockRaw, auditRaw] = await Promise.all([
+      callListRpc<unknown>('admin_list_car_visitor_devices'),
+      callListRpc<unknown>('admin_list_car_visitor_blocks'),
+      callListRpc<unknown>('admin_list_car_visitor_reports'),
+      callListRpc<unknown>('admin_list_car_visitor_unblock_requests'),
+      callListRpc<unknown>('admin_list_audit_logs'),
+    ]);
+
+    const decisions = asRecordArray(auditRaw)
+      .filter((entry) => {
+        const action = pickString(entry, ['action_type', 'action'], '').toLowerCase();
+        const entity = pickString(entry, ['entity_type', 'target_type'], '').toLowerCase();
+        return (
+          action.includes('block') ||
+          action.includes('ban') ||
+          action.includes('unblock') ||
+          action.includes('report') ||
+          entity.includes('visitor')
+        );
+      })
+      .map(mapAuditDecisionRow);
+
     return {
       data: {
-        devices: [...devicesStore],
-        bans: [...bansStore],
-        reports: [...reportsStore],
-        unblockRequests: [...unblockStore],
-        decisions: [...decisionsStore],
+        devices: asRecordArray(devicesRaw).map(mapDeviceRow),
+        bans: asRecordArray(blocksRaw).map(mapBlockRow),
+        reports: asRecordArray(reportsRaw).map(mapReportRow),
+        unblockRequests: asRecordArray(unblockRaw).map(mapUnblockRow),
+        decisions,
       },
-      isDemoData: true,
+      isDemoData: false,
     };
   },
 
-  async applyBan(params: {
-    deviceId: string;
-    scope: BanScope;
-    cardSerialNumber: string | null;
-    reasonAr: string;
-    reasonEn: string;
-    adminName: string;
-  }): Promise<ServiceResult<VisitorBanRecord>> {
-    await delay();
-    const device = devicesStore.find((d) => d.id === params.deviceId);
-    if (!device) throw new Error('Device not found');
-
-    const newBan: VisitorBanRecord = {
-      id: `ban_${Date.now()}`,
-      visitorDeviceId: device.id,
-      deviceFingerprint: device.deviceFingerprint,
-      scope: params.scope,
-      cardSerialNumber: params.scope === 'card_specific' ? params.cardSerialNumber : null,
-      reasonAr: params.reasonAr,
-      reasonEn: params.reasonEn,
-      createdByAdmin: params.adminName,
-      createdAt: new Date().toISOString(),
-      expiresAt: null,
-      isActive: true,
-    };
-    bansStore = [newBan, ...bansStore];
-    devicesStore = devicesStore.map((d) =>
-      d.id === device.id
-        ? {
-            ...d,
-            status: params.scope === 'global' ? 'globally_blocked' : 'card_blocked',
-          }
-        : d,
-    );
-    decisionsStore = [
-      {
-        id: `pdl_${Date.now()}`,
-        decisionType: params.scope === 'global' ? 'global_ban' : 'card_ban',
-        targetRef:
-          params.scope === 'card_specific' && params.cardSerialNumber
-            ? `${device.deviceFingerprint} · ${params.cardSerialNumber}`
-            : device.deviceFingerprint,
-        adminName: params.adminName,
-        noteAr: params.reasonAr,
-        noteEn: params.reasonEn,
-        decidedAt: new Date().toISOString(),
-      },
-      ...decisionsStore,
-    ];
-    return { data: newBan, isDemoData: true };
+  /**
+   * Global visitor block via official admin RPC.
+   * Note: Card-specific admin block is intentionally NOT implemented via
+   * block_car_visitor_by_card_owner because that RPC is owner-scoped.
+   */
+  async applyGlobalBan(deviceId: string, reason: string): Promise<ServiceResult<void>> {
+    await callAdminRpc<unknown>('admin_block_car_visitor_globally', {
+      p_visitor_device_id: deviceId,
+      p_reason: reason.trim(),
+    });
+    return { data: undefined, isDemoData: false };
   },
 
-  async updateReportStatus(
+  async liftGlobalBan(blockId: string, reason?: string): Promise<ServiceResult<void>> {
+    await callAdminRpc<unknown>('admin_lift_car_visitor_global_block', {
+      p_block_id: blockId,
+      p_reason: reason?.trim() || null,
+    });
+    return { data: undefined, isDemoData: false };
+  },
+
+  async reviewReport(
     reportId: string,
-    status: ReportStatus,
-    adminName: string,
-  ): Promise<ServiceResult<OwnerReport>> {
-    await delay();
-    const target = reportsStore.find((r) => r.id === reportId);
-    if (!target) throw new Error('Report not found');
-    const updated: OwnerReport = { ...target, status };
-    reportsStore = reportsStore.map((r) => (r.id === reportId ? updated : r));
-    if (status === 'resolved' || status === 'dismissed') {
-      decisionsStore = [
-        {
-          id: `pdl_${Date.now()}`,
-          decisionType: status === 'resolved' ? 'report_resolved' : 'report_dismissed',
-          targetRef: `${target.cardSerialNumber} (${target.deviceFingerprint})`,
-          adminName,
-          noteAr: status === 'resolved' ? 'تمت معالجة البلاغ من قبل الإدارة.' : 'تم رفض البلاغ لعدم كفاية الأدلة.',
-          noteEn: status === 'resolved' ? 'Owner report resolved by admin.' : 'Owner report dismissed after review.',
-          decidedAt: new Date().toISOString(),
-        },
-        ...decisionsStore,
-      ];
-    }
-    return { data: updated, isDemoData: true };
+    status: 'resolved' | 'dismissed',
+    note?: string,
+  ): Promise<ServiceResult<void>> {
+    await callAdminRpc<unknown>('admin_review_car_visitor_report', {
+      p_report_id: reportId,
+      p_status: status,
+      p_resolution_note: note?.trim() || null,
+    });
+    return { data: undefined, isDemoData: false };
   },
 
   async reviewUnblockRequest(
     requestId: string,
     decision: 'approved' | 'rejected',
-    adminName: string,
-    noteAr: string,
-    noteEn: string,
-  ): Promise<ServiceResult<UnblockRequest>> {
-    await delay();
-    const target = unblockStore.find((u) => u.id === requestId);
-    if (!target) throw new Error('Unblock request not found');
-    const now = new Date().toISOString();
-    const updated: UnblockRequest = {
-      ...target,
-      status: decision,
-      reviewedBy: adminName,
-      reviewedAt: now,
-      decisionNoteAr: noteAr,
-      decisionNoteEn: noteEn,
-    };
-    unblockStore = unblockStore.map((u) => (u.id === requestId ? updated : u));
-    if (decision === 'approved') {
-      bansStore = bansStore.map((b) =>
-        b.visitorDeviceId === target.visitorDeviceId && b.scope === target.banScope
-          ? { ...b, isActive: false }
-          : b,
-      );
-      devicesStore = devicesStore.map((d) =>
-        d.id === target.visitorDeviceId ? { ...d, status: 'monitored' } : d,
-      );
-    }
-    decisionsStore = [
-      {
-        id: `pdl_${Date.now()}`,
-        decisionType: decision === 'approved' ? 'unblock_approved' : 'unblock_rejected',
-        targetRef: target.deviceFingerprint,
-        adminName,
-        noteAr,
-        noteEn,
-        decidedAt: now,
-      },
-      ...decisionsStore,
-    ];
-    return { data: updated, isDemoData: true };
-  },
-
-  resetDemo(): void {
-    devicesStore = structuredClone(DEMO_VISITOR_DEVICES);
-    bansStore = structuredClone(DEMO_BANS);
-    reportsStore = structuredClone(DEMO_REPORTS);
-    unblockStore = structuredClone(DEMO_UNBLOCK_REQUESTS);
-    decisionsStore = structuredClone(DEMO_PROTECTION_DECISIONS);
-  },
-
-  getSnapshot(): VisitorProtectionBundle {
-    return {
-      devices: devicesStore,
-      bans: bansStore,
-      reports: reportsStore,
-      unblockRequests: unblockStore,
-      decisions: decisionsStore,
-    };
+    note?: string,
+  ): Promise<ServiceResult<void>> {
+    await callAdminRpc<unknown>('review_car_visitor_unblock_request', {
+      p_request_id: requestId,
+      p_decision: decision,
+      p_decision_note: note?.trim() || null,
+    });
+    return { data: undefined, isDemoData: false };
   },
 };

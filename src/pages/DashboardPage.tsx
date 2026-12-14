@@ -5,6 +5,7 @@ import {
   Ban,
   CheckCircle2,
   QrCode,
+  RefreshCw,
   ShieldAlert,
   Unlock,
   UserCheck,
@@ -16,37 +17,43 @@ import { StatCard } from '@/src/components/StatCard';
 import { useAsyncData } from '@/src/hooks/useAsyncData';
 import { useLanguage } from '@/src/i18n/LanguageContext';
 import { dashboardService } from '@/src/services';
-import type { NavSectionId, ViewLoadMode } from '@/src/types';
+import type { NavSectionId } from '@/src/types';
 import { formatDateTime, formatNumber } from '@/src/utils/formatters';
 
 interface DashboardPageProps {
-  loadMode: ViewLoadMode;
-  resetKey: number;
   onNavigate: (section: NavSectionId) => void;
 }
 
-export function DashboardPage({ loadMode, resetKey, onNavigate }: DashboardPageProps) {
+export function DashboardPage({ onNavigate }: DashboardPageProps) {
   const { language, dir, t } = useLanguage();
   const ArrowIcon = dir === 'rtl' ? ArrowLeft : ArrowRight;
 
-  const { data, loading, error, reload } = useAsyncData(
+  const { data, loading, error, isPermissionError, reload } = useAsyncData(
     () => dashboardService.getSummary(),
-    [resetKey],
+    [],
   );
-
-  const effectiveLoading = loadMode === 'loading' || loading;
-  const effectiveError = loadMode === 'error' ? 'SIMULATED_ERROR' : error;
 
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-xl font-bold text-slate-900 dark:text-slate-50">{t.dashboard.title}</h2>
-        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{t.dashboard.subtitle}</p>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 className="text-xl font-bold text-slate-900 dark:text-slate-50">{t.dashboard.title}</h2>
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{t.dashboard.subtitle}</p>
+        </div>
+        <button
+          type="button"
+          onClick={() => void reload()}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 self-start sm:self-auto dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+        >
+          <RefreshCw className="h-3.5 w-3.5" />
+          <span>{t.common.refresh}</span>
+        </button>
       </div>
 
       <DataStateWrapper
-        loading={effectiveLoading}
-        error={effectiveError}
+        loading={loading}
+        error={error}
+        isPermissionError={isPermissionError}
         isEmpty={!data}
         onRetry={reload}
         skeletonRows={6}
@@ -136,29 +143,34 @@ export function DashboardPage({ loadMode, resetKey, onNavigate }: DashboardPageP
                   </button>
                 </div>
 
-                <div className="mt-4 space-y-3.5">
-                  {data.serviceBreakdown.map((srv) => {
-                    const pct = data.totalCards > 0 ? Math.round((srv.count / data.totalCards) * 100) : 0;
-                    return (
-                      <div key={srv.id} className="space-y-1.5">
-                        <div className="flex items-center justify-between text-xs">
-                          <span className="font-medium text-slate-800 dark:text-slate-200">
-                            {language === 'ar' ? srv.nameAr : srv.nameEn}
-                          </span>
-                          <span className="font-mono text-slate-500 tabular-nums dark:text-slate-400">
-                            {formatNumber(srv.count, language)} ({pct}%)
-                          </span>
+                {data.serviceBreakdown.length === 0 ? (
+                  <p className="mt-4 text-xs text-slate-500">{t.common.emptyTitle}</p>
+                ) : (
+                  <div className="mt-4 space-y-3.5">
+                    {data.serviceBreakdown.map((srv) => {
+                      const pct =
+                        data.totalCards > 0 ? Math.round((srv.count / data.totalCards) * 100) : 0;
+                      return (
+                        <div key={srv.id} className="space-y-1.5">
+                          <div className="flex items-center justify-between text-xs">
+                            <span className="font-medium text-slate-800 dark:text-slate-200">
+                              {language === 'ar' ? srv.nameAr : srv.nameEn}
+                            </span>
+                            <span className="font-mono text-slate-500 tabular-nums dark:text-slate-400">
+                              {formatNumber(srv.count, language)} ({pct}%)
+                            </span>
+                          </div>
+                          <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+                            <div
+                              className="h-full rounded-full bg-blue-600"
+                              style={{ width: `${Math.max(pct, 4)}%` }}
+                            />
+                          </div>
                         </div>
-                        <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
-                          <div
-                            className="h-full rounded-full bg-blue-600"
-                            style={{ width: `${Math.max(pct, 4)}%` }}
-                          />
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
             </div>
 
@@ -177,36 +189,40 @@ export function DashboardPage({ loadMode, resetKey, onNavigate }: DashboardPageP
                   <ArrowIcon className="h-3.5 w-3.5" />
                 </button>
               </div>
-              <div className="divide-y divide-slate-100 dark:divide-slate-800">
-                {data.recentAuditLogs.map((log) => (
-                  <div
-                    key={log.id}
-                    className="flex flex-col gap-1.5 px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between"
-                  >
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-2 text-xs">
-                        <span className="font-semibold text-slate-900 dark:text-slate-100">
-                          {log.adminName}
-                        </span>
-                        <span aria-hidden="true" className="text-slate-400">·</span>
-                        <span className="font-mono text-slate-600 dark:text-slate-300">
-                          {t.auditLogs.types[log.actionType]}
-                        </span>
-                        <span aria-hidden="true" className="text-slate-400">·</span>
-                        <span className="font-mono text-blue-600 dark:text-blue-400">
-                          {log.entityLabel}
-                        </span>
+              {data.recentAuditLogs.length === 0 ? (
+                <p className="px-5 py-4 text-xs text-slate-500">{t.common.emptyTitle}</p>
+              ) : (
+                <div className="divide-y divide-slate-100 dark:divide-slate-800">
+                  {data.recentAuditLogs.map((log) => (
+                    <div
+                      key={log.id}
+                      className="flex flex-col gap-1.5 px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between"
+                    >
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2 text-xs">
+                          <span className="font-semibold text-slate-900 dark:text-slate-100">
+                            {log.adminName}
+                          </span>
+                          <span aria-hidden="true" className="text-slate-400">·</span>
+                          <span className="font-mono text-slate-600 dark:text-slate-300">
+                            {log.actionType}
+                          </span>
+                          <span aria-hidden="true" className="text-slate-400">·</span>
+                          <span className="font-mono text-blue-600 dark:text-blue-400">
+                            {log.entityLabel}
+                          </span>
+                        </div>
+                        <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                          {language === 'ar' ? log.summaryAr : log.summaryEn}
+                        </p>
                       </div>
-                      <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-                        {language === 'ar' ? log.summaryAr : log.summaryEn}
-                      </p>
+                      <span className="text-xs text-slate-400 tabular-nums shrink-0">
+                        {formatDateTime(log.executedAt, language)}
+                      </span>
                     </div>
-                    <span className="text-xs text-slate-400 tabular-nums shrink-0">
-                      {formatDateTime(log.executedAt, language)}
-                    </span>
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
         )}

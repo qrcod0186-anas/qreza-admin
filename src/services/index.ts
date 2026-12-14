@@ -3,6 +3,7 @@ import { adminManagementService } from './adminManagementService';
 import { alertsService } from './alertsService';
 import { auditLogsService } from './auditLogsService';
 import { cardsService } from './cardsService';
+import { currentAdminService } from './currentAdminService';
 import { dashboardService } from './dashboardService';
 import { servicesService } from './servicesService';
 import { settingsService } from './settingsService';
@@ -15,21 +16,10 @@ export {
   alertsService,
   auditLogsService,
   cardsService,
+  currentAdminService,
   dashboardService,
   servicesService,
   settingsService,
   usersService,
   visitorProtectionService,
 };
-
-export function resetAllDemoStores(): void {
-  cardsService.resetDemo();
-  usersService.resetDemo();
-  servicesService.resetDemo();
-  activationsService.resetDemo();
-  visitorProtectionService.resetDemo();
-  alertsService.resetDemo();
-  auditLogsService.resetDemo();
-  adminManagementService.resetDemo();
-  settingsService.resetDemo();
-}

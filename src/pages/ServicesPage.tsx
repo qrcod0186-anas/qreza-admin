@@ -5,17 +5,11 @@ import { DataStateWrapper } from '@/src/components/DataStateWrapper';
 import { Modal } from '@/src/components/Modal';
 import { StatusTag } from '@/src/components/StatusTag';
 import { useAsyncData } from '@/src/hooks/useAsyncData';
-import { useCurrentAdmin } from '@/src/hooks/useCurrentAdmin';
 import { useToast } from '@/src/hooks/useToast';
 import { useLanguage } from '@/src/i18n/LanguageContext';
-import { auditLogsService, servicesService } from '@/src/services';
-import type { PlatformService, ServiceFormInput, ViewLoadMode } from '@/src/types';
+import { servicesService } from '@/src/services';
+import type { PlatformService, ServiceFormInput } from '@/src/types';
 import { formatNumber } from '@/src/utils/formatters';
-
-interface ServicesPageProps {
-  loadMode: ViewLoadMode;
-  resetKey: number;
-}
 
 const EMPTY_FORM: ServiceFormInput = {
   nameAr: '',
@@ -23,27 +17,25 @@ const EMPTY_FORM: ServiceFormInput = {
   slug: '',
   descriptionAr: '',
   descriptionEn: '',
-  displayOrder: 6,
+  displayOrder: 1,
   isActive: true,
 };
 
-export function ServicesPage({ loadMode, resetKey }: ServicesPageProps) {
+export function ServicesPage() {
   const { language, t } = useLanguage();
   const { pushToast } = useToast();
-  const { currentAdmin } = useCurrentAdmin();
 
   const [modalOpen, setModalOpen] = useState(false);
   const [editingService, setEditingService] = useState<PlatformService | null>(null);
   const [form, setForm] = useState<ServiceFormInput>(EMPTY_FORM);
+  const [submitting, setSubmitting] = useState(false);
   const [confirmToggle, setConfirmToggle] = useState<PlatformService | null>(null);
 
-  const { data: services, loading, error, reload } = useAsyncData(
+  const { data: services, loading, error, isPermissionError, reload } = useAsyncData(
     () => servicesService.listServices(),
-    [resetKey],
+    [],
   );
 
-  const effectiveLoading = loadMode === 'loading' || loading;
-  const effectiveError = loadMode === 'error' ? 'SIMULATED_ERROR' : error;
   const rows = services ?? [];
 
   const openCreateModal = () => {
@@ -68,72 +60,83 @@ export function ServicesPage({ loadMode, resetKey }: ServicesPageProps) {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (editingService) {
-      await servicesService.updateService(editingService.id, form);
-      auditLogsService.appendPreviewLog({
-        adminId: currentAdmin.id,
-        adminName: currentAdmin.fullName,
-        adminRole: currentAdmin.role,
-        actionType: 'service_updated',
-        entityType: 'platform_service',
-        entityLabel: form.slug,
-        summaryAr: `تعديل بيانات خدمة ${form.nameAr} (معاينة).`,
-        summaryEn: `Updated service ${form.nameEn} (preview).`,
-        metadata: { displayOrder: form.displayOrder, isActive: form.isActive },
+    setSubmitting(true);
+    try {
+      await servicesService.upsertService(form, editingService?.id);
+      setModalOpen(false);
+      await reload();
+      pushToast({
+        variant: 'success',
+        title: t.common.savedSuccess,
+        description: language === 'ar' ? form.nameAr : form.nameEn,
       });
-    } else {
-      await servicesService.createService(form);
-      auditLogsService.appendPreviewLog({
-        adminId: currentAdmin.id,
-        adminName: currentAdmin.fullName,
-        adminRole: currentAdmin.role,
-        actionType: 'service_updated',
-        entityType: 'platform_service',
-        entityLabel: form.slug,
-        summaryAr: `إضافة خدمة جديدة: ${form.nameAr} (معاينة).`,
-        summaryEn: `Added new service: ${form.nameEn} (preview).`,
-        metadata: { displayOrder: form.displayOrder },
+    } catch (err) {
+      pushToast({
+        variant: 'error',
+        title: t.common.operationFailed,
+        description: err instanceof Error ? err.message : undefined,
       });
+    } finally {
+      setSubmitting(false);
     }
-    setModalOpen(false);
-    await reload();
-    pushToast({
-      variant: 'success',
-      title: `${t.common.demoToastPrefix} ${language === 'ar' ? form.nameAr : form.nameEn}`,
-      description: t.common.demoToastNotSaved,
-    });
   };
 
   const executeToggleActive = async (srv: PlatformService) => {
-    await servicesService.toggleServiceActive(srv.id);
-    auditLogsService.appendPreviewLog({
-      adminId: currentAdmin.id,
-      adminName: currentAdmin.fullName,
-      adminRole: currentAdmin.role,
-      actionType: 'service_updated',
-      entityType: 'platform_service',
-      entityLabel: srv.slug,
-      summaryAr: `${srv.isActive ? 'تعطيل' : 'تفعيل'} خدمة ${srv.nameAr} (معاينة).`,
-      summaryEn: `${srv.isActive ? 'Disabled' : 'Enabled'} service ${srv.nameEn} (preview).`,
-      metadata: { nextActive: !srv.isActive },
-    });
-    await reload();
-    pushToast({
-      variant: 'info',
-      title: `${t.common.demoToastPrefix} ${language === 'ar' ? srv.nameAr : srv.nameEn}`,
-      description: t.common.demoToastNotSaved,
-    });
+    try {
+      await servicesService.upsertService(
+        {
+          nameAr: srv.nameAr,
+          nameEn: srv.nameEn,
+          slug: srv.slug,
+          descriptionAr: srv.descriptionAr,
+          descriptionEn: srv.descriptionEn,
+          displayOrder: srv.displayOrder,
+          isActive: !srv.isActive,
+        },
+        srv.id,
+      );
+      await reload();
+      pushToast({
+        variant: 'success',
+        title: t.common.savedSuccess,
+        description: language === 'ar' ? srv.nameAr : srv.nameEn,
+      });
+    } catch (err) {
+      pushToast({
+        variant: 'error',
+        title: t.common.operationFailed,
+        description: err instanceof Error ? err.message : undefined,
+      });
+    }
   };
 
   const handleReorder = async (srv: PlatformService, delta: -1 | 1) => {
     const nextOrder = Math.max(1, srv.displayOrder + delta);
-    await servicesService.updateService(srv.id, { displayOrder: nextOrder });
-    await reload();
-    pushToast({
-      variant: 'info',
-      title: `${t.common.demoToastPrefix} ${t.services.displayOrder} -> ${nextOrder}`,
-      description: t.common.demoToastNotSaved,
-    });
+    try {
+      await servicesService.upsertService(
+        {
+          nameAr: srv.nameAr,
+          nameEn: srv.nameEn,
+          slug: srv.slug,
+          descriptionAr: srv.descriptionAr,
+          descriptionEn: srv.descriptionEn,
+          displayOrder: nextOrder,
+          isActive: srv.isActive,
+        },
+        srv.id,
+      );
+      await reload();
+      pushToast({
+        variant: 'success',
+        title: t.common.savedSuccess,
+      });
+    } catch (err) {
+      pushToast({
+        variant: 'error',
+        title: t.common.operationFailed,
+        description: err instanceof Error ? err.message : undefined,
+      });
+    }
   };
 
   return (
@@ -155,13 +158,13 @@ export function ServicesPage({ loadMode, resetKey }: ServicesPageProps) {
       </div>
 
       <DataStateWrapper
-        loading={effectiveLoading}
-        error={effectiveError}
+        loading={loading}
+        error={error}
+        isPermissionError={isPermissionError}
         isEmpty={rows.length === 0}
         onRetry={reload}
       >
         <div className="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
-          {/* Desktop Table */}
           <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-start text-xs">
               <thead className="border-b border-slate-200 bg-slate-50/80 text-slate-500 dark:border-slate-800 dark:bg-slate-800/60 dark:text-slate-400">
@@ -184,7 +187,7 @@ export function ServicesPage({ loadMode, resetKey }: ServicesPageProps) {
                         </span>
                         <button
                           type="button"
-                          onClick={() => handleReorder(srv, -1)}
+                          onClick={() => void handleReorder(srv, -1)}
                           title={t.services.moveUp}
                           className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800"
                         >
@@ -192,7 +195,7 @@ export function ServicesPage({ loadMode, resetKey }: ServicesPageProps) {
                         </button>
                         <button
                           type="button"
-                          onClick={() => handleReorder(srv, 1)}
+                          onClick={() => void handleReorder(srv, 1)}
                           title={t.services.moveDown}
                           className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800"
                         >
@@ -254,7 +257,6 @@ export function ServicesPage({ loadMode, resetKey }: ServicesPageProps) {
             </table>
           </div>
 
-          {/* Mobile Cards */}
           <div className="divide-y divide-slate-200 md:hidden dark:divide-slate-800">
             {rows.map((srv) => (
               <div key={srv.id} className="space-y-2.5 p-4">
@@ -290,7 +292,6 @@ export function ServicesPage({ loadMode, resetKey }: ServicesPageProps) {
         </div>
       </DataStateWrapper>
 
-      {/* Add/Edit Service Modal */}
       <Modal
         open={modalOpen}
         onClose={() => setModalOpen(false)}
@@ -335,7 +336,6 @@ export function ServicesPage({ loadMode, resetKey }: ServicesPageProps) {
                 required
                 value={form.slug}
                 onChange={(e) => setForm((f) => ({ ...f, slug: e.target.value }))}
-                placeholder="smart-office-access"
                 className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 font-mono text-slate-900 focus:border-blue-600 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
               />
             </div>
@@ -399,9 +399,10 @@ export function ServicesPage({ loadMode, resetKey }: ServicesPageProps) {
             </button>
             <button
               type="submit"
-              className="rounded-lg bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700"
+              disabled={submitting}
+              className="rounded-lg bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700 disabled:opacity-50"
             >
-              {t.common.savePreview}
+              {t.common.save}
             </button>
           </div>
         </form>
@@ -411,7 +412,7 @@ export function ServicesPage({ loadMode, resetKey }: ServicesPageProps) {
         open={Boolean(confirmToggle)}
         onClose={() => setConfirmToggle(null)}
         onConfirm={() => {
-          if (confirmToggle) void executeToggleActive(confirmToggle);
+          if (confirmToggle) return executeToggleActive(confirmToggle);
         }}
         title={t.services.confirmDisableTitle}
         description={t.services.confirmDisableDesc}

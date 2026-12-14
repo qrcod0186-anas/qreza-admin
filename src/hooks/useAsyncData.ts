@@ -1,12 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
-import type { ViewLoadMode } from '@/src/types';
+import { SupabaseIntegrationError } from '@/src/lib/supabase';
 
 interface UseAsyncDataResult<T> {
   data: T | null;
   loading: boolean;
   error: string | null;
-  loadMode: ViewLoadMode;
-  setLoadMode: (mode: ViewLoadMode) => void;
+  isPermissionError: boolean;
   reload: () => Promise<void>;
 }
 
@@ -17,32 +16,30 @@ export function useAsyncData<T>(
   const [data, setData] = useState<T | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
-  const [loadMode, setLoadMode] = useState<ViewLoadMode>('ready');
+  const [isPermissionError, setIsPermissionError] = useState<boolean>(false);
 
   const reload = useCallback(async () => {
-    if (loadMode === 'loading') {
-      setLoading(true);
-      setError(null);
-      return;
-    }
-    if (loadMode === 'error') {
-      setLoading(false);
-      setError('SIMULATED_ERROR');
-      return;
-    }
-
     setLoading(true);
     setError(null);
+    setIsPermissionError(false);
     try {
       const res = await fetcher();
       setData(res.data);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unknown error');
+      // Never display stale previous data after a failed request
+      setData(null);
+      if (err instanceof SupabaseIntegrationError) {
+        setError(err.message);
+        setIsPermissionError(err.isPermissionError);
+      } else {
+        setError(err instanceof Error ? err.message : 'Unknown connection error');
+        setIsPermissionError(false);
+      }
     } finally {
       setLoading(false);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [loadMode, ...deps]);
+  }, deps);
 
   useEffect(() => {
     void reload();
@@ -50,10 +47,9 @@ export function useAsyncData<T>(
 
   return {
     data,
-    loading: loading || loadMode === 'loading',
-    error: loadMode === 'error' ? 'SIMULATED_ERROR' : error,
-    loadMode,
-    setLoadMode,
+    loading,
+    error,
+    isPermissionError,
     reload,
   };
 }

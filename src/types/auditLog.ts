@@ -7,7 +7,8 @@ export type AuditActionType =
   | 'ban_applied'
   | 'unblock_reviewed'
   | 'admin_updated'
-  | 'settings_updated';
+  | 'settings_updated'
+  | string;
 
 export interface AuditLogEntry {
   id: string;
@@ -20,11 +21,11 @@ export interface AuditLogEntry {
   executedAt: string;
   summaryAr: string;
   summaryEn: string;
-  metadata: Record<string, string | number | boolean>;
+  metadata: Record<string, unknown>;
 }
 
 export interface AuditLogFilterParams {
   search?: string;
-  actionType?: AuditActionType | 'all';
+  actionType?: string;
   adminName?: string;
 }

@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Lock, Plus, Power, ShieldCheck } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { Edit3, Info, Lock, Plus, Power, ShieldCheck } from 'lucide-react';
 import { ConfirmDialog } from '@/src/components/ConfirmDialog';
 import { DataStateWrapper } from '@/src/components/DataStateWrapper';
 import { Modal } from '@/src/components/Modal';
@@ -8,118 +8,136 @@ import { useAsyncData } from '@/src/hooks/useAsyncData';
 import { useCurrentAdmin } from '@/src/hooks/useCurrentAdmin';
 import { useToast } from '@/src/hooks/useToast';
 import { useLanguage } from '@/src/i18n/LanguageContext';
-import { adminManagementService, auditLogsService } from '@/src/services';
-import type { AdminAccount, AdminRole, ViewLoadMode } from '@/src/types';
+import { adminManagementService, ROLE_PERMISSIONS_MAP } from '@/src/services/adminManagementService';
+import type { AdminAccount, AdminPermission, AdminRole } from '@/src/types';
 import { formatDateTime } from '@/src/utils/formatters';
 import { getAdminRoleTone } from '@/src/utils/statusHelpers';
 
-interface AdminManagementPageProps {
-  loadMode: ViewLoadMode;
-  resetKey: number;
-}
-
 const ALL_ROLES: AdminRole[] = ['super_admin', 'admin', 'operator', 'support'];
 
-export function AdminManagementPage({ loadMode, resetKey }: AdminManagementPageProps) {
+const ALL_PERMISSIONS: AdminPermission[] = [
+  'cards.manage',
+  'users.manage',
+  'services.manage',
+  'activations.view',
+  'protection.manage',
+  'alerts.manage',
+  'audit.view',
+  'admins.manage',
+  'settings.manage',
+];
+
+export function AdminManagementPage() {
   const { language, t } = useLanguage();
   const { pushToast } = useToast();
-  const { currentAdmin, setPreviewRole, hasPermission } = useCurrentAdmin();
+  const { currentAdmin, hasPermission } = useCurrentAdmin();
 
-  const canManageAdmins = hasPermission('admins.manage');
+  const isSuperAdmin =
+    currentAdmin?.role === 'super_admin' && hasPermission('admins.manage');
 
-  const [addModalOpen, setAddModalOpen] = useState(false);
-  const [newName, setNewName] = useState('');
-  const [newEmail, setNewEmail] = useState('');
-  const [newRole, setNewRole] = useState<AdminRole>('operator');
+  const [editingAdmin, setEditingAdmin] = useState<AdminAccount | null>(null);
+  const [editRole, setEditRole] = useState<AdminRole>('admin');
+  const [editPermissions, setEditPermissions] = useState<AdminPermission[]>([]);
+  const [submittingEdit, setSubmittingEdit] = useState(false);
 
   const [pendingToggleAdmin, setPendingToggleAdmin] = useState<AdminAccount | null>(null);
-  const [pendingRoleChange, setPendingRoleChange] = useState<{
-    admin: AdminAccount;
-    nextRole: AdminRole;
-  } | null>(null);
 
-  const { data: admins, loading, error, reload } = useAsyncData(
+  const { data: admins, loading, error, isPermissionError, reload } = useAsyncData(
     () => adminManagementService.listAdmins(),
-    [resetKey],
+    [],
   );
 
-  const effectiveLoading = loadMode === 'loading' || loading;
-  const effectiveError = loadMode === 'error' ? 'SIMULATED_ERROR' : error;
   const rows = admins ?? [];
 
-  const handleAddAdmin = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!canManageAdmins) return;
-    const res = await adminManagementService.createAdmin(
-      { fullName: newName, email: newEmail, role: newRole },
-      currentAdmin,
+  const activeSuperAdminsCount = useMemo(
+    () => rows.filter((a) => a.role === 'super_admin' && a.isActive).length,
+    [rows],
+  );
+
+  const isSelfAccount = (admin: AdminAccount): boolean => {
+    if (!currentAdmin) return false;
+    return (
+      admin.id === currentAdmin.id ||
+      Boolean(admin.userId && currentAdmin.userId && admin.userId === currentAdmin.userId)
     );
-    auditLogsService.appendPreviewLog({
-      adminId: currentAdmin.id,
-      adminName: currentAdmin.fullName,
-      adminRole: currentAdmin.role,
-      actionType: 'admin_updated',
-      entityType: 'admin_account',
-      entityLabel: res.data.email,
-      summaryAr: `إضافة حساب مدير (${res.data.role}) في المعاينة المحلية.`,
-      summaryEn: `Added preview admin account (${res.data.role}).`,
-      metadata: { role: res.data.role },
-    });
-    setNewName('');
-    setNewEmail('');
-    setNewRole('operator');
-    setAddModalOpen(false);
-    await reload();
-    pushToast({
-      variant: 'success',
-      title: `${t.common.demoToastPrefix} ${res.data.fullName}`,
-      description: t.common.demoToastNotSaved,
-    });
+  };
+
+  const isLastActiveSuperAdmin = (admin: AdminAccount): boolean =>
+    admin.role === 'super_admin' && admin.isActive && activeSuperAdminsCount <= 1;
+
+  const openEditModal = (admin: AdminAccount) => {
+    setEditingAdmin(admin);
+    setEditRole(admin.role);
+    setEditPermissions(admin.permissions);
+  };
+
+  const handleTogglePermission = (perm: AdminPermission) => {
+    setEditPermissions((prev) =>
+      prev.includes(perm) ? prev.filter((p) => p !== perm) : [...prev, perm],
+    );
+  };
+
+  const handleSaveAccess = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingAdmin || !isSuperAdmin) return;
+    if (isSelfAccount(editingAdmin)) return;
+    if (isLastActiveSuperAdmin(editingAdmin) && editRole !== 'super_admin') {
+      pushToast({
+        variant: 'error',
+        title: t.adminManagement.lastSuperAdminBlocked,
+      });
+      return;
+    }
+
+    setSubmittingEdit(true);
+    try {
+      await adminManagementService.setAdminAccess({
+        targetAdminId: editingAdmin.id,
+        role: editRole,
+        permissions: editPermissions,
+        isActive: editingAdmin.isActive,
+      });
+      setEditingAdmin(null);
+      await reload();
+      pushToast({
+        variant: 'success',
+        title: t.common.savedSuccess,
+        description: editingAdmin.email,
+      });
+    } catch (err) {
+      pushToast({
+        variant: 'error',
+        title: t.common.operationFailed,
+        description: err instanceof Error ? err.message : undefined,
+      });
+    } finally {
+      setSubmittingEdit(false);
+    }
   };
 
   const executeToggleActive = async () => {
-    if (!pendingToggleAdmin) return;
-    await adminManagementService.toggleAdminActive(pendingToggleAdmin.id, currentAdmin);
-    auditLogsService.appendPreviewLog({
-      adminId: currentAdmin.id,
-      adminName: currentAdmin.fullName,
-      adminRole: currentAdmin.role,
-      actionType: 'admin_updated',
-      entityType: 'admin_account',
-      entityLabel: pendingToggleAdmin.email,
-      summaryAr: `تغيير حالة تفعيل المدير ${pendingToggleAdmin.fullName} (معاينة).`,
-      summaryEn: `Toggled admin ${pendingToggleAdmin.fullName} active state (preview).`,
-      metadata: { nextActive: !pendingToggleAdmin.isActive },
-    });
-    await reload();
-    pushToast({
-      variant: 'info',
-      title: `${t.common.demoToastPrefix} ${pendingToggleAdmin.fullName}`,
-      description: t.common.demoToastNotSaved,
-    });
-  };
-
-  const executeRoleChange = async () => {
-    if (!pendingRoleChange) return;
-    const { admin, nextRole } = pendingRoleChange;
-    await adminManagementService.updateAdminRole(admin.id, nextRole, currentAdmin);
-    auditLogsService.appendPreviewLog({
-      adminId: currentAdmin.id,
-      adminName: currentAdmin.fullName,
-      adminRole: currentAdmin.role,
-      actionType: 'admin_updated',
-      entityType: 'admin_account',
-      entityLabel: admin.email,
-      summaryAr: `تعديل دور المدير ${admin.fullName} إلى ${nextRole} (معاينة).`,
-      summaryEn: `Changed admin ${admin.fullName} role to ${nextRole} (preview).`,
-      metadata: { from: admin.role, to: nextRole },
-    });
-    await reload();
-    pushToast({
-      variant: 'info',
-      title: `${t.common.demoToastPrefix} ${admin.fullName}`,
-      description: t.common.demoToastNotSaved,
-    });
+    if (!pendingToggleAdmin || !isSuperAdmin) return;
+    if (isSelfAccount(pendingToggleAdmin) || isLastActiveSuperAdmin(pendingToggleAdmin)) return;
+    try {
+      await adminManagementService.setAdminAccess({
+        targetAdminId: pendingToggleAdmin.id,
+        role: pendingToggleAdmin.role,
+        permissions: pendingToggleAdmin.permissions,
+        isActive: !pendingToggleAdmin.isActive,
+      });
+      await reload();
+      pushToast({
+        variant: 'success',
+        title: t.common.savedSuccess,
+        description: pendingToggleAdmin.email,
+      });
+    } catch (err) {
+      pushToast({
+        variant: 'error',
+        title: t.common.operationFailed,
+        description: err instanceof Error ? err.message : undefined,
+      });
+    }
   };
 
   return (
@@ -136,56 +154,40 @@ export function AdminManagementPage({ loadMode, resetKey }: AdminManagementPageP
 
         <button
           type="button"
-          disabled={!canManageAdmins}
-          title={!canManageAdmins ? t.adminManagement.insufficientPermission : undefined}
-          onClick={() => setAddModalOpen(true)}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-45 self-start sm:self-auto"
+          disabled
+          title={t.adminManagement.addAdminAuthNotice}
+          className="inline-flex cursor-not-allowed items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-100 px-3.5 py-2 text-xs font-medium text-slate-400 self-start sm:self-auto dark:border-slate-800 dark:bg-slate-900 dark:text-slate-500"
         >
           <Plus className="h-3.5 w-3.5" />
-          <span>{t.adminManagement.addAdmin}</span>
+          <span>{t.adminManagement.addAdminDisabled}</span>
         </button>
       </div>
 
-      {/* Permission Guard & Preview Role Tester */}
-      <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 text-xs dark:border-slate-800 dark:bg-slate-900">
+      {/* Security & Provisioning Notices */}
+      <div className="space-y-2.5 rounded-xl border border-slate-200 bg-white p-4 text-xs dark:border-slate-800 dark:bg-slate-900">
         <div className="flex items-start gap-2.5 text-slate-700 dark:text-slate-300">
           <Lock className="mt-0.5 h-4 w-4 shrink-0 text-blue-600 dark:text-blue-400" />
           <span>{t.adminManagement.permissionGuardBanner}</span>
         </div>
-
-        <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3 dark:border-slate-800">
-          <span className="font-medium text-slate-600 dark:text-slate-400">
-            {t.adminManagement.currentSessionSelector}
-          </span>
-          <div className="flex flex-wrap gap-1.5">
-            {ALL_ROLES.map((role) => (
-              <button
-                key={role}
-                type="button"
-                onClick={() => setPreviewRole(role)}
-                className={`rounded-md border px-2.5 py-1 font-mono text-[11px] font-medium transition-colors ${
-                  currentAdmin.role === role
-                    ? 'border-blue-600 bg-blue-600 text-white'
-                    : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
-                }`}
-              >
-                {role}
-              </button>
-            ))}
-          </div>
+        <div className="flex items-start gap-2.5 border-t border-slate-100 pt-2.5 text-amber-800 dark:border-slate-800 dark:text-amber-300">
+          <Info className="mt-0.5 h-4 w-4 shrink-0" />
+          <span>{t.adminManagement.addAdminAuthNotice}</span>
         </div>
       </div>
 
       <DataStateWrapper
-        loading={effectiveLoading}
-        error={effectiveError}
+        loading={loading}
+        error={error}
+        isPermissionError={isPermissionError}
         isEmpty={rows.length === 0}
         onRetry={reload}
       >
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           {rows.map((admin) => {
-            const isSelf = admin.id === currentAdmin.id;
-            const canModifyTarget = canManageAdmins && !isSelf;
+            const isSelf = isSelfAccount(admin);
+            const isLastSuper = isLastActiveSuperAdmin(admin);
+            const canEditAccess = isSuperAdmin && !isSelf;
+            const canToggleActive = isSuperAdmin && !isSelf && !isLastSuper;
 
             return (
               <div
@@ -201,7 +203,7 @@ export function AdminManagementPage({ loadMode, resetKey }: AdminManagementPageP
                         </h3>
                         {isSelf && (
                           <span className="text-[11px] font-medium text-blue-600 dark:text-blue-400">
-                            ({t.topBar.adminRolePreview})
+                            ({t.topBar.adminRoleLabel})
                           </span>
                         )}
                       </div>
@@ -243,40 +245,34 @@ export function AdminManagementPage({ loadMode, resetKey }: AdminManagementPageP
                 </div>
 
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 text-xs dark:border-slate-800">
-                  <select
-                    disabled={!canModifyTarget}
-                    value={admin.role}
-                    onChange={(e) =>
-                      setPendingRoleChange({
-                        admin,
-                        nextRole: e.target.value as AdminRole,
-                      })
-                    }
+                  <button
+                    type="button"
+                    disabled={!canEditAccess}
                     title={
                       isSelf
                         ? t.adminManagement.selfEditBlocked
-                        : !canManageAdmins
-                          ? t.adminManagement.insufficientPermission
-                          : t.adminManagement.changeRole
+                        : !isSuperAdmin
+                          ? t.adminManagement.superAdminOnlyHint
+                          : undefined
                     }
-                    className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs text-slate-800 disabled:cursor-not-allowed disabled:opacity-45 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                    onClick={() => openEditModal(admin)}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-45 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
                   >
-                    {ALL_ROLES.map((r) => (
-                      <option key={r} value={r}>
-                        {t.statuses.adminRole[r]}
-                      </option>
-                    ))}
-                  </select>
+                    <Edit3 className="h-3.5 w-3.5" />
+                    <span>{t.adminManagement.editPermissions}</span>
+                  </button>
 
                   <button
                     type="button"
-                    disabled={!canModifyTarget}
+                    disabled={!canToggleActive}
                     title={
                       isSelf
                         ? t.adminManagement.selfEditBlocked
-                        : !canManageAdmins
-                          ? t.adminManagement.insufficientPermission
-                          : undefined
+                        : isLastSuper
+                          ? t.adminManagement.lastSuperAdminBlocked
+                          : !isSuperAdmin
+                            ? t.adminManagement.superAdminOnlyHint
+                            : undefined
                     }
                     onClick={() => setPendingToggleAdmin(admin)}
                     className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-45 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
@@ -295,68 +291,80 @@ export function AdminManagementPage({ loadMode, resetKey }: AdminManagementPageP
         </div>
       </DataStateWrapper>
 
-      {/* Add Admin Modal */}
+      {/* Edit Role & Permissions Modal */}
       <Modal
-        open={addModalOpen}
-        onClose={() => setAddModalOpen(false)}
-        title={t.adminManagement.addAdmin}
+        open={Boolean(editingAdmin)}
+        onClose={() => setEditingAdmin(null)}
+        title={t.adminManagement.editPermissions}
+        subtitle={editingAdmin?.email}
       >
-        <form onSubmit={handleAddAdmin} className="space-y-3.5 text-xs">
-          <div>
-            <label className="mb-1 block font-medium text-slate-700 dark:text-slate-300">
-              {t.users.fullName}
-            </label>
-            <input
-              type="text"
-              required
-              value={newName}
-              onChange={(e) => setNewName(e.target.value)}
-              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
-            />
-          </div>
-          <div>
-            <label className="mb-1 block font-medium text-slate-700 dark:text-slate-300">
-              {t.users.email}
-            </label>
-            <input
-              type="email"
-              required
-              value={newEmail}
-              onChange={(e) => setNewEmail(e.target.value)}
-              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
-            />
-          </div>
-          <div>
-            <label className="mb-1 block font-medium text-slate-700 dark:text-slate-300">
-              {t.adminManagement.role}
-            </label>
-            <select
-              value={newRole}
-              onChange={(e) => setNewRole(e.target.value as AdminRole)}
-              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
-            >
-              <option value="admin">{t.statuses.adminRole.admin}</option>
-              <option value="operator">{t.statuses.adminRole.operator}</option>
-              <option value="support">{t.statuses.adminRole.support}</option>
-              <option value="super_admin">{t.statuses.adminRole.super_admin}</option>
-            </select>
-          </div>
-          <div className="flex justify-end gap-2 border-t border-slate-200 pt-3 dark:border-slate-800">
-            <button
-              type="button"
-              onClick={() => setAddModalOpen(false)}
-              className="rounded-lg border border-slate-200 px-4 py-2 font-medium text-slate-700 dark:border-slate-700 dark:text-slate-200"
-            >
-              {t.common.cancel}
-            </button>
-            <button
-              type="submit"
-              className="rounded-lg bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700"
-            >
-              {t.common.create}
-            </button>
-          </div>
-        </form>
+        {editingAdmin && (
+          <form onSubmit={handleSaveAccess} className="space-y-4 text-xs">
+            <div>
+              <label className="mb-1 block font-medium text-slate-700 dark:text-slate-300">
+                {t.adminManagement.role}
+              </label>
+              <select
+                value={editRole}
+                onChange={(e) => {
+                  const nextRole = e.target.value as AdminRole;
+                  setEditRole(nextRole);
+                  setEditPermissions(ROLE_PERMISSIONS_MAP[nextRole]);
+                }}
+                className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+              >
+                {ALL_ROLES.map((r) => (
+                  <option
+                    key={r}
+                    value={r}
+                    disabled={isLastActiveSuperAdmin(editingAdmin) && r !== 'super_admin'}
+                  >
+                    {t.statuses.adminRole[r]}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="mb-2 block font-medium text-slate-700 dark:text-slate-300">
+                {t.adminManagement.permissions}
+              </label>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                {ALL_PERMISSIONS.map((perm) => (
+                  <label
+                    key={perm}
+                    className="flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-slate-700 dark:border-slate-700 dark:text-slate-200"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={editPermissions.includes(perm)}
+                      onChange={() => handleTogglePermission(perm)}
+                      className="h-4 w-4 rounded border-slate-300 text-blue-600"
+                    />
+                    <span>{t.adminManagement.permissionLabels[perm]}</span>
+                  </label>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex justify-end gap-2 border-t border-slate-200 pt-3 dark:border-slate-800">
+              <button
+                type="button"
+                onClick={() => setEditingAdmin(null)}
+                className="rounded-lg border border-slate-200 px-4 py-2 font-medium text-slate-700 dark:border-slate-700 dark:text-slate-200"
+              >
+                {t.common.cancel}
+              </button>
+              <button
+                type="submit"
+                disabled={submittingEdit}
+                className="rounded-lg bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+              >
+                {t.common.save}
+              </button>
+            </div>
+          </form>
+        )}
       </Modal>
 
       <ConfirmDialog
@@ -364,22 +372,8 @@ export function AdminManagementPage({ loadMode, resetKey }: AdminManagementPageP
         onClose={() => setPendingToggleAdmin(null)}
         onConfirm={executeToggleActive}
         title={t.common.confirm}
-        description={t.users.confirmToggleDesc}
-        targetLabel={pendingToggleAdmin?.email}
-      />
-
-      <ConfirmDialog
-        open={Boolean(pendingRoleChange)}
-        onClose={() => setPendingRoleChange(null)}
-        onConfirm={executeRoleChange}
-        title={t.adminManagement.changeRole}
         description={t.adminManagement.permissionGuardBanner}
-        targetLabel={
-          pendingRoleChange
-            ? `${pendingRoleChange.admin.fullName} → ${pendingRoleChange.nextRole}`
-            : undefined
-        }
-        danger={false}
+        targetLabel={pendingToggleAdmin?.email}
       />
     </div>
   );

@@ -8,7 +8,6 @@ import {
   Layers,
   Lock,
   PauseCircle,
-  Plus,
   Search,
   ShieldAlert,
 } from 'lucide-react';
@@ -19,18 +18,17 @@ import { Pagination } from '@/src/components/Pagination';
 import { SlideOverDrawer } from '@/src/components/SlideOverDrawer';
 import { StatusTag } from '@/src/components/StatusTag';
 import { useAsyncData } from '@/src/hooks/useAsyncData';
-import { useCurrentAdmin } from '@/src/hooks/useCurrentAdmin';
 import { useToast } from '@/src/hooks/useToast';
 import { useLanguage } from '@/src/i18n/LanguageContext';
-import { auditLogsService, cardsService, servicesService } from '@/src/services';
-import type { CardStatus, QRCard, ViewLoadMode } from '@/src/types';
-import { formatDateOnly, formatDateTime, formatNumber, parseSerialNumbersText } from '@/src/utils/formatters';
+import { cardsService, servicesService } from '@/src/services';
+import type { CardStatus, QRCard } from '@/src/types';
+import {
+  formatDateOnly,
+  formatDateTime,
+  formatNumber,
+  parseSerialNumbersText,
+} from '@/src/utils/formatters';
 import { getCardStatusTone } from '@/src/utils/statusHelpers';
-
-interface CardsPageProps {
-  loadMode: ViewLoadMode;
-  resetKey: number;
-}
 
 const ALL_STATUSES: CardStatus[] = [
   'available',
@@ -41,58 +39,45 @@ const ALL_STATUSES: CardStatus[] = [
   'retired',
 ];
 
-export function CardsPage({ loadMode, resetKey }: CardsPageProps) {
+export function CardsPage() {
   const { language, t } = useLanguage();
   const { pushToast } = useToast();
-  const { currentAdmin } = useCurrentAdmin();
 
   const [search, setSearch] = useState('');
   const [serviceFilter, setServiceFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState<CardStatus | 'all'>('all');
-  const [createdFrom, setCreatedFrom] = useState('');
-  const [activatedFrom, setActivatedFrom] = useState('');
+  const [batchFilter, setBatchFilter] = useState('');
   const [page, setPage] = useState(1);
-  const pageSize = 8;
+  const pageSize = 10;
 
   const [selectedCard, setSelectedCard] = useState<QRCard | null>(null);
-  const [singleModalOpen, setSingleModalOpen] = useState(false);
   const [batchModalOpen, setBatchModalOpen] = useState(false);
 
-  // Single create form
-  const [newSerial, setNewSerial] = useState('');
-  const [newServiceId, setNewServiceId] = useState('srv_vehicle');
-  const [newInitialStatus, setNewInitialStatus] = useState<'available' | 'reserved'>('available');
-  const [newNotes, setNewNotes] = useState('');
-
-  // Batch create form
-  const [batchCode, setBatchCode] = useState('BATCH-26-D4');
-  const [batchServiceId, setBatchServiceId] = useState('srv_vehicle');
+  const [batchCode, setBatchCode] = useState('');
+  const [batchServiceId, setBatchServiceId] = useState('');
   const [batchInitialStatus, setBatchInitialStatus] = useState<'available' | 'reserved'>('available');
   const [batchSerialText, setBatchSerialText] = useState('');
+  const [submittingBatch, setSubmittingBatch] = useState(false);
 
-  // Confirm status dialog
   const [pendingStatusAction, setPendingStatusAction] = useState<{
     card: QRCard;
     nextStatus: CardStatus;
   } | null>(null);
 
-  const { data: servicesData } = useAsyncData(() => servicesService.listServices(), [resetKey]);
+  const { data: servicesData } = useAsyncData(() => servicesService.listServices(), []);
   const servicesList = servicesData ?? [];
 
-  const { data: cards, loading, error, reload } = useAsyncData(
+  const { data: cards, loading, error, isPermissionError, reload } = useAsyncData(
     () =>
       cardsService.listCards({
         search,
         serviceId: serviceFilter,
         status: statusFilter,
-        createdFrom: createdFrom || undefined,
-        activatedFrom: activatedFrom || undefined,
+        batchCode: batchFilter,
       }),
-    [search, serviceFilter, statusFilter, createdFrom, activatedFrom, resetKey],
+    [search, serviceFilter, statusFilter, batchFilter],
   );
 
-  const effectiveLoading = loadMode === 'loading' || loading;
-  const effectiveError = loadMode === 'error' ? 'SIMULATED_ERROR' : error;
   const rows = cards ?? [];
   const totalPages = Math.max(1, Math.ceil(rows.length / pageSize));
   const paginatedRows = rows.slice((page - 1) * pageSize, page * pageSize);
@@ -103,70 +88,45 @@ export function CardsPage({ loadMode, resetKey }: CardsPageProps) {
     setSearch('');
     setServiceFilter('all');
     setStatusFilter('all');
-    setCreatedFrom('');
-    setActivatedFrom('');
+    setBatchFilter('');
     setPage(1);
   };
 
-  const handleCreateSingle = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newSerial.trim()) return;
-    const res = await cardsService.createCard({
-      serialNumber: newSerial,
-      serviceId: newServiceId,
-      initialStatus: newInitialStatus,
-      notes: newNotes,
-    });
-    auditLogsService.appendPreviewLog({
-      adminId: currentAdmin.id,
-      adminName: currentAdmin.fullName,
-      adminRole: currentAdmin.role,
-      actionType: 'card_created',
-      entityType: 'qr_card',
-      entityLabel: res.data.serialNumber,
-      summaryAr: `إنشاء بطاقة جديدة (${res.data.serialNumber}) في المعاينة دون توليد Token.`,
-      summaryEn: `Created preview card (${res.data.serialNumber}) without client-side token issuance.`,
-      metadata: { status: res.data.status, serviceId: res.data.serviceId },
-    });
-    setNewSerial('');
-    setNewNotes('');
-    setSingleModalOpen(false);
-    await reload();
-    pushToast({
-      variant: 'success',
-      title: `${t.common.demoToastPrefix} ${res.data.serialNumber}`,
-      description: t.common.demoToastNotSaved,
-    });
+  const openBatchModal = () => {
+    if (!batchServiceId && servicesList.length > 0) {
+      setBatchServiceId(servicesList[0].id);
+    }
+    setBatchModalOpen(true);
   };
 
   const handleCreateBatch = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (parsedBatchSerials.length === 0) return;
-    const res = await cardsService.createBatchCards({
-      serialNumbers: parsedBatchSerials,
-      serviceId: batchServiceId,
-      batchCode,
-      initialStatus: batchInitialStatus,
-    });
-    auditLogsService.appendPreviewLog({
-      adminId: currentAdmin.id,
-      adminName: currentAdmin.fullName,
-      adminRole: currentAdmin.role,
-      actionType: 'card_batch_created',
-      entityType: 'batch',
-      entityLabel: batchCode,
-      summaryAr: `إنشاء مجموعة بطاقات تجريبية (${res.data.length}) تحت الدفعة ${batchCode}.`,
-      summaryEn: `Created preview batch of ${res.data.length} cards under ${batchCode}.`,
-      metadata: { count: res.data.length, serviceId: batchServiceId },
-    });
-    setBatchSerialText('');
-    setBatchModalOpen(false);
-    await reload();
-    pushToast({
-      variant: 'success',
-      title: `${t.common.demoToastPrefix} +${res.data.length}`,
-      description: t.common.demoToastNotSaved,
-    });
+    if (parsedBatchSerials.length === 0 || !batchServiceId) return;
+    setSubmittingBatch(true);
+    try {
+      await cardsService.createBatchCards({
+        serialNumbers: parsedBatchSerials,
+        serviceId: batchServiceId,
+        batchCode,
+        initialStatus: batchInitialStatus,
+      });
+      setBatchSerialText('');
+      setBatchCode('');
+      setBatchModalOpen(false);
+      await reload();
+      pushToast({
+        variant: 'success',
+        title: t.common.savedSuccess,
+      });
+    } catch (err) {
+      pushToast({
+        variant: 'error',
+        title: t.common.operationFailed,
+        description: err instanceof Error ? err.message : undefined,
+      });
+    } finally {
+      setSubmittingBatch(false);
+    }
   };
 
   const handleImportBatchFile = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -184,27 +144,24 @@ export function CardsPage({ loadMode, resetKey }: CardsPageProps) {
   const executeStatusChange = async () => {
     if (!pendingStatusAction) return;
     const { card, nextStatus } = pendingStatusAction;
-    const res = await cardsService.updateCardStatus(card.id, nextStatus);
-    auditLogsService.appendPreviewLog({
-      adminId: currentAdmin.id,
-      adminName: currentAdmin.fullName,
-      adminRole: currentAdmin.role,
-      actionType: 'card_status_changed',
-      entityType: 'qr_card',
-      entityLabel: card.serialNumber,
-      summaryAr: `تغيير حالة البطاقة ${card.serialNumber} إلى ${t.statuses.card[nextStatus]} (معاينة).`,
-      summaryEn: `Changed card ${card.serialNumber} status to ${nextStatus} (preview).`,
-      metadata: { from: card.status, to: nextStatus },
-    });
-    if (selectedCard?.id === card.id) {
-      setSelectedCard(res.data);
+    try {
+      const res = await cardsService.updateCardStatus(card.id, nextStatus);
+      await reload();
+      if (selectedCard?.id === card.id) {
+        setSelectedCard(res.data ?? { ...card, status: nextStatus });
+      }
+      pushToast({
+        variant: 'success',
+        title: t.common.savedSuccess,
+        description: `${card.serialNumber} → ${t.statuses.card[nextStatus]}`,
+      });
+    } catch (err) {
+      pushToast({
+        variant: 'error',
+        title: t.common.operationFailed,
+        description: err instanceof Error ? err.message : undefined,
+      });
     }
-    await reload();
-    pushToast({
-      variant: 'info',
-      title: `${t.common.demoToastPrefix} ${card.serialNumber}`,
-      description: t.common.demoToastNotSaved,
-    });
   };
 
   return (
@@ -228,19 +185,11 @@ export function CardsPage({ loadMode, resetKey }: CardsPageProps) {
           </button>
           <button
             type="button"
-            onClick={() => setBatchModalOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+            onClick={openBatchModal}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-blue-700"
           >
             <Layers className="h-3.5 w-3.5" />
             <span>{t.cards.createBatch}</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setSingleModalOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-blue-700"
-          >
-            <Plus className="h-3.5 w-3.5" />
-            <span>{t.cards.createSingle}</span>
           </button>
         </div>
       </div>
@@ -303,17 +252,16 @@ export function CardsPage({ loadMode, resetKey }: CardsPageProps) {
 
         <div className="flex items-center gap-2">
           <input
-            type="date"
-            value={createdFrom}
+            type="text"
+            value={batchFilter}
             onChange={(e) => {
-              setCreatedFrom(e.target.value);
+              setBatchFilter(e.target.value);
               setPage(1);
             }}
-            title={t.cards.createdRange}
-            aria-label={t.cards.createdRange}
-            className="w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs text-slate-800 focus:border-blue-600 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+            placeholder={t.cards.filterBatchPlaceholder}
+            className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-800 focus:border-blue-600 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
           />
-          {(search || serviceFilter !== 'all' || statusFilter !== 'all' || createdFrom || activatedFrom) && (
+          {(search || serviceFilter !== 'all' || statusFilter !== 'all' || batchFilter) && (
             <button
               type="button"
               onClick={handleResetFilters}
@@ -327,14 +275,14 @@ export function CardsPage({ loadMode, resetKey }: CardsPageProps) {
 
       {/* Data View */}
       <DataStateWrapper
-        loading={effectiveLoading}
-        error={effectiveError}
+        loading={loading}
+        error={error}
+        isPermissionError={isPermissionError}
         isEmpty={rows.length === 0}
         onRetry={reload}
         onResetFilters={handleResetFilters}
       >
         <div className="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
-          {/* Desktop Table */}
           <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-start text-xs">
               <thead className="border-b border-slate-200 bg-slate-50/80 text-slate-500 dark:border-slate-800 dark:bg-slate-800/60 dark:text-slate-400">
@@ -378,9 +326,11 @@ export function CardsPage({ loadMode, resetKey }: CardsPageProps) {
                           <div className="font-medium text-slate-800 dark:text-slate-200">
                             {card.ownerName}
                           </div>
-                          <div className="font-mono text-[11px] text-slate-400 tabular-nums">
-                            {card.ownerPhone}
-                          </div>
+                          {card.ownerPhone && (
+                            <div className="font-mono text-[11px] text-slate-400 tabular-nums">
+                              {card.ownerPhone}
+                            </div>
+                          )}
                         </div>
                       ) : (
                         <span className="text-slate-400">{t.cards.unassigned}</span>
@@ -445,7 +395,6 @@ export function CardsPage({ loadMode, resetKey }: CardsPageProps) {
             </table>
           </div>
 
-          {/* Mobile Responsive Cards */}
           <div className="divide-y divide-slate-200 md:hidden dark:divide-slate-800">
             {paginatedRows.map((card) => (
               <div key={card.id} className="space-y-2.5 p-4">
@@ -478,15 +427,6 @@ export function CardsPage({ loadMode, resetKey }: CardsPageProps) {
                   >
                     {t.common.details}
                   </button>
-                  {card.status === 'active' && (
-                    <button
-                      type="button"
-                      onClick={() => setPendingStatusAction({ card, nextStatus: 'suspended' })}
-                      className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-medium text-amber-800 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-300"
-                    >
-                      {t.cards.suspendCard}
-                    </button>
-                  )}
                 </div>
               </div>
             ))}
@@ -556,7 +496,7 @@ export function CardsPage({ loadMode, resetKey }: CardsPageProps) {
               {selectedCard.ownerName ? (
                 <div className="space-y-1 text-slate-600 dark:text-slate-300">
                   <div>{selectedCard.ownerName}</div>
-                  <div className="font-mono">{selectedCard.ownerPhone}</div>
+                  {selectedCard.ownerPhone && <div className="font-mono">{selectedCard.ownerPhone}</div>}
                 </div>
               ) : (
                 <p className="text-slate-500 dark:text-slate-400">{t.cards.unassigned}</p>
@@ -574,13 +514,6 @@ export function CardsPage({ loadMode, resetKey }: CardsPageProps) {
                   : t.cards.tokenIssuedServerOnly}
               </p>
             </div>
-
-            {selectedCard.notes && (
-              <div className="space-y-1 text-xs">
-                <div className="font-medium text-slate-500 dark:text-slate-400">{t.common.notes}</div>
-                <p className="text-slate-800 dark:text-slate-200">{selectedCard.notes}</p>
-              </div>
-            )}
 
             <div className="flex flex-wrap gap-2 border-t border-slate-200 pt-4 dark:border-slate-800">
               {selectedCard.status !== 'active' && selectedCard.status !== 'retired' && (
@@ -633,91 +566,7 @@ export function CardsPage({ loadMode, resetKey }: CardsPageProps) {
         )}
       </SlideOverDrawer>
 
-      {/* Single Card Create Modal */}
-      <Modal
-        open={singleModalOpen}
-        onClose={() => setSingleModalOpen(false)}
-        title={t.cards.createSingle}
-        subtitle={t.cards.tokenWarning}
-      >
-        <form onSubmit={handleCreateSingle} className="space-y-4 text-xs">
-          <div>
-            <label className="mb-1 block font-medium text-slate-700 dark:text-slate-300">
-              {t.cards.serialNumber}
-            </label>
-            <input
-              type="text"
-              required
-              value={newSerial}
-              onChange={(e) => setNewSerial(e.target.value)}
-              placeholder="QRZ-2026-001099"
-              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 font-mono text-slate-900 focus:border-blue-600 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
-            />
-          </div>
-
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div>
-              <label className="mb-1 block font-medium text-slate-700 dark:text-slate-300">
-                {t.cards.service}
-              </label>
-              <select
-                value={newServiceId}
-                onChange={(e) => setNewServiceId(e.target.value)}
-                className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-slate-900 focus:border-blue-600 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
-              >
-                {servicesList.map((srv) => (
-                  <option key={srv.id} value={srv.id}>
-                    {language === 'ar' ? srv.nameAr : srv.nameEn}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label className="mb-1 block font-medium text-slate-700 dark:text-slate-300">
-                {t.cards.initialStatusLabel}
-              </label>
-              <select
-                value={newInitialStatus}
-                onChange={(e) => setNewInitialStatus(e.target.value as 'available' | 'reserved')}
-                className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-slate-900 focus:border-blue-600 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
-              >
-                <option value="available">{t.statuses.card.available}</option>
-                <option value="reserved">{t.statuses.card.reserved}</option>
-              </select>
-            </div>
-          </div>
-
-          <div>
-            <label className="mb-1 block font-medium text-slate-700 dark:text-slate-300">
-              {t.common.notes}
-            </label>
-            <textarea
-              rows={2}
-              value={newNotes}
-              onChange={(e) => setNewNotes(e.target.value)}
-              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-slate-900 focus:border-blue-600 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
-            />
-          </div>
-
-          <div className="flex justify-end gap-2 border-t border-slate-200 pt-3 dark:border-slate-800">
-            <button
-              type="button"
-              onClick={() => setSingleModalOpen(false)}
-              className="rounded-lg border border-slate-200 px-4 py-2 font-medium text-slate-700 dark:border-slate-700 dark:text-slate-200"
-            >
-              {t.common.cancel}
-            </button>
-            <button
-              type="submit"
-              className="rounded-lg bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700"
-            >
-              {t.common.create}
-            </button>
-          </div>
-        </form>
-      </Modal>
-
-      {/* Batch Creation Modal */}
+      {/* Batch Creation Modal (via admin_create_card_batch) */}
       <Modal
         open={batchModalOpen}
         onClose={() => setBatchModalOpen(false)}
@@ -736,6 +585,7 @@ export function CardsPage({ loadMode, resetKey }: CardsPageProps) {
                 required
                 value={batchCode}
                 onChange={(e) => setBatchCode(e.target.value)}
+                placeholder="BATCH-2026-01"
                 className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 font-mono text-slate-900 focus:border-blue-600 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
               />
             </div>
@@ -744,6 +594,7 @@ export function CardsPage({ loadMode, resetKey }: CardsPageProps) {
                 {t.cards.service}
               </label>
               <select
+                required
                 value={batchServiceId}
                 onChange={(e) => setBatchServiceId(e.target.value)}
                 className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-slate-900 focus:border-blue-600 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
@@ -791,7 +642,7 @@ export function CardsPage({ loadMode, resetKey }: CardsPageProps) {
               required
               value={batchSerialText}
               onChange={(e) => setBatchSerialText(e.target.value)}
-              placeholder={'QRZ-2026-002001\nQRZ-2026-002002\nQRZ-2026-002003'}
+              placeholder={'QRZ-2026-002001\nQRZ-2026-002002'}
               className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 font-mono text-slate-900 focus:border-blue-600 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
             />
             <div className="mt-1 text-slate-500 tabular-nums dark:text-slate-400">
@@ -809,7 +660,7 @@ export function CardsPage({ loadMode, resetKey }: CardsPageProps) {
             </button>
             <button
               type="submit"
-              disabled={parsedBatchSerials.length === 0}
+              disabled={parsedBatchSerials.length === 0 || submittingBatch || !batchServiceId}
               className="rounded-lg bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700 disabled:opacity-50"
             >
               {t.common.create} ({parsedBatchSerials.length})
@@ -818,7 +669,6 @@ export function CardsPage({ loadMode, resetKey }: CardsPageProps) {
         </form>
       </Modal>
 
-      {/* Sensitive Status Transition Confirmation */}
       <ConfirmDialog
         open={Boolean(pendingStatusAction)}
         onClose={() => setPendingStatusAction(null)}

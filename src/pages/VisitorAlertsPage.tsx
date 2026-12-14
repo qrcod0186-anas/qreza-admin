@@ -8,14 +8,9 @@ import { useAsyncData } from '@/src/hooks/useAsyncData';
 import { useToast } from '@/src/hooks/useToast';
 import { useLanguage } from '@/src/i18n/LanguageContext';
 import { alertsService } from '@/src/services';
-import type { AlertStatus, AlertType, ViewLoadMode, VisitorAlert } from '@/src/types';
+import type { AlertStatus, AlertType, VisitorAlert } from '@/src/types';
 import { formatDateTime } from '@/src/utils/formatters';
 import { getAlertStatusTone } from '@/src/utils/statusHelpers';
-
-interface VisitorAlertsPageProps {
-  loadMode: ViewLoadMode;
-  resetKey: number;
-}
 
 const ALERT_TYPES: AlertType[] = [
   'new_scan',
@@ -27,7 +22,7 @@ const ALERT_TYPES: AlertType[] = [
 
 const ALERT_STATUSES: AlertStatus[] = ['unread', 'acknowledged', 'resolved', 'escalated'];
 
-export function VisitorAlertsPage({ loadMode, resetKey }: VisitorAlertsPageProps) {
+export function VisitorAlertsPage() {
   const { language, t } = useLanguage();
   const { pushToast } = useToast();
 
@@ -36,11 +31,11 @@ export function VisitorAlertsPage({ loadMode, resetKey }: VisitorAlertsPageProps
   const [statusFilter, setStatusFilter] = useState<AlertStatus | 'all'>('all');
   const [dateFrom, setDateFrom] = useState('');
   const [page, setPage] = useState(1);
-  const pageSize = 8;
+  const pageSize = 10;
 
   const [selectedAlert, setSelectedAlert] = useState<VisitorAlert | null>(null);
 
-  const { data: alerts, loading, error, reload } = useAsyncData(
+  const { data: alerts, loading, error, isPermissionError, reload } = useAsyncData(
     () =>
       alertsService.listAlerts({
         search,
@@ -48,11 +43,9 @@ export function VisitorAlertsPage({ loadMode, resetKey }: VisitorAlertsPageProps
         status: statusFilter,
         dateFrom: dateFrom || undefined,
       }),
-    [search, typeFilter, statusFilter, dateFrom, resetKey],
+    [search, typeFilter, statusFilter, dateFrom],
   );
 
-  const effectiveLoading = loadMode === 'loading' || loading;
-  const effectiveError = loadMode === 'error' ? 'SIMULATED_ERROR' : error;
   const rows = alerts ?? [];
   const totalPages = Math.max(1, Math.ceil(rows.length / pageSize));
   const paginatedRows = rows.slice((page - 1) * pageSize, page * pageSize);
@@ -66,14 +59,24 @@ export function VisitorAlertsPage({ loadMode, resetKey }: VisitorAlertsPageProps
   };
 
   const handleStatusChange = async (alert: VisitorAlert, nextStatus: AlertStatus) => {
-    const res = await alertsService.updateAlertStatus(alert.id, nextStatus);
-    if (selectedAlert?.id === alert.id) setSelectedAlert(res.data);
-    await reload();
-    pushToast({
-      variant: 'info',
-      title: `${t.common.demoToastPrefix} ${alert.cardSerialNumber}`,
-      description: t.common.demoToastNotSaved,
-    });
+    try {
+      const res = await alertsService.updateAlertStatus(alert.id, nextStatus);
+      await reload();
+      if (selectedAlert?.id === alert.id) {
+        setSelectedAlert(res.data ?? { ...alert, status: nextStatus });
+      }
+      pushToast({
+        variant: 'success',
+        title: t.common.savedSuccess,
+        description: `${alert.cardSerialNumber} → ${t.statuses.alert[nextStatus]}`,
+      });
+    } catch (err) {
+      pushToast({
+        variant: 'error',
+        title: t.common.operationFailed,
+        description: err instanceof Error ? err.message : undefined,
+      });
+    }
   };
 
   return (
@@ -83,7 +86,6 @@ export function VisitorAlertsPage({ loadMode, resetKey }: VisitorAlertsPageProps
         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{t.alerts.subtitle}</p>
       </div>
 
-      {/* Filters */}
       <div className="grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:grid-cols-2 lg:grid-cols-4 dark:border-slate-800 dark:bg-slate-900">
         <div className="relative">
           <Search className="pointer-events-none absolute top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 start-3" />
@@ -143,14 +145,14 @@ export function VisitorAlertsPage({ loadMode, resetKey }: VisitorAlertsPageProps
       </div>
 
       <DataStateWrapper
-        loading={effectiveLoading}
-        error={effectiveError}
+        loading={loading}
+        error={error}
+        isPermissionError={isPermissionError}
         isEmpty={rows.length === 0}
         onRetry={reload}
         onResetFilters={handleResetFilters}
       >
         <div className="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
-          {/* Desktop Table */}
           <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-start text-xs">
               <thead className="border-b border-slate-200 bg-slate-50/80 text-slate-500 dark:border-slate-800 dark:bg-slate-800/60 dark:text-slate-400">
@@ -210,7 +212,6 @@ export function VisitorAlertsPage({ loadMode, resetKey }: VisitorAlertsPageProps
             </table>
           </div>
 
-          {/* Mobile Cards */}
           <div className="divide-y divide-slate-200 md:hidden dark:divide-slate-800">
             {paginatedRows.map((alert) => (
               <div key={alert.id} className="space-y-2 p-4">
@@ -251,7 +252,6 @@ export function VisitorAlertsPage({ loadMode, resetKey }: VisitorAlertsPageProps
         </div>
       </DataStateWrapper>
 
-      {/* Alert Details Drawer */}
       <SlideOverDrawer
         open={Boolean(selectedAlert)}
         onClose={() => setSelectedAlert(null)}
@@ -304,21 +304,21 @@ export function VisitorAlertsPage({ loadMode, resetKey }: VisitorAlertsPageProps
             <div className="flex flex-wrap gap-2 border-t border-slate-200 pt-4 dark:border-slate-800">
               <button
                 type="button"
-                onClick={() => handleStatusChange(selectedAlert, 'acknowledged')}
+                onClick={() => void handleStatusChange(selectedAlert, 'acknowledged')}
                 className="rounded-lg border border-slate-200 px-3 py-2 font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
               >
                 {t.alerts.acknowledge}
               </button>
               <button
                 type="button"
-                onClick={() => handleStatusChange(selectedAlert, 'resolved')}
+                onClick={() => void handleStatusChange(selectedAlert, 'resolved')}
                 className="rounded-lg bg-emerald-600 px-3 py-2 font-medium text-white hover:bg-emerald-700"
               >
                 {t.alerts.resolveAlert}
               </button>
               <button
                 type="button"
-                onClick={() => handleStatusChange(selectedAlert, 'escalated')}
+                onClick={() => void handleStatusChange(selectedAlert, 'escalated')}
                 className="rounded-lg bg-red-600 px-3 py-2 font-medium text-white hover:bg-red-700"
               >
                 {t.alerts.escalateAlert}

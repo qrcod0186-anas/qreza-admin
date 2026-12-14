@@ -5,7 +5,7 @@ import { Modal } from './Modal';
 interface ConfirmDialogProps {
   open: boolean;
   onClose: () => void;
-  onConfirm: () => void;
+  onConfirm: () => void | Promise<void>;
   title: string;
   description: string;
   targetLabel?: string;
@@ -45,9 +45,6 @@ export function ConfirmDialog({
                 {targetLabel}
               </p>
             )}
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              {t.common.demoToastPrefix} {t.common.demoToastNotSaved}
-            </p>
           </div>
         </div>
 
@@ -62,13 +59,11 @@ export function ConfirmDialog({
           <button
             type="button"
             onClick={() => {
-              onConfirm();
+              void onConfirm();
               onClose();
             }}
             className={`rounded-lg px-4 py-2 text-sm font-medium text-white transition-colors ${
-              danger
-                ? 'bg-red-600 hover:bg-red-700'
-                : 'bg-blue-600 hover:bg-blue-700'
+              danger ? 'bg-red-600 hover:bg-red-700' : 'bg-blue-600 hover:bg-blue-700'
             }`}
           >
             {confirmLabel ?? t.common.confirm}

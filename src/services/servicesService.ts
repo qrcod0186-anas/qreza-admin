@@ -1,73 +1,55 @@
-import { DEMO_SERVICES } from '@/src/data/demoData';
+import { callAdminRpc, callListRpc } from '@/src/lib/supabase';
 import type { PlatformService, ServiceFormInput, ServiceResult } from '@/src/types';
+import {
+  asRecord,
+  asRecordArray,
+  pickBoolean,
+  pickNumber,
+  pickString,
+  type DbRecord,
+} from '@/src/utils/mappers';
 
-let servicesStore: PlatformService[] = structuredClone(DEMO_SERVICES);
-
-const delay = (ms = 150) => new Promise((resolve) => setTimeout(resolve, ms));
+function mapServiceRow(rec: DbRecord): PlatformService {
+  return {
+    id: pickString(rec, ['id', 'service_id']),
+    slug: pickString(rec, ['slug', 'code']),
+    nameAr: pickString(rec, ['name_ar', 'nameAr', 'title_ar'], '—'),
+    nameEn: pickString(rec, ['name_en', 'nameEn', 'title_en'], '—'),
+    descriptionAr: pickString(rec, ['description_ar', 'descriptionAr'], ''),
+    descriptionEn: pickString(rec, ['description_en', 'descriptionEn'], ''),
+    isActive: pickBoolean(rec, ['is_active', 'isActive', 'active'], true),
+    displayOrder: pickNumber(rec, ['display_order', 'displayOrder', 'sort_order'], 1),
+    linkedCardsCount: pickNumber(rec, ['linked_cards_count', 'linkedCardsCount', 'total_cards'], 0),
+    activeCardsCount: pickNumber(rec, ['active_cards_count', 'activeCardsCount', 'active_cards'], 0),
+    createdAt: pickString(rec, ['created_at', 'createdAt']),
+    updatedAt: pickString(rec, ['updated_at', 'updatedAt', 'created_at']),
+  };
+}
 
 export const servicesService = {
   async listServices(): Promise<ServiceResult<PlatformService[]>> {
-    await delay();
-    const sorted = [...servicesStore].sort((a, b) => a.displayOrder - b.displayOrder);
-    return { data: sorted, isDemoData: true };
+    const raw = await callListRpc<unknown>('admin_list_services');
+    const sorted = asRecordArray(raw)
+      .map(mapServiceRow)
+      .sort((a, b) => a.displayOrder - b.displayOrder);
+    return { data: sorted, isDemoData: false };
   },
 
-  async createService(input: ServiceFormInput): Promise<ServiceResult<PlatformService>> {
-    await delay();
-    const now = new Date().toISOString();
-    const created: PlatformService = {
-      id: `srv_${Date.now()}`,
-      slug: input.slug.trim(),
-      nameAr: input.nameAr.trim(),
-      nameEn: input.nameEn.trim(),
-      descriptionAr: input.descriptionAr.trim(),
-      descriptionEn: input.descriptionEn.trim(),
-      displayOrder: input.displayOrder,
-      isActive: input.isActive,
-      linkedCardsCount: 0,
-      activeCardsCount: 0,
-      createdAt: now,
-      updatedAt: now,
-    };
-    servicesStore = [...servicesStore, created];
-    return { data: created, isDemoData: true };
-  },
-
-  async updateService(id: string, input: Partial<ServiceFormInput>): Promise<ServiceResult<PlatformService>> {
-    await delay();
-    const target = servicesStore.find((s) => s.id === id);
-    if (!target) {
-      throw new Error('Service not found in local preview store');
-    }
-    const updated: PlatformService = {
-      ...target,
-      ...input,
-      updatedAt: new Date().toISOString(),
-    };
-    servicesStore = servicesStore.map((s) => (s.id === id ? updated : s));
-    return { data: updated, isDemoData: true };
-  },
-
-  async toggleServiceActive(id: string): Promise<ServiceResult<PlatformService>> {
-    await delay();
-    const target = servicesStore.find((s) => s.id === id);
-    if (!target) {
-      throw new Error('Service not found');
-    }
-    const updated: PlatformService = {
-      ...target,
-      isActive: !target.isActive,
-      updatedAt: new Date().toISOString(),
-    };
-    servicesStore = servicesStore.map((s) => (s.id === id ? updated : s));
-    return { data: updated, isDemoData: true };
-  },
-
-  resetDemo(): void {
-    servicesStore = structuredClone(DEMO_SERVICES);
-  },
-
-  getSnapshot(): PlatformService[] {
-    return servicesStore;
+  async upsertService(
+    input: ServiceFormInput,
+    existingId?: string,
+  ): Promise<ServiceResult<PlatformService>> {
+    const raw = await callAdminRpc<unknown>('admin_upsert_service', {
+      p_id: existingId ?? null,
+      p_slug: input.slug.trim(),
+      p_name_ar: input.nameAr.trim(),
+      p_name_en: input.nameEn.trim(),
+      p_description_ar: input.descriptionAr.trim(),
+      p_description_en: input.descriptionEn.trim(),
+      p_display_order: input.displayOrder,
+      p_is_active: input.isActive,
+    });
+    const rec = asRecord(raw);
+    return { data: mapServiceRow(rec), isDemoData: false };
   },
 };

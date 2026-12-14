@@ -21,6 +21,7 @@ export interface VisitorBanRecord {
   visitorDeviceId: string;
   deviceFingerprint: string;
   scope: BanScope;
+  cardId?: string | null;
   cardSerialNumber: string | null;
   reasonAr: string;
   reasonEn: string;
@@ -62,7 +63,7 @@ export interface UnblockRequest {
 
 export interface ProtectionDecisionLog {
   id: string;
-  decisionType: 'global_ban' | 'card_ban' | 'unblock_approved' | 'unblock_rejected' | 'report_resolved' | 'report_dismissed';
+  decisionType: string;
   targetRef: string;
   adminName: string;
   noteAr: string;

@@ -14,7 +14,7 @@ export type NavSectionId =
 
 export interface ServiceResult<T> {
   data: T;
-  isDemoData: true;
+  isDemoData: boolean;
   message?: string;
 }
 

@@ -9,25 +9,20 @@ import { useAsyncData } from '@/src/hooks/useAsyncData';
 import { useCurrentAdmin } from '@/src/hooks/useCurrentAdmin';
 import { useToast } from '@/src/hooks/useToast';
 import { useLanguage } from '@/src/i18n/LanguageContext';
-import { auditLogsService, usersService } from '@/src/services';
-import type { PlatformUser, UserAccountStatus, ViewLoadMode } from '@/src/types';
+import { usersService } from '@/src/services';
+import type { PlatformUser, UserAccountStatus } from '@/src/types';
 import { formatDateTime, formatNumber } from '@/src/utils/formatters';
 import { getUserStatusTone } from '@/src/utils/statusHelpers';
 
-interface UsersPageProps {
-  loadMode: ViewLoadMode;
-  resetKey: number;
-}
-
-export function UsersPage({ loadMode, resetKey }: UsersPageProps) {
+export function UsersPage() {
   const { language, t } = useLanguage();
   const { pushToast } = useToast();
-  const { currentAdmin, hasPermission } = useCurrentAdmin();
+  const { hasPermission } = useCurrentAdmin();
 
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<UserAccountStatus | 'all'>('all');
   const [page, setPage] = useState(1);
-  const pageSize = 8;
+  const pageSize = 10;
 
   const [selectedUser, setSelectedUser] = useState<PlatformUser | null>(null);
   const [pendingToggleUser, setPendingToggleUser] = useState<{
@@ -37,13 +32,11 @@ export function UsersPage({ loadMode, resetKey }: UsersPageProps) {
 
   const canManageUsers = hasPermission('users.manage');
 
-  const { data: users, loading, error, reload } = useAsyncData(
+  const { data: users, loading, error, isPermissionError, reload } = useAsyncData(
     () => usersService.listUsers({ search, status: statusFilter }),
-    [search, statusFilter, resetKey],
+    [search, statusFilter],
   );
 
-  const effectiveLoading = loadMode === 'loading' || loading;
-  const effectiveError = loadMode === 'error' ? 'SIMULATED_ERROR' : error;
   const rows = users ?? [];
   const totalPages = Math.max(1, Math.ceil(rows.length / pageSize));
   const paginatedRows = rows.slice((page - 1) * pageSize, page * pageSize);
@@ -57,25 +50,24 @@ export function UsersPage({ loadMode, resetKey }: UsersPageProps) {
   const executeToggleStatus = async () => {
     if (!pendingToggleUser) return;
     const { user, nextStatus } = pendingToggleUser;
-    const res = await usersService.updateUserStatus(user.id, nextStatus);
-    auditLogsService.appendPreviewLog({
-      adminId: currentAdmin.id,
-      adminName: currentAdmin.fullName,
-      adminRole: currentAdmin.role,
-      actionType: 'user_status_changed',
-      entityType: 'user',
-      entityLabel: user.email,
-      summaryAr: `تغيير حالة حساب المستخدم ${user.fullName} إلى ${t.statuses.user[nextStatus]} (معاينة).`,
-      summaryEn: `Changed user ${user.fullName} status to ${nextStatus} (preview).`,
-      metadata: { from: user.status, to: nextStatus },
-    });
-    if (selectedUser?.id === user.id) setSelectedUser(res.data);
-    await reload();
-    pushToast({
-      variant: 'info',
-      title: `${t.common.demoToastPrefix} ${user.fullName}`,
-      description: t.common.demoToastNotSaved,
-    });
+    try {
+      const res = await usersService.updateUserStatus(user.id, nextStatus);
+      await reload();
+      if (selectedUser?.id === user.id) {
+        setSelectedUser(res.data ?? { ...user, status: nextStatus });
+      }
+      pushToast({
+        variant: 'success',
+        title: t.common.savedSuccess,
+        description: `${user.fullName} → ${t.statuses.user[nextStatus]}`,
+      });
+    } catch (err) {
+      pushToast({
+        variant: 'error',
+        title: t.common.operationFailed,
+        description: err instanceof Error ? err.message : undefined,
+      });
+    }
   };
 
   return (
@@ -85,13 +77,11 @@ export function UsersPage({ loadMode, resetKey }: UsersPageProps) {
         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{t.users.subtitle}</p>
       </div>
 
-      {/* Privacy Notice */}
       <div className="flex items-start gap-2.5 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
         <Lock className="mt-0.5 h-4 w-4 shrink-0 text-blue-600 dark:text-blue-400" />
         <span>{t.users.privacyNote}</span>
       </div>
 
-      {/* Filters */}
       <div className="grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:grid-cols-3 dark:border-slate-800 dark:bg-slate-900">
         <div className="relative sm:col-span-2">
           <Search className="pointer-events-none absolute top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 start-3" />
@@ -124,14 +114,14 @@ export function UsersPage({ loadMode, resetKey }: UsersPageProps) {
       </div>
 
       <DataStateWrapper
-        loading={effectiveLoading}
-        error={effectiveError}
+        loading={loading}
+        error={error}
+        isPermissionError={isPermissionError}
         isEmpty={rows.length === 0}
         onRetry={reload}
         onResetFilters={handleResetFilters}
       >
         <div className="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
-          {/* Desktop Table */}
           <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-start text-xs">
               <thead className="border-b border-slate-200 bg-slate-50/80 text-slate-500 dark:border-slate-800 dark:bg-slate-800/60 dark:text-slate-400">
@@ -211,7 +201,6 @@ export function UsersPage({ loadMode, resetKey }: UsersPageProps) {
             </table>
           </div>
 
-          {/* Mobile Cards */}
           <div className="divide-y divide-slate-200 md:hidden dark:divide-slate-800">
             {paginatedRows.map((user) => (
               <div key={user.id} className="space-y-2 p-4">
@@ -296,7 +285,6 @@ export function UsersPage({ loadMode, resetKey }: UsersPageProps) {
               </div>
             </div>
 
-            {/* Enabled Services */}
             <div className="space-y-2">
               <h4 className="font-semibold text-slate-900 dark:text-slate-100">
                 {t.users.enabledServices}
@@ -314,51 +302,55 @@ export function UsersPage({ loadMode, resetKey }: UsersPageProps) {
               )}
             </div>
 
-            {/* Owned Cards */}
             <div className="space-y-2">
               <h4 className="font-semibold text-slate-900 dark:text-slate-100">
-                {t.users.ownedCards} ({selectedUser.ownedCards.length})
+                {t.users.ownedCards} ({formatNumber(selectedUser.ownedCardsCount, language)})
               </h4>
-              <div className="divide-y divide-slate-100 rounded-xl border border-slate-200 dark:divide-slate-800 dark:border-slate-800">
-                {selectedUser.ownedCards.map((c) => (
-                  <div key={c.cardId} className="flex items-center justify-between px-3.5 py-2.5">
-                    <div>
-                      <div className="font-mono font-semibold text-slate-900 dark:text-slate-100">
-                        {c.serialNumber}
+              {selectedUser.ownedCards.length === 0 ? (
+                <p className="text-slate-500">{t.common.none}</p>
+              ) : (
+                <div className="divide-y divide-slate-100 rounded-xl border border-slate-200 dark:divide-slate-800 dark:border-slate-800">
+                  {selectedUser.ownedCards.map((c) => (
+                    <div key={c.cardId} className="flex items-center justify-between px-3.5 py-2.5">
+                      <div>
+                        <div className="font-mono font-semibold text-slate-900 dark:text-slate-100">
+                          {c.serialNumber}
+                        </div>
+                        <div className="text-[11px] text-slate-500">
+                          {language === 'ar' ? c.serviceNameAr : c.serviceNameEn}
+                        </div>
                       </div>
-                      <div className="text-[11px] text-slate-500">
-                        {language === 'ar' ? c.serviceNameAr : c.serviceNameEn}
-                      </div>
+                      <span className="font-mono text-[11px] text-slate-500">{c.status}</span>
                     </div>
-                    <span className="font-mono text-[11px] text-slate-500">{c.status}</span>
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
+              )}
             </div>
 
-            {/* Ownership & Activation History */}
-            <div className="space-y-2">
-              <h4 className="font-semibold text-slate-900 dark:text-slate-100">
-                {t.users.ownershipHistory}
-              </h4>
-              <div className="divide-y divide-slate-100 rounded-xl border border-slate-200 dark:divide-slate-800 dark:border-slate-800">
-                {selectedUser.ownershipHistory.map((item) => (
-                  <div key={item.id} className="flex items-center justify-between px-3.5 py-2.5">
-                    <div>
-                      <div className="font-mono font-medium text-slate-900 dark:text-slate-100">
-                        {item.serialNumber} · {item.eventType}
+            {selectedUser.ownershipHistory.length > 0 && (
+              <div className="space-y-2">
+                <h4 className="font-semibold text-slate-900 dark:text-slate-100">
+                  {t.users.ownershipHistory}
+                </h4>
+                <div className="divide-y divide-slate-100 rounded-xl border border-slate-200 dark:divide-slate-800 dark:border-slate-800">
+                  {selectedUser.ownershipHistory.map((item) => (
+                    <div key={item.id} className="flex items-center justify-between px-3.5 py-2.5">
+                      <div>
+                        <div className="font-mono font-medium text-slate-900 dark:text-slate-100">
+                          {item.serialNumber} · {item.eventType}
+                        </div>
+                        <div className="text-[11px] text-slate-500">
+                          {language === 'ar' ? item.serviceNameAr : item.serviceNameEn}
+                        </div>
                       </div>
-                      <div className="text-[11px] text-slate-500">
-                        {language === 'ar' ? item.serviceNameAr : item.serviceNameEn}
-                      </div>
+                      <span className="tabular-nums text-[11px] text-slate-400">
+                        {formatDateTime(item.occurredAt, language)}
+                      </span>
                     </div>
-                    <span className="tabular-nums text-[11px] text-slate-400">
-                      {formatDateTime(item.occurredAt, language)}
-                    </span>
-                  </div>
-                ))}
+                  ))}
+                </div>
               </div>
-            </div>
+            )}
 
             <div className="border-t border-slate-200 pt-4 dark:border-slate-800">
               {!canManageUsers && (
