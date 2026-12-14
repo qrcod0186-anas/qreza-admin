@@ -1,0 +1,6 @@
+{
+  "name": "QREZA Admin Dashboard",
+  "description": "Central SaaS administration console for managing QREZA multi-service smart QR cards, users, services, visitor protection, and audit logs.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,33 @@
+export type Language = 'ar' | 'en';
+
+export type NavSectionId =
+  | 'dashboard'
+  | 'cards'
+  | 'users'
+  | 'services'
+  | 'activations'
+  | 'visitor-protection'
+  | 'alerts'
+  | 'audit-logs'
+  | 'admin-management'
+  | 'settings';
+
+export interface ServiceResult<T> {
+  data: T;
+  isDemoData: true;
+  message?: string;
+}
+
+export interface PaginatedResult<T> {
+  items: T[];
+  total: number;
+  page: number;
+  pageSize: number;
+}
+
+export type ViewLoadMode = 'ready' | 'loading' | 'error';
+
+export interface BilingualText {
+  ar: string;
+  en: string;
+}
