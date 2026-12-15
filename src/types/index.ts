@@ -8,3 +8,4 @@ export * from './alert';
 export * from './auditLog';
 export * from './admin';
 export * from './settings';
+export * from './appUpdate';

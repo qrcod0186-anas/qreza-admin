@@ -10,6 +10,7 @@ export type NavSectionId =
   | 'alerts'
   | 'audit-logs'
   | 'admin-management'
+  | 'app-updates'
   | 'settings';
 
 export interface ServiceResult<T> {

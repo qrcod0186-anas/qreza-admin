@@ -47,6 +47,15 @@ export function requireSupabase(): SupabaseClient {
   return supabase;
 }
 
+export function getEdgeFunctionUrl(functionName: string): { url: string; anonKey: string } {
+  requireSupabase();
+  const baseUrl = supabaseUrl.replace(/\/+$/, '');
+  return {
+    url: `${baseUrl}/functions/v1/${encodeURIComponent(functionName)}`,
+    anonKey: supabaseAnonKey,
+  };
+}
+
 /**
  * Calls a Supabase RPC function and surfaces real errors without any mock/demo fallback.
  */

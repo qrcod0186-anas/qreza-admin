@@ -1,6 +1,7 @@
 import type { LucideIcon } from 'lucide-react';
 import {
   Activity,
+  ArrowUpCircle,
   BellRing,
   FileClock,
   Layers,
@@ -25,6 +26,7 @@ export interface NavItemConfig {
     | 'alerts'
     | 'auditLogs'
     | 'adminManagement'
+    | 'appUpdates'
     | 'settings';
   icon: LucideIcon;
   group: 'core' | 'operations' | 'governance';
@@ -40,5 +42,6 @@ export const NAV_ITEMS: NavItemConfig[] = [
   { id: 'alerts', translationKey: 'alerts', icon: BellRing, group: 'operations' },
   { id: 'audit-logs', translationKey: 'auditLogs', icon: FileClock, group: 'governance' },
   { id: 'admin-management', translationKey: 'adminManagement', icon: UserCog, group: 'governance' },
+  { id: 'app-updates', translationKey: 'appUpdates', icon: ArrowUpCircle, group: 'governance' },
   { id: 'settings', translationKey: 'settings', icon: Settings, group: 'governance' },
 ];

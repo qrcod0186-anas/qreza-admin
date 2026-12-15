@@ -1,6 +1,7 @@
 import { activationsService } from './activationsService';
 import { adminManagementService } from './adminManagementService';
 import { alertsService } from './alertsService';
+import { appUpdatesService } from './appUpdatesService';
 import { auditLogsService } from './auditLogsService';
 import { cardsService } from './cardsService';
 import { currentAdminService } from './currentAdminService';
@@ -14,6 +15,7 @@ export {
   activationsService,
   adminManagementService,
   alertsService,
+  appUpdatesService,
   auditLogsService,
   cardsService,
   currentAdminService,

@@ -10,6 +10,7 @@ import { LanguageProvider, useLanguage } from '@/src/i18n/LanguageContext';
 import { AdminLayout } from '@/src/layout/AdminLayout';
 import { ActivationsPage } from '@/src/pages/ActivationsPage';
 import { AdminManagementPage } from '@/src/pages/AdminManagementPage';
+import { AppUpdatesPage } from '@/src/pages/AppUpdatesPage';
 import { AuditLogsPage } from '@/src/pages/AuditLogsPage';
 import { CardsPage } from '@/src/pages/CardsPage';
 import { DashboardPage } from '@/src/pages/DashboardPage';
@@ -64,6 +65,8 @@ function AdminAppShell() {
         return <AuditLogsPage />;
       case 'admin-management':
         return <AdminManagementPage />;
+      case 'app-updates':
+        return <AppUpdatesPage />;
       case 'settings':
         return <SettingsPage />;
     }
