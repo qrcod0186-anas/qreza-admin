@@ -69,19 +69,32 @@ export function TopBar({
     }));
   }, [searchQuery, t.nav]);
 
+  const closeMenus = () => {
+    setNotifOpen(false);
+    setProfileOpen(false);
+  };
+
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-slate-200 bg-white/95 px-4 backdrop-blur sm:px-6 dark:border-slate-800 dark:bg-slate-900/95">
-      <div className="flex items-center gap-3 min-w-0">
+    <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-2 border-b border-slate-200 bg-white/95 px-3 backdrop-blur sm:gap-4 sm:px-6 dark:border-slate-800 dark:bg-slate-900/95">
+      {(notifOpen || profileOpen) && (
+        <div
+          className="fixed inset-0 z-40"
+          aria-hidden="true"
+          onClick={closeMenus}
+        />
+      )}
+
+      <div className="flex min-w-0 items-center gap-2 sm:gap-3">
         <button
           type="button"
           onClick={onOpenMobileMenu}
-          className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 lg:hidden dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 lg:hidden dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
           aria-label="Open navigation menu"
         >
           <Menu className="h-5 w-5" />
         </button>
         <div className="min-w-0">
-          <h1 className="truncate text-base font-semibold text-slate-900 sm:text-lg dark:text-slate-50">
+          <h1 className="truncate text-sm font-semibold text-slate-900 sm:text-lg dark:text-slate-50">
             {activeTitle}
           </h1>
         </div>
@@ -106,7 +119,7 @@ export function TopBar({
         </div>
 
         {searchFocused && searchQuery.trim().length > 0 && (
-          <div className="absolute top-full mt-1.5 w-full rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg dark:border-slate-700 dark:bg-slate-900">
+          <div className="absolute top-full z-50 mt-1.5 w-full rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg dark:border-slate-700 dark:bg-slate-900">
             {quickNavResults.length === 0 ? (
               <p className="px-3 py-2 text-xs text-slate-500 dark:text-slate-400">
                 {t.topBar.searchNoResults}
@@ -132,14 +145,15 @@ export function TopBar({
       </div>
 
       {/* Controls */}
-      <div className="flex items-center gap-2 shrink-0">
+      <div className="relative z-50 flex shrink-0 items-center gap-1.5 sm:gap-2">
         <button
           type="button"
           onClick={toggleLanguage}
-          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 whitespace-nowrap dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+          className="inline-flex h-11 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 whitespace-nowrap sm:h-9 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
         >
-          <Globe className="h-3.5 w-3.5" />
-          <span>{t.topBar.switchLanguage}</span>
+          <Globe className="h-3.5 w-3.5 shrink-0" />
+          <span className="hidden xs:inline sm:inline">{t.topBar.switchLanguage}</span>
+          <span className="xs:hidden sm:hidden">{language === 'ar' ? 'EN' : 'ع'}</span>
         </button>
 
         <button
@@ -147,7 +161,7 @@ export function TopBar({
           onClick={onToggleTheme}
           title={t.topBar.toggleTheme}
           aria-label={t.topBar.toggleTheme}
-          className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 transition-colors hover:bg-slate-50 sm:h-9 sm:w-9 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
         >
           {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
         </button>
@@ -161,7 +175,7 @@ export function TopBar({
               setProfileOpen(false);
             }}
             aria-label={t.topBar.notifications}
-            className="relative inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+            className="relative inline-flex h-11 w-11 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 transition-colors hover:bg-slate-50 sm:h-9 sm:w-9 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
           >
             <Bell className="h-4 w-4" />
             {unreadAlertsCount > 0 && (
@@ -172,7 +186,7 @@ export function TopBar({
           </button>
 
           {notifOpen && (
-            <div className="absolute end-0 top-full mt-2 w-80 rounded-xl border border-slate-200 bg-white shadow-xl dark:border-slate-700 dark:bg-slate-900">
+            <div className="fixed inset-x-3 top-[4.25rem] z-50 rounded-xl border border-slate-200 bg-white shadow-xl sm:absolute sm:inset-x-auto sm:end-0 sm:top-full sm:mt-2 sm:w-80 dark:border-slate-700 dark:bg-slate-900">
               <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3 dark:border-slate-800">
                 <span className="text-xs font-semibold text-slate-900 dark:text-slate-100">
                   {t.topBar.notifications}
@@ -217,7 +231,7 @@ export function TopBar({
                     setNotifOpen(false);
                     onSelectSection('alerts');
                   }}
-                  className="w-full rounded-lg py-1.5 text-center text-xs font-medium text-blue-600 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-slate-800"
+                  className="min-h-[40px] w-full rounded-lg py-1.5 text-center text-xs font-medium text-blue-600 hover:bg-blue-50 sm:min-h-0 dark:text-blue-400 dark:hover:bg-slate-800"
                 >
                   {t.topBar.viewAllAlerts}
                 </button>
@@ -234,24 +248,27 @@ export function TopBar({
               setProfileOpen((prev) => !prev);
               setNotifOpen(false);
             }}
-            className="flex h-9 items-center gap-2 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-800 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
+            aria-label={currentAdmin?.fullName ?? 'Admin'}
+            className="flex h-11 min-w-[44px] items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-800 transition-colors hover:bg-slate-50 sm:h-9 sm:min-w-0 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
           >
-            <UserCheck className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-            <span className="hidden sm:inline max-w-[140px] truncate">
+            <UserCheck className="h-4 w-4 shrink-0 text-blue-600 dark:text-blue-400" />
+            <span className="hidden max-w-[140px] truncate sm:inline">
               {currentAdmin?.fullName ?? 'Admin'}
             </span>
           </button>
 
           {profileOpen && currentAdmin && (
-            <div className="absolute end-0 top-full mt-2 w-64 rounded-xl border border-slate-200 bg-white p-3 shadow-xl dark:border-slate-700 dark:bg-slate-900">
+            <div className="fixed inset-x-3 top-[4.25rem] z-50 rounded-xl border border-slate-200 bg-white p-3.5 shadow-xl sm:absolute sm:inset-x-auto sm:end-0 sm:top-full sm:mt-2 sm:w-64 sm:p-3 dark:border-slate-700 dark:bg-slate-900">
               <div className="border-b border-slate-100 pb-2.5 dark:border-slate-800">
-                <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                <p className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100">
                   {currentAdmin.fullName}
                 </p>
-                <p className="text-xs text-slate-500 dark:text-slate-400">{currentAdmin.email}</p>
+                <p className="truncate text-xs text-slate-500 dark:text-slate-400">
+                  {currentAdmin.email}
+                </p>
               </div>
               <div className="mt-2.5 space-y-1.5 text-xs">
-                <div className="flex items-center justify-between text-slate-600 dark:text-slate-300">
+                <div className="flex items-center justify-between gap-2 text-slate-600 dark:text-slate-300">
                   <span>{t.topBar.adminRoleLabel}:</span>
                   <span className="font-mono font-semibold text-blue-600 dark:text-blue-400">
                     {currentAdmin.role}
@@ -261,14 +278,14 @@ export function TopBar({
                   {t.topBar.connectedBadge}
                 </div>
               </div>
-              <div className="mt-3 space-y-1.5 border-t border-slate-100 pt-2 dark:border-slate-800">
+              <div className="mt-3 space-y-2 border-t border-slate-100 pt-2.5 dark:border-slate-800">
                 <button
                   type="button"
                   onClick={() => {
                     setProfileOpen(false);
                     onSelectSection('admin-management');
                   }}
-                  className="w-full rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-800 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                  className="min-h-[40px] w-full rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-800 hover:bg-slate-200 sm:min-h-0 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
                 >
                   {t.nav.adminManagement}
                 </button>
@@ -278,7 +295,7 @@ export function TopBar({
                     setProfileOpen(false);
                     void signOut();
                   }}
-                  className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-red-200 px-3 py-1.5 text-xs font-medium text-red-700 hover:bg-red-50 dark:border-red-900/60 dark:text-red-300 dark:hover:bg-red-950/40"
+                  className="flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-lg border border-red-200 px-3 py-1.5 text-xs font-medium text-red-700 hover:bg-red-50 sm:min-h-0 dark:border-red-900/60 dark:text-red-300 dark:hover:bg-red-950/40"
                 >
                   <LogOut className="h-3.5 w-3.5" />
                   <span>{t.auth.signOut}</span>

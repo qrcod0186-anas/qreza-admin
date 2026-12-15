@@ -156,7 +156,7 @@ export function AdminManagementPage() {
           type="button"
           disabled
           title={t.adminManagement.addAdminAuthNotice}
-          className="inline-flex cursor-not-allowed items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-100 px-3.5 py-2 text-xs font-medium text-slate-400 self-start sm:self-auto dark:border-slate-800 dark:bg-slate-900 dark:text-slate-500"
+          className="inline-flex min-h-[44px] w-full cursor-not-allowed items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-slate-100 px-3.5 py-2 text-xs font-medium text-slate-400 sm:min-h-0 sm:w-auto dark:border-slate-800 dark:bg-slate-900 dark:text-slate-500"
         >
           <Plus className="h-3.5 w-3.5" />
           <span>{t.adminManagement.addAdminDisabled}</span>
@@ -192,12 +192,12 @@ export function AdminManagementPage() {
             return (
               <div
                 key={admin.id}
-                className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900"
+                className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-4 sm:p-5 dark:border-slate-800 dark:bg-slate-900"
               >
                 <div className="space-y-3">
                   <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <div className="flex items-center gap-2">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
                         <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                           {admin.fullName}
                         </h3>
@@ -207,7 +207,9 @@ export function AdminManagementPage() {
                           </span>
                         )}
                       </div>
-                      <p className="text-xs text-slate-500 dark:text-slate-400">{admin.email}</p>
+                      <p className="break-all text-xs text-slate-500 dark:text-slate-400">
+                        {admin.email}
+                      </p>
                     </div>
                     <StatusTag
                       label={admin.isActive ? t.statuses.user.active : t.statuses.user.suspended}
@@ -244,7 +246,7 @@ export function AdminManagementPage() {
                   </div>
                 </div>
 
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 text-xs dark:border-slate-800">
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-2.5 border-t border-slate-100 pt-3 text-xs dark:border-slate-800">
                   <button
                     type="button"
                     disabled={!canEditAccess}
@@ -256,7 +258,7 @@ export function AdminManagementPage() {
                           : undefined
                     }
                     onClick={() => openEditModal(admin)}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-45 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                    className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-45 sm:min-h-0 sm:flex-initial dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
                   >
                     <Edit3 className="h-3.5 w-3.5" />
                     <span>{t.adminManagement.editPermissions}</span>
@@ -275,7 +277,7 @@ export function AdminManagementPage() {
                             : undefined
                     }
                     onClick={() => setPendingToggleAdmin(admin)}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-45 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                    className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-45 sm:min-h-0 sm:flex-initial dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
                   >
                     <Power className="h-3.5 w-3.5" />
                     <span>
@@ -311,7 +313,7 @@ export function AdminManagementPage() {
                   setEditRole(nextRole);
                   setEditPermissions(ROLE_PERMISSIONS_MAP[nextRole]);
                 }}
-                className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                className="min-h-[44px] w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-slate-900 sm:min-h-0 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
               >
                 {ALL_ROLES.map((r) => (
                   <option
@@ -333,7 +335,7 @@ export function AdminManagementPage() {
                 {ALL_PERMISSIONS.map((perm) => (
                   <label
                     key={perm}
-                    className="flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-slate-700 dark:border-slate-700 dark:text-slate-200"
+                    className="flex min-h-[44px] cursor-pointer items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-slate-700 dark:border-slate-700 dark:text-slate-200"
                   >
                     <input
                       type="checkbox"
@@ -347,18 +349,18 @@ export function AdminManagementPage() {
               </div>
             </div>
 
-            <div className="flex justify-end gap-2 border-t border-slate-200 pt-3 dark:border-slate-800">
+            <div className="flex flex-col-reverse gap-2.5 border-t border-slate-200 pt-3 sm:flex-row sm:justify-end sm:gap-2 dark:border-slate-800">
               <button
                 type="button"
                 onClick={() => setEditingAdmin(null)}
-                className="rounded-lg border border-slate-200 px-4 py-2 font-medium text-slate-700 dark:border-slate-700 dark:text-slate-200"
+                className="min-h-[44px] w-full rounded-lg border border-slate-200 px-4 py-2 font-medium text-slate-700 sm:min-h-0 sm:w-auto dark:border-slate-700 dark:text-slate-200"
               >
                 {t.common.cancel}
               </button>
               <button
                 type="submit"
                 disabled={submittingEdit}
-                className="rounded-lg bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+                className="min-h-[44px] w-full rounded-lg bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700 disabled:opacity-50 sm:min-h-0 sm:w-auto"
               >
                 {t.common.save}
               </button>

@@ -18,6 +18,7 @@ import type {
 } from '@/src/types';
 import {
   asRecord,
+  asRecordArray,
   pickBoolean,
   pickNullableString,
   pickNumber,
@@ -28,36 +29,29 @@ import {
 export const MAX_APK_UPLOAD_BYTES = 200 * 1024 * 1024; // 200 MB
 export const PUBLISH_APP_RELEASE_ENDPOINT = 'publish-app-release';
 
-export interface ProposedReadRpcSpec {
-  rpcName: string;
-  targetTable: string;
-  proposedSignature: string;
-  purposeAr: string;
-  purposeEn: string;
-}
-
-export const MISSING_ADMIN_READ_RPCS: ProposedReadRpcSpec[] = [
-  {
-    rpcName: 'admin_list_app_versions',
-    targetTable: 'public.app_versions',
-    proposedSignature: 'admin_list_app_versions(p_platform text DEFAULT NULL)',
-    purposeAr: 'جلب سجل الإصدارات السابقة والحالية لكل منصة (Android / Web) دون قراءة الجدول مباشرة.',
-    purposeEn: 'Return historical and current app_versions rows per platform without direct table SELECT.',
-  },
-  {
-    rpcName: 'admin_list_app_update_channels',
-    targetTable: 'public.app_update_channels',
-    proposedSignature: 'admin_list_app_update_channels()',
-    purposeAr: 'جلب بيانات قنوات التحديث (latest_version_id, minimum_supported_version_code, updated_by, updated_at).',
-    purposeEn: 'Return app_update_channels metadata (latest_version_id, minimum_supported_version_code, updated_by, updated_at).',
-  },
-];
-
 function extractSingleRecord(raw: unknown): DbRecord {
   if (Array.isArray(raw)) {
     return asRecord(raw[0]);
   }
   return asRecord(raw);
+}
+
+function extractFlexibleRecordArray(raw: unknown, extraKeys: string[]): DbRecord[] {
+  const direct = asRecordArray(raw);
+  if (direct.length > 0 || Array.isArray(raw)) {
+    return direct;
+  }
+  const rec = asRecord(raw);
+  for (const key of extraKeys) {
+    const val = rec[key];
+    if (Array.isArray(val)) {
+      return val.filter(
+        (item): item is DbRecord =>
+          Boolean(item && typeof item === 'object' && !Array.isArray(item)),
+      );
+    }
+  }
+  return [];
 }
 
 function pickNullableNumber(rec: DbRecord, keys: string[]): number | null {
@@ -72,70 +66,131 @@ function pickNullableNumber(rec: DbRecord, keys: string[]): number | null {
   return null;
 }
 
+function pickNullableBoolean(rec: DbRecord, keys: string[]): boolean | null {
+  for (const key of keys) {
+    const val = rec[key];
+    if (typeof val === 'boolean') return val;
+    if (val === 'true' || val === 1) return true;
+    if (val === 'false' || val === 0) return false;
+  }
+  return null;
+}
+
+function normalizePlatform(raw: string | null | undefined, fallback: AppPlatform): AppPlatform {
+  const lower = (raw ?? '').trim().toLowerCase();
+  if (lower === 'android' || lower === 'web') return lower;
+  return fallback;
+}
+
+function mapAppVersionRecord(rec: DbRecord, fallbackPlatform: AppPlatform): AppVersionRecord | null {
+  if (Object.keys(rec).length === 0) return null;
+
+  const platform = normalizePlatform(
+    pickNullableString(rec, ['platform']),
+    fallbackPlatform,
+  );
+  const versionName = pickNullableString(rec, [
+    'version_name',
+    'latest_version_name',
+    'versionName',
+  ]);
+  const versionCode = pickNullableNumber(rec, [
+    'version_code',
+    'latest_version_code',
+    'versionCode',
+  ]);
+
+  if ((versionCode === null || versionCode <= 0) && (!versionName || !versionName.trim())) {
+    return null;
+  }
+
+  return {
+    id: pickString(
+      rec,
+      ['id', 'version_id', 'latest_version_id'],
+      `${platform}-${versionCode ?? 0}`,
+    ),
+    platform,
+    versionName: versionName ?? '—',
+    versionCode: versionCode ?? 0,
+    releaseUrl: pickNullableString(rec, [
+      'release_url',
+      'download_url',
+      'latest_release_url',
+      'releaseUrl',
+    ]),
+    githubReleaseTag: pickNullableString(rec, [
+      'github_release_tag',
+      'release_tag',
+      'githubReleaseTag',
+    ]),
+    artifactSha256: pickNullableString(rec, ['artifact_sha256', 'sha256', 'artifactSha256']),
+    artifactSizeBytes: pickNullableNumber(rec, [
+      'artifact_size_bytes',
+      'file_size_bytes',
+      'artifactSizeBytes',
+    ]),
+    releaseNotes: pickNullableString(rec, ['release_notes', 'notes', 'releaseNotes']),
+    isMandatory: pickBoolean(
+      rec,
+      ['is_mandatory', 'mandatory', 'force_update', 'isMandatory'],
+      false,
+    ),
+    publishedBy: pickNullableString(rec, ['published_by', 'updated_by']),
+    publishedAt: pickNullableString(rec, ['published_at', 'created_at', 'updated_at']),
+    createdAt: pickNullableString(rec, ['created_at', 'published_at']),
+  };
+}
+
+function mapChannelRecord(rec: DbRecord, fallbackPlatform: AppPlatform): AppUpdateChannel | null {
+  const rawPlatform = pickNullableString(rec, ['platform']);
+  if (!rawPlatform && Object.keys(rec).length === 0) return null;
+  const platform = normalizePlatform(rawPlatform, fallbackPlatform);
+
+  const nestedRaw = rec.latest_version ?? rec.latestVersion;
+  const nestedLatest =
+    nestedRaw && typeof nestedRaw === 'object' && !Array.isArray(nestedRaw)
+      ? mapAppVersionRecord(asRecord(nestedRaw), platform)
+      : null;
+
+  return {
+    platform,
+    latestVersionId:
+      pickNullableString(rec, ['latest_version_id', 'latestVersionId']) ??
+      nestedLatest?.id ??
+      null,
+    minimumSupportedVersionCode: pickNullableNumber(rec, [
+      'minimum_supported_version_code',
+      'min_supported_version_code',
+      'minimumSupportedVersionCode',
+    ]),
+    updatedBy: pickNullableString(rec, ['updated_by', 'updatedBy']),
+    updatedAt: pickNullableString(rec, ['updated_at', 'updatedAt']),
+    latestVersion: nestedLatest,
+  };
+}
+
 function mapCheckUpdateResponse(platform: AppPlatform, raw: unknown): AppUpdateCheckResult {
   const rec = extractSingleRecord(raw);
   const nestedLatest = rec.latest_version ? asRecord(rec.latest_version) : {};
   const merged: DbRecord = { ...nestedLatest, ...rec };
 
-  const versionName = pickNullableString(merged, [
-    'version_name',
-    'latest_version_name',
-    'versionName',
-  ]);
-  const versionCode = pickNullableNumber(merged, [
-    'version_code',
-    'latest_version_code',
-    'versionCode',
-  ]);
+  const latestVersion = mapAppVersionRecord(merged, platform);
   const minimumSupportedVersionCode = pickNullableNumber(merged, [
     'minimum_supported_version_code',
     'min_supported_version_code',
     'minimumSupportedVersionCode',
   ]);
-  const releaseUrl = pickNullableString(merged, [
-    'release_url',
-    'download_url',
-    'latest_release_url',
-    'releaseUrl',
+  const updateRequired = pickNullableBoolean(merged, [
+    'update_required',
+    'updateRequired',
+    'is_update_required',
   ]);
-
-  const hasPublishedVersion = Boolean(
-    (versionCode !== null && versionCode > 0) || (versionName && versionName.trim().length > 0),
-  );
-
-  const latestVersion: AppVersionRecord | null = hasPublishedVersion
-    ? {
-        id: pickString(merged, ['latest_version_id', 'version_id', 'id'], `${platform}-${versionCode ?? 0}`),
-        platform,
-        versionName: versionName ?? '—',
-        versionCode: versionCode ?? 0,
-        releaseUrl,
-        githubReleaseTag: pickNullableString(merged, [
-          'github_release_tag',
-          'release_tag',
-          'githubReleaseTag',
-        ]),
-        artifactSha256: pickNullableString(merged, ['artifact_sha256', 'sha256', 'artifactSha256']),
-        artifactSizeBytes: pickNullableNumber(merged, [
-          'artifact_size_bytes',
-          'file_size_bytes',
-          'artifactSizeBytes',
-        ]),
-        releaseNotes: pickNullableString(merged, ['release_notes', 'notes', 'releaseNotes']),
-        isMandatory: pickBoolean(
-          merged,
-          ['is_mandatory', 'mandatory', 'force_update', 'isMandatory'],
-          false,
-        ),
-        publishedBy: pickNullableString(merged, ['published_by', 'updated_by']),
-        publishedAt: pickNullableString(merged, ['published_at', 'created_at', 'updated_at']),
-        createdAt: pickNullableString(merged, ['created_at', 'published_at']),
-      }
-    : null;
 
   return {
     platform,
-    hasPublishedVersion,
+    hasPublishedVersion: Boolean(latestVersion),
+    updateRequired,
     latestVersion,
     minimumSupportedVersionCode,
     updateStatus: pickNullableString(merged, ['update_status', 'status']),
@@ -143,7 +198,9 @@ function mapCheckUpdateResponse(platform: AppPlatform, raw: unknown): AppUpdateC
   };
 }
 
-export function validateApkFile(file: File | null): 'missing_file' | 'invalid_extension' | 'empty_file' | 'file_too_large' | null {
+export function validateApkFile(
+  file: File | null,
+): 'missing_file' | 'invalid_extension' | 'empty_file' | 'file_too_large' | null {
   if (!file) return 'missing_file';
   if (!file.name.toLowerCase().endsWith('.apk')) return 'invalid_extension';
   if (file.size <= 0) return 'empty_file';
@@ -198,30 +255,116 @@ export const appUpdatesService = {
     };
   },
 
-  async getPlatformOverview(platform: AppPlatform): Promise<ServiceResult<PlatformUpdateOverview>> {
-    const checkRes = await appUpdatesService.checkAppUpdate(platform, 0);
-    const checkResult = checkRes.data;
+  async listAppVersions(
+    platform?: AppPlatform,
+    limit = 100,
+    offset = 0,
+  ): Promise<ServiceResult<AppVersionRecord[]>> {
+    const raw = await callAdminRpc<unknown>('admin_list_app_versions', {
+      p_platform: platform ?? null,
+      p_limit: limit,
+      p_offset: offset,
+    });
 
-    const channel: AppUpdateChannel | null = checkResult.hasPublishedVersion
-      ? {
-          platform,
-          latestVersionId: checkResult.latestVersion?.id ?? null,
-          minimumSupportedVersionCode: checkResult.minimumSupportedVersionCode,
-          updatedBy: checkResult.latestVersion?.publishedBy ?? null,
-          updatedAt: checkResult.latestVersion?.publishedAt ?? null,
+    const records = extractFlexibleRecordArray(raw, ['versions', 'app_versions', 'items', 'data']);
+    const fallbackPlatform: AppPlatform = platform ?? 'android';
+    const mapped = records
+      .map((rec) => mapAppVersionRecord(rec, fallbackPlatform))
+      .filter((item): item is AppVersionRecord => item !== null)
+      .sort((a, b) => b.versionCode - a.versionCode);
+
+    return {
+      data: mapped,
+      isDemoData: false,
+    };
+  },
+
+  async listUpdateChannels(): Promise<ServiceResult<AppUpdateChannel[]>> {
+    const raw = await callAdminRpc<unknown>('admin_list_app_update_channels');
+
+    let records = extractFlexibleRecordArray(raw, ['channels', 'app_update_channels', 'items', 'data']);
+    if (records.length === 0 && raw && typeof raw === 'object' && !Array.isArray(raw)) {
+      const obj = asRecord(raw);
+      const keyed: DbRecord[] = [];
+      for (const key of ['android', 'web'] as const) {
+        const entry = obj[key];
+        if (entry && typeof entry === 'object' && !Array.isArray(entry)) {
+          keyed.push({ platform: key, ...asRecord(entry) });
         }
+      }
+      records = keyed;
+    }
+
+    const mapped = records
+      .map((rec) => mapChannelRecord(rec, 'android'))
+      .filter((ch): ch is AppUpdateChannel => ch !== null);
+
+    return {
+      data: mapped,
+      isDemoData: false,
+    };
+  },
+
+  async getPlatformOverview(platform: AppPlatform): Promise<ServiceResult<PlatformUpdateOverview>> {
+    const [checkRes, channelsRes, versionsRes] = await Promise.all([
+      appUpdatesService.checkAppUpdate(platform, 0),
+      appUpdatesService.listUpdateChannels(),
+      appUpdatesService.listAppVersions(platform, 100, 0),
+    ]);
+
+    const checkResult = checkRes.data;
+    const versions = versionsRes.data;
+    const allChannels = channelsRes.data;
+
+    const rawChannel = allChannels.find((ch) => ch.platform === platform) ?? null;
+
+    // Link latest_version_id to matching history record when needed while preserving nested latest_version.
+    const matchedHistoryVersion = rawChannel?.latestVersionId
+      ? versions.find((v) => v.id === rawChannel.latestVersionId) ?? null
       : null;
 
-    // Note: Full app_versions history and full app_update_channels audit fields require dedicated admin read RPCs.
-    // We intentionally do NOT query public.app_versions or public.app_update_channels directly from the browser.
+    const channelLatestVersion =
+      rawChannel?.latestVersion ?? matchedHistoryVersion ?? checkResult.latestVersion ?? null;
+
+    const channel: AppUpdateChannel | null = rawChannel
+      ? {
+          ...rawChannel,
+          latestVersion: channelLatestVersion,
+        }
+      : checkResult.hasPublishedVersion
+        ? {
+            platform,
+            latestVersionId: checkResult.latestVersion?.id ?? null,
+            minimumSupportedVersionCode: checkResult.minimumSupportedVersionCode,
+            updatedBy: checkResult.latestVersion?.publishedBy ?? null,
+            updatedAt: checkResult.latestVersion?.publishedAt ?? null,
+            latestVersion: checkResult.latestVersion,
+          }
+        : null;
+
+    const latestVersion =
+      channel?.latestVersion ??
+      matchedHistoryVersion ??
+      checkResult.latestVersion ??
+      versions[0] ??
+      null;
+
+    const minimumSupportedVersionCode =
+      channel?.minimumSupportedVersionCode ?? checkResult.minimumSupportedVersionCode ?? null;
+
     return {
       data: {
         platform,
-        checkResult,
+        checkResult: {
+          ...checkResult,
+          hasPublishedVersion: Boolean(latestVersion),
+          latestVersion,
+          minimumSupportedVersionCode,
+        },
         channel,
-        versions: checkResult.latestVersion ? [checkResult.latestVersion] : [],
-        historyRpcAvailable: false,
-        channelsRpcAvailable: false,
+        allChannels,
+        latestVersion,
+        versions,
       },
       isDemoData: false,
     };
@@ -335,7 +478,9 @@ export const appUpdatesService = {
         artifactSha256,
         artifactSizeBytes,
         isMandatory: pickBoolean(payload, ['is_mandatory', 'isMandatory'], input.isMandatory),
-        releaseNotes: pickNullableString(payload, ['release_notes', 'releaseNotes']) ?? (input.releaseNotes.trim() || null),
+        releaseNotes:
+          pickNullableString(payload, ['release_notes', 'releaseNotes']) ??
+          (input.releaseNotes.trim() || null),
         publishResult: asRecord(payload.publish_result ?? payload),
       },
       isDemoData: false,

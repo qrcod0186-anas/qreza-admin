@@ -162,13 +162,13 @@ export function VisitorProtectionPage() {
       </div>
 
       {/* Sub-navigation Tabs */}
-      <div className="flex flex-wrap gap-1.5 rounded-xl border border-slate-200 bg-white p-1.5 dark:border-slate-800 dark:bg-slate-900">
+      <div className="flex gap-1.5 overflow-x-auto rounded-xl border border-slate-200 bg-white p-1.5 sm:flex-wrap dark:border-slate-800 dark:bg-slate-900">
         {tabs.map((tab) => (
           <button
             key={tab.id}
             type="button"
             onClick={() => setActiveTab(tab.id)}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium transition-colors whitespace-nowrap ${
+            className={`inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium transition-colors whitespace-nowrap sm:min-h-0 ${
               activeTab === tab.id
                 ? 'bg-blue-600 text-white'
                 : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
@@ -271,25 +271,44 @@ export function VisitorProtectionPage() {
 
                   <div className="divide-y divide-slate-200 md:hidden dark:divide-slate-800">
                     {data.devices.map((dev) => (
-                      <div key={dev.id} className="space-y-2.5 p-4">
+                      <div key={dev.id} className="space-y-3 p-4">
                         <div className="flex items-start justify-between gap-2">
-                          <div>
-                            <div className="font-mono text-sm font-semibold">{dev.deviceFingerprint}</div>
-                            <div className="text-xs text-slate-500">{dev.deviceLabel}</div>
+                          <div className="min-w-0">
+                            <div className="break-all font-mono text-sm font-semibold text-slate-900 dark:text-slate-100">
+                              {dev.deviceFingerprint}
+                            </div>
+                            <div className="text-xs text-slate-500">
+                              {dev.deviceLabel} · <span className="font-mono">{dev.ipMasked}</span>
+                            </div>
                           </div>
                           <StatusTag label={t.statuses.risk[dev.riskLevel]} tone={getRiskTone(dev.riskLevel)} />
                         </div>
-                        <div className="flex flex-wrap items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-slate-500 tabular-nums dark:text-slate-400">
                           <StatusTag label={t.statuses.device[dev.status]} tone={getDeviceStatusTone(dev.status)} />
-                          <span className="text-xs text-slate-500 tabular-nums">
+                          <span>
                             {t.visitorProtection.totalScans}: {formatNumber(dev.totalScans, language)}
                           </span>
+                          <span>·</span>
+                          <span>
+                            {t.visitorProtection.reportsCount}: {formatNumber(dev.reportsCount, language)}
+                          </span>
                         </div>
-                        <div className="flex gap-2">
+                        <div className="text-[11px] text-slate-400 tabular-nums">
+                          {t.visitorProtection.lastSeen}: {formatDateTime(dev.lastSeenAt, language)}
+                        </div>
+                        <div className="flex flex-col gap-2 pt-1 sm:flex-row">
+                          <button
+                            type="button"
+                            disabled
+                            title={t.visitorProtection.cardBanUnavailableNotice}
+                            className="min-h-[44px] w-full cursor-not-allowed rounded-lg border border-slate-200 bg-slate-100 px-3 py-2 text-xs font-medium text-slate-400 sm:w-auto dark:border-slate-800 dark:bg-slate-800 dark:text-slate-500"
+                          >
+                            {t.visitorProtection.cardBanUnavailable}
+                          </button>
                           <button
                             type="button"
                             onClick={() => setBanModalDevice(dev)}
-                            className="rounded-lg bg-red-600 px-3 py-1.5 text-xs font-medium text-white"
+                            className="min-h-[44px] w-full rounded-lg bg-red-600 px-3 py-2 text-xs font-medium text-white hover:bg-red-700 sm:w-auto"
                           >
                             {t.visitorProtection.applyGlobalBan}
                           </button>
@@ -338,7 +357,7 @@ export function VisitorProtectionPage() {
                           <button
                             type="button"
                             onClick={() => setConfirmLiftBan(ban)}
-                            className="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                            className="min-h-[44px] rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 sm:min-h-0 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
                           >
                             {t.visitorProtection.liftGlobalBan}
                           </button>
@@ -383,19 +402,19 @@ export function VisitorProtectionPage() {
                         </p>
                       </div>
 
-                      <div className="flex flex-wrap items-center gap-2 shrink-0">
+                      <div className="flex flex-wrap items-center gap-2.5 shrink-0">
                         <StatusTag
                           label={t.statuses.report[rep.status]}
                           tone={getReportStatusTone(rep.status)}
                         />
                         {(rep.status === 'new' || rep.status === 'under_review') && (
-                          <>
+                          <div className="flex w-full flex-wrap gap-2.5 sm:w-auto">
                             <button
                               type="button"
                               onClick={() =>
                                 setConfirmReportAction({ report: rep, status: 'resolved' })
                               }
-                              className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-700"
+                              className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-700 sm:min-h-0 sm:flex-initial"
                             >
                               <Check className="h-3.5 w-3.5" />
                               <span>{t.visitorProtection.markResolved}</span>
@@ -405,12 +424,12 @@ export function VisitorProtectionPage() {
                               onClick={() =>
                                 setConfirmReportAction({ report: rep, status: 'dismissed' })
                               }
-                              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                              className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 sm:min-h-0 sm:flex-initial dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
                             >
                               <X className="h-3.5 w-3.5" />
                               <span>{t.visitorProtection.dismissReport}</span>
                             </button>
-                          </>
+                          </div>
                         )}
                       </div>
                     </div>
@@ -451,19 +470,19 @@ export function VisitorProtectionPage() {
                         </div>
                       </div>
 
-                      <div className="flex flex-wrap items-center gap-2 shrink-0">
+                      <div className="flex flex-wrap items-center gap-2.5 shrink-0">
                         <StatusTag
                           label={t.statuses.unblock[req.status]}
                           tone={getUnblockStatusTone(req.status)}
                         />
                         {req.status === 'pending' && (
-                          <>
+                          <div className="flex w-full flex-wrap gap-2.5 sm:w-auto">
                             <button
                               type="button"
                               onClick={() =>
                                 setConfirmUnblockAction({ req, decision: 'approved' })
                               }
-                              className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-700"
+                              className="min-h-[44px] flex-1 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-700 sm:min-h-0 sm:flex-initial"
                             >
                               {t.visitorProtection.approveUnblock}
                             </button>
@@ -472,11 +491,11 @@ export function VisitorProtectionPage() {
                               onClick={() =>
                                 setConfirmUnblockAction({ req, decision: 'rejected' })
                               }
-                              className="rounded-lg bg-red-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-red-700"
+                              className="min-h-[44px] flex-1 rounded-lg bg-red-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-red-700 sm:min-h-0 sm:flex-initial"
                             >
                               {t.visitorProtection.rejectUnblock}
                             </button>
-                          </>
+                          </div>
                         )}
                       </div>
                     </div>
@@ -543,18 +562,18 @@ export function VisitorProtectionPage() {
             />
           </div>
 
-          <div className="flex justify-end gap-2 border-t border-slate-200 pt-3 dark:border-slate-800">
+          <div className="flex flex-col-reverse gap-2.5 border-t border-slate-200 pt-3 sm:flex-row sm:justify-end sm:gap-2 dark:border-slate-800">
             <button
               type="button"
               onClick={() => setBanModalDevice(null)}
-              className="rounded-lg border border-slate-200 px-4 py-2 font-medium text-slate-700 dark:border-slate-700 dark:text-slate-200"
+              className="min-h-[44px] w-full rounded-lg border border-slate-200 px-4 py-2 font-medium text-slate-700 sm:min-h-0 sm:w-auto dark:border-slate-700 dark:text-slate-200"
             >
               {t.common.cancel}
             </button>
             <button
               type="submit"
               disabled={submittingBan}
-              className="rounded-lg bg-red-600 px-4 py-2 font-medium text-white hover:bg-red-700 disabled:opacity-50"
+              className="min-h-[44px] w-full rounded-lg bg-red-600 px-4 py-2 font-medium text-white hover:bg-red-700 disabled:opacity-50 sm:min-h-0 sm:w-auto"
             >
               {t.common.confirm}
             </button>

@@ -21,7 +21,7 @@ export function AdminLayout({
   const { theme, toggleTheme } = useTheme();
 
   return (
-    <div className="flex min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+    <div className="flex min-h-screen overflow-x-clip bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
       <Sidebar
         activeSection={activeSection}
         onSelectSection={onSelectSection}
@@ -40,7 +40,7 @@ export function AdminLayout({
           onToggleTheme={toggleTheme}
         />
 
-        <main className="mx-auto w-full max-w-[1440px] flex-1 space-y-5 p-4 sm:p-6">
+        <main className="mx-auto w-full max-w-[1440px] flex-1 space-y-4 px-3 py-4 sm:space-y-5 sm:p-6">
           {children}
         </main>
       </div>

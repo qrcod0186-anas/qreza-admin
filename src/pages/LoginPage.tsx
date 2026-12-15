@@ -38,12 +38,12 @@ export function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-slate-50 px-4 py-10 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-slate-50 px-3 py-6 text-slate-900 sm:px-4 sm:py-10 dark:bg-slate-950 dark:text-slate-100">
       <div className="mb-4 flex w-full max-w-md items-center justify-end gap-2">
         <button
           type="button"
           onClick={toggleLanguage}
-          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"
+          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 hover:bg-slate-50 sm:h-9 sm:min-h-0 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"
         >
           <Globe className="h-3.5 w-3.5" />
           <span>{t.topBar.switchLanguage}</span>
@@ -52,19 +52,19 @@ export function LoginPage() {
           type="button"
           onClick={toggleTheme}
           aria-label={t.topBar.toggleTheme}
-          className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 sm:h-9 sm:w-9 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"
         >
           {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
         </button>
       </div>
 
-      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8 dark:border-slate-800 dark:bg-slate-900">
+      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8 dark:border-slate-800 dark:bg-slate-900">
         <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-slate-900 text-white dark:bg-blue-600">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-900 text-white dark:bg-blue-600">
             <QrCode className="h-6 w-6" />
           </div>
-          <div>
-            <h1 className="text-lg font-bold tracking-tight text-slate-900 dark:text-slate-50">
+          <div className="min-w-0">
+            <h1 className="text-base font-bold tracking-tight text-slate-900 sm:text-lg dark:text-slate-50">
               {t.brand.name} · {t.brand.consoleLabel}
             </h1>
             <p className="text-xs text-slate-500 dark:text-slate-400">{t.brand.tagline}</p>
@@ -78,12 +78,12 @@ export function LoginPage() {
               <span>{t.auth.misconfiguredTitle}</span>
             </div>
             <p className="leading-relaxed">{t.auth.misconfiguredDescription}</p>
-            <div dir="ltr" className="rounded-lg bg-slate-900 p-2.5 font-mono text-[11px] text-slate-100">
+            <div dir="ltr" className="overflow-x-auto rounded-lg bg-slate-900 p-2.5 font-mono text-[11px] text-slate-100">
               VITE_SUPABASE_URL
               <br />
               VITE_SUPABASE_ANON_KEY
             </div>
-            {authError && <p className="font-mono text-[11px] opacity-80">{authError}</p>}
+            {authError && <p className="break-words font-mono text-[11px] opacity-80">{authError}</p>}
           </div>
         )}
 
@@ -95,15 +95,15 @@ export function LoginPage() {
                 <span>{t.auth.verificationErrorTitle}</span>
               </div>
               <p className="leading-relaxed">{t.auth.verificationErrorDescription}</p>
-              {authError && <p className="font-mono text-[11px] opacity-85">{authError}</p>}
+              {authError && <p className="break-words font-mono text-[11px] opacity-85">{authError}</p>}
             </div>
 
-            <div className="flex flex-col gap-2 sm:flex-row">
+            <div className="flex flex-col gap-2.5 sm:flex-row">
               <button
                 type="button"
                 disabled={retrying}
                 onClick={() => void handleRetryVerification()}
-                className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-xs font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+                className="flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-xs font-medium text-white hover:bg-blue-700 disabled:opacity-50"
               >
                 <RefreshCw className={`h-4 w-4 ${retrying ? 'animate-spin' : ''}`} />
                 <span>{t.common.retry}</span>
@@ -111,7 +111,7 @@ export function LoginPage() {
               <button
                 type="button"
                 onClick={() => void signOut()}
-                className="flex flex-1 items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                className="flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
               >
                 <LogOut className="h-4 w-4" />
                 <span>{t.auth.signOut}</span>
@@ -128,13 +128,13 @@ export function LoginPage() {
                 <span>{t.auth.unauthorizedTitle}</span>
               </div>
               <p className="leading-relaxed">{t.auth.unauthorizedDescription}</p>
-              {authError && <p className="font-mono text-[11px] opacity-80">{authError}</p>}
+              {authError && <p className="break-words font-mono text-[11px] opacity-80">{authError}</p>}
             </div>
 
             <button
               type="button"
               onClick={() => void signOut()}
-              className="flex w-full items-center justify-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-xs font-medium text-white hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-200"
+              className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-xs font-medium text-white hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-200"
             >
               <LogOut className="h-4 w-4" />
               <span>{t.auth.signOut}</span>
@@ -171,7 +171,7 @@ export function LoginPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="admin@qreza.com"
-                className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 focus:border-blue-600 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                className="min-h-[44px] w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 focus:border-blue-600 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
               />
             </div>
 
@@ -186,14 +186,14 @@ export function LoginPage() {
                 dir="ltr"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 focus:border-blue-600 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                className="min-h-[44px] w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 focus:border-blue-600 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
               />
             </div>
 
             <button
               type="submit"
               disabled={submitting || authState === 'checking' || authState === 'authenticated'}
-              className="w-full rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-blue-700 disabled:opacity-50"
+              className="min-h-[44px] w-full rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-blue-700 disabled:opacity-50"
             >
               {submitting ? t.auth.signingIn : t.auth.signInButton}
             </button>

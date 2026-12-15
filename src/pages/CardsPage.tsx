@@ -173,12 +173,12 @@ export function CardsPage() {
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{t.cards.subtitle}</p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
+        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center shrink-0">
           <button
             type="button"
             disabled
             title={t.common.backendRequiredNotice}
-            className="inline-flex cursor-not-allowed items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-100 px-3 py-2 text-xs font-medium text-slate-400 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-500"
+            className="inline-flex min-h-[44px] w-full cursor-not-allowed items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-slate-100 px-3 py-2 text-xs font-medium text-slate-400 sm:min-h-0 sm:w-auto dark:border-slate-800 dark:bg-slate-900 dark:text-slate-500"
           >
             <Download className="h-3.5 w-3.5" />
             <span>{t.cards.exportRawTokensDisabled}</span>
@@ -186,7 +186,7 @@ export function CardsPage() {
           <button
             type="button"
             onClick={openBatchModal}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-blue-700"
+            className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-blue-700 sm:min-h-0 sm:w-auto"
           >
             <Layers className="h-3.5 w-3.5" />
             <span>{t.cards.createBatch}</span>
@@ -201,7 +201,7 @@ export function CardsPage() {
       </div>
 
       {/* Filters Toolbar */}
-      <div className="grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:grid-cols-2 lg:grid-cols-5 dark:border-slate-800 dark:bg-slate-900">
+      <div className="grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-white p-3.5 sm:grid-cols-2 sm:p-4 lg:grid-cols-5 dark:border-slate-800 dark:bg-slate-900">
         <div className="relative lg:col-span-2">
           <Search className="pointer-events-none absolute top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 start-3" />
           <input
@@ -212,7 +212,7 @@ export function CardsPage() {
               setPage(1);
             }}
             placeholder={t.cards.searchPlaceholder}
-            className="w-full rounded-lg border border-slate-200 bg-slate-50 py-2 ps-9 pe-3 text-xs text-slate-900 focus:border-blue-600 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+            className="min-h-[44px] w-full rounded-lg border border-slate-200 bg-slate-50 py-2 ps-9 pe-3 text-xs text-slate-900 focus:border-blue-600 focus:bg-white focus:outline-none sm:min-h-0 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
           />
         </div>
 
@@ -223,7 +223,7 @@ export function CardsPage() {
             setPage(1);
           }}
           aria-label={t.cards.filterService}
-          className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-800 focus:border-blue-600 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+          className="min-h-[44px] rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-800 focus:border-blue-600 focus:outline-none sm:min-h-0 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
         >
           <option value="all">{t.cards.filterService}: {t.common.all}</option>
           {servicesList.map((srv) => (
@@ -240,7 +240,7 @@ export function CardsPage() {
             setPage(1);
           }}
           aria-label={t.cards.filterStatus}
-          className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-800 focus:border-blue-600 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+          className="min-h-[44px] rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-800 focus:border-blue-600 focus:outline-none sm:min-h-0 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
         >
           <option value="all">{t.cards.filterStatus}: {t.common.all}</option>
           {ALL_STATUSES.map((st) => (
@@ -250,7 +250,7 @@ export function CardsPage() {
           ))}
         </select>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
           <input
             type="text"
             value={batchFilter}
@@ -259,13 +259,13 @@ export function CardsPage() {
               setPage(1);
             }}
             placeholder={t.cards.filterBatchPlaceholder}
-            className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-800 focus:border-blue-600 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+            className="min-h-[44px] w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-800 focus:border-blue-600 focus:outline-none sm:min-h-0 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
           />
           {(search || serviceFilter !== 'all' || statusFilter !== 'all' || batchFilter) && (
             <button
               type="button"
               onClick={handleResetFilters}
-              className="rounded-lg border border-slate-200 px-2.5 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50 whitespace-nowrap dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+              className="min-h-[44px] rounded-lg border border-slate-200 px-3 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50 whitespace-nowrap sm:min-h-0 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
             >
               {t.common.resetFilters}
             </button>
@@ -397,14 +397,15 @@ export function CardsPage() {
 
           <div className="divide-y divide-slate-200 md:hidden dark:divide-slate-800">
             {paginatedRows.map((card) => (
-              <div key={card.id} className="space-y-2.5 p-4">
+              <div key={card.id} className="space-y-3 p-4">
                 <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <div className="font-mono text-sm font-semibold text-slate-900 dark:text-slate-100">
+                  <div className="min-w-0">
+                    <div className="break-all font-mono text-sm font-semibold text-slate-900 dark:text-slate-100">
                       {card.serialNumber}
                     </div>
                     <div className="text-xs text-slate-500 dark:text-slate-400">
                       {language === 'ar' ? card.serviceNameAr : card.serviceNameEn}
+                      {card.batchCode ? ` · ${card.batchCode}` : ''}
                     </div>
                   </div>
                   <StatusTag
@@ -418,15 +419,48 @@ export function CardsPage() {
                   <span className="tabular-nums">
                     {t.cards.scans}: {formatNumber(card.scanCount, language)}
                   </span>
+                  <span>·</span>
+                  <span className="tabular-nums">{formatDateOnly(card.createdAt, language)}</span>
                 </div>
-                <div className="flex flex-wrap items-center gap-2 pt-1">
+                <div className="flex flex-wrap items-center gap-2.5 pt-1">
                   <button
                     type="button"
                     onClick={() => setSelectedCard(card)}
-                    className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 dark:border-slate-700 dark:text-slate-200"
+                    className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200"
                   >
-                    {t.common.details}
+                    <Eye className="h-3.5 w-3.5" />
+                    <span>{t.common.details}</span>
                   </button>
+                  {card.status === 'active' && (
+                    <button
+                      type="button"
+                      onClick={() => setPendingStatusAction({ card, nextStatus: 'suspended' })}
+                      className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-amber-200 bg-amber-50/70 px-3 py-2 text-xs font-medium text-amber-800 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-200"
+                    >
+                      <PauseCircle className="h-3.5 w-3.5" />
+                      <span>{t.cards.suspendCard}</span>
+                    </button>
+                  )}
+                  {(card.status === 'suspended' || card.status === 'blocked') && (
+                    <button
+                      type="button"
+                      onClick={() => setPendingStatusAction({ card, nextStatus: 'active' })}
+                      className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50/70 px-3 py-2 text-xs font-medium text-emerald-800 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-200"
+                    >
+                      <CheckCircle2 className="h-3.5 w-3.5" />
+                      <span>{t.cards.reactivateCard}</span>
+                    </button>
+                  )}
+                  {card.status !== 'blocked' && card.status !== 'retired' && (
+                    <button
+                      type="button"
+                      onClick={() => setPendingStatusAction({ card, nextStatus: 'blocked' })}
+                      className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-red-200 bg-red-50/70 px-3 py-2 text-xs font-medium text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300"
+                    >
+                      <ShieldAlert className="h-3.5 w-3.5" />
+                      <span>{t.cards.blockCard}</span>
+                    </button>
+                  )}
                 </div>
               </div>
             ))}
@@ -464,7 +498,7 @@ export function CardsPage() {
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4 text-xs dark:border-slate-800 dark:bg-slate-800/40">
+            <div className="grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4 text-xs sm:grid-cols-2 dark:border-slate-800 dark:bg-slate-800/40">
               <div>
                 <div className="text-slate-500 dark:text-slate-400">{t.cards.batchCode}</div>
                 <div className="mt-1 font-mono font-medium text-slate-900 dark:text-slate-100">
@@ -515,14 +549,14 @@ export function CardsPage() {
               </p>
             </div>
 
-            <div className="flex flex-wrap gap-2 border-t border-slate-200 pt-4 dark:border-slate-800">
+            <div className="flex flex-wrap gap-2.5 border-t border-slate-200 pt-4 dark:border-slate-800">
               {selectedCard.status !== 'active' && selectedCard.status !== 'retired' && (
                 <button
                   type="button"
                   onClick={() =>
                     setPendingStatusAction({ card: selectedCard, nextStatus: 'active' })
                   }
-                  className="rounded-lg bg-emerald-600 px-3 py-2 text-xs font-medium text-white hover:bg-emerald-700"
+                  className="min-h-[44px] flex-1 rounded-lg bg-emerald-600 px-3 py-2 text-xs font-medium text-white hover:bg-emerald-700 sm:min-h-0 sm:flex-initial"
                 >
                   {t.cards.reactivateCard}
                 </button>
@@ -533,7 +567,7 @@ export function CardsPage() {
                   onClick={() =>
                     setPendingStatusAction({ card: selectedCard, nextStatus: 'suspended' })
                   }
-                  className="rounded-lg bg-amber-600 px-3 py-2 text-xs font-medium text-white hover:bg-amber-700"
+                  className="min-h-[44px] flex-1 rounded-lg bg-amber-600 px-3 py-2 text-xs font-medium text-white hover:bg-amber-700 sm:min-h-0 sm:flex-initial"
                 >
                   {t.cards.suspendCard}
                 </button>
@@ -544,7 +578,7 @@ export function CardsPage() {
                   onClick={() =>
                     setPendingStatusAction({ card: selectedCard, nextStatus: 'blocked' })
                   }
-                  className="rounded-lg bg-red-600 px-3 py-2 text-xs font-medium text-white hover:bg-red-700"
+                  className="min-h-[44px] flex-1 rounded-lg bg-red-600 px-3 py-2 text-xs font-medium text-white hover:bg-red-700 sm:min-h-0 sm:flex-initial"
                 >
                   {t.cards.blockCard}
                 </button>
@@ -555,7 +589,7 @@ export function CardsPage() {
                   onClick={() =>
                     setPendingStatusAction({ card: selectedCard, nextStatus: 'retired' })
                   }
-                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                  className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1 rounded-lg border border-slate-200 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 sm:min-h-0 sm:flex-initial dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
                 >
                   <Ban className="h-3.5 w-3.5" />
                   <span>{t.cards.retireCard}</span>
@@ -622,11 +656,11 @@ export function CardsPage() {
           </div>
 
           <div>
-            <div className="mb-1.5 flex items-center justify-between">
+            <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
               <label className="font-medium text-slate-700 dark:text-slate-300">
                 {t.cards.batchInputLabel}
               </label>
-              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
+              <label className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-100 sm:min-h-0 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
                 <FileUp className="h-3.5 w-3.5" />
                 <span>{t.cards.batchImportCsv}</span>
                 <input
@@ -650,18 +684,18 @@ export function CardsPage() {
             </div>
           </div>
 
-          <div className="flex justify-end gap-2 border-t border-slate-200 pt-3 dark:border-slate-800">
+          <div className="flex flex-col-reverse gap-2.5 border-t border-slate-200 pt-3 sm:flex-row sm:justify-end sm:gap-2 dark:border-slate-800">
             <button
               type="button"
               onClick={() => setBatchModalOpen(false)}
-              className="rounded-lg border border-slate-200 px-4 py-2 font-medium text-slate-700 dark:border-slate-700 dark:text-slate-200"
+              className="min-h-[44px] w-full rounded-lg border border-slate-200 px-4 py-2 font-medium text-slate-700 sm:min-h-0 sm:w-auto dark:border-slate-700 dark:text-slate-200"
             >
               {t.common.cancel}
             </button>
             <button
               type="submit"
               disabled={parsedBatchSerials.length === 0 || submittingBatch || !batchServiceId}
-              className="rounded-lg bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+              className="min-h-[44px] w-full rounded-lg bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700 disabled:opacity-50 sm:min-h-0 sm:w-auto"
             >
               {t.common.create} ({parsedBatchSerials.length})
             </button>

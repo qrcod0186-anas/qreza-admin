@@ -82,7 +82,7 @@ export function ActivationsPage() {
         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{t.activations.subtitle}</p>
       </div>
 
-      <div className="grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:grid-cols-3 dark:border-slate-800 dark:bg-slate-900">
+      <div className="grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-white p-3.5 sm:grid-cols-3 sm:p-4 dark:border-slate-800 dark:bg-slate-900">
         <div className="relative">
           <Search className="pointer-events-none absolute top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 start-3" />
           <input
@@ -93,7 +93,7 @@ export function ActivationsPage() {
               setPage(1);
             }}
             placeholder={t.activations.searchPlaceholder}
-            className="w-full rounded-lg border border-slate-200 bg-slate-50 py-2 ps-9 pe-3 text-xs text-slate-900 focus:border-blue-600 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+            className="min-h-[44px] w-full rounded-lg border border-slate-200 bg-slate-50 py-2 ps-9 pe-3 text-xs text-slate-900 focus:border-blue-600 focus:bg-white focus:outline-none sm:min-h-0 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
           />
         </div>
 
@@ -103,7 +103,7 @@ export function ActivationsPage() {
             setServiceFilter(e.target.value);
             setPage(1);
           }}
-          className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-800 focus:border-blue-600 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+          className="min-h-[44px] rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-800 focus:border-blue-600 focus:outline-none sm:min-h-0 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
         >
           <option value="all">{t.cards.filterService}: {t.common.all}</option>
           {servicesList.map((srv) => (
@@ -119,7 +119,7 @@ export function ActivationsPage() {
             setStatusFilter(e.target.value as ActivationStatus | 'all');
             setPage(1);
           }}
-          className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-800 focus:border-blue-600 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+          className="min-h-[44px] rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-800 focus:border-blue-600 focus:outline-none sm:min-h-0 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
         >
           <option value="all">{t.common.status}: {t.common.all}</option>
           <option value="active">{t.statuses.activation.active}</option>
@@ -212,10 +212,10 @@ export function ActivationsPage() {
 
           <div className="divide-y divide-slate-200 md:hidden dark:divide-slate-800">
             {paginatedRows.map((item) => (
-              <div key={item.id} className="space-y-2 p-4">
+              <div key={item.id} className="space-y-3 p-4">
                 <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <div className="font-mono text-sm font-semibold text-slate-900 dark:text-slate-100">
+                  <div className="min-w-0">
+                    <div className="break-all font-mono text-sm font-semibold text-slate-900 dark:text-slate-100">
                       {item.serialNumber}
                     </div>
                     <div className="text-xs text-slate-500">
@@ -227,17 +227,34 @@ export function ActivationsPage() {
                     tone={getActivationStatusTone(item.status)}
                   />
                 </div>
-                <div className="text-xs text-slate-400 tabular-nums">
-                  {formatDateTime(item.activatedAt, language)}
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-400 tabular-nums">
+                  <span>{formatDateTime(item.activatedAt, language)}</span>
+                  {item.userPhone && (
+                    <>
+                      <span>·</span>
+                      <span className="font-mono">{item.userPhone}</span>
+                    </>
+                  )}
                 </div>
-                <div className="flex gap-2 pt-1">
+                <div className="flex flex-wrap gap-2.5 pt-1">
                   <button
                     type="button"
                     onClick={() => setSelectedActivation(item)}
-                    className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 dark:border-slate-700 dark:text-slate-200"
+                    className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200"
                   >
-                    {t.common.details}
+                    <Eye className="h-3.5 w-3.5" />
+                    <span>{t.common.details}</span>
                   </button>
+                  {item.status === 'active' && (
+                    <button
+                      type="button"
+                      onClick={() => setPendingRevoke(item)}
+                      className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-lg border border-red-200 bg-red-50/70 px-3 py-2 text-xs font-medium text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300"
+                    >
+                      <Ban className="h-3.5 w-3.5" />
+                      <span>{t.activations.revokeActivation}</span>
+                    </button>
+                  )}
                 </div>
               </div>
             ))}
@@ -268,7 +285,7 @@ export function ActivationsPage() {
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-800/40">
+            <div className="grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4 sm:grid-cols-2 dark:border-slate-800 dark:bg-slate-800/40">
               <div>
                 <div className="text-slate-500">{t.cards.owner}</div>
                 <div className="mt-1 font-semibold text-slate-900 dark:text-slate-100">
@@ -321,7 +338,7 @@ export function ActivationsPage() {
                 <button
                   type="button"
                   onClick={() => setPendingRevoke(selectedActivation)}
-                  className="rounded-lg bg-red-600 px-4 py-2 text-xs font-medium text-white hover:bg-red-700"
+                  className="min-h-[44px] w-full rounded-lg bg-red-600 px-4 py-2 text-xs font-medium text-white hover:bg-red-700 sm:min-h-0 sm:w-auto"
                 >
                   {t.activations.revokeActivation}
                 </button>

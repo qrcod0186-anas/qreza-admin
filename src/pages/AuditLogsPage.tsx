@@ -54,7 +54,7 @@ export function AuditLogsPage() {
         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{t.auditLogs.subtitle}</p>
       </div>
 
-      <div className="grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:grid-cols-3 dark:border-slate-800 dark:bg-slate-900">
+      <div className="grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-white p-3.5 sm:grid-cols-3 sm:p-4 dark:border-slate-800 dark:bg-slate-900">
         <div className="relative sm:col-span-2">
           <Search className="pointer-events-none absolute top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 start-3" />
           <input
@@ -65,7 +65,7 @@ export function AuditLogsPage() {
               setPage(1);
             }}
             placeholder={t.auditLogs.searchPlaceholder}
-            className="w-full rounded-lg border border-slate-200 bg-slate-50 py-2 ps-9 pe-3 text-xs text-slate-900 focus:border-blue-600 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+            className="min-h-[44px] w-full rounded-lg border border-slate-200 bg-slate-50 py-2 ps-9 pe-3 text-xs text-slate-900 focus:border-blue-600 focus:bg-white focus:outline-none sm:min-h-0 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
           />
         </div>
 
@@ -75,7 +75,7 @@ export function AuditLogsPage() {
             setActionFilter(e.target.value);
             setPage(1);
           }}
-          className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-800 focus:border-blue-600 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+          className="min-h-[44px] rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-800 focus:border-blue-600 focus:outline-none sm:min-h-0 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
         >
           <option value="all">{t.auditLogs.actionType}: {t.common.all}</option>
           {distinctActionTypes.map((act) => (
@@ -148,8 +148,8 @@ export function AuditLogsPage() {
 
           <div className="divide-y divide-slate-200 md:hidden dark:divide-slate-800">
             {paginatedRows.map((entry) => (
-              <div key={entry.id} className="space-y-1.5 p-4">
-                <div className="flex items-center justify-between text-xs">
+              <div key={entry.id} className="space-y-2.5 p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                   <span className="font-semibold text-slate-900 dark:text-slate-100">
                     {entry.adminName}
                   </span>
@@ -157,7 +157,7 @@ export function AuditLogsPage() {
                     {formatDateTime(entry.executedAt, language)}
                   </span>
                 </div>
-                <div className="font-mono text-xs text-blue-600 dark:text-blue-400">
+                <div className="break-all font-mono text-xs text-blue-600 dark:text-blue-400">
                   {getActionLabel(entry.actionType)} · {entry.entityLabel}
                 </div>
                 <p className="text-xs text-slate-600 dark:text-slate-300">
@@ -166,9 +166,10 @@ export function AuditLogsPage() {
                 <button
                   type="button"
                   onClick={() => setSelectedLog(entry)}
-                  className="mt-1 rounded-lg border border-slate-200 px-3 py-1 text-xs font-medium text-slate-700 dark:border-slate-700 dark:text-slate-200"
+                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200"
                 >
-                  {t.common.details}
+                  <Eye className="h-3.5 w-3.5" />
+                  <span>{t.common.details}</span>
                 </button>
               </div>
             ))}
@@ -191,7 +192,7 @@ export function AuditLogsPage() {
       >
         {selectedLog && (
           <div className="space-y-4 text-xs">
-            <div className="grid grid-cols-2 gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-800/40">
+            <div className="grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4 sm:grid-cols-2 dark:border-slate-800 dark:bg-slate-800/40">
               <div>
                 <div className="text-slate-500">{t.auditLogs.adminName}</div>
                 <div className="mt-1 font-semibold text-slate-900 dark:text-slate-100">
@@ -201,7 +202,7 @@ export function AuditLogsPage() {
               </div>
               <div>
                 <div className="text-slate-500">{t.auditLogs.affectedEntity}</div>
-                <div className="mt-1 font-mono font-medium text-blue-600 dark:text-blue-400">
+                <div className="mt-1 break-all font-mono font-medium text-blue-600 dark:text-blue-400">
                   {selectedLog.entityLabel}
                 </div>
                 <div className="font-mono text-slate-400">{selectedLog.entityType}</div>

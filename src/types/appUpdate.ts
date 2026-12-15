@@ -22,11 +22,13 @@ export interface AppUpdateChannel {
   minimumSupportedVersionCode: number | null;
   updatedBy: string | null;
   updatedAt: string | null;
+  latestVersion: AppVersionRecord | null;
 }
 
 export interface AppUpdateCheckResult {
   platform: AppPlatform;
   hasPublishedVersion: boolean;
+  updateRequired: boolean | null;
   latestVersion: AppVersionRecord | null;
   minimumSupportedVersionCode: number | null;
   updateStatus: string | null;
@@ -37,9 +39,9 @@ export interface PlatformUpdateOverview {
   platform: AppPlatform;
   checkResult: AppUpdateCheckResult;
   channel: AppUpdateChannel | null;
+  allChannels: AppUpdateChannel[];
+  latestVersion: AppVersionRecord | null;
   versions: AppVersionRecord[];
-  historyRpcAvailable: boolean;
-  channelsRpcAvailable: boolean;
 }
 
 export interface PublishAndroidReleaseInput {
