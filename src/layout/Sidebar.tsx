@@ -74,7 +74,7 @@ export function Sidebar({
       {/* Desktop Sidebar */}
       <aside
         className={cn(
-          'hidden lg:flex lg:flex-col lg:shrink-0 border-slate-200 bg-white transition-all duration-150 dark:border-slate-800 dark:bg-slate-900',
+          'hidden lg:flex lg:flex-col lg:shrink-0 border-slate-200 bg-white transition-all duration-150 print:hidden dark:border-slate-800 dark:bg-slate-900',
           dir === 'rtl' ? 'border-l' : 'border-r',
           collapsed ? 'lg:w-[76px]' : 'lg:w-[264px]',
         )}
@@ -130,7 +130,7 @@ export function Sidebar({
       {/* Mobile Drawer */}
       {mobileOpen && (
         <div
-          className="fixed inset-0 z-50 flex bg-slate-950/50 backdrop-blur-[1px] lg:hidden"
+          className="fixed inset-0 z-50 flex bg-slate-950/50 backdrop-blur-[1px] print:hidden lg:hidden"
           onClick={onCloseMobile}
         >
           <aside

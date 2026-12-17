@@ -1,3 +1,5 @@
+import type { PlatformService } from '@/src/types';
+
 export type DbRecord = Record<string, unknown>;
 
 export function asRecord(value: unknown): DbRecord {
@@ -7,7 +9,7 @@ export function asRecord(value: unknown): DbRecord {
   return {};
 }
 
-export function asRecordArray(value: unknown): DbRecord[] {
+export function asRecordArray(value: unknown, preferredKeys: string[] = []): DbRecord[] {
   if (Array.isArray(value)) {
     return value.filter(
       (item): item is DbRecord => Boolean(item && typeof item === 'object' && !Array.isArray(item)),
@@ -15,7 +17,15 @@ export function asRecordArray(value: unknown): DbRecord[] {
   }
   if (value && typeof value === 'object') {
     const rec = value as DbRecord;
-    const nested = rec.items ?? rec.data ?? rec.rows ?? rec.results;
+    for (const key of preferredKeys) {
+      const candidate = rec[key];
+      if (Array.isArray(candidate)) {
+        return candidate.filter(
+          (item): item is DbRecord => Boolean(item && typeof item === 'object' && !Array.isArray(item)),
+        );
+      }
+    }
+    const nested = rec.items ?? rec.data ?? rec.rows ?? rec.results ?? rec.cards ?? rec.services;
     if (Array.isArray(nested)) {
       return nested.filter(
         (item): item is DbRecord => Boolean(item && typeof item === 'object' && !Array.isArray(item)),
@@ -73,4 +83,23 @@ export function pickStringArray(rec: DbRecord, keys: string[]): string[] {
     }
   }
   return [];
+}
+
+/**
+ * Maps a raw public.services / admin_list_services / admin_upsert_service record
+ * into PlatformService without substituting placeholder defaults for missing names or codes.
+ */
+export function mapServiceRecord(rec: DbRecord): PlatformService {
+  return {
+    id: pickString(rec, ['id', 'service_id'], ''),
+    serviceCode: pickString(rec, ['service_code', 'serviceCode', 'slug', 'code'], ''),
+    nameAr: pickString(rec, ['service_name_ar', 'serviceNameAr', 'name_ar', 'nameAr'], ''),
+    nameEn: pickString(rec, ['service_name_en', 'serviceNameEn', 'name_en', 'nameEn'], ''),
+    isActive: pickBoolean(rec, ['is_active', 'isActive', 'active'], true),
+    sortOrder: pickNumber(rec, ['sort_order', 'sortOrder', 'display_order', 'displayOrder'], 0),
+    linkedCardsCount: pickNumber(rec, ['linked_cards_count', 'linkedCardsCount', 'total_cards'], 0),
+    activeCardsCount: pickNumber(rec, ['active_cards_count', 'activeCardsCount', 'active_cards'], 0),
+    createdAt: pickString(rec, ['created_at', 'createdAt'], ''),
+    updatedAt: pickString(rec, ['updated_at', 'updatedAt', 'created_at'], ''),
+  };
 }

@@ -1,12 +1,10 @@
 export interface PlatformService {
   id: string;
-  slug: string;
+  serviceCode: string;
   nameAr: string;
   nameEn: string;
-  descriptionAr: string;
-  descriptionEn: string;
   isActive: boolean;
-  displayOrder: number;
+  sortOrder: number;
   linkedCardsCount: number;
   activeCardsCount: number;
   createdAt: string;
@@ -14,11 +12,9 @@ export interface PlatformService {
 }
 
 export interface ServiceFormInput {
+  serviceCode: string;
   nameAr: string;
   nameEn: string;
-  slug: string;
-  descriptionAr: string;
-  descriptionEn: string;
-  displayOrder: number;
+  sortOrder: number;
   isActive: boolean;
 }

@@ -75,7 +75,7 @@ export function TopBar({
   };
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-2 border-b border-slate-200 bg-white/95 px-3 backdrop-blur sm:gap-4 sm:px-6 dark:border-slate-800 dark:bg-slate-900/95">
+    <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-2 border-b border-slate-200 bg-white/95 px-3 backdrop-blur print:hidden sm:gap-4 sm:px-6 dark:border-slate-800 dark:bg-slate-900/95">
       {(notifOpen || profileOpen) && (
         <div
           className="fixed inset-0 z-40"

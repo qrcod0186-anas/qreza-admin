@@ -1,8 +1,10 @@
-import { callAdminRpc, callListRpc } from '@/src/lib/supabase';
+import { callAdminRpc, callListRpc, SupabaseIntegrationError } from '@/src/lib/supabase';
 import type {
-  BatchCreateCardsInput,
+  AutoCreateBatchCardsInput,
+  AutoCreateBatchResult,
   CardFilterParams,
   CardStatus,
+  CreatedBatchCardItem,
   QRCard,
   ServiceResult,
 } from '@/src/types';
@@ -42,13 +44,13 @@ function mapCardRow(rec: DbRecord): QRCard {
     batchId: pickNullableString(rec, ['batch_id', 'batchId']),
     batchCode: pickNullableString(rec, ['batch_code', 'batchCode', 'batch_name', 'batchName']),
     serviceId: pickString(rec, ['service_id', 'serviceId']),
-    serviceNameAr: pickString(rec, ['service_name_ar', 'serviceNameAr', 'service_name', 'serviceName'], '—'),
-    serviceNameEn: pickString(rec, ['service_name_en', 'serviceNameEn', 'service_name', 'serviceName'], '—'),
+    serviceNameAr: pickString(rec, ['service_name_ar', 'serviceNameAr', 'service_name', 'serviceName'], ''),
+    serviceNameEn: pickString(rec, ['service_name_en', 'serviceNameEn', 'service_name', 'serviceName'], ''),
     status,
     ownerId: pickNullableString(rec, ['owner_id', 'ownerId', 'user_id', 'userId']),
     ownerName: pickNullableString(rec, ['owner_name', 'ownerName', 'full_name', 'fullName']),
     ownerPhone: pickNullableString(rec, ['owner_phone', 'ownerPhone', 'phone']),
-    // Never read or expose raw QR token values on the client.
+    // Never read, cache, or expose raw QR tokens from admin_list_cards.
     tokenIssuanceStatus: activatedAt || status === 'active' ? 'issued_server_only' : 'backend_pending',
     scanCount: pickNumber(rec, ['scan_count', 'scanCount', 'total_scans'], 0),
     createdAt: pickString(rec, ['created_at', 'createdAt']),
@@ -58,68 +60,171 @@ function mapCardRow(rec: DbRecord): QRCard {
   };
 }
 
+function extractBatchPayload(raw: unknown): DbRecord {
+  const first = Array.isArray(raw) ? raw[0] : raw;
+  const outer = asRecord(first);
+
+  if (
+    outer.cards !== undefined ||
+    outer.batch_id !== undefined ||
+    outer.batch_code !== undefined ||
+    outer.created_count !== undefined
+  ) {
+    return outer;
+  }
+
+  const nestedFn = outer.admin_create_card_batch_auto;
+  if (nestedFn && typeof nestedFn === 'object' && !Array.isArray(nestedFn)) {
+    return asRecord(nestedFn);
+  }
+
+  const nestedData = outer.data;
+  if (nestedData && typeof nestedData === 'object' && !Array.isArray(nestedData)) {
+    return asRecord(nestedData);
+  }
+
+  return outer;
+}
+
+function mapCreatedBatchCard(rec: DbRecord): CreatedBatchCardItem {
+  return {
+    id: pickString(rec, ['id', 'card_id', 'cardId']),
+    serialNumber: pickString(rec, ['serial_number', 'serialNumber']),
+    qrToken: pickString(rec, ['qr_token', 'qrToken']),
+    publicUrl: pickString(rec, ['public_url', 'publicUrl']),
+  };
+}
+
+function applyCardClientFilters(cards: QRCard[], filters: CardFilterParams): QRCard[] {
+  const query = filters.search?.trim().toLowerCase() ?? '';
+  const batchCodeQuery = filters.batchCode?.trim().toLowerCase() ?? '';
+  const batchIdFilter = filters.batchId?.trim() ?? '';
+
+  return cards.filter((card) => {
+    if (query) {
+      const matchesSerial = card.serialNumber.toLowerCase().includes(query);
+      const matchesBatch = (card.batchCode ?? '').toLowerCase().includes(query);
+      const matchesOwner = (card.ownerName ?? '').toLowerCase().includes(query);
+      const matchesPhone = (card.ownerPhone ?? '').toLowerCase().includes(query);
+      if (!matchesSerial && !matchesBatch && !matchesOwner && !matchesPhone) return false;
+    }
+    if (batchIdFilter && card.batchId !== batchIdFilter) {
+      return false;
+    }
+    if (batchCodeQuery && !(card.batchCode ?? '').toLowerCase().includes(batchCodeQuery)) {
+      return false;
+    }
+    if (filters.serviceId && filters.serviceId !== 'all' && card.serviceId !== filters.serviceId) {
+      return false;
+    }
+    if (filters.status && filters.status !== 'all' && card.status !== filters.status) {
+      return false;
+    }
+    if (filters.createdFrom && card.createdAt.slice(0, 10) < filters.createdFrom) {
+      return false;
+    }
+    if (filters.createdTo && card.createdAt.slice(0, 10) > filters.createdTo) {
+      return false;
+    }
+    if (filters.activatedFrom) {
+      if (!card.activatedAt || card.activatedAt.slice(0, 10) < filters.activatedFrom) {
+        return false;
+      }
+    }
+    if (filters.activatedTo) {
+      if (!card.activatedAt || card.activatedAt.slice(0, 10) > filters.activatedTo) {
+        return false;
+      }
+    }
+    return true;
+  });
+}
+
 export const cardsService = {
   async listCards(filters: CardFilterParams = {}): Promise<ServiceResult<QRCard[]>> {
-    const rpcPayload: Record<string, unknown> = {};
-    if (filters.search?.trim()) rpcPayload.p_search = filters.search.trim();
-    if (filters.serviceId && filters.serviceId !== 'all') rpcPayload.p_service_id = filters.serviceId;
-    if (filters.status && filters.status !== 'all') rpcPayload.p_status = filters.status;
-    if (filters.batchCode?.trim()) rpcPayload.p_batch_code = filters.batchCode.trim();
+    const baseRpcPayload: Record<string, unknown> = {};
+    if (filters.search?.trim()) baseRpcPayload.p_search = filters.search.trim();
+    if (filters.serviceId && filters.serviceId !== 'all') baseRpcPayload.p_service_id = filters.serviceId;
+    if (filters.status && filters.status !== 'all') baseRpcPayload.p_status = filters.status;
 
-    const raw = await callListRpc<unknown>('admin_list_cards', rpcPayload);
-    const mapped = asRecordArray(raw).map(mapCardRow);
+    const explicitBatchId = filters.batchId?.trim();
+    if (explicitBatchId) {
+      const raw = await callListRpc<unknown>('admin_list_cards', {
+        ...baseRpcPayload,
+        p_batch_id: explicitBatchId,
+      });
+      const mapped = asRecordArray(raw, ['cards']).map(mapCardRow);
+      return { data: applyCardClientFilters(mapped, filters), isDemoData: false };
+    }
 
-    const query = filters.search?.trim().toLowerCase() ?? '';
-    const batchQuery = filters.batchCode?.trim().toLowerCase() ?? '';
-    const filtered = mapped.filter((card) => {
-      if (query) {
-        const matchesSerial = card.serialNumber.toLowerCase().includes(query);
-        const matchesBatch = (card.batchCode ?? '').toLowerCase().includes(query);
-        const matchesOwner = (card.ownerName ?? '').toLowerCase().includes(query);
-        const matchesPhone = (card.ownerPhone ?? '').toLowerCase().includes(query);
-        if (!matchesSerial && !matchesBatch && !matchesOwner && !matchesPhone) return false;
-      }
-      if (batchQuery && !(card.batchCode ?? '').toLowerCase().includes(batchQuery)) {
-        return false;
-      }
-      if (filters.serviceId && filters.serviceId !== 'all' && card.serviceId !== filters.serviceId) {
-        return false;
-      }
-      if (filters.status && filters.status !== 'all' && card.status !== filters.status) {
-        return false;
-      }
-      if (filters.createdFrom && card.createdAt.slice(0, 10) < filters.createdFrom) {
-        return false;
-      }
-      if (filters.createdTo && card.createdAt.slice(0, 10) > filters.createdTo) {
-        return false;
-      }
-      if (filters.activatedFrom) {
-        if (!card.activatedAt || card.activatedAt.slice(0, 10) < filters.activatedFrom) {
-          return false;
-        }
-      }
-      if (filters.activatedTo) {
-        if (!card.activatedAt || card.activatedAt.slice(0, 10) > filters.activatedTo) {
-          return false;
-        }
-      }
-      return true;
-    });
+    const batchCodeQuery = filters.batchCode?.trim().toLowerCase() ?? '';
+    const initialRaw = await callListRpc<unknown>('admin_list_cards', baseRpcPayload);
+    const initialMapped = asRecordArray(initialRaw, ['cards']).map(mapCardRow);
 
-    return { data: filtered, isDemoData: false };
+    if (batchCodeQuery) {
+      // admin_list_cards accepts p_batch_id (not p_batch_code); resolve exact batch_id first if present.
+      const exactBatchIds = new Set(
+        initialMapped
+          .filter(
+            (card) =>
+              card.batchId &&
+              card.batchCode &&
+              card.batchCode.toLowerCase() === batchCodeQuery,
+          )
+          .map((card) => card.batchId as string),
+      );
+
+      if (exactBatchIds.size === 1) {
+        const [resolvedBatchId] = Array.from(exactBatchIds);
+        const batchRaw = await callListRpc<unknown>('admin_list_cards', {
+          ...baseRpcPayload,
+          p_batch_id: resolvedBatchId,
+        });
+        const batchMapped = asRecordArray(batchRaw, ['cards']).map(mapCardRow);
+        return { data: applyCardClientFilters(batchMapped, filters), isDemoData: false };
+      }
+    }
+
+    return { data: applyCardClientFilters(initialMapped, filters), isDemoData: false };
   },
 
-  async createBatchCards(input: BatchCreateCardsInput): Promise<ServiceResult<QRCard[]>> {
-    const raw = await callAdminRpc<unknown>('admin_create_card_batch', {
+  async createBatchCardsAuto(
+    input: AutoCreateBatchCardsInput,
+  ): Promise<ServiceResult<AutoCreateBatchResult>> {
+    if (!input.serviceId.trim()) {
+      throw new SupabaseIntegrationError('Service selection is required.', 'VALIDATION_ERROR');
+    }
+    if (!Number.isInteger(input.cardCount) || input.cardCount < 1 || input.cardCount > 5000) {
+      throw new SupabaseIntegrationError(
+        'Card count must be an integer between 1 and 5000.',
+        'VALIDATION_ERROR',
+      );
+    }
+
+    const raw = await callAdminRpc<unknown>('admin_create_card_batch_auto', {
       p_service_id: input.serviceId,
-      p_serial_numbers: input.serialNumbers,
-      p_batch_code: input.batchCode.trim(),
+      p_card_count: input.cardCount,
       p_initial_status: input.initialStatus,
       p_notes: input.notes?.trim() || null,
     });
-    const rows = asRecordArray(raw).map(mapCardRow);
-    return { data: rows, isDemoData: false };
+
+    const payload = extractBatchPayload(raw);
+    const cardRecords = asRecordArray(payload, ['cards']);
+    const cards = cardRecords.map(mapCreatedBatchCard);
+
+    const batchId = pickString(payload, ['batch_id', 'batchId']);
+    const batchCode = pickString(payload, ['batch_code', 'batchCode']);
+    const createdCount = pickNumber(payload, ['created_count', 'createdCount'], cards.length);
+
+    return {
+      data: {
+        batchId,
+        batchCode,
+        createdCount,
+        cards,
+      },
+      isDemoData: false,
+    };
   },
 
   async updateCardStatus(

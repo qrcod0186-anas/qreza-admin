@@ -7,7 +7,7 @@ export function ToastContainer() {
   if (toasts.length === 0) return null;
 
   return (
-    <div className="fixed bottom-4 left-4 right-4 z-[60] flex flex-col items-end gap-2 pointer-events-none sm:left-auto sm:right-6 sm:w-96">
+    <div className="fixed bottom-4 left-4 right-4 z-[60] flex flex-col items-end gap-2 pointer-events-none print:hidden sm:left-auto sm:right-6 sm:w-96">
       {toasts.map((toast) => {
         const Icon =
           toast.variant === 'success'

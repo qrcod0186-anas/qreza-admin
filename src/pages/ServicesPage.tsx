@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowDown, ArrowUp, Edit3, Plus, Power } from 'lucide-react';
+import { AlertCircle, ArrowDown, ArrowUp, Edit3, Plus, Power } from 'lucide-react';
 import { ConfirmDialog } from '@/src/components/ConfirmDialog';
 import { DataStateWrapper } from '@/src/components/DataStateWrapper';
 import { Modal } from '@/src/components/Modal';
@@ -12,12 +12,10 @@ import type { PlatformService, ServiceFormInput } from '@/src/types';
 import { formatNumber } from '@/src/utils/formatters';
 
 const EMPTY_FORM: ServiceFormInput = {
+  serviceCode: '',
   nameAr: '',
   nameEn: '',
-  slug: '',
-  descriptionAr: '',
-  descriptionEn: '',
-  displayOrder: 1,
+  sortOrder: 1,
   isActive: true,
 };
 
@@ -28,6 +26,7 @@ export function ServicesPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [editingService, setEditingService] = useState<PlatformService | null>(null);
   const [form, setForm] = useState<ServiceFormInput>(EMPTY_FORM);
+  const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [confirmToggle, setConfirmToggle] = useState<PlatformService | null>(null);
 
@@ -38,21 +37,28 @@ export function ServicesPage() {
 
   const rows = services ?? [];
 
+  const getDisplayName = (srv: PlatformService) => {
+    const primary = language === 'ar' ? srv.nameAr : srv.nameEn;
+    const secondary = language === 'ar' ? srv.nameEn : srv.nameAr;
+    return primary || secondary || srv.serviceCode || srv.id;
+  };
+
   const openCreateModal = () => {
     setEditingService(null);
-    setForm({ ...EMPTY_FORM, displayOrder: rows.length + 1 });
+    setFormError(null);
+    const maxOrder = rows.reduce((max, item) => Math.max(max, item.sortOrder), 0);
+    setForm({ ...EMPTY_FORM, sortOrder: maxOrder + 1 });
     setModalOpen(true);
   };
 
   const openEditModal = (srv: PlatformService) => {
     setEditingService(srv);
+    setFormError(null);
     setForm({
+      serviceCode: srv.serviceCode,
       nameAr: srv.nameAr,
       nameEn: srv.nameEn,
-      slug: srv.slug,
-      descriptionAr: srv.descriptionAr,
-      descriptionEn: srv.descriptionEn,
-      displayOrder: srv.displayOrder,
+      sortOrder: srv.sortOrder,
       isActive: srv.isActive,
     });
     setModalOpen(true);
@@ -60,6 +66,7 @@ export function ServicesPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setFormError(null);
     setSubmitting(true);
     try {
       await servicesService.upsertService(form, editingService?.id);
@@ -71,10 +78,12 @@ export function ServicesPage() {
         description: language === 'ar' ? form.nameAr : form.nameEn,
       });
     } catch (err) {
+      const msg = err instanceof Error ? err.message : t.common.errorDescription;
+      setFormError(msg);
       pushToast({
         variant: 'error',
         title: t.common.operationFailed,
-        description: err instanceof Error ? err.message : undefined,
+        description: msg,
       });
     } finally {
       setSubmitting(false);
@@ -85,12 +94,10 @@ export function ServicesPage() {
     try {
       await servicesService.upsertService(
         {
+          serviceCode: srv.serviceCode,
           nameAr: srv.nameAr,
           nameEn: srv.nameEn,
-          slug: srv.slug,
-          descriptionAr: srv.descriptionAr,
-          descriptionEn: srv.descriptionEn,
-          displayOrder: srv.displayOrder,
+          sortOrder: srv.sortOrder,
           isActive: !srv.isActive,
         },
         srv.id,
@@ -99,7 +106,7 @@ export function ServicesPage() {
       pushToast({
         variant: 'success',
         title: t.common.savedSuccess,
-        description: language === 'ar' ? srv.nameAr : srv.nameEn,
+        description: getDisplayName(srv),
       });
     } catch (err) {
       pushToast({
@@ -111,16 +118,14 @@ export function ServicesPage() {
   };
 
   const handleReorder = async (srv: PlatformService, delta: -1 | 1) => {
-    const nextOrder = Math.max(1, srv.displayOrder + delta);
+    const nextOrder = Math.max(0, srv.sortOrder + delta);
     try {
       await servicesService.upsertService(
         {
+          serviceCode: srv.serviceCode,
           nameAr: srv.nameAr,
           nameEn: srv.nameEn,
-          slug: srv.slug,
-          descriptionAr: srv.descriptionAr,
-          descriptionEn: srv.descriptionEn,
-          displayOrder: nextOrder,
+          sortOrder: nextOrder,
           isActive: srv.isActive,
         },
         srv.id,
@@ -165,11 +170,12 @@ export function ServicesPage() {
         onRetry={reload}
       >
         <div className="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
-          <div className="hidden md:block overflow-x-auto">
+          <div className="hidden overflow-x-auto md:block">
             <table className="w-full text-start text-xs">
               <thead className="border-b border-slate-200 bg-slate-50/80 text-slate-500 dark:border-slate-800 dark:bg-slate-800/60 dark:text-slate-400">
                 <tr>
-                  <th className="px-4 py-3 text-start font-medium">{t.services.displayOrder}</th>
+                  <th className="px-4 py-3 text-start font-medium">{t.services.sortOrder}</th>
+                  <th className="px-4 py-3 text-start font-medium">{t.services.serviceCode}</th>
                   <th className="px-4 py-3 text-start font-medium">{t.services.nameAr}</th>
                   <th className="px-4 py-3 text-start font-medium">{t.services.nameEn}</th>
                   <th className="px-4 py-3 text-start font-medium">{t.services.linkedCards}</th>
@@ -183,7 +189,7 @@ export function ServicesPage() {
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-1.5 font-mono tabular-nums">
                         <span className="font-semibold text-slate-900 dark:text-slate-100">
-                          {srv.displayOrder}
+                          {srv.sortOrder}
                         </span>
                         <button
                           type="button"
@@ -203,15 +209,26 @@ export function ServicesPage() {
                         </button>
                       </div>
                     </td>
-                    <td className="px-4 py-3">
-                      <div className="font-semibold text-slate-900 dark:text-slate-100">
-                        {srv.nameAr}
-                      </div>
-                      <div className="font-mono text-[11px] text-slate-400">{srv.slug}</div>
+                    <td dir="ltr" className="px-4 py-3 font-mono text-slate-700 dark:text-slate-300">
+                      {srv.serviceCode || (
+                        <span className="text-red-500 dark:text-red-400">{t.services.missingValue}</span>
+                      )}
                     </td>
-                    <td className="px-4 py-3 text-slate-700 dark:text-slate-300">{srv.nameEn}</td>
+                    <td className="px-4 py-3 font-semibold text-slate-900 dark:text-slate-100">
+                      {srv.nameAr || (
+                        <span className="font-normal text-red-500 dark:text-red-400">
+                          {t.services.missingValue}
+                        </span>
+                      )}
+                    </td>
+                    <td className="px-4 py-3 text-slate-700 dark:text-slate-300">
+                      {srv.nameEn || (
+                        <span className="text-red-500 dark:text-red-400">{t.services.missingValue}</span>
+                      )}
+                    </td>
                     <td className="px-4 py-3 font-mono tabular-nums text-slate-700 dark:text-slate-300">
-                      {formatNumber(srv.linkedCardsCount, language)} ({formatNumber(srv.activeCardsCount, language)} {t.statuses.card.active})
+                      {formatNumber(srv.linkedCardsCount, language)} ({formatNumber(srv.activeCardsCount, language)}{' '}
+                      {t.statuses.card.active})
                     </td>
                     <td className="px-4 py-3">
                       <StatusTag
@@ -263,11 +280,13 @@ export function ServicesPage() {
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <div className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-                      {language === 'ar' ? srv.nameAr : srv.nameEn}
+                      {srv.nameAr || t.services.missingValue}
                     </div>
-                    <div className="text-xs text-slate-500">
-                      {language === 'ar' ? srv.nameEn : srv.nameAr} ·{' '}
-                      <span className="font-mono">{srv.slug}</span>
+                    <div className="text-xs text-slate-500 dark:text-slate-400">
+                      {srv.nameEn || t.services.missingValue}
+                    </div>
+                    <div dir="ltr" className="mt-0.5 font-mono text-[11px] text-slate-500 dark:text-slate-400">
+                      {srv.serviceCode || t.services.missingValue}
                     </div>
                   </div>
                   <StatusTag
@@ -276,7 +295,7 @@ export function ServicesPage() {
                   />
                 </div>
                 <div className="text-xs text-slate-500 tabular-nums dark:text-slate-400">
-                  #{srv.displayOrder} · {t.services.linkedCards}:{' '}
+                  #{srv.sortOrder} · {t.services.linkedCards}:{' '}
                   {formatNumber(srv.linkedCardsCount, language)} (
                   {formatNumber(srv.activeCardsCount, language)} {t.statuses.card.active})
                 </div>
@@ -307,9 +326,7 @@ export function ServicesPage() {
                           : 'text-emerald-600 dark:text-emerald-400'
                       }`}
                     />
-                    <span>
-                      {srv.isActive ? t.services.disableService : t.services.enableService}
-                    </span>
+                    <span>{srv.isActive ? t.services.disableService : t.services.enableService}</span>
                   </button>
                   <button
                     type="button"
@@ -353,7 +370,7 @@ export function ServicesPage() {
                 required
                 value={form.nameAr}
                 onChange={(e) => setForm((f) => ({ ...f, nameAr: e.target.value }))}
-                className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-slate-900 focus:border-blue-600 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                className="min-h-[44px] w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-slate-900 focus:border-blue-600 focus:outline-none sm:min-h-0 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
               />
             </div>
             <div>
@@ -363,9 +380,10 @@ export function ServicesPage() {
               <input
                 type="text"
                 required
+                dir="ltr"
                 value={form.nameEn}
                 onChange={(e) => setForm((f) => ({ ...f, nameEn: e.target.value }))}
-                className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-slate-900 focus:border-blue-600 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                className="min-h-[44px] w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-slate-900 focus:border-blue-600 focus:outline-none sm:min-h-0 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
               />
             </div>
           </div>
@@ -373,57 +391,39 @@ export function ServicesPage() {
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
               <label className="mb-1 block font-medium text-slate-700 dark:text-slate-300">
-                {t.services.slug}
+                {t.services.serviceCode}
               </label>
               <input
                 type="text"
                 required
-                value={form.slug}
-                onChange={(e) => setForm((f) => ({ ...f, slug: e.target.value }))}
-                className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 font-mono text-slate-900 focus:border-blue-600 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                dir="ltr"
+                value={form.serviceCode}
+                onChange={(e) => setForm((f) => ({ ...f, serviceCode: e.target.value }))}
+                className="min-h-[44px] w-full rounded-lg border border-slate-200 bg-white px-3 py-2 font-mono text-slate-900 focus:border-blue-600 focus:outline-none sm:min-h-0 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
               />
             </div>
             <div>
               <label className="mb-1 block font-medium text-slate-700 dark:text-slate-300">
-                {t.services.displayOrder}
+                {t.services.sortOrder}
               </label>
               <input
                 type="number"
-                min={1}
-                value={form.displayOrder}
+                min={0}
+                required
+                dir="ltr"
+                value={form.sortOrder}
                 onChange={(e) =>
-                  setForm((f) => ({ ...f, displayOrder: Number(e.target.value) || 1 }))
+                  setForm((f) => ({
+                    ...f,
+                    sortOrder: Math.max(0, Number.parseInt(e.target.value || '0', 10) || 0),
+                  }))
                 }
-                className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 font-mono text-slate-900 focus:border-blue-600 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                className="min-h-[44px] w-full rounded-lg border border-slate-200 bg-white px-3 py-2 font-mono text-slate-900 tabular-nums focus:border-blue-600 focus:outline-none sm:min-h-0 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
               />
             </div>
           </div>
 
-          <div>
-            <label className="mb-1 block font-medium text-slate-700 dark:text-slate-300">
-              {t.services.descriptionAr}
-            </label>
-            <textarea
-              rows={2}
-              value={form.descriptionAr}
-              onChange={(e) => setForm((f) => ({ ...f, descriptionAr: e.target.value }))}
-              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-slate-900 focus:border-blue-600 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
-            />
-          </div>
-
-          <div>
-            <label className="mb-1 block font-medium text-slate-700 dark:text-slate-300">
-              {t.services.descriptionEn}
-            </label>
-            <textarea
-              rows={2}
-              value={form.descriptionEn}
-              onChange={(e) => setForm((f) => ({ ...f, descriptionEn: e.target.value }))}
-              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-slate-900 focus:border-blue-600 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
-            />
-          </div>
-
-          <label className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
+          <label className="flex min-h-[44px] items-center gap-2 text-slate-700 sm:min-h-0 dark:text-slate-300">
             <input
               type="checkbox"
               checked={form.isActive}
@@ -432,6 +432,13 @@ export function ServicesPage() {
             />
             <span>{t.services.enableService}</span>
           </label>
+
+          {formError && (
+            <div className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-red-800 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-200">
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+              <span className="break-words">{formError}</span>
+            </div>
+          )}
 
           <div className="flex flex-col-reverse gap-2.5 border-t border-slate-200 pt-3 sm:flex-row sm:justify-end sm:gap-2 dark:border-slate-800">
             <button
@@ -446,7 +453,7 @@ export function ServicesPage() {
               disabled={submitting}
               className="min-h-[44px] w-full rounded-lg bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700 disabled:opacity-50 sm:min-h-0 sm:w-auto"
             >
-              {t.common.save}
+              {submitting ? t.common.saving : t.common.save}
             </button>
           </div>
         </form>
@@ -460,13 +467,7 @@ export function ServicesPage() {
         }}
         title={t.services.confirmDisableTitle}
         description={t.services.confirmDisableDesc}
-        targetLabel={
-          confirmToggle
-            ? language === 'ar'
-              ? confirmToggle.nameAr
-              : confirmToggle.nameEn
-            : undefined
-        }
+        targetLabel={confirmToggle ? getDisplayName(confirmToggle) : undefined}
       />
     </div>
   );

@@ -1,37 +1,13 @@
 import { callAdminRpc, callListRpc } from '@/src/lib/supabase';
 import type { PlatformService, ServiceFormInput, ServiceResult } from '@/src/types';
-import {
-  asRecord,
-  asRecordArray,
-  pickBoolean,
-  pickNumber,
-  pickString,
-  type DbRecord,
-} from '@/src/utils/mappers';
-
-function mapServiceRow(rec: DbRecord): PlatformService {
-  return {
-    id: pickString(rec, ['id', 'service_id']),
-    slug: pickString(rec, ['slug', 'code']),
-    nameAr: pickString(rec, ['name_ar', 'nameAr', 'title_ar'], '—'),
-    nameEn: pickString(rec, ['name_en', 'nameEn', 'title_en'], '—'),
-    descriptionAr: pickString(rec, ['description_ar', 'descriptionAr'], ''),
-    descriptionEn: pickString(rec, ['description_en', 'descriptionEn'], ''),
-    isActive: pickBoolean(rec, ['is_active', 'isActive', 'active'], true),
-    displayOrder: pickNumber(rec, ['display_order', 'displayOrder', 'sort_order'], 1),
-    linkedCardsCount: pickNumber(rec, ['linked_cards_count', 'linkedCardsCount', 'total_cards'], 0),
-    activeCardsCount: pickNumber(rec, ['active_cards_count', 'activeCardsCount', 'active_cards'], 0),
-    createdAt: pickString(rec, ['created_at', 'createdAt']),
-    updatedAt: pickString(rec, ['updated_at', 'updatedAt', 'created_at']),
-  };
-}
+import { asRecord, asRecordArray, mapServiceRecord } from '@/src/utils/mappers';
 
 export const servicesService = {
   async listServices(): Promise<ServiceResult<PlatformService[]>> {
     const raw = await callListRpc<unknown>('admin_list_services');
-    const sorted = asRecordArray(raw)
-      .map(mapServiceRow)
-      .sort((a, b) => a.displayOrder - b.displayOrder);
+    const sorted = asRecordArray(raw, ['services'])
+      .map(mapServiceRecord)
+      .sort((a, b) => a.sortOrder - b.sortOrder);
     return { data: sorted, isDemoData: false };
   },
 
@@ -40,16 +16,21 @@ export const servicesService = {
     existingId?: string,
   ): Promise<ServiceResult<PlatformService>> {
     const raw = await callAdminRpc<unknown>('admin_upsert_service', {
-      p_id: existingId ?? null,
-      p_slug: input.slug.trim(),
-      p_name_ar: input.nameAr.trim(),
-      p_name_en: input.nameEn.trim(),
-      p_description_ar: input.descriptionAr.trim(),
-      p_description_en: input.descriptionEn.trim(),
-      p_display_order: input.displayOrder,
+      p_service_id: existingId ?? null,
+      p_service_code: input.serviceCode.trim(),
+      p_service_name_ar: input.nameAr.trim(),
+      p_service_name_en: input.nameEn.trim(),
       p_is_active: input.isActive,
+      p_sort_order: input.sortOrder,
     });
-    const rec = asRecord(raw);
-    return { data: mapServiceRow(rec), isDemoData: false };
+
+    const unwrapped = Array.isArray(raw) ? raw[0] : raw;
+    const rawRecord = asRecord(unwrapped);
+    const rec =
+      rawRecord.service && typeof rawRecord.service === 'object' && !Array.isArray(rawRecord.service)
+        ? asRecord(rawRecord.service)
+        : rawRecord;
+
+    return { data: mapServiceRecord(rec), isDemoData: false };
   },
 };
