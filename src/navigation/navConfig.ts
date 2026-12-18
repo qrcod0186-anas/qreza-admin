@@ -1,6 +1,7 @@
 import type { LucideIcon } from 'lucide-react';
 import {
   Activity,
+  ArchiveRestore,
   ArrowUpCircle,
   BellRing,
   FileClock,
@@ -20,6 +21,7 @@ export interface NavItemConfig {
     | 'dashboard'
     | 'cards'
     | 'users'
+    | 'deletedAccounts'
     | 'services'
     | 'activations'
     | 'visitorProtection'
@@ -36,6 +38,7 @@ export const NAV_ITEMS: NavItemConfig[] = [
   { id: 'dashboard', translationKey: 'dashboard', icon: LayoutDashboard, group: 'core' },
   { id: 'cards', translationKey: 'cards', icon: QrCode, group: 'core' },
   { id: 'users', translationKey: 'users', icon: Users, group: 'core' },
+  { id: 'deleted-accounts', translationKey: 'deletedAccounts', icon: ArchiveRestore, group: 'governance' },
   { id: 'services', translationKey: 'services', icon: Layers, group: 'core' },
   { id: 'activations', translationKey: 'activations', icon: Activity, group: 'operations' },
   { id: 'visitor-protection', translationKey: 'visitorProtection', icon: ShieldAlert, group: 'operations' },

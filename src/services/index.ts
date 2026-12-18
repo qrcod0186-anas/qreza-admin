@@ -6,6 +6,7 @@ import { auditLogsService } from './auditLogsService';
 import { cardsService } from './cardsService';
 import { currentAdminService } from './currentAdminService';
 import { dashboardService } from './dashboardService';
+import { deletedAccountsService } from './deletedAccountsService';
 import { servicesService } from './servicesService';
 import { settingsService } from './settingsService';
 import { usersService } from './usersService';
@@ -20,6 +21,7 @@ export {
   cardsService,
   currentAdminService,
   dashboardService,
+  deletedAccountsService,
   servicesService,
   settingsService,
   usersService,

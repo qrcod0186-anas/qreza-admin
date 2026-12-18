@@ -4,6 +4,7 @@ export type NavSectionId =
   | 'dashboard'
   | 'cards'
   | 'users'
+  | 'deleted-accounts'
   | 'services'
   | 'activations'
   | 'visitor-protection'

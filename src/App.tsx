@@ -14,6 +14,7 @@ import { AppUpdatesPage } from '@/src/pages/AppUpdatesPage';
 import { AuditLogsPage } from '@/src/pages/AuditLogsPage';
 import { CardsPage } from '@/src/pages/CardsPage';
 import { DashboardPage } from '@/src/pages/DashboardPage';
+import { DeletedAccountsPage } from '@/src/pages/DeletedAccountsPage';
 import { LoginPage } from '@/src/pages/LoginPage';
 import { ServicesPage } from '@/src/pages/ServicesPage';
 import { SettingsPage } from '@/src/pages/SettingsPage';
@@ -53,6 +54,8 @@ function AdminAppShell() {
         return <CardsPage />;
       case 'users':
         return <UsersPage />;
+      case 'deleted-accounts':
+        return <DeletedAccountsPage />;
       case 'services':
         return <ServicesPage />;
       case 'activations':

@@ -2,6 +2,7 @@ import type {
   ActivationStatus,
   AdminRole,
   AlertStatus,
+  ArchiveDeletionStatus,
   CardStatus,
   ReportStatus,
   UnblockRequestStatus,
@@ -11,6 +12,20 @@ import type {
 } from '@/src/types';
 
 export type ToneVariant = 'neutral' | 'success' | 'warning' | 'danger' | 'info';
+
+export function getArchiveDeletionStatusTone(status: ArchiveDeletionStatus): ToneVariant {
+  switch (status) {
+    case 'auth_deleted':
+      return 'success';
+    case 'auth_deletion_failed':
+      return 'danger';
+    case 'cards_suspended':
+    case 'archiving':
+      return 'warning';
+    case 'pending':
+      return 'info';
+  }
+}
 
 export function getCardStatusTone(status: CardStatus): ToneVariant {
   switch (status) {

@@ -59,14 +59,15 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
         skeletonRows={6}
       >
         {data && (
-          <div className="space-y-5 sm:space-y-6">
+          <div className="space-y-4 sm:space-y-6">
             {/* Primary KPI Grid */}
-            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+            <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5 lg:grid-cols-3 xl:grid-cols-5">
               <StatCard
                 label={t.dashboard.totalCards}
                 value={formatNumber(data.totalCards, language)}
                 icon={<QrCode className="h-4 w-4" />}
                 onClick={() => onNavigate('cards')}
+                className="col-span-2 sm:col-span-1"
               />
               <StatCard
                 label={t.dashboard.availableCards}
@@ -95,7 +96,7 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
             </div>
 
             {/* Secondary KPI Grid */}
-            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5 lg:grid-cols-4">
               <StatCard
                 label={t.dashboard.totalUsers}
                 value={formatNumber(data.totalUsers, language)}
@@ -123,12 +124,12 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
             </div>
 
             {/* Chart + Service Distribution */}
-            <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-3">
               <div className="min-w-0 lg:col-span-2">
                 <ActivityChart data={data.activitySeries} />
               </div>
 
-              <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 sm:p-5 dark:border-slate-800 dark:bg-slate-900">
+              <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-3.5 sm:p-5 dark:border-slate-800 dark:bg-slate-900">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                     {t.dashboard.serviceDistribution}
