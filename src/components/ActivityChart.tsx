@@ -28,10 +28,11 @@ export function ActivityChart({ data }: ActivityChartProps) {
   const activePoint = effectiveIndex !== null ? data[effectiveIndex] : null;
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5 dark:border-slate-800 dark:bg-slate-900">
+    <div className="relative overflow-hidden rounded-xl border border-[#b89024]/30 bg-white p-4 sm:p-5 dark:border-[#D4AF37]/25 dark:bg-slate-900">
+      <div className="gold-hairline-top pointer-events-none absolute inset-x-0 top-0 h-px opacity-75" aria-hidden="true" />
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+          <h3 className="text-sm font-semibold text-slate-900 dark:text-[#F5E9C6]">
             {t.dashboard.activityChartTitle}
           </h3>
           <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
@@ -41,7 +42,7 @@ export function ActivityChart({ data }: ActivityChartProps) {
 
         <div className="flex flex-wrap items-center gap-3 text-xs text-slate-600 sm:gap-4 dark:text-slate-300">
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-sm bg-blue-600" />
+            <span className="h-2.5 w-2.5 rounded-sm bg-[#D4AF37]" />
             <span>{t.dashboard.scansSeries}</span>
           </span>
           <span className="inline-flex items-center gap-1.5">
@@ -49,14 +50,14 @@ export function ActivityChart({ data }: ActivityChartProps) {
             <span>{t.dashboard.activationsSeries}</span>
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-sm bg-amber-500" />
+            <span className="h-2.5 w-2.5 rounded-sm bg-amber-600" />
             <span>{t.dashboard.reportsSeries}</span>
           </span>
         </div>
       </div>
 
       {data.length === 0 ? (
-        <div className="mt-6 flex h-44 items-center justify-center rounded-lg border border-dashed border-slate-200 px-3 text-center text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
+        <div className="mt-6 flex h-44 items-center justify-center rounded-lg border border-dashed border-[#b89024]/30 px-3 text-center text-xs text-slate-500 dark:border-[#D4AF37]/25 dark:text-slate-400">
           {t.dashboard.noActivitySeries}
         </div>
       ) : (
@@ -74,15 +75,15 @@ export function ActivityChart({ data }: ActivityChartProps) {
                   onClick={() => setSelectedIndex(idx)}
                   onMouseEnter={() => setSelectedIndex(idx)}
                   aria-pressed={isSelected}
-                  className={`group relative flex h-full flex-col items-center justify-end gap-1.5 rounded-lg px-0.5 py-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
+                  className={`group relative flex h-full flex-col items-center justify-end gap-1.5 rounded-lg px-0.5 py-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]/70 ${
                     isSelected
-                      ? 'bg-slate-100/80 dark:bg-slate-800/70'
-                      : 'hover:bg-slate-50 dark:hover:bg-slate-800/40'
+                      ? 'bg-[#D4AF37]/12 dark:bg-[#D4AF37]/12'
+                      : 'hover:bg-[#D4AF37]/6 dark:hover:bg-[#D4AF37]/8'
                   }`}
                 >
                   <div className="flex h-32 w-full items-end justify-center gap-0.5 sm:h-36 sm:gap-1">
                     <div
-                      className="w-2 rounded-t bg-blue-600/85 transition-opacity group-hover:bg-blue-600 sm:w-4"
+                      className="w-2 rounded-t bg-[#D4AF37]/85 transition-opacity group-hover:bg-[#E2C15A] sm:w-4"
                       style={{ height: `${scansHeightPct}%` }}
                     />
                     <div
@@ -91,7 +92,7 @@ export function ActivityChart({ data }: ActivityChartProps) {
                     />
                     {point.reports > 0 && (
                       <div
-                        className="w-1 rounded-t bg-amber-500 sm:w-2"
+                        className="w-1 rounded-t bg-amber-600 sm:w-2"
                         style={{ height: `${Math.min(point.reports * 12, 48)}%` }}
                       />
                     )}
@@ -100,7 +101,7 @@ export function ActivityChart({ data }: ActivityChartProps) {
                   <span
                     className={`max-w-full truncate text-[10px] font-medium sm:text-[11px] ${
                       isSelected
-                        ? 'text-blue-700 dark:text-blue-300'
+                        ? 'text-[#9f7b16] dark:text-[#E2C15A]'
                         : 'text-slate-500 dark:text-slate-400'
                     }`}
                   >
@@ -113,14 +114,14 @@ export function ActivityChart({ data }: ActivityChartProps) {
 
           {/* Non-clipping Touch & Desktop Inspector Strip */}
           {activePoint && (
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-2 text-xs dark:border-slate-800 dark:bg-slate-800/40">
-              <span className="font-semibold text-slate-900 dark:text-slate-100">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#b89024]/25 bg-slate-50/70 px-3 py-2 text-xs dark:border-[#D4AF37]/20 dark:bg-slate-800/50">
+              <span className="font-semibold text-slate-900 dark:text-[#F5E9C6]">
                 {language === 'ar' ? activePoint.dayAr : activePoint.dayEn}
               </span>
               <div className="flex flex-wrap items-center gap-3 tabular-nums">
                 <span className="text-slate-700 dark:text-slate-300">
                   {t.dashboard.scansSeries}:{' '}
-                  <strong className="font-mono text-blue-700 dark:text-blue-300">
+                  <strong className="font-mono text-[#9f7b16] dark:text-[#E2C15A]">
                     {formatNumber(activePoint.scans, language)}
                   </strong>
                 </span>

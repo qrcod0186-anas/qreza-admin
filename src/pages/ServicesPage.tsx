@@ -148,14 +148,14 @@ export function ServicesPage() {
     <div className="space-y-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-xl font-bold text-slate-900 dark:text-slate-50">{t.services.title}</h2>
+          <h2 className="text-xl font-bold text-slate-900 dark:text-[#F5E9C6]">{t.services.title}</h2>
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{t.services.subtitle}</p>
         </div>
 
         <button
           type="button"
           onClick={openCreateModal}
-          className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-blue-700 sm:min-h-0 sm:w-auto"
+          className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-lg bg-[#D4AF37] px-3.5 py-2 text-xs font-medium text-[#070709] font-semibold transition-colors hover:bg-[#E2C15A] sm:min-h-0 sm:w-auto"
         >
           <Plus className="h-3.5 w-3.5" />
           <span>{t.services.addService}</span>
@@ -169,10 +169,10 @@ export function ServicesPage() {
         isEmpty={rows.length === 0}
         onRetry={reload}
       >
-        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+        <div className="overflow-hidden rounded-xl border border-[#b89024]/30 bg-white dark:border-[#D4AF37]/24 dark:bg-slate-900">
           <div className="hidden overflow-x-auto md:block">
             <table className="w-full text-start text-xs">
-              <thead className="border-b border-slate-200 bg-slate-50/80 text-slate-500 dark:border-slate-800 dark:bg-slate-800/60 dark:text-slate-400">
+              <thead className="border-b border-[#b89024]/30 bg-slate-50/80 text-slate-500 dark:border-[#D4AF37]/24 dark:bg-slate-800/60 dark:text-slate-400">
                 <tr>
                   <th className="px-4 py-3 text-start font-medium">{t.services.sortOrder}</th>
                   <th className="px-4 py-3 text-start font-medium">{t.services.serviceCode}</th>
@@ -183,7 +183,7 @@ export function ServicesPage() {
                   <th className="px-4 py-3 text-end font-medium">{t.common.actions}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+              <tbody className="divide-y divide-[#b89024]/18 dark:divide-[#D4AF37]/18">
                 {rows.map((srv) => (
                   <tr key={srv.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
                     <td className="px-4 py-3">
@@ -274,7 +274,7 @@ export function ServicesPage() {
             </table>
           </div>
 
-          <div className="divide-y divide-slate-200 md:hidden dark:divide-slate-800">
+          <div className="divide-y divide-[#b89024]/25 md:hidden dark:divide-[#D4AF37]/18">
             {rows.map((srv) => (
               <div key={srv.id} className="space-y-3 p-4">
                 <div className="flex items-start justify-between gap-2">
@@ -303,7 +303,7 @@ export function ServicesPage() {
                   <button
                     type="button"
                     onClick={() => openEditModal(srv)}
-                    className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200"
+                    className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-lg border border-[#b89024]/30 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-[#D4AF37]/28 dark:text-slate-200"
                   >
                     <Edit3 className="h-3.5 w-3.5" />
                     <span>{t.common.edit}</span>
@@ -317,7 +317,7 @@ export function ServicesPage() {
                         void executeToggleActive(srv);
                       }
                     }}
-                    className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200"
+                    className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-lg border border-[#b89024]/30 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-[#D4AF37]/28 dark:text-slate-200"
                   >
                     <Power
                       className={`h-3.5 w-3.5 ${
@@ -333,7 +333,7 @@ export function ServicesPage() {
                     onClick={() => void handleReorder(srv, -1)}
                     aria-label={t.services.moveUp}
                     title={t.services.moveUp}
-                    className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300"
+                    className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-[#b89024]/30 text-slate-600 hover:bg-slate-50 dark:border-[#D4AF37]/28 dark:text-slate-300"
                   >
                     <ArrowUp className="h-4 w-4" />
                   </button>
@@ -342,7 +342,7 @@ export function ServicesPage() {
                     onClick={() => void handleReorder(srv, 1)}
                     aria-label={t.services.moveDown}
                     title={t.services.moveDown}
-                    className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300"
+                    className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-[#b89024]/30 text-slate-600 hover:bg-slate-50 dark:border-[#D4AF37]/28 dark:text-slate-300"
                   >
                     <ArrowDown className="h-4 w-4" />
                   </button>
@@ -370,7 +370,7 @@ export function ServicesPage() {
                 required
                 value={form.nameAr}
                 onChange={(e) => setForm((f) => ({ ...f, nameAr: e.target.value }))}
-                className="min-h-[44px] w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-slate-900 focus:border-blue-600 focus:outline-none sm:min-h-0 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                className="min-h-[44px] w-full rounded-lg border border-[#b89024]/30 bg-white px-3 py-2 text-slate-900 focus:border-[#D4AF37] focus:outline-none sm:min-h-0 dark:border-[#D4AF37]/28 dark:bg-slate-800 dark:text-slate-100"
               />
             </div>
             <div>
@@ -383,7 +383,7 @@ export function ServicesPage() {
                 dir="ltr"
                 value={form.nameEn}
                 onChange={(e) => setForm((f) => ({ ...f, nameEn: e.target.value }))}
-                className="min-h-[44px] w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-slate-900 focus:border-blue-600 focus:outline-none sm:min-h-0 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                className="min-h-[44px] w-full rounded-lg border border-[#b89024]/30 bg-white px-3 py-2 text-slate-900 focus:border-[#D4AF37] focus:outline-none sm:min-h-0 dark:border-[#D4AF37]/28 dark:bg-slate-800 dark:text-slate-100"
               />
             </div>
           </div>
@@ -399,7 +399,7 @@ export function ServicesPage() {
                 dir="ltr"
                 value={form.serviceCode}
                 onChange={(e) => setForm((f) => ({ ...f, serviceCode: e.target.value }))}
-                className="min-h-[44px] w-full rounded-lg border border-slate-200 bg-white px-3 py-2 font-mono text-slate-900 focus:border-blue-600 focus:outline-none sm:min-h-0 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                className="min-h-[44px] w-full rounded-lg border border-[#b89024]/30 bg-white px-3 py-2 font-mono text-slate-900 focus:border-[#D4AF37] focus:outline-none sm:min-h-0 dark:border-[#D4AF37]/28 dark:bg-slate-800 dark:text-slate-100"
               />
             </div>
             <div>
@@ -418,7 +418,7 @@ export function ServicesPage() {
                     sortOrder: Math.max(0, Number.parseInt(e.target.value || '0', 10) || 0),
                   }))
                 }
-                className="min-h-[44px] w-full rounded-lg border border-slate-200 bg-white px-3 py-2 font-mono text-slate-900 tabular-nums focus:border-blue-600 focus:outline-none sm:min-h-0 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                className="min-h-[44px] w-full rounded-lg border border-[#b89024]/30 bg-white px-3 py-2 font-mono text-slate-900 tabular-nums focus:border-[#D4AF37] focus:outline-none sm:min-h-0 dark:border-[#D4AF37]/28 dark:bg-slate-800 dark:text-slate-100"
               />
             </div>
           </div>
@@ -428,7 +428,7 @@ export function ServicesPage() {
               type="checkbox"
               checked={form.isActive}
               onChange={(e) => setForm((f) => ({ ...f, isActive: e.target.checked }))}
-              className="h-4 w-4 rounded border-slate-300 text-blue-600"
+              className="h-4 w-4 rounded border-slate-300 text-[#9f7b16] dark:text-[#E2C15A]"
             />
             <span>{t.services.enableService}</span>
           </label>
@@ -440,18 +440,18 @@ export function ServicesPage() {
             </div>
           )}
 
-          <div className="flex flex-col-reverse gap-2.5 border-t border-slate-200 pt-3 sm:flex-row sm:justify-end sm:gap-2 dark:border-slate-800">
+          <div className="flex flex-col-reverse gap-2.5 border-t border-[#b89024]/30 pt-3 sm:flex-row sm:justify-end sm:gap-2 dark:border-[#D4AF37]/24">
             <button
               type="button"
               onClick={() => setModalOpen(false)}
-              className="min-h-[44px] w-full rounded-lg border border-slate-200 px-4 py-2 font-medium text-slate-700 sm:min-h-0 sm:w-auto dark:border-slate-700 dark:text-slate-200"
+              className="min-h-[44px] w-full rounded-lg border border-[#b89024]/30 px-4 py-2 font-medium text-slate-700 sm:min-h-0 sm:w-auto dark:border-[#D4AF37]/28 dark:text-slate-200"
             >
               {t.common.cancel}
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="min-h-[44px] w-full rounded-lg bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700 disabled:opacity-50 sm:min-h-0 sm:w-auto"
+              className="min-h-[44px] w-full rounded-lg bg-[#D4AF37] px-4 py-2 font-medium text-[#070709] font-semibold hover:bg-[#E2C15A] disabled:opacity-50 sm:min-h-0 sm:w-auto"
             >
               {submitting ? t.common.saving : t.common.save}
             </button>

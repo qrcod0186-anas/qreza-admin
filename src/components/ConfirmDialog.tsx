@@ -48,11 +48,11 @@ export function ConfirmDialog({
           </div>
         </div>
 
-        <div className="flex flex-col-reverse gap-2.5 border-t border-slate-200 pt-4 sm:flex-row sm:items-center sm:justify-end sm:gap-2 dark:border-slate-800">
+        <div className="flex flex-col-reverse gap-2.5 border-t border-[#b89024]/25 pt-4 sm:flex-row sm:items-center sm:justify-end sm:gap-2 dark:border-[#D4AF37]/20">
           <button
             type="button"
             onClick={onClose}
-            className="min-h-[44px] w-full rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 sm:min-h-0 sm:w-auto dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+            className="min-h-[44px] w-full rounded-lg border border-[#b89024]/30 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-[#D4AF37]/10 sm:min-h-0 sm:w-auto dark:border-[#D4AF37]/25 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-[#D4AF37]/12"
           >
             {t.common.cancel}
           </button>
@@ -62,8 +62,10 @@ export function ConfirmDialog({
               void onConfirm();
               onClose();
             }}
-            className={`min-h-[44px] w-full rounded-lg px-4 py-2 text-sm font-medium text-white transition-colors sm:min-h-0 sm:w-auto ${
-              danger ? 'bg-red-600 hover:bg-red-700' : 'bg-blue-600 hover:bg-blue-700'
+            className={`min-h-[44px] w-full rounded-lg px-4 py-2 text-sm font-semibold transition-colors sm:min-h-0 sm:w-auto ${
+              danger
+                ? 'bg-red-600 text-white hover:bg-red-700'
+                : 'bg-[#D4AF37] text-[#070709] hover:bg-[#E2C15A]'
             }`}
           >
             {confirmLabel ?? t.common.confirm}

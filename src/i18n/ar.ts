@@ -156,10 +156,11 @@ export const ar = {
   },
   dashboard: {
     title: 'نظرة عامة على المنصة',
-    subtitle: 'إحصاءات تشغيلية مباشرة من قاعدة بيانات Supabase (admin_dashboard_summary).',
+    subtitle: 'إحصاءات تشغيلية مباشرة من قاعدة بيانات Supabase.',
     totalCards: 'إجمالي البطاقات',
     availableCards: 'البطاقات المتاحة',
     activeCards: 'البطاقات المفعّلة',
+    inactiveCards: 'البطاقات غير المفعّلة',
     suspendedCards: 'البطاقات الموقوفة',
     totalUsers: 'إجمالي المستخدمين',
     activeUsers: 'المستخدمون النشطون',
@@ -168,7 +169,7 @@ export const ar = {
     unblockRequestsCount: 'طلبات رفع الحظر',
     activityChartTitle: 'نشاط المسح والتفعيل الأسبوعي',
     activityChartSubtitle: 'حركة البطاقات والبلاغات الواردة من ملخص الخادم',
-    noActivitySeries: 'لا تتوفر سلسلة زمنية مفصلة من admin_dashboard_summary حاليًا.',
+    noActivitySeries: 'لا تتوفر سلسلة زمنية مفصلة من ملخص الخادم حاليًا.',
     scansSeries: 'عمليات المسح',
     activationsSeries: 'التفعيلات',
     reportsSeries: 'البلاغات',
@@ -224,6 +225,19 @@ export const ar = {
     previewCardsHeading: 'معاينة الكروت',
     printSheetHeader: 'ورقة طباعة بطاقات QREZA',
     noRawTokenPrintedNote: 'تحتوي البطاقات على صورة QR والرقم التسلسلي فقط دون عرض الرمز الخام كنص.',
+    downloadPdf: 'تنزيل ملف PDF',
+    generatingPdf: 'جارٍ تجهيز ملف PDF...',
+    pdfProgressLabel: 'جارٍ توليد رموز QR وبناء الصفحات',
+    pdfDownloadSuccess: 'تم إنشاء وتنزيل ملف PDF بنجاح ومسح الرموز المؤقتة من الذاكرة.',
+    pdfDownloadError: 'تعذر إنشاء ملف PDF لهذه الدفعة.',
+    pdfSessionClearedNote:
+      'تم تنزيل ملف PDF ومسح رموز QR والروابط المؤقتة من الذاكرة بنجاح. يمكنك متابعة تصفية القائمة بهذه الدفعة أو إغلاق اللوحة.',
+    personalBatchCountMismatchError:
+      'فشل التحقق من الدفعة: عدد الكروت المُرجَعة لا يطابق العدد المطلوب. لن يتم إنشاء ملف PDF غير مكتمل.',
+    personalBatchInvalidQrError:
+      'فشل التحقق من الدفعة: بعض الكروت لا تحتوي على بيانات QR صالحة أو رقم تسلسلي. لن يتم إنشاء ملف PDF غير مكتمل.',
+    personalBatchReadyNote:
+      'تم إنشاء دفعة الكارت الشخصي والتحقق من اكتمال بيانات QR لجميع الكروت. يمكنك تنزيل ملف PDF مباشرة دون عرض أي رموز خام.',
     confirmStatusTitle: 'تأكيد تغيير حالة البطاقة',
     confirmStatusDesc: 'سيتم تنفيذ هذا التعديل عبر الدالة الإدارية admin_update_card_status في قاعدة البيانات.',
   },

@@ -23,13 +23,13 @@ export function ToastContainer() {
             : toast.variant === 'error'
               ? 'text-red-600 dark:text-red-400'
               : toast.variant === 'warning'
-                ? 'text-amber-600 dark:text-amber-400'
-                : 'text-blue-600 dark:text-blue-400';
+                ? 'text-amber-600 dark:text-[#E2C15A]'
+                : 'text-[#9f7b16] dark:text-[#E2C15A]';
 
         return (
           <div
             key={toast.id}
-            className="pointer-events-auto flex w-full items-start gap-3 rounded-xl border border-slate-200 bg-white p-3.5 shadow-lg dark:border-slate-800 dark:bg-slate-900"
+            className="pointer-events-auto flex w-full items-start gap-3 rounded-xl border border-[#b89024]/35 bg-white p-3.5 shadow-xl dark:border-[#D4AF37]/30 dark:bg-slate-900"
             role="status"
           >
             <Icon className={`mt-0.5 h-4 w-4 shrink-0 ${iconColor}`} />

@@ -4,6 +4,7 @@ import {
   ArrowRight,
   Ban,
   CheckCircle2,
+  CircleDashed,
   QrCode,
   RefreshCw,
   ShieldAlert,
@@ -37,13 +38,13 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
     <div className="space-y-5 sm:space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
-          <h2 className="text-xl font-bold text-slate-900 dark:text-slate-50">{t.dashboard.title}</h2>
+          <h2 className="text-xl font-bold text-slate-900 dark:text-[#F5E9C6]">{t.dashboard.title}</h2>
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{t.dashboard.subtitle}</p>
         </div>
         <button
           type="button"
           onClick={() => void reload()}
-          className="inline-flex min-h-[44px] items-center justify-center gap-1.5 self-stretch rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 sm:min-h-0 sm:self-auto dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+          className="inline-flex min-h-[44px] items-center justify-center gap-1.5 self-stretch rounded-lg border border-[#b89024]/35 bg-white px-4 py-2 text-xs font-medium text-slate-700 hover:border-[#D4AF37]/60 hover:bg-[#D4AF37]/10 sm:min-h-0 sm:self-auto dark:border-[#D4AF37]/25 dark:bg-slate-800 dark:text-[#E2C15A] dark:hover:border-[#D4AF37]/55 dark:hover:bg-[#D4AF37]/12"
         >
           <RefreshCw className="h-3.5 w-3.5" />
           <span>{t.common.refresh}</span>
@@ -61,36 +62,41 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
         {data && (
           <div className="space-y-4 sm:space-y-6">
             {/* Primary KPI Grid */}
-            <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5 lg:grid-cols-3 xl:grid-cols-5">
+            <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5 lg:grid-cols-3 xl:grid-cols-6">
               <StatCard
                 label={t.dashboard.totalCards}
                 value={formatNumber(data.totalCards, language)}
                 icon={<QrCode className="h-4 w-4" />}
                 onClick={() => onNavigate('cards')}
-                className="col-span-2 sm:col-span-1"
-              />
-              <StatCard
-                label={t.dashboard.availableCards}
-                value={formatNumber(data.availableCards, language)}
-                icon={<QrCode className="h-4 w-4 text-blue-600" />}
-                onClick={() => onNavigate('cards')}
               />
               <StatCard
                 label={t.dashboard.activeCards}
                 value={formatNumber(data.activeCards, language)}
-                icon={<CheckCircle2 className="h-4 w-4 text-emerald-600" />}
+                icon={<CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />}
+                onClick={() => onNavigate('cards')}
+              />
+              <StatCard
+                label={t.dashboard.inactiveCards}
+                value={formatNumber(data.inactiveCards, language)}
+                icon={<CircleDashed className="h-4 w-4 text-[#9f7b16] dark:text-[#E2C15A]" />}
+                onClick={() => onNavigate('cards')}
+              />
+              <StatCard
+                label={t.dashboard.availableCards}
+                value={formatNumber(data.availableCards, language)}
+                icon={<QrCode className="h-4 w-4 text-[#9f7b16] dark:text-[#D4AF37]" />}
                 onClick={() => onNavigate('cards')}
               />
               <StatCard
                 label={t.dashboard.suspendedCards}
                 value={formatNumber(data.suspendedCards, language)}
-                icon={<Ban className="h-4 w-4 text-amber-600" />}
+                icon={<Ban className="h-4 w-4 text-amber-600 dark:text-amber-400" />}
                 onClick={() => onNavigate('cards')}
               />
               <StatCard
                 label={t.dashboard.activationsCount}
                 value={formatNumber(data.activationsCount, language)}
-                icon={<Activity className="h-4 w-4 text-blue-600" />}
+                icon={<Activity className="h-4 w-4 text-[#9f7b16] dark:text-[#E2C15A]" />}
                 onClick={() => onNavigate('activations')}
               />
             </div>
@@ -106,19 +112,19 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
               <StatCard
                 label={t.dashboard.activeUsers}
                 value={formatNumber(data.activeUsers, language)}
-                icon={<UserCheck className="h-4 w-4 text-emerald-600" />}
+                icon={<UserCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />}
                 onClick={() => onNavigate('users')}
               />
               <StatCard
                 label={t.dashboard.newReportsCount}
                 value={formatNumber(data.newReportsCount, language)}
-                icon={<ShieldAlert className="h-4 w-4 text-red-600" />}
+                icon={<ShieldAlert className="h-4 w-4 text-red-600 dark:text-red-400" />}
                 onClick={() => onNavigate('visitor-protection')}
               />
               <StatCard
                 label={t.dashboard.unblockRequestsCount}
                 value={formatNumber(data.unblockRequestsCount, language)}
-                icon={<Unlock className="h-4 w-4 text-amber-600" />}
+                icon={<Unlock className="h-4 w-4 text-amber-600 dark:text-[#E2C15A]" />}
                 onClick={() => onNavigate('visitor-protection')}
               />
             </div>
@@ -129,15 +135,16 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
                 <ActivityChart data={data.activitySeries} />
               </div>
 
-              <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-3.5 sm:p-5 dark:border-slate-800 dark:bg-slate-900">
+              <div className="relative min-w-0 overflow-hidden rounded-xl border border-[#b89024]/30 bg-white p-3.5 sm:p-5 dark:border-[#D4AF37]/25 dark:bg-slate-900">
+                <div className="gold-hairline-top pointer-events-none absolute inset-x-0 top-0 h-px opacity-75" aria-hidden="true" />
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                  <h3 className="text-sm font-semibold text-slate-900 dark:text-[#F5E9C6]">
                     {t.dashboard.serviceDistribution}
                   </h3>
                   <button
                     type="button"
                     onClick={() => onNavigate('services')}
-                    className="inline-flex min-h-[36px] items-center gap-1 text-xs font-medium text-blue-600 hover:underline dark:text-blue-400"
+                    className="inline-flex min-h-[36px] items-center gap-1 text-xs font-medium text-[#9f7b16] hover:underline dark:text-[#E2C15A]"
                   >
                     <span>{t.nav.services}</span>
                     <ArrowIcon className="h-3.5 w-3.5" />
@@ -163,7 +170,7 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
                           </div>
                           <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
                             <div
-                              className="h-full rounded-full bg-blue-600"
+                              className="h-full rounded-full bg-gradient-to-r from-[#B89024] to-[#E2C15A]"
                               style={{ width: `${Math.max(pct, 4)}%` }}
                             />
                           </div>
@@ -176,15 +183,16 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
             </div>
 
             {/* Recent Administrative Operations */}
-            <div className="rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-4 py-3.5 sm:px-5 sm:py-4 dark:border-slate-800">
-                <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+            <div className="relative overflow-hidden rounded-xl border border-[#b89024]/30 bg-white dark:border-[#D4AF37]/25 dark:bg-slate-900">
+              <div className="gold-hairline-top pointer-events-none absolute inset-x-0 top-0 h-px opacity-75" aria-hidden="true" />
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#b89024]/25 px-4 py-3.5 sm:px-5 sm:py-4 dark:border-[#D4AF37]/20">
+                <h3 className="text-sm font-semibold text-slate-900 dark:text-[#F5E9C6]">
                   {t.dashboard.recentOperations}
                 </h3>
                 <button
                   type="button"
                   onClick={() => onNavigate('audit-logs')}
-                  className="inline-flex min-h-[36px] items-center gap-1 text-xs font-medium text-blue-600 hover:underline dark:text-blue-400"
+                  className="inline-flex min-h-[36px] items-center gap-1 text-xs font-medium text-[#9f7b16] hover:underline dark:text-[#E2C15A]"
                 >
                   <span>{t.dashboard.viewFullAudit}</span>
                   <ArrowIcon className="h-3.5 w-3.5" />
@@ -193,7 +201,7 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
               {data.recentAuditLogs.length === 0 ? (
                 <p className="px-4 py-4 text-xs text-slate-500 sm:px-5">{t.common.emptyTitle}</p>
               ) : (
-                <div className="divide-y divide-slate-100 dark:divide-slate-800">
+                <div className="divide-y divide-[#b89024]/15 dark:divide-[#D4AF37]/15">
                   {data.recentAuditLogs.map((log) => (
                     <div
                       key={log.id}
@@ -204,12 +212,12 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
                           <span className="font-semibold text-slate-900 dark:text-slate-100">
                             {log.adminName}
                           </span>
-                          <span aria-hidden="true" className="text-slate-400">·</span>
+                          <span aria-hidden="true" className="text-[#b89024] dark:text-[#D4AF37]/60">·</span>
                           <span className="break-all font-mono text-slate-600 dark:text-slate-300">
                             {log.actionType}
                           </span>
-                          <span aria-hidden="true" className="text-slate-400">·</span>
-                          <span className="break-all font-mono text-blue-600 dark:text-blue-400">
+                          <span aria-hidden="true" className="text-[#b89024] dark:text-[#D4AF37]/60">·</span>
+                          <span className="break-all font-mono text-[#9f7b16] dark:text-[#E2C15A]">
                             {log.entityLabel}
                           </span>
                         </div>

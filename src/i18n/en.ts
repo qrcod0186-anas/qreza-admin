@@ -158,10 +158,11 @@ export const en: TranslationDictionary = {
   },
   dashboard: {
     title: 'Platform Overview',
-    subtitle: 'Live operational summary returned by Supabase (admin_dashboard_summary).',
+    subtitle: 'Live operational summary from the Supabase database.',
     totalCards: 'Total Cards',
     availableCards: 'Available Cards',
-    activeCards: 'Active Cards',
+    activeCards: 'Activated Cards',
+    inactiveCards: 'Unactivated Cards',
     suspendedCards: 'Suspended Cards',
     totalUsers: 'Total Users',
     activeUsers: 'Active Users',
@@ -170,7 +171,7 @@ export const en: TranslationDictionary = {
     unblockRequestsCount: 'Unblock Requests',
     activityChartTitle: 'Weekly Scan & Activation Activity',
     activityChartSubtitle: 'Card activity series returned by backend summary',
-    noActivitySeries: 'No time-series array was returned by admin_dashboard_summary.',
+    noActivitySeries: 'No time-series array was returned by the backend summary.',
     scansSeries: 'Scans',
     activationsSeries: 'Activations',
     reportsSeries: 'Reports',
@@ -226,6 +227,19 @@ export const en: TranslationDictionary = {
     previewCardsHeading: 'Card Preview',
     printSheetHeader: 'QREZA Batch Print Sheet',
     noRawTokenPrintedNote: 'Cards display only the QR graphic and serial number — raw tokens are never printed as text.',
+    downloadPdf: 'Download PDF',
+    generatingPdf: 'Generating PDF...',
+    pdfProgressLabel: 'Generating QR codes and assembling pages',
+    pdfDownloadSuccess: 'PDF downloaded successfully and temporary QR tokens were cleared from memory.',
+    pdfDownloadError: 'Failed to generate PDF for this batch.',
+    pdfSessionClearedNote:
+      'The PDF has been downloaded and temporary QR tokens/URLs were wiped from memory. You can still filter the table by this batch or close this panel.',
+    personalBatchCountMismatchError:
+      'Batch validation failed: the returned card count does not match the created count. No incomplete PDF will be generated.',
+    personalBatchInvalidQrError:
+      'Batch validation failed: some cards are missing a valid serial number or QR payload. No incomplete PDF will be generated.',
+    personalBatchReadyNote:
+      'Personal Card batch created and verified. Download the complete print-ready PDF directly without exposing raw tokens.',
     confirmStatusTitle: 'Confirm Card Status Change',
     confirmStatusDesc: 'This transition will be persisted via admin_update_card_status in Supabase.',
   },

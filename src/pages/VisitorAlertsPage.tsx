@@ -82,11 +82,11 @@ export function VisitorAlertsPage() {
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="text-xl font-bold text-slate-900 dark:text-slate-50">{t.alerts.title}</h2>
+        <h2 className="text-xl font-bold text-slate-900 dark:text-[#F5E9C6]">{t.alerts.title}</h2>
         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{t.alerts.subtitle}</p>
       </div>
 
-      <div className="grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-white p-3.5 sm:grid-cols-2 sm:p-4 lg:grid-cols-4 dark:border-slate-800 dark:bg-slate-900">
+      <div className="grid grid-cols-1 gap-3 rounded-xl border border-[#b89024]/30 bg-white p-3.5 sm:grid-cols-2 sm:p-4 lg:grid-cols-4 dark:border-[#D4AF37]/24 dark:bg-slate-900">
         <div className="relative">
           <Search className="pointer-events-none absolute top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 start-3" />
           <input
@@ -97,7 +97,7 @@ export function VisitorAlertsPage() {
               setPage(1);
             }}
             placeholder={t.alerts.searchPlaceholder}
-            className="min-h-[44px] w-full rounded-lg border border-slate-200 bg-slate-50 py-2 ps-9 pe-3 text-xs text-slate-900 focus:border-blue-600 focus:bg-white focus:outline-none sm:min-h-0 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+            className="min-h-[44px] w-full rounded-lg border border-[#b89024]/30 bg-slate-50 py-2 ps-9 pe-3 text-xs text-slate-900 focus:border-[#D4AF37] focus:bg-white focus:outline-none sm:min-h-0 dark:border-[#D4AF37]/28 dark:bg-slate-800 dark:text-slate-100"
           />
         </div>
 
@@ -107,7 +107,7 @@ export function VisitorAlertsPage() {
             setTypeFilter(e.target.value as AlertType | 'all');
             setPage(1);
           }}
-          className="min-h-[44px] rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-800 focus:border-blue-600 focus:outline-none sm:min-h-0 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+          className="min-h-[44px] rounded-lg border border-[#b89024]/30 bg-slate-50 px-3 py-2 text-xs text-slate-800 focus:border-[#D4AF37] focus:outline-none sm:min-h-0 dark:border-[#D4AF37]/28 dark:bg-slate-800 dark:text-slate-100"
         >
           <option value="all">{t.alerts.filterType}: {t.common.all}</option>
           {ALERT_TYPES.map((tp) => (
@@ -123,7 +123,7 @@ export function VisitorAlertsPage() {
             setStatusFilter(e.target.value as AlertStatus | 'all');
             setPage(1);
           }}
-          className="min-h-[44px] rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-800 focus:border-blue-600 focus:outline-none sm:min-h-0 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+          className="min-h-[44px] rounded-lg border border-[#b89024]/30 bg-slate-50 px-3 py-2 text-xs text-slate-800 focus:border-[#D4AF37] focus:outline-none sm:min-h-0 dark:border-[#D4AF37]/28 dark:bg-slate-800 dark:text-slate-100"
         >
           <option value="all">{t.alerts.filterStatus}: {t.common.all}</option>
           {ALERT_STATUSES.map((st) => (
@@ -140,7 +140,7 @@ export function VisitorAlertsPage() {
             setDateFrom(e.target.value);
             setPage(1);
           }}
-          className="min-h-[44px] rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-800 focus:border-blue-600 focus:outline-none sm:min-h-0 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+          className="min-h-[44px] rounded-lg border border-[#b89024]/30 bg-slate-50 px-3 py-2 text-xs text-slate-800 focus:border-[#D4AF37] focus:outline-none sm:min-h-0 dark:border-[#D4AF37]/28 dark:bg-slate-800 dark:text-slate-100"
         />
       </div>
 
@@ -152,10 +152,10 @@ export function VisitorAlertsPage() {
         onRetry={reload}
         onResetFilters={handleResetFilters}
       >
-        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+        <div className="overflow-hidden rounded-xl border border-[#b89024]/30 bg-white dark:border-[#D4AF37]/24 dark:bg-slate-900">
           <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-start text-xs">
-              <thead className="border-b border-slate-200 bg-slate-50/80 text-slate-500 dark:border-slate-800 dark:bg-slate-800/60 dark:text-slate-400">
+              <thead className="border-b border-[#b89024]/30 bg-slate-50/80 text-slate-500 dark:border-[#D4AF37]/24 dark:bg-slate-800/60 dark:text-slate-400">
                 <tr>
                   <th className="px-4 py-3 text-start font-medium">{t.alerts.alertType}</th>
                   <th className="px-4 py-3 text-start font-medium">{t.alerts.linkedCard}</th>
@@ -165,7 +165,7 @@ export function VisitorAlertsPage() {
                   <th className="px-4 py-3 text-end font-medium">{t.common.actions}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+              <tbody className="divide-y divide-[#b89024]/18 dark:divide-[#D4AF37]/18">
                 {paginatedRows.map((alert) => (
                   <tr key={alert.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
                     <td className="px-4 py-3">
@@ -212,7 +212,7 @@ export function VisitorAlertsPage() {
             </table>
           </div>
 
-          <div className="divide-y divide-slate-200 md:hidden dark:divide-slate-800">
+          <div className="divide-y divide-[#b89024]/25 md:hidden dark:divide-[#D4AF37]/18">
             {paginatedRows.map((alert) => (
               <div key={alert.id} className="space-y-2.5 p-4">
                 <div className="flex items-start justify-between gap-2">
@@ -239,7 +239,7 @@ export function VisitorAlertsPage() {
                 <button
                   type="button"
                   onClick={() => setSelectedAlert(alert)}
-                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200"
+                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-lg border border-[#b89024]/30 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-[#D4AF37]/28 dark:text-slate-200"
                 >
                   <Eye className="h-3.5 w-3.5" />
                   <span>{t.common.details}</span>
@@ -273,7 +273,7 @@ export function VisitorAlertsPage() {
               />
             </div>
 
-            <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-800/40">
+            <div className="space-y-2 rounded-xl border border-[#b89024]/30 bg-slate-50/70 p-4 dark:border-[#D4AF37]/24 dark:bg-slate-800/40">
               <div className="font-semibold text-slate-900 dark:text-slate-100">
                 {language === 'ar' ? selectedAlert.summaryAr : selectedAlert.summaryEn}
               </div>
@@ -287,7 +287,7 @@ export function VisitorAlertsPage() {
             </div>
 
             {selectedAlert.details && (
-              <div className="space-y-2 rounded-xl border border-slate-200 p-4 dark:border-slate-800">
+              <div className="space-y-2 rounded-xl border border-[#b89024]/30 p-4 dark:border-[#D4AF37]/24">
                 <div className="font-semibold text-slate-900 dark:text-slate-100">
                   {t.alerts.additionalDetails}
                 </div>
@@ -306,11 +306,11 @@ export function VisitorAlertsPage() {
               </div>
             )}
 
-            <div className="flex flex-wrap gap-2.5 border-t border-slate-200 pt-4 dark:border-slate-800">
+            <div className="flex flex-wrap gap-2.5 border-t border-[#b89024]/30 pt-4 dark:border-[#D4AF37]/24">
               <button
                 type="button"
                 onClick={() => void handleStatusChange(selectedAlert, 'acknowledged')}
-                className="min-h-[44px] flex-1 rounded-lg border border-slate-200 px-3 py-2 font-medium text-slate-700 hover:bg-slate-50 sm:min-h-0 sm:flex-initial dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                className="min-h-[44px] flex-1 rounded-lg border border-[#b89024]/30 px-3 py-2 font-medium text-slate-700 hover:bg-slate-50 sm:min-h-0 sm:flex-initial dark:border-[#D4AF37]/28 dark:text-slate-200 dark:hover:bg-slate-800"
               >
                 {t.alerts.acknowledge}
               </button>

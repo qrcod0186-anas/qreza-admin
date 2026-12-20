@@ -30,8 +30,9 @@ export function formatDateOnly(isoDate: string | null | undefined, lang: Languag
   }
 }
 
-export function formatNumber(value: number, lang: Language): string {
-  return new Intl.NumberFormat(lang === 'ar' ? 'ar-SA' : 'en-US').format(value);
+export function formatNumber(value: number | null | undefined, lang: Language): string {
+  const safeValue = typeof value === 'number' && Number.isFinite(value) ? value : 0;
+  return new Intl.NumberFormat(lang === 'ar' ? 'ar-SA' : 'en-US').format(safeValue);
 }
 
 /**

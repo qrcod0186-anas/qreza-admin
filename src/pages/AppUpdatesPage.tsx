@@ -274,7 +274,7 @@ export function AppUpdatesPage() {
     <div className="space-y-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
-          <h2 className="text-xl font-bold text-slate-900 dark:text-slate-50">
+          <h2 className="text-xl font-bold text-slate-900 dark:text-[#F5E9C6]">
             {t.appUpdates.title}
           </h2>
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
@@ -286,7 +286,7 @@ export function AppUpdatesPage() {
           type="button"
           onClick={() => void reload()}
           disabled={loading}
-          className="inline-flex min-h-[44px] items-center justify-center gap-1.5 self-stretch rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50 sm:self-auto dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+          className="inline-flex min-h-[44px] items-center justify-center gap-1.5 self-stretch rounded-lg border border-[#b89024]/30 bg-white px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50 sm:self-auto dark:border-[#D4AF37]/28 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
         >
           <RotateCcw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
           <span>{t.common.refresh}</span>
@@ -297,7 +297,7 @@ export function AppUpdatesPage() {
       <div
         role="tablist"
         aria-label={t.appUpdates.title}
-        className="grid w-full grid-cols-2 rounded-xl border border-slate-200 bg-white p-1 sm:inline-flex sm:w-auto dark:border-slate-800 dark:bg-slate-900"
+        className="grid w-full grid-cols-2 rounded-xl border border-[#b89024]/30 bg-white p-1 sm:inline-flex sm:w-auto dark:border-[#D4AF37]/24 dark:bg-slate-900"
       >
         <button
           type="button"
@@ -306,7 +306,7 @@ export function AppUpdatesPage() {
           onClick={() => setActiveTab('android')}
           className={`inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg px-4 py-2 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
             activeTab === 'android'
-              ? 'bg-blue-600 text-white'
+              ? 'bg-[#D4AF37] text-[#070709] font-semibold'
               : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-slate-100'
           }`}
         >
@@ -321,7 +321,7 @@ export function AppUpdatesPage() {
           onClick={() => setActiveTab('web')}
           className={`inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg px-4 py-2 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
             activeTab === 'web'
-              ? 'bg-blue-600 text-white'
+              ? 'bg-[#D4AF37] text-[#070709] font-semibold'
               : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-slate-100'
           }`}
         >
@@ -339,8 +339,8 @@ export function AppUpdatesPage() {
       )}
 
       {/* Current Published Release & Channel Governance Card */}
-      <section className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5 dark:border-slate-800 dark:bg-slate-900">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3 dark:border-slate-800">
+      <section className="rounded-xl border border-[#b89024]/30 bg-white p-4 sm:p-5 dark:border-[#D4AF37]/24 dark:bg-slate-900">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#b89024]/20 pb-3 dark:border-[#D4AF37]/24">
           <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
             {t.appUpdates.currentReleaseTitle} · {activeTab === 'android' ? 'Android' : 'Web'}
           </h3>
@@ -387,7 +387,7 @@ export function AppUpdatesPage() {
         )}
 
         {!loading && !error && !latestVersion && (
-          <div className="mt-4 flex flex-col items-center justify-center rounded-lg border border-slate-200 bg-slate-50/70 px-5 py-8 text-center dark:border-slate-800 dark:bg-slate-800/40">
+          <div className="mt-4 flex flex-col items-center justify-center rounded-lg border border-[#b89024]/30 bg-slate-50/70 px-5 py-8 text-center dark:border-[#D4AF37]/24 dark:bg-slate-800/40">
             <Inbox className="h-6 w-6 text-slate-400" />
             <h4 className="mt-2 text-sm font-semibold text-slate-900 dark:text-slate-100">
               {t.appUpdates.noPublishedTitle}
@@ -459,7 +459,7 @@ export function AppUpdatesPage() {
                         href={latestVersion.releaseUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex min-h-[36px] items-center gap-1.5 font-medium text-blue-600 hover:underline dark:text-blue-400"
+                        className="inline-flex min-h-[36px] items-center gap-1.5 font-medium text-[#9f7b16] hover:underline dark:text-[#E2C15A]"
                       >
                         <span>{t.appUpdates.openDownload}</span>
                         <ExternalLink className="h-3.5 w-3.5" />
@@ -484,7 +484,7 @@ export function AppUpdatesPage() {
             </div>
 
             {latestVersion.releaseNotes && (
-              <div className="border-t border-slate-100 pt-3 text-xs dark:border-slate-800">
+              <div className="border-t border-[#b89024]/20 pt-3 text-xs dark:border-[#D4AF37]/24">
                 <div className="text-slate-500 dark:text-slate-400">
                   {t.appUpdates.releaseNotes}
                 </div>
@@ -496,7 +496,7 @@ export function AppUpdatesPage() {
 
             {/* Channel Metadata Panel */}
             {channel && (
-              <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3.5 text-xs dark:border-slate-800 dark:bg-slate-800/40">
+              <div className="rounded-lg border border-[#b89024]/30 bg-slate-50/70 p-3.5 text-xs dark:border-[#D4AF37]/24 dark:bg-slate-800/40">
                 <div className="mb-2.5 font-semibold text-slate-900 dark:text-slate-100">
                   {t.appUpdates.channelGovernanceTitle}
                 </div>
@@ -540,8 +540,8 @@ export function AppUpdatesPage() {
             )}
 
             {/* Clear distinction between is_mandatory vs minimum_supported_version_code & update_required */}
-            <div className="flex items-start gap-2.5 rounded-lg border border-blue-200/80 bg-blue-50/60 px-3.5 py-2.5 text-xs text-slate-700 dark:border-blue-900/50 dark:bg-blue-950/25 dark:text-slate-300">
-              <Info className="mt-0.5 h-4 w-4 shrink-0 text-blue-600 dark:text-blue-400" />
+            <div className="flex items-start gap-2.5 rounded-lg border border-[#b89024]/35 bg-[#fbf6e6]/70 px-3.5 py-2.5 text-xs text-slate-700 dark:border-[#D4AF37]/30 dark:bg-[#161309] dark:text-slate-300">
+              <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#9f7b16] dark:text-[#E2C15A]" />
               <div className="space-y-0.5">
                 <div className="font-semibold text-slate-900 dark:text-slate-100">
                   {t.appUpdates.mandatorySemanticsTitle}
@@ -555,8 +555,8 @@ export function AppUpdatesPage() {
 
       {/* Publish Section (Restricted to settings.manage) */}
       {canManageSettings && activeTab === 'android' && (
-        <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-4 sm:p-5 dark:border-slate-800 dark:bg-slate-900">
-          <div className="border-b border-slate-100 pb-3 dark:border-slate-800">
+        <section className="space-y-4 rounded-xl border border-[#b89024]/30 bg-white p-4 sm:p-5 dark:border-[#D4AF37]/24 dark:bg-slate-900">
+          <div className="border-b border-[#b89024]/20 pb-3 dark:border-[#D4AF37]/24">
             <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
               {t.appUpdates.publishAndroidTitle}
             </h3>
@@ -566,7 +566,7 @@ export function AppUpdatesPage() {
           </div>
 
           <div className="space-y-2">
-            <div className="flex items-start gap-2.5 rounded-lg border border-slate-200 bg-slate-50/80 px-3.5 py-2.5 text-xs text-slate-700 dark:border-slate-800 dark:bg-slate-800/50 dark:text-slate-300">
+            <div className="flex items-start gap-2.5 rounded-lg border border-[#b89024]/30 bg-slate-50/80 px-3.5 py-2.5 text-xs text-slate-700 dark:border-[#D4AF37]/24 dark:bg-slate-800/50 dark:text-slate-300">
               <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
               <div>
                 <span className="font-semibold">{t.appUpdates.backendNoticeTitle}: </span>
@@ -585,7 +585,7 @@ export function AppUpdatesPage() {
               <label className="mb-1.5 block font-medium text-slate-700 dark:text-slate-300">
                 {t.appUpdates.apkFileLabel}
               </label>
-              <label className="flex min-h-[88px] cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-slate-300 bg-slate-50/70 px-4 py-5 text-center transition-colors hover:border-blue-500 hover:bg-blue-50/40 dark:border-slate-700 dark:bg-slate-800/40 dark:hover:border-blue-500">
+              <label className="flex min-h-[88px] cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-[#b89024]/40 bg-slate-50/70 px-4 py-5 text-center transition-colors hover:border-[#D4AF37] hover:bg-[#fbf6e6]/40 dark:border-[#D4AF37]/30 dark:bg-slate-800/40 dark:hover:border-[#D4AF37]/70">
                 <UploadCloud className="h-6 w-6 text-slate-500 dark:text-slate-400" />
                 <span className="max-w-full break-all font-medium text-slate-700 dark:text-slate-200">
                   {apkFile ? apkFile.name : t.appUpdates.apkFileSelect}
@@ -626,7 +626,7 @@ export function AppUpdatesPage() {
                   value={androidVersionName}
                   onChange={(e) => setAndroidVersionName(e.target.value)}
                   placeholder="1.4.0"
-                  className="min-h-[44px] w-full rounded-lg border border-slate-200 bg-white px-3 py-2 font-mono text-sm text-slate-900 focus:border-blue-600 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                  className="min-h-[44px] w-full rounded-lg border border-[#b89024]/30 bg-white px-3 py-2 font-mono text-sm text-slate-900 focus:border-[#D4AF37] focus:outline-none dark:border-[#D4AF37]/28 dark:bg-slate-800 dark:text-slate-100"
                 />
               </div>
 
@@ -644,7 +644,7 @@ export function AppUpdatesPage() {
                   value={androidVersionCode}
                   onChange={(e) => setAndroidVersionCode(e.target.value)}
                   placeholder={latestVersionCode ? String(latestVersionCode + 1) : '1'}
-                  className="min-h-[44px] w-full rounded-lg border border-slate-200 bg-white px-3 py-2 font-mono text-sm text-slate-900 tabular-nums focus:border-blue-600 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                  className="min-h-[44px] w-full rounded-lg border border-[#b89024]/30 bg-white px-3 py-2 font-mono text-sm text-slate-900 tabular-nums focus:border-[#D4AF37] focus:outline-none dark:border-[#D4AF37]/28 dark:bg-slate-800 dark:text-slate-100"
                 />
               </div>
             </div>
@@ -659,17 +659,17 @@ export function AppUpdatesPage() {
                 value={androidReleaseNotes}
                 onChange={(e) => setAndroidReleaseNotes(e.target.value)}
                 placeholder={t.appUpdates.releaseNotesPlaceholder}
-                className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 focus:border-blue-600 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                className="w-full rounded-lg border border-[#b89024]/30 bg-white px-3 py-2.5 text-sm text-slate-900 focus:border-[#D4AF37] focus:outline-none dark:border-[#D4AF37]/28 dark:bg-slate-800 dark:text-slate-100"
               />
             </div>
 
-            <label className="flex min-h-[44px] cursor-pointer items-center gap-2.5 rounded-lg border border-slate-200 px-3 py-2 text-slate-700 dark:border-slate-800 dark:text-slate-300">
+            <label className="flex min-h-[44px] cursor-pointer items-center gap-2.5 rounded-lg border border-[#b89024]/30 px-3 py-2 text-slate-700 dark:border-[#D4AF37]/24 dark:text-slate-300">
               <input
                 type="checkbox"
                 disabled={androidSubmitting}
                 checked={androidMandatory}
                 onChange={(e) => setAndroidMandatory(e.target.checked)}
-                className="h-4 w-4 rounded border-slate-300 text-blue-600"
+                className="h-4 w-4 rounded border-slate-300 text-[#9f7b16] dark:text-[#E2C15A]"
               />
               <span>{t.appUpdates.isMandatoryLabel}</span>
             </label>
@@ -687,11 +687,11 @@ export function AppUpdatesPage() {
               </div>
             )}
 
-            <div className="flex items-center justify-end gap-3 border-t border-slate-100 pt-3 dark:border-slate-800">
+            <div className="flex items-center justify-end gap-3 border-t border-[#b89024]/20 pt-3 dark:border-[#D4AF37]/24">
               <button
                 type="submit"
                 disabled={androidSubmitting || !canSubmitPlatform}
-                className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-xs font-medium text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+                className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-[#D4AF37] px-4 py-2.5 text-xs font-medium text-[#070709] font-semibold transition-colors hover:bg-[#E2C15A] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
               >
                 <UploadCloud className="h-4 w-4" />
                 <span>
@@ -748,7 +748,7 @@ export function AppUpdatesPage() {
                       target="_blank"
                       rel="noopener noreferrer"
                       dir="ltr"
-                      className="mt-0.5 inline-flex items-center gap-1 break-all font-mono text-[11px] text-blue-700 hover:underline dark:text-blue-400"
+                      className="mt-0.5 inline-flex items-center gap-1 break-all font-mono text-[11px] text-[#9f7b16] hover:underline dark:text-[#E2C15A]"
                     >
                       <span>{androidReceipt.releaseUrl}</span>
                       <ExternalLink className="h-3.5 w-3.5 shrink-0" />
@@ -773,8 +773,8 @@ export function AppUpdatesPage() {
       )}
 
       {canManageSettings && activeTab === 'web' && (
-        <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-4 sm:p-5 dark:border-slate-800 dark:bg-slate-900">
-          <div className="border-b border-slate-100 pb-3 dark:border-slate-800">
+        <section className="space-y-4 rounded-xl border border-[#b89024]/30 bg-white p-4 sm:p-5 dark:border-[#D4AF37]/24 dark:bg-slate-900">
+          <div className="border-b border-[#b89024]/20 pb-3 dark:border-[#D4AF37]/24">
             <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
               {t.appUpdates.publishWebTitle}
             </h3>
@@ -784,7 +784,7 @@ export function AppUpdatesPage() {
           </div>
 
           {/* Explicit 4-step Cloudflare Pages Workflow Clarity */}
-          <div className="space-y-1.5 rounded-lg border border-slate-200 bg-slate-50/75 p-3.5 text-xs text-slate-700 dark:border-slate-800 dark:bg-slate-800/40 dark:text-slate-300">
+          <div className="space-y-1.5 rounded-lg border border-[#b89024]/30 bg-slate-50/75 p-3.5 text-xs text-slate-700 dark:border-[#D4AF37]/24 dark:bg-slate-800/40 dark:text-slate-300">
             <div className="font-semibold text-slate-900 dark:text-slate-100">
               {t.appUpdates.webStepsTitle}
             </div>
@@ -810,7 +810,7 @@ export function AppUpdatesPage() {
                   value={webVersionName}
                   onChange={(e) => setWebVersionName(e.target.value)}
                   placeholder="2.1.0"
-                  className="min-h-[44px] w-full rounded-lg border border-slate-200 bg-white px-3 py-2 font-mono text-sm text-slate-900 focus:border-blue-600 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                  className="min-h-[44px] w-full rounded-lg border border-[#b89024]/30 bg-white px-3 py-2 font-mono text-sm text-slate-900 focus:border-[#D4AF37] focus:outline-none dark:border-[#D4AF37]/28 dark:bg-slate-800 dark:text-slate-100"
                 />
               </div>
 
@@ -828,7 +828,7 @@ export function AppUpdatesPage() {
                   value={webVersionCode}
                   onChange={(e) => setWebVersionCode(e.target.value)}
                   placeholder={latestVersionCode ? String(latestVersionCode + 1) : '1'}
-                  className="min-h-[44px] w-full rounded-lg border border-slate-200 bg-white px-3 py-2 font-mono text-sm text-slate-900 tabular-nums focus:border-blue-600 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                  className="min-h-[44px] w-full rounded-lg border border-[#b89024]/30 bg-white px-3 py-2 font-mono text-sm text-slate-900 tabular-nums focus:border-[#D4AF37] focus:outline-none dark:border-[#D4AF37]/28 dark:bg-slate-800 dark:text-slate-100"
                 />
               </div>
             </div>
@@ -843,29 +843,29 @@ export function AppUpdatesPage() {
                 value={webReleaseNotes}
                 onChange={(e) => setWebReleaseNotes(e.target.value)}
                 placeholder={t.appUpdates.releaseNotesPlaceholder}
-                className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 focus:border-blue-600 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                className="w-full rounded-lg border border-[#b89024]/30 bg-white px-3 py-2.5 text-sm text-slate-900 focus:border-[#D4AF37] focus:outline-none dark:border-[#D4AF37]/28 dark:bg-slate-800 dark:text-slate-100"
               />
             </div>
 
             <div className="space-y-2.5">
-              <label className="flex min-h-[44px] cursor-pointer items-center gap-2.5 rounded-lg border border-slate-200 px-3 py-2 text-slate-700 dark:border-slate-800 dark:text-slate-300">
+              <label className="flex min-h-[44px] cursor-pointer items-center gap-2.5 rounded-lg border border-[#b89024]/30 px-3 py-2 text-slate-700 dark:border-[#D4AF37]/24 dark:text-slate-300">
                 <input
                   type="checkbox"
                   disabled={webSubmitting}
                   checked={webMandatory}
                   onChange={(e) => setWebMandatory(e.target.checked)}
-                  className="h-4 w-4 rounded border-slate-300 text-blue-600"
+                  className="h-4 w-4 rounded border-slate-300 text-[#9f7b16] dark:text-[#E2C15A]"
                 />
                 <span>{t.appUpdates.isMandatoryLabel}</span>
               </label>
 
-              <label className="flex min-h-[44px] cursor-pointer items-start gap-2.5 rounded-lg border border-slate-200 bg-slate-50/70 p-3 text-slate-800 dark:border-slate-800 dark:bg-slate-800/40 dark:text-slate-200">
+              <label className="flex min-h-[44px] cursor-pointer items-start gap-2.5 rounded-lg border border-[#b89024]/30 bg-slate-50/70 p-3 text-slate-800 dark:border-[#D4AF37]/24 dark:bg-slate-800/40 dark:text-slate-200">
                 <input
                   type="checkbox"
                   disabled={webSubmitting}
                   checked={webCloudflareConfirmed}
                   onChange={(e) => setWebCloudflareConfirmed(e.target.checked)}
-                  className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 text-blue-600"
+                  className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 text-[#9f7b16] dark:text-[#E2C15A]"
                 />
                 <span className="leading-relaxed">{t.appUpdates.cloudflareConfirmedLabel}</span>
               </label>
@@ -884,11 +884,11 @@ export function AppUpdatesPage() {
               </div>
             )}
 
-            <div className="flex items-center justify-end gap-3 border-t border-slate-100 pt-3 dark:border-slate-800">
+            <div className="flex items-center justify-end gap-3 border-t border-[#b89024]/20 pt-3 dark:border-[#D4AF37]/24">
               <button
                 type="submit"
                 disabled={webSubmitting || !canSubmitPlatform}
-                className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-xs font-medium text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+                className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-[#D4AF37] px-4 py-2.5 text-xs font-medium text-[#070709] font-semibold transition-colors hover:bg-[#E2C15A] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
               >
                 <Globe className="h-4 w-4" />
                 <span>
@@ -914,8 +914,8 @@ export function AppUpdatesPage() {
       )}
 
       {/* Full Release History Section (Desktop Table + Mobile Cards) */}
-      <section className="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-4 py-3.5 sm:px-5 dark:border-slate-800">
+      <section className="overflow-hidden rounded-xl border border-[#b89024]/30 bg-white dark:border-[#D4AF37]/24 dark:bg-slate-900">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#b89024]/20 px-4 py-3.5 sm:px-5 dark:border-[#D4AF37]/24">
           <div className="flex items-center gap-2">
             <History className="h-4 w-4 text-slate-500" />
             <div>
@@ -951,7 +951,7 @@ export function AppUpdatesPage() {
             {/* Desktop History Table */}
             <div className="hidden overflow-x-auto md:block">
               <table className="w-full text-start text-xs">
-                <thead className="border-b border-slate-200 bg-slate-50 text-slate-500 dark:border-slate-800 dark:bg-slate-800/40 dark:text-slate-400">
+                <thead className="border-b border-[#b89024]/30 bg-slate-50 text-slate-500 dark:border-[#D4AF37]/24 dark:bg-slate-800/40 dark:text-slate-400">
                   <tr>
                     <th className="px-4 py-3 font-medium">{t.appUpdates.versionName}</th>
                     <th className="px-4 py-3 font-medium">{t.appUpdates.publishedAt}</th>
@@ -967,7 +967,7 @@ export function AppUpdatesPage() {
                     <th className="px-4 py-3 font-medium">{t.common.actions}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                <tbody className="divide-y divide-[#b89024]/18 dark:divide-[#D4AF37]/18">
                   {historyRows.map((row) => {
                     const isActiveVersion =
                       (activeChannelVersionId !== null && row.id === activeChannelVersionId) ||
@@ -986,7 +986,7 @@ export function AppUpdatesPage() {
                               v{row.versionName} (#{row.versionCode})
                             </span>
                             {isActiveVersion && (
-                              <span className="rounded bg-blue-50 px-1.5 py-0.5 text-[10px] font-semibold text-blue-700 dark:bg-blue-950/60 dark:text-blue-300">
+                              <span className="rounded border border-[#b89024]/30 bg-[#fbf6e6] px-1.5 py-0.5 text-[10px] font-semibold text-[#8a680d] dark:border-[#D4AF37]/35 dark:bg-[#1d180b] dark:text-[#E2C15A]">
                                 {t.appUpdates.activeBadge}
                               </span>
                             )}
@@ -1027,7 +1027,7 @@ export function AppUpdatesPage() {
                                   href={row.releaseUrl}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="inline-flex items-center gap-1 font-medium text-blue-600 hover:underline dark:text-blue-400"
+                                  className="inline-flex items-center gap-1 font-medium text-[#9f7b16] hover:underline dark:text-[#E2C15A]"
                                 >
                                   <span>{t.appUpdates.openDownload}</span>
                                   <ExternalLink className="h-3.5 w-3.5" />
@@ -1042,7 +1042,7 @@ export function AppUpdatesPage() {
                           <button
                             type="button"
                             onClick={() => setSelectedHistoryItem(row)}
-                            className="inline-flex items-center gap-1 rounded-md border border-slate-200 px-2.5 py-1.5 text-[11px] font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                            className="inline-flex items-center gap-1 rounded-md border border-[#b89024]/30 px-2.5 py-1.5 text-[11px] font-medium text-slate-700 hover:bg-slate-50 dark:border-[#D4AF37]/28 dark:text-slate-200 dark:hover:bg-slate-800"
                           >
                             <Eye className="h-3.5 w-3.5" />
                             <span>{t.appUpdates.viewDetails}</span>
@@ -1056,7 +1056,7 @@ export function AppUpdatesPage() {
             </div>
 
             {/* Mobile History Cards */}
-            <div className="divide-y divide-slate-100 md:hidden dark:divide-slate-800">
+            <div className="divide-y divide-[#b89024]/18 md:hidden dark:divide-[#D4AF37]/18">
               {historyRows.map((row) => {
                 const isActiveVersion =
                   (activeChannelVersionId !== null && row.id === activeChannelVersionId) ||
@@ -1076,7 +1076,7 @@ export function AppUpdatesPage() {
                         </div>
                       </div>
                       {isActiveVersion && (
-                        <span className="rounded bg-blue-50 px-2 py-0.5 text-[11px] font-semibold text-blue-700 dark:bg-blue-950/60 dark:text-blue-300">
+                        <span className="rounded border border-[#b89024]/30 bg-[#fbf6e6] px-2 py-0.5 text-[11px] font-semibold text-[#8a680d] dark:border-[#D4AF37]/35 dark:bg-[#1d180b] dark:text-[#E2C15A]">
                           {t.appUpdates.activeBadge}
                         </span>
                       )}
@@ -1132,7 +1132,7 @@ export function AppUpdatesPage() {
                       <button
                         type="button"
                         onClick={() => setSelectedHistoryItem(row)}
-                        className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                        className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-lg border border-[#b89024]/30 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-[#D4AF37]/28 dark:text-slate-200 dark:hover:bg-slate-800"
                       >
                         <Eye className="h-3.5 w-3.5" />
                         <span>{t.appUpdates.viewDetails}</span>
@@ -1143,7 +1143,7 @@ export function AppUpdatesPage() {
                           href={row.releaseUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50/70 px-3 py-2 text-xs font-medium text-blue-700 hover:bg-blue-100 dark:border-blue-900/60 dark:bg-blue-950/40 dark:text-blue-300"
+                          className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-lg border border-[#b89024]/35 bg-[#fbf6e6]/70 px-3 py-2 text-xs font-medium text-[#8a680d] hover:bg-[#D4AF37]/15 dark:border-[#D4AF37]/35 dark:bg-[#161309] dark:text-[#E2C15A]"
                         >
                           <span>{t.appUpdates.openDownload}</span>
                           <ExternalLink className="h-3.5 w-3.5" />
@@ -1170,7 +1170,7 @@ export function AppUpdatesPage() {
       >
         {selectedHistoryItem && (
           <div className="space-y-4 text-xs">
-            <div className="grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-slate-50/60 p-4 sm:grid-cols-2 dark:border-slate-800 dark:bg-slate-800/40">
+            <div className="grid grid-cols-1 gap-3 rounded-xl border border-[#b89024]/30 bg-slate-50/60 p-4 sm:grid-cols-2 dark:border-[#D4AF37]/24 dark:bg-slate-800/40">
               <div>
                 <div className="text-slate-500 dark:text-slate-400">{t.appUpdates.channelPlatform}</div>
                 <div className="mt-1 font-semibold uppercase text-slate-900 dark:text-slate-100">
@@ -1216,7 +1216,7 @@ export function AppUpdatesPage() {
             </div>
 
             {selectedHistoryItem.githubReleaseTag && (
-              <div className="rounded-xl border border-slate-200 p-4 dark:border-slate-800">
+              <div className="rounded-xl border border-[#b89024]/30 p-4 dark:border-[#D4AF37]/24">
                 <div className="text-slate-500 dark:text-slate-400">{t.appUpdates.releaseTag}</div>
                 <div dir="ltr" className="mt-1 break-all font-mono font-semibold text-slate-900 dark:text-slate-100">
                   {selectedHistoryItem.githubReleaseTag}
@@ -1225,7 +1225,7 @@ export function AppUpdatesPage() {
             )}
 
             {selectedHistoryItem.artifactSha256 && (
-              <div className="rounded-xl border border-slate-200 p-4 dark:border-slate-800">
+              <div className="rounded-xl border border-[#b89024]/30 p-4 dark:border-[#D4AF37]/24">
                 <div className="text-slate-500 dark:text-slate-400">{t.appUpdates.sha256}</div>
                 <div dir="ltr" className="mt-1 break-all font-mono text-[11px] text-slate-900 dark:text-slate-100">
                   {selectedHistoryItem.artifactSha256}
@@ -1234,14 +1234,14 @@ export function AppUpdatesPage() {
             )}
 
             {isSafeHttpUrl(selectedHistoryItem.releaseUrl) && (
-              <div className="rounded-xl border border-slate-200 p-4 dark:border-slate-800">
+              <div className="rounded-xl border border-[#b89024]/30 p-4 dark:border-[#D4AF37]/24">
                 <div className="text-slate-500 dark:text-slate-400">{t.appUpdates.downloadUrl}</div>
                 <a
                   href={selectedHistoryItem.releaseUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   dir="ltr"
-                  className="mt-1 inline-flex items-center gap-1.5 break-all font-mono text-[11px] text-blue-600 hover:underline dark:text-blue-400"
+                  className="mt-1 inline-flex items-center gap-1.5 break-all font-mono text-[11px] text-[#9f7b16] hover:underline dark:text-[#E2C15A]"
                 >
                   <span>{selectedHistoryItem.releaseUrl}</span>
                   <ExternalLink className="h-3.5 w-3.5 shrink-0" />
@@ -1249,7 +1249,7 @@ export function AppUpdatesPage() {
               </div>
             )}
 
-            <div className="rounded-xl border border-slate-200 p-4 dark:border-slate-800">
+            <div className="rounded-xl border border-[#b89024]/30 p-4 dark:border-[#D4AF37]/24">
               <div className="text-slate-500 dark:text-slate-400">{t.appUpdates.releaseNotes}</div>
               <p className="mt-1.5 whitespace-pre-line leading-relaxed text-slate-800 dark:text-slate-200">
                 {selectedHistoryItem.releaseNotes || t.common.none}

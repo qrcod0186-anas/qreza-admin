@@ -143,13 +143,13 @@ export function getAdminRoleTone(role: AdminRole): ToneVariant {
 
 export const TONE_CLASSES: Record<ToneVariant, string> = {
   neutral:
-    'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700',
+    'bg-[#efe9d8] text-[#4a463d] border-[#b89024]/30 dark:bg-[#161511] dark:text-[#cfc5af] dark:border-[#d4af37]/25',
   success:
-    'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/70',
+    'bg-emerald-50 text-emerald-800 border-emerald-300/70 dark:bg-emerald-950/55 dark:text-emerald-300 dark:border-emerald-700/50',
   warning:
-    'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800/70',
+    'bg-amber-50 text-amber-800 border-amber-300/70 dark:bg-amber-950/55 dark:text-[#e8c668] dark:border-[#d4af37]/40',
   danger:
-    'bg-red-50 text-red-700 border-red-200 dark:bg-red-950/60 dark:text-red-300 dark:border-red-800/70',
+    'bg-red-50 text-red-700 border-red-300/70 dark:bg-red-950/55 dark:text-red-300 dark:border-red-700/50',
   info:
-    'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-800/70',
+    'bg-[#fbf6e6] text-[#8a680d] border-[#c29a24]/40 dark:bg-[#1d180b] dark:text-[#e8c668] dark:border-[#d4af37]/45',
 };

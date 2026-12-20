@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertCircle,
   AlertTriangle,
@@ -8,6 +8,7 @@ import {
   Eye,
   Filter,
   Layers,
+  Loader2,
   Lock,
   PauseCircle,
   Printer,
@@ -27,8 +28,14 @@ import { useAsyncData } from '@/src/hooks/useAsyncData';
 import { useToast } from '@/src/hooks/useToast';
 import { useLanguage } from '@/src/i18n/LanguageContext';
 import { cardsService, servicesService } from '@/src/services';
-import type { AutoCreateBatchResult, CardStatus, QRCard } from '@/src/types';
+import type { AutoCreateBatchResult, CardStatus, PlatformService, QRCard } from '@/src/types';
 import { formatDateOnly, formatDateTime, formatNumber } from '@/src/utils/formatters';
+import {
+  generatePersonalCardsPdf,
+  isPersonalServiceCode,
+  validatePersonalBatchForExport,
+  type PdfGenerationProgress,
+} from '@/src/utils/personalCardsPdf';
 import { getCardStatusTone } from '@/src/utils/statusHelpers';
 
 const ALL_STATUSES: CardStatus[] = [
@@ -42,9 +49,12 @@ const ALL_STATUSES: CardStatus[] = [
 
 interface CreatedBatchSession {
   result: AutoCreateBatchResult;
+  serviceCode: string;
   serviceNameAr: string;
   serviceNameEn: string;
   initialStatus: 'available' | 'reserved';
+  pdfDownloaded?: boolean;
+  sessionCleared?: boolean;
 }
 
 export function CardsPage() {
@@ -70,21 +80,62 @@ export function CardsPage() {
   const [batchFormError, setBatchFormError] = useState<string | null>(null);
   const [submittingBatch, setSubmittingBatch] = useState(false);
 
-  // Ephemeral in-memory batch creation session for one-time QR preview and printing.
+  // Ephemeral in-memory batch creation session for one-time QR preview, print, and Personal Card PDF download.
   // Never persisted to localStorage/sessionStorage and never logged.
   const [createdBatchSession, setCreatedBatchSession] = useState<CreatedBatchSession | null>(null);
   const [previewPage, setPreviewPage] = useState(1);
   const previewPageSize = 24;
   const [confirmCloseBatchOpen, setConfirmCloseBatchOpen] = useState(false);
 
+  // Personal Card PDF export state
+  const [generatingPdf, setGeneratingPdf] = useState(false);
+  const [pdfProgress, setPdfProgress] = useState<PdfGenerationProgress | null>(null);
+  const [pdfError, setPdfError] = useState<string | null>(null);
+
   const [pendingStatusAction, setPendingStatusAction] = useState<{
     card: QRCard;
     nextStatus: CardStatus;
   } | null>(null);
 
+  // Ensure any ephemeral batch QR tokens/URLs are wiped from memory on unmount.
+  useEffect(() => {
+    return () => {
+      setCreatedBatchSession(null);
+    };
+  }, []);
+
   const { data: servicesData } = useAsyncData(() => servicesService.listServices(), []);
-  const servicesList = servicesData ?? [];
+  const servicesList = useMemo(() => servicesData ?? [], [servicesData]);
   const activeServices = useMemo(() => servicesList.filter((srv) => srv.isActive), [servicesList]);
+  const serviceById = useMemo(() => {
+    const map = new Map<string, PlatformService>();
+    for (const srv of servicesList) {
+      map.set(srv.id, srv);
+    }
+    return map;
+  }, [servicesList]);
+
+  const getCardServiceLabel = (card: QRCard): string => {
+    const fallback = card.serviceId ? serviceById.get(card.serviceId) : undefined;
+    if (language === 'ar') {
+      return (
+        card.serviceNameAr ||
+        card.serviceNameEn ||
+        fallback?.nameAr ||
+        fallback?.nameEn ||
+        fallback?.serviceCode ||
+        '—'
+      );
+    }
+    return (
+      card.serviceNameEn ||
+      card.serviceNameAr ||
+      fallback?.nameEn ||
+      fallback?.nameAr ||
+      fallback?.serviceCode ||
+      '—'
+    );
+  };
 
   const { data: cards, loading, error, isPermissionError, reload } = useAsyncData(
     () =>
@@ -110,6 +161,7 @@ export function CardsPage() {
     return num;
   }, [batchCardCountInput]);
 
+  const isPersonalBatch = isPersonalServiceCode(createdBatchSession?.serviceCode);
   const previewCards = createdBatchSession?.result.cards ?? [];
   const previewTotalPages = Math.max(1, Math.ceil(previewCards.length / previewPageSize));
   const paginatedPreviewCards = previewCards.slice(
@@ -119,6 +171,12 @@ export function CardsPage() {
   const hasMissingQrPayload = previewCards.some(
     (item) => !item.publicUrl.trim() && !item.qrToken.trim(),
   );
+  const personalValidation = useMemo(() => {
+    if (!createdBatchSession || !isPersonalBatch || createdBatchSession.sessionCleared) {
+      return null;
+    }
+    return validatePersonalBatchForExport(createdBatchSession.result);
+  }, [createdBatchSession, isPersonalBatch]);
 
   const handleResetFilters = () => {
     setSearch('');
@@ -154,6 +212,8 @@ export function CardsPage() {
     }
 
     const selectedService = activeServices.find((srv) => srv.id === batchServiceId);
+    const serviceCode = selectedService?.serviceCode ?? '';
+    const isPersonalSelection = isPersonalServiceCode(serviceCode);
     setSubmittingBatch(true);
     try {
       const result = await cardsService.createBatchCardsAuto({
@@ -163,11 +223,20 @@ export function CardsPage() {
         notes: batchNotes,
       });
 
+      const validation = isPersonalSelection
+        ? validatePersonalBatchForExport(result.data)
+        : null;
+
+      setPdfError(null);
+      setPdfProgress(null);
       setCreatedBatchSession({
         result: result.data,
+        serviceCode,
         serviceNameAr: selectedService?.nameAr || selectedService?.serviceCode || '—',
         serviceNameEn: selectedService?.nameEn || selectedService?.serviceCode || '—',
         initialStatus: batchInitialStatus,
+        pdfDownloaded: false,
+        sessionCleared: false,
       });
       setPreviewPage(1);
       setBatchCardCountInput('10');
@@ -175,13 +244,25 @@ export function CardsPage() {
       setBatchModalOpen(false);
       await reload();
 
-      pushToast({
-        variant: 'success',
-        title: t.cards.batchResultTitle,
-        description: result.data.batchCode
-          ? `${result.data.batchCode} (${formatNumber(result.data.createdCount, language)})`
-          : undefined,
-      });
+      if (validation && !validation.valid) {
+        const validationMessage = validation.countMismatch || validation.emptyBatch
+          ? t.cards.personalBatchCountMismatchError
+          : t.cards.personalBatchInvalidQrError;
+        setPdfError(validationMessage);
+        pushToast({
+          variant: 'error',
+          title: t.cards.pdfDownloadError,
+          description: validationMessage,
+        });
+      } else {
+        pushToast({
+          variant: 'success',
+          title: t.cards.batchResultTitle,
+          description: result.data.batchCode
+            ? `${result.data.batchCode} (${formatNumber(result.data.createdCount, language)})`
+            : undefined,
+        });
+      }
     } catch (err) {
       const msg = err instanceof Error ? err.message : t.common.errorDescription;
       setBatchFormError(msg);
@@ -195,6 +276,86 @@ export function CardsPage() {
     }
   };
 
+  const handleDownloadPersonalPdf = async () => {
+    if (
+      !createdBatchSession ||
+      !isPersonalBatch ||
+      createdBatchSession.sessionCleared ||
+      generatingPdf
+    ) {
+      return;
+    }
+
+    const validation = validatePersonalBatchForExport(createdBatchSession.result);
+    if (!validation.valid) {
+      const validationMessage = validation.countMismatch || validation.emptyBatch
+        ? t.cards.personalBatchCountMismatchError
+        : t.cards.personalBatchInvalidQrError;
+      setPdfError(validationMessage);
+      pushToast({
+        variant: 'error',
+        title: t.cards.pdfDownloadError,
+        description: validationMessage,
+      });
+      return;
+    }
+
+    const targetBatch = createdBatchSession.result;
+    const serviceLabel =
+      language === 'ar'
+        ? createdBatchSession.serviceNameAr || 'الكارت الشخصي'
+        : createdBatchSession.serviceNameEn || 'Personal Card';
+
+    setGeneratingPdf(true);
+    setPdfError(null);
+    setPdfProgress({
+      processed: 0,
+      total: targetBatch.cards.length,
+      percent: 0,
+    });
+
+    try {
+      const pdfResult = await generatePersonalCardsPdf({
+        batch: targetBatch,
+        serviceName: serviceLabel,
+        language,
+        onProgress: setPdfProgress,
+        download: true,
+      });
+
+      // Immediately wipe raw QR tokens and URLs from React memory once PDF download is triggered.
+      setCreatedBatchSession((prev) => {
+        if (!prev || prev.result.batchId !== targetBatch.batchId) return prev;
+        return {
+          ...prev,
+          result: {
+            ...prev.result,
+            cards: [],
+          },
+          pdfDownloaded: true,
+          sessionCleared: true,
+        };
+      });
+
+      pushToast({
+        variant: 'success',
+        title: t.cards.pdfDownloadSuccess,
+        description: pdfResult.filename,
+      });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : t.cards.pdfDownloadError;
+      setPdfError(msg);
+      pushToast({
+        variant: 'error',
+        title: t.cards.pdfDownloadError,
+        description: msg,
+      });
+    } finally {
+      setGeneratingPdf(false);
+      setPdfProgress(null);
+    }
+  };
+
   const handlePrintBatch = () => {
     if (!createdBatchSession || createdBatchSession.result.cards.length === 0) return;
     window.print();
@@ -205,6 +366,17 @@ export function CardsPage() {
     setBatchIdFilter(createdBatchSession.result.batchId);
     setBatchFilter(createdBatchSession.result.batchCode);
     setPage(1);
+  };
+
+  const handleRequestCloseBatch = () => {
+    if (!createdBatchSession) return;
+    if (createdBatchSession.sessionCleared) {
+      setCreatedBatchSession(null);
+      setPdfError(null);
+      setPdfProgress(null);
+      return;
+    }
+    setConfirmCloseBatchOpen(true);
   };
 
   const executeStatusChange = async () => {
@@ -236,7 +408,7 @@ export function CardsPage() {
         {/* Header + Primary Actions */}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 className="text-xl font-bold text-slate-900 dark:text-slate-50">{t.cards.title}</h2>
+            <h2 className="text-xl font-bold text-slate-900 dark:text-[#F5E9C6]">{t.cards.title}</h2>
             <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{t.cards.subtitle}</p>
           </div>
 
@@ -245,7 +417,7 @@ export function CardsPage() {
               type="button"
               disabled
               title={t.common.backendRequiredNotice}
-              className="inline-flex min-h-[44px] w-full cursor-not-allowed items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-slate-100 px-3 py-2 text-xs font-medium text-slate-400 sm:min-h-0 sm:w-auto dark:border-slate-800 dark:bg-slate-900 dark:text-slate-500"
+              className="inline-flex min-h-[44px] w-full cursor-not-allowed items-center justify-center gap-1.5 rounded-lg border border-[#b89024]/30 bg-slate-100 px-3 py-2 text-xs font-medium text-slate-400 sm:min-h-0 sm:w-auto dark:border-[#D4AF37]/24 dark:bg-slate-900 dark:text-slate-500"
             >
               <Download className="h-3.5 w-3.5" />
               <span>{t.cards.exportRawTokensDisabled}</span>
@@ -253,7 +425,7 @@ export function CardsPage() {
             <button
               type="button"
               onClick={openBatchModal}
-              className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-blue-700 sm:min-h-0 sm:w-auto"
+              className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-lg bg-[#D4AF37] px-3.5 py-2 text-xs font-medium text-[#070709] font-semibold transition-colors hover:bg-[#E2C15A] sm:min-h-0 sm:w-auto"
             >
               <Layers className="h-3.5 w-3.5" />
               <span>{t.cards.createBatch}</span>
@@ -264,7 +436,7 @@ export function CardsPage() {
         {/* Ephemeral Batch Result & QR Preview/Print Panel */}
         {createdBatchSession && (
           <section className="space-y-4 rounded-xl border border-emerald-200 bg-white p-4 shadow-sm sm:p-5 dark:border-emerald-900/60 dark:bg-slate-900">
-            <div className="flex flex-col gap-3 border-b border-slate-200 pb-4 sm:flex-row sm:items-start sm:justify-between dark:border-slate-800">
+            <div className="flex flex-col gap-3 border-b border-[#b89024]/30 pb-4 sm:flex-row sm:items-start sm:justify-between dark:border-[#D4AF37]/24">
               <div className="flex items-start gap-2.5">
                 <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
                 <div>
@@ -278,19 +450,41 @@ export function CardsPage() {
               </div>
 
               <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
-                <button
-                  type="button"
-                  onClick={handlePrintBatch}
-                  className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-2 text-xs font-medium text-white hover:bg-blue-700 sm:min-h-0"
-                >
-                  <Printer className="h-3.5 w-3.5" />
-                  <span>{t.cards.printCards}</span>
-                </button>
+                {isPersonalBatch && !createdBatchSession.sessionCleared && (
+                  <button
+                    type="button"
+                    onClick={handleDownloadPersonalPdf}
+                    disabled={generatingPdf || !personalValidation?.valid}
+                    className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg bg-[#D4AF37] px-3.5 py-2 text-xs font-semibold text-[#070709] transition-colors hover:bg-[#E2C15A] disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-0"
+                  >
+                    {generatingPdf ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <Download className="h-3.5 w-3.5" />
+                    )}
+                    <span>{generatingPdf ? t.cards.generatingPdf : t.cards.downloadPdf}</span>
+                  </button>
+                )}
+                {createdBatchSession.result.cards.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={handlePrintBatch}
+                    disabled={generatingPdf}
+                    className={
+                      isPersonalBatch
+                        ? 'inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-[#b89024]/30 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50 sm:min-h-0 dark:border-[#D4AF37]/28 dark:text-slate-200 dark:hover:bg-slate-800'
+                        : 'inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg bg-[#D4AF37] px-3.5 py-2 text-xs font-semibold text-[#070709] hover:bg-[#E2C15A] sm:min-h-0'
+                    }
+                  >
+                    <Printer className="h-3.5 w-3.5" />
+                    <span>{t.cards.printCards}</span>
+                  </button>
+                )}
                 {createdBatchSession.result.batchId && (
                   <button
                     type="button"
                     onClick={handleFilterListByCreatedBatch}
-                    className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 sm:min-h-0 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                    className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-[#b89024]/30 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 sm:min-h-0 dark:border-[#D4AF37]/28 dark:text-slate-200 dark:hover:bg-slate-800"
                   >
                     <Filter className="h-3.5 w-3.5" />
                     <span>{t.cards.filterByThisBatch}</span>
@@ -298,8 +492,9 @@ export function CardsPage() {
                 )}
                 <button
                   type="button"
-                  onClick={() => setConfirmCloseBatchOpen(true)}
-                  className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50 sm:min-h-0 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+                  disabled={generatingPdf}
+                  onClick={handleRequestCloseBatch}
+                  className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-[#b89024]/30 px-3 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50 disabled:opacity-50 sm:min-h-0 dark:border-[#D4AF37]/28 dark:text-slate-300 dark:hover:bg-slate-800"
                 >
                   <X className="h-3.5 w-3.5" />
                   <span>{t.cards.closeBatchResult}</span>
@@ -308,7 +503,7 @@ export function CardsPage() {
             </div>
 
             {/* Batch Summary Metadata */}
-            <div className="grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 text-xs sm:grid-cols-2 lg:grid-cols-4 dark:border-slate-800 dark:bg-slate-800/40">
+            <div className="grid grid-cols-1 gap-3 rounded-xl border border-[#b89024]/30 bg-slate-50/70 p-3.5 text-xs sm:grid-cols-2 lg:grid-cols-4 dark:border-[#D4AF37]/24 dark:bg-slate-800/40">
               <div>
                 <div className="text-slate-500 dark:text-slate-400">{t.cards.batchCode}</div>
                 <div dir="ltr" className="mt-1 break-all font-mono font-semibold text-slate-900 dark:text-slate-100">
@@ -340,84 +535,145 @@ export function CardsPage() {
               </div>
             </div>
 
-            {/* Ephemeral Session Warning */}
-            <div className="flex items-start gap-2.5 rounded-lg border border-amber-200 bg-amber-50/80 px-3.5 py-2.5 text-xs text-amber-950 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-100">
-              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700 dark:text-amber-300" />
-              <span>{t.cards.batchEphemeralWarning}</span>
-            </div>
+            {/* Personal Card PDF Progress Indicator */}
+            {isPersonalBatch && generatingPdf && pdfProgress && (
+              <div className="space-y-2 rounded-lg border border-[#b89024]/35 bg-[#fbf6e6] px-3.5 py-3 text-xs dark:border-[#D4AF37]/30 dark:bg-[#161309]">
+                <div className="flex items-center justify-between gap-2 font-medium text-[#61480a] dark:text-[#F5E9C6]">
+                  <span className="flex items-center gap-2">
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    <span>{t.cards.pdfProgressLabel}</span>
+                  </span>
+                  <span className="font-mono tabular-nums">
+                    {formatNumber(pdfProgress.processed, language)} /{' '}
+                    {formatNumber(pdfProgress.total, language)} ({pdfProgress.percent}%)
+                  </span>
+                </div>
+                <div className="h-2 w-full overflow-hidden rounded-full bg-[#b89024]/20 dark:bg-[#D4AF37]/18">
+                  <div
+                    className="h-full rounded-full bg-[#D4AF37] transition-all duration-150"
+                    style={{ width: `${pdfProgress.percent}%` }}
+                  />
+                </div>
+              </div>
+            )}
 
-            {hasMissingQrPayload && (
+            {/* Personal Card Post-Download Cleared Banner */}
+            {isPersonalBatch && createdBatchSession.sessionCleared && (
+              <div className="flex items-start gap-2.5 rounded-lg border border-emerald-200 bg-emerald-50/80 px-3.5 py-2.5 text-xs text-emerald-950 dark:border-emerald-900/60 dark:bg-emerald-950/30 dark:text-emerald-100">
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                <span>{t.cards.pdfSessionClearedNote}</span>
+              </div>
+            )}
+
+            {/* Personal Card Ready Note */}
+            {isPersonalBatch &&
+              !createdBatchSession.sessionCleared &&
+              personalValidation?.valid &&
+              !pdfError && (
+                <div className="flex items-start gap-2.5 rounded-lg border border-[#b89024]/35 bg-[#fbf6e6] px-3.5 py-2.5 text-xs text-[#61480a] dark:border-[#D4AF37]/30 dark:bg-[#161309] dark:text-[#F5E9C6]">
+                  <Download className="mt-0.5 h-4 w-4 shrink-0 text-[#9f7b16] dark:text-[#E2C15A]" />
+                  <span>{t.cards.personalBatchReadyNote}</span>
+                </div>
+              )}
+
+            {/* Personal Card Validation / PDF Error Banner */}
+            {isPersonalBatch && pdfError && (
+              <div className="flex items-start gap-2.5 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-800 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-200">
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                <span>{pdfError}</span>
+              </div>
+            )}
+
+            {/* Ephemeral Session Warning (shown while QR payloads remain in memory) */}
+            {!createdBatchSession.sessionCleared && (
+              <div className="flex items-start gap-2.5 rounded-lg border border-amber-200 bg-amber-50/80 px-3.5 py-2.5 text-xs text-amber-950 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-100">
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700 dark:text-amber-300" />
+                <span>{t.cards.batchEphemeralWarning}</span>
+              </div>
+            )}
+
+            {!createdBatchSession.sessionCleared && hasMissingQrPayload && !isPersonalBatch && (
               <div className="flex items-start gap-2.5 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-800 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-200">
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>{t.cards.missingQrPayloadWarning}</span>
               </div>
             )}
 
-            {/* Cards QR Preview Grid */}
-            <div className="space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200">
-                  <QrCode className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-                  <span>
-                    {t.cards.previewCardsHeading} ({formatNumber(previewCards.length, language)})
+            {/* Cards QR Preview Grid (hidden once Personal Card tokens are wiped post-download) */}
+            {!createdBatchSession.sessionCleared && previewCards.length > 0 && (
+              <div className="space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200">
+                    <QrCode className="h-4 w-4 text-[#9f7b16] dark:text-[#E2C15A]" />
+                    <span>
+                      {t.cards.previewCardsHeading} ({formatNumber(previewCards.length, language)})
+                    </span>
+                  </div>
+                  <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                    {t.cards.noRawTokenPrintedNote}
                   </span>
                 </div>
-                <span className="text-[11px] text-slate-500 dark:text-slate-400">
-                  {t.cards.noRawTokenPrintedNote}
-                </span>
-              </div>
 
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
-                {paginatedPreviewCards.map((item) => {
-                  const qrPayload = item.publicUrl.trim() || item.qrToken.trim();
-                  return (
-                    <div
-                      key={item.id || item.serialNumber}
-                      className="flex flex-col items-center rounded-xl border border-slate-200 bg-slate-50/50 p-3 text-center dark:border-slate-800 dark:bg-slate-800/30"
-                    >
-                      <div className="rounded-lg border border-slate-200 bg-white p-2 dark:border-slate-700">
-                        <QrCodeGraphic
-                          payload={qrPayload}
-                          serialNumber={item.serialNumber}
-                          size={120}
-                        />
-                      </div>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
+                  {paginatedPreviewCards.map((item) => {
+                    const qrPayload = item.publicUrl.trim() || item.qrToken.trim();
+                    return (
                       <div
-                        dir="ltr"
-                        className="mt-2.5 break-all font-mono text-[11px] font-semibold text-slate-900 tabular-nums dark:text-slate-100"
+                        key={item.id || item.serialNumber}
+                        className="flex flex-col items-center rounded-xl border border-[#b89024]/30 bg-slate-50/50 p-3 text-center dark:border-[#D4AF37]/24 dark:bg-slate-800/30"
                       >
-                        {item.serialNumber}
+                        <div className="rounded-lg border border-[#b89024]/30 bg-white p-2 dark:border-[#D4AF37]/28">
+                          <QrCodeGraphic
+                            payload={qrPayload}
+                            serialNumber={item.serialNumber}
+                            size={120}
+                          />
+                        </div>
+                        <div
+                          dir="ltr"
+                          className="mt-2.5 break-all font-mono text-[11px] font-semibold text-slate-900 tabular-nums dark:text-slate-100"
+                        >
+                          {item.serialNumber}
+                        </div>
+                        <div className="mt-0.5 text-[10px] text-slate-500 dark:text-slate-400">
+                          {language === 'ar'
+                            ? createdBatchSession.serviceNameAr
+                            : createdBatchSession.serviceNameEn}
+                        </div>
+                        {isPersonalBatch && createdBatchSession.result.batchCode && (
+                          <div
+                            dir="ltr"
+                            className="mt-0.5 break-all font-mono text-[9px] text-slate-400 dark:text-slate-500"
+                          >
+                            {createdBatchSession.result.batchCode}
+                          </div>
+                        )}
                       </div>
-                      <div className="mt-0.5 text-[10px] text-slate-500 dark:text-slate-400">
-                        {language === 'ar'
-                          ? createdBatchSession.serviceNameAr
-                          : createdBatchSession.serviceNameEn}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
+                    );
+                  })}
+                </div>
 
-              {previewTotalPages > 1 && (
-                <Pagination
-                  page={previewPage}
-                  totalPages={previewTotalPages}
-                  totalItems={previewCards.length}
-                  onPageChange={setPreviewPage}
-                />
-              )}
-            </div>
+                {previewTotalPages > 1 && (
+                  <Pagination
+                    page={previewPage}
+                    totalPages={previewTotalPages}
+                    totalItems={previewCards.length}
+                    onPageChange={setPreviewPage}
+                  />
+                )}
+              </div>
+            )}
           </section>
         )}
 
         {/* Token Security Policy Notice */}
-        <div className="flex items-start gap-2.5 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
-          <Lock className="mt-0.5 h-4 w-4 shrink-0 text-blue-600 dark:text-blue-400" />
+        <div className="flex items-start gap-2.5 rounded-xl border border-[#b89024]/30 bg-white px-4 py-3 text-xs text-slate-600 dark:border-[#D4AF37]/24 dark:bg-slate-900 dark:text-slate-300">
+          <Lock className="mt-0.5 h-4 w-4 shrink-0 text-[#9f7b16] dark:text-[#E2C15A]" />
           <span>{t.cards.tokenWarning}</span>
         </div>
 
         {/* Filters Toolbar */}
-        <div className="grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-white p-3.5 sm:grid-cols-2 sm:p-4 lg:grid-cols-5 dark:border-slate-800 dark:bg-slate-900">
+        <div className="grid grid-cols-1 gap-3 rounded-xl border border-[#b89024]/30 bg-white p-3.5 sm:grid-cols-2 sm:p-4 lg:grid-cols-5 dark:border-[#D4AF37]/24 dark:bg-slate-900">
           <div className="relative lg:col-span-2">
             <Search className="pointer-events-none absolute top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 start-3" />
             <input
@@ -428,7 +684,7 @@ export function CardsPage() {
                 setPage(1);
               }}
               placeholder={t.cards.searchPlaceholder}
-              className="min-h-[44px] w-full rounded-lg border border-slate-200 bg-slate-50 py-2 ps-9 pe-3 text-xs text-slate-900 focus:border-blue-600 focus:bg-white focus:outline-none sm:min-h-0 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+              className="min-h-[44px] w-full rounded-lg border border-[#b89024]/30 bg-slate-50 py-2 ps-9 pe-3 text-xs text-slate-900 focus:border-[#D4AF37] focus:bg-white focus:outline-none sm:min-h-0 dark:border-[#D4AF37]/28 dark:bg-slate-800 dark:text-slate-100"
             />
           </div>
 
@@ -439,7 +695,7 @@ export function CardsPage() {
               setPage(1);
             }}
             aria-label={t.cards.filterService}
-            className="min-h-[44px] rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-800 focus:border-blue-600 focus:outline-none sm:min-h-0 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+            className="min-h-[44px] rounded-lg border border-[#b89024]/30 bg-slate-50 px-3 py-2 text-xs text-slate-800 focus:border-[#D4AF37] focus:outline-none sm:min-h-0 dark:border-[#D4AF37]/28 dark:bg-slate-800 dark:text-slate-100"
           >
             <option value="all">
               {t.cards.filterService}: {t.common.all}
@@ -460,7 +716,7 @@ export function CardsPage() {
               setPage(1);
             }}
             aria-label={t.cards.filterStatus}
-            className="min-h-[44px] rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-800 focus:border-blue-600 focus:outline-none sm:min-h-0 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+            className="min-h-[44px] rounded-lg border border-[#b89024]/30 bg-slate-50 px-3 py-2 text-xs text-slate-800 focus:border-[#D4AF37] focus:outline-none sm:min-h-0 dark:border-[#D4AF37]/28 dark:bg-slate-800 dark:text-slate-100"
           >
             <option value="all">
               {t.cards.filterStatus}: {t.common.all}
@@ -482,13 +738,13 @@ export function CardsPage() {
                 setPage(1);
               }}
               placeholder={t.cards.filterBatchPlaceholder}
-              className="min-h-[44px] w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-800 focus:border-blue-600 focus:outline-none sm:min-h-0 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+              className="min-h-[44px] w-full rounded-lg border border-[#b89024]/30 bg-slate-50 px-3 py-2 text-xs text-slate-800 focus:border-[#D4AF37] focus:outline-none sm:min-h-0 dark:border-[#D4AF37]/28 dark:bg-slate-800 dark:text-slate-100"
             />
             {(search || serviceFilter !== 'all' || statusFilter !== 'all' || batchFilter || batchIdFilter) && (
               <button
                 type="button"
                 onClick={handleResetFilters}
-                className="min-h-[44px] rounded-lg border border-slate-200 px-3 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50 whitespace-nowrap sm:min-h-0 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+                className="min-h-[44px] rounded-lg border border-[#b89024]/30 px-3 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50 whitespace-nowrap sm:min-h-0 dark:border-[#D4AF37]/28 dark:text-slate-300 dark:hover:bg-slate-800"
               >
                 {t.common.resetFilters}
               </button>
@@ -505,10 +761,10 @@ export function CardsPage() {
           onRetry={reload}
           onResetFilters={handleResetFilters}
         >
-          <div className="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+          <div className="overflow-hidden rounded-xl border border-[#b89024]/30 bg-white dark:border-[#D4AF37]/24 dark:bg-slate-900">
             <div className="hidden overflow-x-auto md:block">
               <table className="w-full text-start text-xs">
-                <thead className="border-b border-slate-200 bg-slate-50/80 text-slate-500 dark:border-slate-800 dark:bg-slate-800/60 dark:text-slate-400">
+                <thead className="border-b border-[#b89024]/30 bg-slate-50/80 text-slate-500 dark:border-[#D4AF37]/24 dark:bg-slate-800/60 dark:text-slate-400">
                   <tr>
                     <th className="px-4 py-3 text-start font-medium">{t.cards.serialNumber}</th>
                     <th className="px-4 py-3 text-start font-medium">{t.cards.service}</th>
@@ -520,7 +776,7 @@ export function CardsPage() {
                     <th className="px-4 py-3 text-end font-medium">{t.common.actions}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                <tbody className="divide-y divide-[#b89024]/18 dark:divide-[#D4AF37]/18">
                   {paginatedRows.map((card) => (
                     <tr
                       key={card.id}
@@ -538,16 +794,14 @@ export function CardsPage() {
                               setBatchFilter(card.batchCode ?? '');
                               setPage(1);
                             }}
-                            className="font-mono text-[11px] text-slate-400 hover:text-blue-600 hover:underline dark:hover:text-blue-400"
+                            className="font-mono text-[11px] text-slate-400 hover:text-[#9f7b16] hover:underline dark:hover:text-[#E2C15A]"
                           >
                             {card.batchCode}
                           </button>
                         )}
                       </td>
                       <td className="px-4 py-3 text-slate-700 dark:text-slate-300">
-                        {language === 'ar'
-                          ? card.serviceNameAr || card.serviceNameEn || '—'
-                          : card.serviceNameEn || card.serviceNameAr || '—'}
+                        {getCardServiceLabel(card)}
                       </td>
                       <td className="px-4 py-3">
                         <StatusTag
@@ -630,7 +884,7 @@ export function CardsPage() {
               </table>
             </div>
 
-            <div className="divide-y divide-slate-200 md:hidden dark:divide-slate-800">
+            <div className="divide-y divide-[#b89024]/25 md:hidden dark:divide-[#D4AF37]/18">
               {paginatedRows.map((card) => (
                 <div key={card.id} className="space-y-3 p-4">
                   <div className="flex items-start justify-between gap-2">
@@ -639,9 +893,7 @@ export function CardsPage() {
                         {card.serialNumber}
                       </div>
                       <div className="text-xs text-slate-500 dark:text-slate-400">
-                        {language === 'ar'
-                          ? card.serviceNameAr || card.serviceNameEn || '—'
-                          : card.serviceNameEn || card.serviceNameAr || '—'}
+                        {getCardServiceLabel(card)}
                         {card.batchCode ? ` · ${card.batchCode}` : ''}
                       </div>
                     </div>
@@ -663,7 +915,7 @@ export function CardsPage() {
                     <button
                       type="button"
                       onClick={() => setSelectedCard(card)}
-                      className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200"
+                      className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-lg border border-[#b89024]/30 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-[#D4AF37]/28 dark:text-slate-200"
                     >
                       <Eye className="h-3.5 w-3.5" />
                       <span>{t.common.details}</span>
@@ -717,13 +969,7 @@ export function CardsPage() {
           open={Boolean(selectedCard)}
           onClose={() => setSelectedCard(null)}
           title={selectedCard?.serialNumber ?? ''}
-          subtitle={
-            selectedCard
-              ? language === 'ar'
-                ? selectedCard.serviceNameAr || selectedCard.serviceNameEn
-                : selectedCard.serviceNameEn || selectedCard.serviceNameAr
-              : undefined
-          }
+          subtitle={selectedCard ? getCardServiceLabel(selectedCard) : undefined}
         >
           {selectedCard && (
             <div className="space-y-5 text-sm">
@@ -735,7 +981,7 @@ export function CardsPage() {
                 />
               </div>
 
-              <div className="grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4 text-xs sm:grid-cols-2 dark:border-slate-800 dark:bg-slate-800/40">
+              <div className="grid grid-cols-1 gap-3 rounded-xl border border-[#b89024]/30 bg-slate-50/70 p-4 text-xs sm:grid-cols-2 dark:border-[#D4AF37]/24 dark:bg-slate-800/40">
                 <div>
                   <div className="text-slate-500 dark:text-slate-400">{t.cards.batchCode}</div>
                   <div className="mt-1 font-mono font-medium text-slate-900 dark:text-slate-100">
@@ -762,7 +1008,7 @@ export function CardsPage() {
                 </div>
               </div>
 
-              <div className="space-y-2 rounded-xl border border-slate-200 p-4 text-xs dark:border-slate-800">
+              <div className="space-y-2 rounded-xl border border-[#b89024]/30 p-4 text-xs dark:border-[#D4AF37]/24">
                 <div className="font-semibold text-slate-900 dark:text-slate-100">{t.cards.owner}</div>
                 {selectedCard.ownerName ? (
                   <div className="space-y-1 text-slate-600 dark:text-slate-300">
@@ -774,19 +1020,19 @@ export function CardsPage() {
                 )}
               </div>
 
-              <div className="space-y-1.5 rounded-xl border border-blue-200 bg-blue-50/60 p-4 text-xs dark:border-blue-900/60 dark:bg-blue-950/30">
-                <div className="flex items-center gap-1.5 font-semibold text-blue-900 dark:text-blue-200">
+              <div className="space-y-1.5 rounded-xl border border-[#b89024]/35 bg-[#fbf6e6] p-4 text-xs dark:border-[#D4AF37]/30 dark:bg-[#161309]">
+                <div className="flex items-center gap-1.5 font-semibold text-[#61480a] dark:text-[#F5E9C6]">
                   <Lock className="h-3.5 w-3.5" />
                   <span>{t.cards.tokenSecurityNote}</span>
                 </div>
-                <p className="text-blue-800/90 dark:text-blue-300">
+                <p className="text-[#785b0f] dark:text-[#F5E9C6]">
                   {selectedCard.tokenIssuanceStatus === 'backend_pending'
                     ? t.cards.tokenBackendPending
                     : t.cards.tokenIssuedServerOnly}
                 </p>
               </div>
 
-              <div className="flex flex-wrap gap-2.5 border-t border-slate-200 pt-4 dark:border-slate-800">
+              <div className="flex flex-wrap gap-2.5 border-t border-[#b89024]/30 pt-4 dark:border-[#D4AF37]/24">
                 {selectedCard.status !== 'active' && selectedCard.status !== 'retired' && (
                   <button
                     type="button"
@@ -826,7 +1072,7 @@ export function CardsPage() {
                     onClick={() =>
                       setPendingStatusAction({ card: selectedCard, nextStatus: 'retired' })
                     }
-                    className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1 rounded-lg border border-slate-200 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 sm:min-h-0 sm:flex-initial dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                    className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1 rounded-lg border border-[#b89024]/30 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 sm:min-h-0 sm:flex-initial dark:border-[#D4AF37]/28 dark:text-slate-200 dark:hover:bg-slate-800"
                   >
                     <Ban className="h-3.5 w-3.5" />
                     <span>{t.cards.retireCard}</span>
@@ -862,7 +1108,7 @@ export function CardsPage() {
                     value={batchServiceId}
                     onChange={(e) => setBatchServiceId(e.target.value)}
                     disabled={submittingBatch}
-                    className="min-h-[44px] w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-slate-900 focus:border-blue-600 focus:outline-none sm:min-h-0 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                    className="min-h-[44px] w-full rounded-lg border border-[#b89024]/30 bg-white px-3 py-2 text-slate-900 focus:border-[#D4AF37] focus:outline-none sm:min-h-0 dark:border-[#D4AF37]/28 dark:bg-slate-800 dark:text-slate-100"
                   >
                     {activeServices.map((srv) => (
                       <option key={srv.id} value={srv.id}>
@@ -889,7 +1135,7 @@ export function CardsPage() {
                       disabled={submittingBatch}
                       value={batchCardCountInput}
                       onChange={(e) => setBatchCardCountInput(e.target.value)}
-                      className="min-h-[44px] w-full rounded-lg border border-slate-200 bg-white px-3 py-2 font-mono text-slate-900 tabular-nums focus:border-blue-600 focus:outline-none sm:min-h-0 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                      className="min-h-[44px] w-full rounded-lg border border-[#b89024]/30 bg-white px-3 py-2 font-mono text-slate-900 tabular-nums focus:border-[#D4AF37] focus:outline-none sm:min-h-0 dark:border-[#D4AF37]/28 dark:bg-slate-800 dark:text-slate-100"
                     />
                   </div>
 
@@ -903,7 +1149,7 @@ export function CardsPage() {
                       onChange={(e) =>
                         setBatchInitialStatus(e.target.value as 'available' | 'reserved')
                       }
-                      className="min-h-[44px] w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-slate-900 focus:border-blue-600 focus:outline-none sm:min-h-0 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                      className="min-h-[44px] w-full rounded-lg border border-[#b89024]/30 bg-white px-3 py-2 text-slate-900 focus:border-[#D4AF37] focus:outline-none sm:min-h-0 dark:border-[#D4AF37]/28 dark:bg-slate-800 dark:text-slate-100"
                     >
                       <option value="available">{t.statuses.card.available}</option>
                       <option value="reserved">{t.statuses.card.reserved}</option>
@@ -921,7 +1167,7 @@ export function CardsPage() {
                     value={batchNotes}
                     onChange={(e) => setBatchNotes(e.target.value)}
                     placeholder={t.cards.notesPlaceholder}
-                    className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-slate-900 focus:border-blue-600 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                    className="w-full rounded-lg border border-[#b89024]/30 bg-white px-3 py-2 text-slate-900 focus:border-[#D4AF37] focus:outline-none dark:border-[#D4AF37]/28 dark:bg-slate-800 dark:text-slate-100"
                   />
                 </div>
               </>
@@ -934,11 +1180,11 @@ export function CardsPage() {
               </div>
             )}
 
-            <div className="flex flex-col-reverse gap-2.5 border-t border-slate-200 pt-3 sm:flex-row sm:justify-end sm:gap-2 dark:border-slate-800">
+            <div className="flex flex-col-reverse gap-2.5 border-t border-[#b89024]/30 pt-3 sm:flex-row sm:justify-end sm:gap-2 dark:border-[#D4AF37]/24">
               <button
                 type="button"
                 onClick={() => setBatchModalOpen(false)}
-                className="min-h-[44px] w-full rounded-lg border border-slate-200 px-4 py-2 font-medium text-slate-700 sm:min-h-0 sm:w-auto dark:border-slate-700 dark:text-slate-200"
+                className="min-h-[44px] w-full rounded-lg border border-[#b89024]/30 px-4 py-2 font-medium text-slate-700 sm:min-h-0 sm:w-auto dark:border-[#D4AF37]/28 dark:text-slate-200"
               >
                 {t.common.cancel}
               </button>
@@ -950,7 +1196,7 @@ export function CardsPage() {
                   submittingBatch ||
                   !batchServiceId
                 }
-                className="min-h-[44px] w-full rounded-lg bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700 disabled:opacity-50 sm:min-h-0 sm:w-auto"
+                className="min-h-[44px] w-full rounded-lg bg-[#D4AF37] px-4 py-2 font-medium text-[#070709] font-semibold hover:bg-[#E2C15A] disabled:opacity-50 sm:min-h-0 sm:w-auto"
               >
                 {submittingBatch
                   ? t.common.saving
@@ -982,6 +1228,8 @@ export function CardsPage() {
           onClose={() => setConfirmCloseBatchOpen(false)}
           onConfirm={() => {
             setCreatedBatchSession(null);
+            setPdfError(null);
+            setPdfProgress(null);
             setConfirmCloseBatchOpen(false);
           }}
           title={t.cards.confirmCloseBatchTitle}
@@ -992,7 +1240,7 @@ export function CardsPage() {
       </div>
 
       {/* Print Sheet (Visible strictly during print; renders QR graphic + serial number only) */}
-      {createdBatchSession && (
+      {createdBatchSession && createdBatchSession.result.cards.length > 0 && (
         <section className="hidden bg-white text-slate-900 print:block">
           <div className="mb-4 flex items-center justify-between border-b border-slate-300 pb-2 text-xs">
             <div>
@@ -1036,6 +1284,11 @@ export function CardsPage() {
                       ? createdBatchSession.serviceNameAr
                       : createdBatchSession.serviceNameEn}
                   </div>
+                  {isPersonalBatch && createdBatchSession.result.batchCode && (
+                    <div dir="ltr" className="mt-0.5 break-all font-mono text-[8px] text-slate-500">
+                      {createdBatchSession.result.batchCode}
+                    </div>
+                  )}
                 </div>
               );
             })}

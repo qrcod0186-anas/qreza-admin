@@ -372,7 +372,7 @@ export function DeletedAccountsPage() {
         {/* Header */}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
-            <h2 className="text-xl font-bold text-slate-900 dark:text-slate-50">
+            <h2 className="text-xl font-bold text-slate-900 dark:text-[#F5E9C6]">
               {t.deletedAccounts.title}
             </h2>
             <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
@@ -387,7 +387,7 @@ export function DeletedAccountsPage() {
                 void reloadInitPreview();
               }
             }}
-            className="inline-flex min-h-[44px] items-center justify-center gap-1.5 self-stretch rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 sm:min-h-0 sm:self-auto dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+            className="inline-flex min-h-[44px] items-center justify-center gap-1.5 self-stretch rounded-lg border border-[#b89024]/30 bg-white px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 sm:min-h-0 sm:self-auto dark:border-[#D4AF37]/28 dark:bg-slate-800 dark:text-slate-200"
           >
             <RefreshCw className="h-3.5 w-3.5" />
             <span>{t.common.refresh}</span>
@@ -395,8 +395,8 @@ export function DeletedAccountsPage() {
         </div>
 
         {/* Security Note */}
-        <div className="flex items-start gap-2.5 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
-          <Lock className="mt-0.5 h-4 w-4 shrink-0 text-blue-600 dark:text-blue-400" />
+        <div className="flex items-start gap-2.5 rounded-xl border border-[#b89024]/30 bg-white px-4 py-3 text-xs text-slate-600 dark:border-[#D4AF37]/24 dark:bg-slate-900 dark:text-slate-300">
+          <Lock className="mt-0.5 h-4 w-4 shrink-0 text-[#9f7b16] dark:text-[#E2C15A]" />
           <span>{t.deletedAccounts.securityNote}</span>
         </div>
 
@@ -411,7 +411,7 @@ export function DeletedAccountsPage() {
           <StatCard
             label={t.deletedAccounts.kpiArchivedCards}
             value={formatNumber(summary.archivedCardsCount, language)}
-            icon={<CreditCard className="h-4 w-4 text-blue-600" />}
+            icon={<CreditCard className="h-4 w-4 text-[#9f7b16] dark:text-[#E2C15A]" />}
           />
           <StatCard
             label={t.deletedAccounts.kpiSuspendedCards}
@@ -436,7 +436,7 @@ export function DeletedAccountsPage() {
         </div>
 
         {/* Section Tabs */}
-        <div className="flex flex-wrap gap-1.5 rounded-xl border border-slate-200 bg-white p-1.5 dark:border-slate-800 dark:bg-slate-900">
+        <div className="flex flex-wrap gap-1.5 rounded-xl border border-[#b89024]/30 bg-white p-1.5 dark:border-[#D4AF37]/24 dark:bg-slate-900">
           {(
             [
               { id: 'accounts', label: t.deletedAccounts.tabAccounts, icon: ArchiveRestore },
@@ -453,7 +453,7 @@ export function DeletedAccountsPage() {
                 onClick={() => setActiveTab(tab.id)}
                 className={`inline-flex min-h-[40px] flex-1 items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-medium whitespace-nowrap transition-colors sm:flex-initial ${
                   isActive
-                    ? 'bg-blue-600 text-white'
+                    ? 'bg-[#D4AF37] text-[#070709] font-semibold'
                     : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800'
                 }`}
               >
@@ -467,7 +467,7 @@ export function DeletedAccountsPage() {
         {/* TAB 1: Deleted Accounts Directory */}
         {activeTab === 'accounts' && (
           <>
-            <div className="grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-white p-3.5 sm:grid-cols-3 sm:p-4 dark:border-slate-800 dark:bg-slate-900">
+            <div className="grid grid-cols-1 gap-3 rounded-xl border border-[#b89024]/30 bg-white p-3.5 sm:grid-cols-3 sm:p-4 dark:border-[#D4AF37]/24 dark:bg-slate-900">
               <div className="relative sm:col-span-2">
                 <Search className="pointer-events-none absolute top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 start-3" />
                 <input
@@ -478,7 +478,7 @@ export function DeletedAccountsPage() {
                     setPage(1);
                   }}
                   placeholder={t.deletedAccounts.searchPlaceholder}
-                  className="min-h-[44px] w-full rounded-lg border border-slate-200 bg-slate-50 py-2 ps-9 pe-3 text-xs text-slate-900 focus:border-blue-600 focus:bg-white focus:outline-none sm:min-h-0 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                  className="min-h-[44px] w-full rounded-lg border border-[#b89024]/30 bg-slate-50 py-2 ps-9 pe-3 text-xs text-slate-900 focus:border-[#D4AF37] focus:bg-white focus:outline-none sm:min-h-0 dark:border-[#D4AF37]/28 dark:bg-slate-800 dark:text-slate-100"
                 />
               </div>
 
@@ -489,7 +489,7 @@ export function DeletedAccountsPage() {
                   setPage(1);
                 }}
                 aria-label={t.deletedAccounts.colArchiveStatus}
-                className="min-h-[44px] rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-800 focus:border-blue-600 focus:outline-none sm:min-h-0 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                className="min-h-[44px] rounded-lg border border-[#b89024]/30 bg-slate-50 px-3 py-2 text-xs text-slate-800 focus:border-[#D4AF37] focus:outline-none sm:min-h-0 dark:border-[#D4AF37]/28 dark:bg-slate-800 dark:text-slate-100"
               >
                 <option value="all">
                   {t.deletedAccounts.colArchiveStatus}: {t.common.all}
@@ -518,10 +518,10 @@ export function DeletedAccountsPage() {
                 setPage(1);
               }}
             >
-              <div className="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+              <div className="overflow-hidden rounded-xl border border-[#b89024]/30 bg-white dark:border-[#D4AF37]/24 dark:bg-slate-900">
                 <div className="hidden overflow-x-auto md:block">
                   <table className="w-full text-start text-xs">
-                    <thead className="border-b border-slate-200 bg-slate-50/80 text-slate-500 dark:border-slate-800 dark:bg-slate-800/60 dark:text-slate-400">
+                    <thead className="border-b border-[#b89024]/30 bg-slate-50/80 text-slate-500 dark:border-[#D4AF37]/24 dark:bg-slate-800/60 dark:text-slate-400">
                       <tr>
                         <th className="px-4 py-3 text-start font-medium">
                           {t.deletedAccounts.colUserName}
@@ -547,7 +547,7 @@ export function DeletedAccountsPage() {
                         <th className="px-4 py-3 text-end font-medium">{t.common.actions}</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                    <tbody className="divide-y divide-[#b89024]/18 dark:divide-[#D4AF37]/18">
                       {paginatedAccounts.map((acc) => (
                         <tr
                           key={acc.id}
@@ -590,7 +590,7 @@ export function DeletedAccountsPage() {
                               <button
                                 type="button"
                                 onClick={() => setSelectedAccountId(acc.id)}
-                                className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-[11px] font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                                className="inline-flex items-center gap-1 rounded-lg border border-[#b89024]/30 px-2.5 py-1.5 text-[11px] font-medium text-slate-700 hover:bg-slate-100 dark:border-[#D4AF37]/28 dark:text-slate-200 dark:hover:bg-slate-800"
                               >
                                 <Eye className="h-3.5 w-3.5" />
                                 <span>{t.common.details}</span>
@@ -614,7 +614,7 @@ export function DeletedAccountsPage() {
                 </div>
 
                 {/* Mobile Cards */}
-                <div className="divide-y divide-slate-200 md:hidden dark:divide-slate-800">
+                <div className="divide-y divide-[#b89024]/25 md:hidden dark:divide-[#D4AF37]/18">
                   {paginatedAccounts.map((acc) => (
                     <div key={acc.id} className="space-y-3 p-4">
                       <div className="flex items-start justify-between gap-2">
@@ -663,7 +663,7 @@ export function DeletedAccountsPage() {
                         <button
                           type="button"
                           onClick={() => setSelectedAccountId(acc.id)}
-                          className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200"
+                          className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-lg border border-[#b89024]/30 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-[#D4AF37]/28 dark:text-slate-200"
                         >
                           <Eye className="h-3.5 w-3.5" />
                           <span>{t.common.details}</span>
@@ -697,7 +697,7 @@ export function DeletedAccountsPage() {
         {/* TAB 2: Archive & Card Operations Log */}
         {activeTab === 'operations' && (
           <div className="space-y-4">
-            <div className="grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-white p-3.5 sm:grid-cols-3 sm:p-4 dark:border-slate-800 dark:bg-slate-900">
+            <div className="grid grid-cols-1 gap-3 rounded-xl border border-[#b89024]/30 bg-white p-3.5 sm:grid-cols-3 sm:p-4 dark:border-[#D4AF37]/24 dark:bg-slate-900">
               <div className="relative sm:col-span-2">
                 <Search className="pointer-events-none absolute top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 start-3" />
                 <input
@@ -705,7 +705,7 @@ export function DeletedAccountsPage() {
                   value={opSearch}
                   onChange={(e) => setOpSearch(e.target.value)}
                   placeholder={t.common.search}
-                  className="min-h-[44px] w-full rounded-lg border border-slate-200 bg-slate-50 py-2 ps-9 pe-3 text-xs text-slate-900 focus:border-blue-600 focus:bg-white focus:outline-none sm:min-h-0 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                  className="min-h-[44px] w-full rounded-lg border border-[#b89024]/30 bg-slate-50 py-2 ps-9 pe-3 text-xs text-slate-900 focus:border-[#D4AF37] focus:bg-white focus:outline-none sm:min-h-0 dark:border-[#D4AF37]/28 dark:bg-slate-800 dark:text-slate-100"
                 />
               </div>
 
@@ -713,7 +713,7 @@ export function DeletedAccountsPage() {
                 value={opFilter}
                 onChange={(e) => setOpFilter(e.target.value)}
                 aria-label={t.common.actions}
-                className="min-h-[44px] rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-800 focus:border-blue-600 focus:outline-none sm:min-h-0 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                className="min-h-[44px] rounded-lg border border-[#b89024]/30 bg-slate-50 px-3 py-2 text-xs text-slate-800 focus:border-[#D4AF37] focus:outline-none sm:min-h-0 dark:border-[#D4AF37]/28 dark:bg-slate-800 dark:text-slate-100"
               >
                 <option value="all">{t.deletedAccounts.operationsFilterAll}</option>
                 <option value="account_archived">{t.deletedAccounts.operationsActionArchive}</option>
@@ -749,7 +749,7 @@ export function DeletedAccountsPage() {
                 setOpSearch('');
               }}
             >
-              <div className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white dark:divide-slate-800 dark:border-slate-800 dark:bg-slate-900">
+              <div className="divide-y divide-[#b89024]/18 rounded-xl border border-[#b89024]/30 bg-white dark:divide-[#D4AF37]/18 dark:border-[#D4AF37]/24 dark:bg-slate-900">
                 {combinedOperations.map((item) => (
                   <div
                     key={item.id}
@@ -757,7 +757,7 @@ export function DeletedAccountsPage() {
                   >
                     <div className="min-w-0 space-y-1">
                       <div className="flex flex-wrap items-center gap-2 text-xs">
-                        <span className="font-mono font-semibold text-blue-600 dark:text-blue-400">
+                        <span className="font-mono font-semibold text-[#9f7b16] dark:text-[#E2C15A]">
                           {item.actionType}
                         </span>
                         <span className="text-slate-400">·</span>
@@ -796,7 +796,7 @@ export function DeletedAccountsPage() {
               >
                 {initPreview && (
                   <div className="space-y-4">
-                    <div className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5 dark:border-slate-800 dark:bg-slate-900">
+                    <div className="rounded-xl border border-[#b89024]/30 bg-white p-4 sm:p-5 dark:border-[#D4AF37]/24 dark:bg-slate-900">
                       <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
                         {t.deletedAccounts.initTitle}
                       </h3>
@@ -805,7 +805,7 @@ export function DeletedAccountsPage() {
                       </p>
 
                       <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                        <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3 dark:border-slate-800 dark:bg-slate-800/40">
+                        <div className="rounded-lg border border-[#b89024]/30 bg-slate-50/70 p-3 dark:border-[#D4AF37]/24 dark:bg-slate-800/40">
                           <div className="text-[11px] text-slate-500">
                             {t.deletedAccounts.initCandidatesLabel}
                           </div>
@@ -814,7 +814,7 @@ export function DeletedAccountsPage() {
                           </div>
                         </div>
 
-                        <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3 dark:border-slate-800 dark:bg-slate-800/40">
+                        <div className="rounded-lg border border-[#b89024]/30 bg-slate-50/70 p-3 dark:border-[#D4AF37]/24 dark:bg-slate-800/40">
                           <div className="text-[11px] text-slate-500">
                             {t.deletedAccounts.initEstimatedSizeLabel}
                           </div>
@@ -823,7 +823,7 @@ export function DeletedAccountsPage() {
                           </div>
                         </div>
 
-                        <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3 sm:col-span-2 dark:border-slate-800 dark:bg-slate-800/40">
+                        <div className="rounded-lg border border-[#b89024]/30 bg-slate-50/70 p-3 sm:col-span-2 dark:border-[#D4AF37]/24 dark:bg-slate-800/40">
                           <div className="text-[11px] text-slate-500">
                             {t.deletedAccounts.initCutoffLabel}
                           </div>
@@ -880,7 +880,7 @@ export function DeletedAccountsPage() {
                                 value={initPhrase}
                                 onChange={(e) => setInitPhrase(e.target.value)}
                                 placeholder="INITIALIZE"
-                                className="min-h-[44px] w-full rounded-lg border border-slate-200 bg-white px-3 py-2 font-mono text-slate-900 focus:border-blue-600 focus:outline-none sm:min-h-0 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                                className="min-h-[44px] w-full rounded-lg border border-[#b89024]/30 bg-white px-3 py-2 font-mono text-slate-900 focus:border-[#D4AF37] focus:outline-none sm:min-h-0 dark:border-[#D4AF37]/28 dark:bg-slate-800 dark:text-slate-100"
                               />
                             </div>
                             <div>
@@ -893,7 +893,7 @@ export function DeletedAccountsPage() {
                                 value={initReason}
                                 onChange={(e) => setInitReason(e.target.value)}
                                 placeholder={t.deletedAccounts.initReasonPlaceholder}
-                                className="min-h-[44px] w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-slate-900 focus:border-blue-600 focus:outline-none sm:min-h-0 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                                className="min-h-[44px] w-full rounded-lg border border-[#b89024]/30 bg-white px-3 py-2 text-slate-900 focus:border-[#D4AF37] focus:outline-none sm:min-h-0 dark:border-[#D4AF37]/28 dark:bg-slate-800 dark:text-slate-100"
                               />
                             </div>
                           </div>
@@ -948,7 +948,7 @@ export function DeletedAccountsPage() {
                   />
                 </div>
 
-                <div className="grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4 sm:grid-cols-2 dark:border-slate-800 dark:bg-slate-800/40">
+                <div className="grid grid-cols-1 gap-3 rounded-xl border border-[#b89024]/30 bg-slate-50/70 p-4 sm:grid-cols-2 dark:border-[#D4AF37]/24 dark:bg-slate-800/40">
                   <div className="sm:col-span-2">
                     <div className="text-slate-500">{t.deletedAccounts.originalUserId}</div>
                     <div className="mt-1 break-all font-mono font-medium text-slate-900 dark:text-slate-100">
@@ -1042,7 +1042,7 @@ export function DeletedAccountsPage() {
                       return (
                         <div
                           key={card.id}
-                          className="space-y-3 rounded-xl border border-slate-200 p-4 dark:border-slate-800"
+                          className="space-y-3 rounded-xl border border-[#b89024]/30 p-4 dark:border-[#D4AF37]/24"
                         >
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <div>
@@ -1108,7 +1108,7 @@ export function DeletedAccountsPage() {
 
                           {/* Archived Service & Car Vehicle Profile Snapshot */}
                           {carProfilesRaw.length > 0 && (
-                            <div className="space-y-1.5 rounded-lg border border-slate-200 p-3 text-[11px] dark:border-slate-800">
+                            <div className="space-y-1.5 rounded-lg border border-[#b89024]/30 p-3 text-[11px] dark:border-[#D4AF37]/24">
                               <div className="font-semibold text-slate-800 dark:text-slate-200">
                                 {t.deletedAccounts.serviceSnapshotLabel}
                               </div>
@@ -1159,11 +1159,11 @@ export function DeletedAccountsPage() {
 
                           {/* Ownership & Activation History Snapshot */}
                           {card.ownershipSnapshot.length > 0 && (
-                            <div className="space-y-1.5 rounded-lg border border-slate-200 p-3 text-[11px] dark:border-slate-800">
+                            <div className="space-y-1.5 rounded-lg border border-[#b89024]/30 p-3 text-[11px] dark:border-[#D4AF37]/24">
                               <div className="font-semibold text-slate-800 dark:text-slate-200">
                                 {t.deletedAccounts.ownershipHistoryLabel}
                               </div>
-                              <div className="divide-y divide-slate-100 dark:divide-slate-800">
+                              <div className="divide-y divide-[#b89024]/18 dark:divide-[#D4AF37]/18">
                                 {card.ownershipSnapshot.map((own, idx) => (
                                   <div
                                     key={idx}
@@ -1201,7 +1201,7 @@ export function DeletedAccountsPage() {
                                     : undefined
                               }
                               onClick={() => openReissueModal(card)}
-                              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-2 text-xs font-medium text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-45 dark:bg-blue-600 dark:hover:bg-blue-700"
+                              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-2 text-xs font-medium text-[#070709] font-semibold hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-45 dark:bg-[#D4AF37] dark:hover:bg-[#E2C15A]"
                             >
                               <QrCode className="h-3.5 w-3.5" />
                               <span>{t.deletedAccounts.reissueQrBtn}</span>
@@ -1226,7 +1226,7 @@ export function DeletedAccountsPage() {
                 {selectedAccountPrints.length === 0 ? (
                   <p className="text-slate-500">{t.common.none}</p>
                 ) : (
-                  <div className="divide-y divide-slate-100 rounded-xl border border-slate-200 dark:divide-slate-800 dark:border-slate-800">
+                  <div className="divide-y divide-[#b89024]/18 rounded-xl border border-[#b89024]/30 dark:divide-[#D4AF37]/18 dark:border-[#D4AF37]/24">
                     {selectedAccountPrints.map((p) => (
                       <div key={p.id} className="space-y-1 px-3.5 py-2.5">
                         <div className="flex items-center justify-between gap-2">
@@ -1272,7 +1272,7 @@ export function DeletedAccountsPage() {
         >
           {reissueTarget && !ephemeralQrResult && (
             <form onSubmit={handleReissueSubmit} className="space-y-4 text-xs">
-              <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 dark:border-slate-800 dark:bg-slate-800/60">
+              <div className="rounded-lg border border-[#b89024]/30 bg-slate-50 px-3 py-2.5 dark:border-[#D4AF37]/24 dark:bg-slate-800/60">
                 <span className="text-slate-500">{t.cards.serialNumber}: </span>
                 <span dir="ltr" className="font-mono font-bold text-slate-900 dark:text-slate-100">
                   {reissueTarget.serialNumber}
@@ -1295,7 +1295,7 @@ export function DeletedAccountsPage() {
                   value={reissueReason}
                   onChange={(e) => setReissueReason(e.target.value)}
                   placeholder={t.deletedAccounts.reissueReasonPlaceholder}
-                  className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-slate-900 focus:border-blue-600 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                  className="w-full rounded-lg border border-[#b89024]/30 bg-white px-3 py-2 text-slate-900 focus:border-[#D4AF37] focus:outline-none dark:border-[#D4AF37]/28 dark:bg-slate-800 dark:text-slate-100"
                 />
               </div>
 
@@ -1312,7 +1312,7 @@ export function DeletedAccountsPage() {
                   disabled={reissueSubmitting}
                   value={reissueCopies}
                   onChange={(e) => setReissueCopies(e.target.value)}
-                  className="min-h-[44px] w-full rounded-lg border border-slate-200 bg-white px-3 py-2 font-mono text-slate-900 tabular-nums focus:border-blue-600 focus:outline-none sm:min-h-0 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                  className="min-h-[44px] w-full rounded-lg border border-[#b89024]/30 bg-white px-3 py-2 font-mono text-slate-900 tabular-nums focus:border-[#D4AF37] focus:outline-none sm:min-h-0 dark:border-[#D4AF37]/28 dark:bg-slate-800 dark:text-slate-100"
                 />
               </div>
 
@@ -1322,18 +1322,18 @@ export function DeletedAccountsPage() {
                 </div>
               )}
 
-              <div className="flex flex-col-reverse gap-2 border-t border-slate-200 pt-3 sm:flex-row sm:justify-end dark:border-slate-800">
+              <div className="flex flex-col-reverse gap-2 border-t border-[#b89024]/30 pt-3 sm:flex-row sm:justify-end dark:border-[#D4AF37]/24">
                 <button
                   type="button"
                   onClick={closeReissueModal}
-                  className="min-h-[44px] rounded-lg border border-slate-200 px-4 py-2 font-medium text-slate-700 sm:min-h-0 dark:border-slate-700 dark:text-slate-200"
+                  className="min-h-[44px] rounded-lg border border-[#b89024]/30 px-4 py-2 font-medium text-slate-700 sm:min-h-0 dark:border-[#D4AF37]/28 dark:text-slate-200"
                 >
                   {t.common.cancel}
                 </button>
                 <button
                   type="submit"
                   disabled={reissueSubmitting || reissueReason.trim().length < 3}
-                  className="min-h-[44px] rounded-lg bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700 disabled:opacity-50 sm:min-h-0"
+                  className="min-h-[44px] rounded-lg bg-[#D4AF37] px-4 py-2 font-medium text-[#070709] font-semibold hover:bg-[#E2C15A] disabled:opacity-50 sm:min-h-0"
                 >
                   {reissueSubmitting ? t.common.saving : t.deletedAccounts.reissueConfirmBtn}
                 </button>
@@ -1351,7 +1351,7 @@ export function DeletedAccountsPage() {
                 </div>
               </div>
 
-              <div className="flex flex-col items-center rounded-xl border border-slate-200 bg-white p-5 text-center dark:border-slate-700 dark:bg-slate-950">
+              <div className="flex flex-col items-center rounded-xl border border-[#b89024]/30 bg-white p-5 text-center dark:border-[#D4AF37]/28 dark:bg-slate-950">
                 <QrCodeGraphic
                   payload={ephemeralQrResult.publicUrl.trim() || ephemeralQrResult.qrToken.trim()}
                   serialNumber={ephemeralQrResult.serialNumber}
@@ -1372,14 +1372,14 @@ export function DeletedAccountsPage() {
                 <button
                   type="button"
                   onClick={closeReissueModal}
-                  className="min-h-[44px] rounded-lg border border-slate-200 px-4 py-2 font-medium text-slate-700 sm:min-h-0 dark:border-slate-700 dark:text-slate-200"
+                  className="min-h-[44px] rounded-lg border border-[#b89024]/30 px-4 py-2 font-medium text-slate-700 sm:min-h-0 dark:border-[#D4AF37]/28 dark:text-slate-200"
                 >
                   {t.deletedAccounts.closeAndClearBtn}
                 </button>
                 <button
                   type="button"
                   onClick={() => window.print()}
-                  className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg bg-slate-900 px-4 py-2 font-medium text-white hover:bg-slate-800 sm:min-h-0 dark:bg-blue-600 dark:hover:bg-blue-700"
+                  className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg bg-slate-900 px-4 py-2 font-medium text-[#070709] font-semibold hover:bg-slate-800 sm:min-h-0 dark:bg-[#D4AF37] dark:hover:bg-[#E2C15A]"
                 >
                   <Printer className="h-3.5 w-3.5" />
                   <span>{t.deletedAccounts.printNowBtn}</span>

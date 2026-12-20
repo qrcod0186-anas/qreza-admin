@@ -147,7 +147,7 @@ export function VisitorProtectionPage() {
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="text-xl font-bold text-slate-900 dark:text-slate-50">
+        <h2 className="text-xl font-bold text-slate-900 dark:text-[#F5E9C6]">
           {t.visitorProtection.title}
         </h2>
         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
@@ -162,7 +162,7 @@ export function VisitorProtectionPage() {
       </div>
 
       {/* Sub-navigation Tabs */}
-      <div className="flex gap-1.5 overflow-x-auto rounded-xl border border-slate-200 bg-white p-1.5 sm:flex-wrap dark:border-slate-800 dark:bg-slate-900">
+      <div className="flex gap-1.5 overflow-x-auto rounded-xl border border-[#b89024]/30 bg-white p-1.5 sm:flex-wrap dark:border-[#D4AF37]/24 dark:bg-slate-900">
         {tabs.map((tab) => (
           <button
             key={tab.id}
@@ -170,7 +170,7 @@ export function VisitorProtectionPage() {
             onClick={() => setActiveTab(tab.id)}
             className={`inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium transition-colors whitespace-nowrap sm:min-h-0 ${
               activeTab === tab.id
-                ? 'bg-blue-600 text-white'
+                ? 'bg-[#D4AF37] text-[#070709] font-semibold'
                 : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
             }`}
           >
@@ -178,7 +178,7 @@ export function VisitorProtectionPage() {
             {typeof tab.count === 'number' && (
               <span
                 className={`font-mono text-[11px] tabular-nums ${
-                  activeTab === tab.id ? 'text-blue-100' : 'text-slate-400'
+                  activeTab === tab.id ? 'text-[#070709]/80' : 'text-slate-400'
                 }`}
               >
                 ({formatNumber(tab.count, language)})
@@ -196,7 +196,7 @@ export function VisitorProtectionPage() {
         onRetry={reload}
       >
         {data && (
-          <div className="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+          <div className="overflow-hidden rounded-xl border border-[#b89024]/30 bg-white dark:border-[#D4AF37]/24 dark:bg-slate-900">
             {/* Tab 1: Visitor Devices */}
             {activeTab === 'devices' && (
               data.devices.length === 0 ? (
@@ -205,7 +205,7 @@ export function VisitorProtectionPage() {
                 <>
                   <div className="hidden md:block overflow-x-auto">
                     <table className="w-full text-start text-xs">
-                      <thead className="border-b border-slate-200 bg-slate-50/80 text-slate-500 dark:border-slate-800 dark:bg-slate-800/60 dark:text-slate-400">
+                      <thead className="border-b border-[#b89024]/30 bg-slate-50/80 text-slate-500 dark:border-[#D4AF37]/24 dark:bg-slate-800/60 dark:text-slate-400">
                         <tr>
                           <th className="px-4 py-3 text-start font-medium">{t.visitorProtection.fingerprint}</th>
                           <th className="px-4 py-3 text-start font-medium">{t.visitorProtection.deviceInfo}</th>
@@ -216,7 +216,7 @@ export function VisitorProtectionPage() {
                           <th className="px-4 py-3 text-end font-medium">{t.common.actions}</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                      <tbody className="divide-y divide-[#b89024]/18 dark:divide-[#D4AF37]/18">
                         {data.devices.map((dev) => (
                           <tr key={dev.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
                             <td className="px-4 py-3 font-mono font-semibold text-slate-900 dark:text-slate-100">
@@ -250,7 +250,7 @@ export function VisitorProtectionPage() {
                                   type="button"
                                   disabled
                                   title={t.visitorProtection.cardBanUnavailableNotice}
-                                  className="cursor-not-allowed rounded-md border border-slate-200 bg-slate-100 px-2.5 py-1 text-[11px] font-medium text-slate-400 dark:border-slate-800 dark:bg-slate-800 dark:text-slate-500"
+                                  className="cursor-not-allowed rounded-md border border-[#b89024]/30 bg-slate-100 px-2.5 py-1 text-[11px] font-medium text-slate-400 dark:border-[#D4AF37]/24 dark:bg-slate-800 dark:text-slate-500"
                                 >
                                   {t.visitorProtection.cardBanUnavailable}
                                 </button>
@@ -269,7 +269,7 @@ export function VisitorProtectionPage() {
                     </table>
                   </div>
 
-                  <div className="divide-y divide-slate-200 md:hidden dark:divide-slate-800">
+                  <div className="divide-y divide-[#b89024]/25 md:hidden dark:divide-[#D4AF37]/18">
                     {data.devices.map((dev) => (
                       <div key={dev.id} className="space-y-3 p-4">
                         <div className="flex items-start justify-between gap-2">
@@ -301,7 +301,7 @@ export function VisitorProtectionPage() {
                             type="button"
                             disabled
                             title={t.visitorProtection.cardBanUnavailableNotice}
-                            className="min-h-[44px] w-full cursor-not-allowed rounded-lg border border-slate-200 bg-slate-100 px-3 py-2 text-xs font-medium text-slate-400 sm:w-auto dark:border-slate-800 dark:bg-slate-800 dark:text-slate-500"
+                            className="min-h-[44px] w-full cursor-not-allowed rounded-lg border border-[#b89024]/30 bg-slate-100 px-3 py-2 text-xs font-medium text-slate-400 sm:w-auto dark:border-[#D4AF37]/24 dark:bg-slate-800 dark:text-slate-500"
                           >
                             {t.visitorProtection.cardBanUnavailable}
                           </button>
@@ -325,7 +325,7 @@ export function VisitorProtectionPage() {
               data.bans.length === 0 ? (
                 <p className="p-6 text-center text-xs text-slate-500">{t.common.emptyTitle}</p>
               ) : (
-                <div className="divide-y divide-slate-100 dark:divide-slate-800">
+                <div className="divide-y divide-[#b89024]/18 dark:divide-[#D4AF37]/18">
                   {data.bans.map((ban) => (
                     <div
                       key={ban.id}
@@ -357,7 +357,7 @@ export function VisitorProtectionPage() {
                           <button
                             type="button"
                             onClick={() => setConfirmLiftBan(ban)}
-                            className="min-h-[44px] rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 sm:min-h-0 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                            className="min-h-[44px] rounded-lg border border-[#b89024]/30 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 sm:min-h-0 dark:border-[#D4AF37]/28 dark:text-slate-200 dark:hover:bg-slate-800"
                           >
                             {t.visitorProtection.liftGlobalBan}
                           </button>
@@ -377,7 +377,7 @@ export function VisitorProtectionPage() {
               data.reports.length === 0 ? (
                 <p className="p-6 text-center text-xs text-slate-500">{t.common.emptyTitle}</p>
               ) : (
-                <div className="divide-y divide-slate-100 dark:divide-slate-800">
+                <div className="divide-y divide-[#b89024]/18 dark:divide-[#D4AF37]/18">
                   {data.reports.map((rep) => (
                     <div
                       key={rep.id}
@@ -424,7 +424,7 @@ export function VisitorProtectionPage() {
                               onClick={() =>
                                 setConfirmReportAction({ report: rep, status: 'dismissed' })
                               }
-                              className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 sm:min-h-0 sm:flex-initial dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                              className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1 rounded-lg border border-[#b89024]/30 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 sm:min-h-0 sm:flex-initial dark:border-[#D4AF37]/28 dark:text-slate-200 dark:hover:bg-slate-800"
                             >
                               <X className="h-3.5 w-3.5" />
                               <span>{t.visitorProtection.dismissReport}</span>
@@ -443,7 +443,7 @@ export function VisitorProtectionPage() {
               data.unblockRequests.length === 0 ? (
                 <p className="p-6 text-center text-xs text-slate-500">{t.common.emptyTitle}</p>
               ) : (
-                <div className="divide-y divide-slate-100 dark:divide-slate-800">
+                <div className="divide-y divide-[#b89024]/18 dark:divide-[#D4AF37]/18">
                   {data.unblockRequests.map((req) => (
                     <div
                       key={req.id}
@@ -451,7 +451,7 @@ export function VisitorProtectionPage() {
                     >
                       <div className="space-y-1">
                         <div className="flex flex-wrap items-center gap-2 text-xs">
-                          <Unlock className="h-3.5 w-3.5 text-blue-600" />
+                          <Unlock className="h-3.5 w-3.5 text-[#9f7b16] dark:text-[#E2C15A]" />
                           <span className="font-mono font-semibold text-slate-900 dark:text-slate-100">
                             {req.deviceFingerprint}
                           </span>
@@ -509,7 +509,7 @@ export function VisitorProtectionPage() {
               data.decisions.length === 0 ? (
                 <p className="p-6 text-center text-xs text-slate-500">{t.common.emptyTitle}</p>
               ) : (
-                <div className="divide-y divide-slate-100 dark:divide-slate-800">
+                <div className="divide-y divide-[#b89024]/18 dark:divide-[#D4AF37]/18">
                   {data.decisions.map((dec) => (
                     <div
                       key={dec.id}
@@ -521,7 +521,7 @@ export function VisitorProtectionPage() {
                             {dec.adminName}
                           </span>
                           <span className="text-slate-400">·</span>
-                          <span className="font-mono text-blue-600 dark:text-blue-400">
+                          <span className="font-mono text-[#9f7b16] dark:text-[#E2C15A]">
                             {dec.targetRef}
                           </span>
                         </div>
@@ -558,15 +558,15 @@ export function VisitorProtectionPage() {
               required
               value={banReason}
               onChange={(e) => setBanReason(e.target.value)}
-              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+              className="w-full rounded-lg border border-[#b89024]/30 bg-white px-3 py-2 text-slate-900 dark:border-[#D4AF37]/28 dark:bg-slate-800 dark:text-slate-100"
             />
           </div>
 
-          <div className="flex flex-col-reverse gap-2.5 border-t border-slate-200 pt-3 sm:flex-row sm:justify-end sm:gap-2 dark:border-slate-800">
+          <div className="flex flex-col-reverse gap-2.5 border-t border-[#b89024]/30 pt-3 sm:flex-row sm:justify-end sm:gap-2 dark:border-[#D4AF37]/24">
             <button
               type="button"
               onClick={() => setBanModalDevice(null)}
-              className="min-h-[44px] w-full rounded-lg border border-slate-200 px-4 py-2 font-medium text-slate-700 sm:min-h-0 sm:w-auto dark:border-slate-700 dark:text-slate-200"
+              className="min-h-[44px] w-full rounded-lg border border-[#b89024]/30 px-4 py-2 font-medium text-slate-700 sm:min-h-0 sm:w-auto dark:border-[#D4AF37]/28 dark:text-slate-200"
             >
               {t.common.cancel}
             </button>

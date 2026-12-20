@@ -179,13 +179,13 @@ export function UsersPage() {
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="text-xl font-bold text-slate-900 dark:text-slate-50">{t.users.title}</h2>
+        <h2 className="text-xl font-bold text-slate-900 dark:text-[#F5E9C6]">{t.users.title}</h2>
         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{t.users.subtitle}</p>
       </div>
 
       <div className="space-y-2">
-        <div className="flex items-start gap-2.5 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
-          <Lock className="mt-0.5 h-4 w-4 shrink-0 text-blue-600 dark:text-blue-400" />
+        <div className="flex items-start gap-2.5 rounded-xl border border-[#b89024]/30 bg-white px-4 py-3 text-xs text-slate-600 dark:border-[#D4AF37]/24 dark:bg-slate-900 dark:text-slate-300">
+          <Lock className="mt-0.5 h-4 w-4 shrink-0 text-[#9f7b16] dark:text-[#E2C15A]" />
           <span>{t.users.privacyNote}</span>
         </div>
 
@@ -200,7 +200,7 @@ export function UsersPage() {
         )}
       </div>
 
-      <div className="grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-white p-3.5 sm:grid-cols-3 sm:p-4 dark:border-slate-800 dark:bg-slate-900">
+      <div className="grid grid-cols-1 gap-3 rounded-xl border border-[#b89024]/30 bg-white p-3.5 sm:grid-cols-3 sm:p-4 dark:border-[#D4AF37]/24 dark:bg-slate-900">
         <div className="relative sm:col-span-2">
           <Search className="pointer-events-none absolute top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 start-3" />
           <input
@@ -211,7 +211,7 @@ export function UsersPage() {
               setPage(1);
             }}
             placeholder={t.users.searchPlaceholder}
-            className="min-h-[44px] w-full rounded-lg border border-slate-200 bg-slate-50 py-2 ps-9 pe-3 text-xs text-slate-900 focus:border-blue-600 focus:bg-white focus:outline-none sm:min-h-0 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+            className="min-h-[44px] w-full rounded-lg border border-[#b89024]/30 bg-slate-50 py-2 ps-9 pe-3 text-xs text-slate-900 focus:border-[#D4AF37] focus:bg-white focus:outline-none sm:min-h-0 dark:border-[#D4AF37]/28 dark:bg-slate-800 dark:text-slate-100"
           />
         </div>
 
@@ -222,7 +222,7 @@ export function UsersPage() {
             setPage(1);
           }}
           aria-label={t.common.status}
-          className="min-h-[44px] rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-800 focus:border-blue-600 focus:outline-none sm:min-h-0 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+          className="min-h-[44px] rounded-lg border border-[#b89024]/30 bg-slate-50 px-3 py-2 text-xs text-slate-800 focus:border-[#D4AF37] focus:outline-none sm:min-h-0 dark:border-[#D4AF37]/28 dark:bg-slate-800 dark:text-slate-100"
         >
           <option value="all">{t.common.status}: {t.common.all}</option>
           <option value="active">{t.statuses.user.active}</option>
@@ -239,11 +239,11 @@ export function UsersPage() {
         onRetry={reload}
         onResetFilters={handleResetFilters}
       >
-        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+        <div className="overflow-hidden rounded-xl border border-[#b89024]/30 bg-white dark:border-[#D4AF37]/24 dark:bg-slate-900">
           {/* Desktop / Tablet Table */}
           <div className="hidden overflow-x-auto md:block">
             <table className="w-full text-start text-xs">
-              <thead className="border-b border-slate-200 bg-slate-50/80 text-slate-500 dark:border-slate-800 dark:bg-slate-800/60 dark:text-slate-400">
+              <thead className="border-b border-[#b89024]/30 bg-slate-50/80 text-slate-500 dark:border-[#D4AF37]/24 dark:bg-slate-800/60 dark:text-slate-400">
                 <tr>
                   <th className="px-4 py-3 text-start font-medium">{t.users.fullName}</th>
                   <th className="px-4 py-3 text-start font-medium">{t.users.phone}</th>
@@ -255,7 +255,7 @@ export function UsersPage() {
                   <th className="px-4 py-3 text-end font-medium">{t.common.actions}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+              <tbody className="divide-y divide-[#b89024]/18 dark:divide-[#D4AF37]/18">
                 {paginatedRows.map((user) => (
                   <tr key={user.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
                     <td className="px-4 py-3">
@@ -349,7 +349,7 @@ export function UsersPage() {
           </div>
 
           {/* Mobile Card Layout */}
-          <div className="divide-y divide-slate-200 md:hidden dark:divide-slate-800">
+          <div className="divide-y divide-[#b89024]/25 md:hidden dark:divide-[#D4AF37]/18">
             {paginatedRows.map((user) => (
               <div key={user.id} className="space-y-3 p-4">
                 <div className="flex items-start justify-between gap-2">
@@ -398,7 +398,7 @@ export function UsersPage() {
                   <button
                     type="button"
                     onClick={() => setSelectedUserId(user.id)}
-                    className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200"
+                    className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-lg border border-[#b89024]/30 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-[#D4AF37]/28 dark:text-slate-200"
                   >
                     <Eye className="h-3.5 w-3.5" />
                     <span>{t.common.details}</span>
@@ -470,7 +470,7 @@ export function UsersPage() {
                 />
               </div>
 
-              <div className="grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4 sm:grid-cols-2 dark:border-slate-800 dark:bg-slate-800/40">
+              <div className="grid grid-cols-1 gap-3 rounded-xl border border-[#b89024]/30 bg-slate-50/70 p-4 sm:grid-cols-2 dark:border-[#D4AF37]/24 dark:bg-slate-800/40">
                 <div className="sm:col-span-2">
                   <div className="text-slate-500">{t.users.userId}</div>
                   <div className="mt-1 break-all font-mono font-medium text-slate-900 dark:text-slate-100">
@@ -542,7 +542,7 @@ export function UsersPage() {
               {selectedUser.enabledServices.length === 0 ? (
                 <p className="text-slate-500">{t.common.none}</p>
               ) : (
-                <div className="divide-y divide-slate-100 rounded-xl border border-slate-200 dark:divide-slate-800 dark:border-slate-800">
+                <div className="divide-y divide-[#b89024]/18 rounded-xl border border-[#b89024]/30 dark:divide-[#D4AF37]/18 dark:border-[#D4AF37]/24">
                   {selectedUser.enabledServices.map((srv) => (
                     <div
                       key={srv.id}
@@ -573,7 +573,7 @@ export function UsersPage() {
               {selectedUser.ownedCards.length === 0 ? (
                 <p className="text-slate-500">{t.common.none}</p>
               ) : (
-                <div className="divide-y divide-slate-100 rounded-xl border border-slate-200 dark:divide-slate-800 dark:border-slate-800">
+                <div className="divide-y divide-[#b89024]/18 rounded-xl border border-[#b89024]/30 dark:divide-[#D4AF37]/18 dark:border-[#D4AF37]/24">
                   {selectedUser.ownedCards.map((c) => (
                     <div
                       key={c.cardId || c.serialNumber}
@@ -629,7 +629,7 @@ export function UsersPage() {
               {selectedUser.ownershipHistory.length === 0 ? (
                 <p className="text-slate-500">{t.common.none}</p>
               ) : (
-                <div className="divide-y divide-slate-100 rounded-xl border border-slate-200 dark:divide-slate-800 dark:border-slate-800">
+                <div className="divide-y divide-[#b89024]/18 rounded-xl border border-[#b89024]/30 dark:divide-[#D4AF37]/18 dark:border-[#D4AF37]/24">
                   {selectedUser.ownershipHistory.map((item) => (
                     <div key={item.id} className="space-y-1 px-3.5 py-2.5">
                       <div className="flex items-center justify-between gap-2">
@@ -661,7 +661,7 @@ export function UsersPage() {
               {!selectedUser.activationHistory || selectedUser.activationHistory.length === 0 ? (
                 <p className="text-slate-500">{t.common.none}</p>
               ) : (
-                <div className="divide-y divide-slate-100 rounded-xl border border-slate-200 dark:divide-slate-800 dark:border-slate-800">
+                <div className="divide-y divide-[#b89024]/18 rounded-xl border border-[#b89024]/30 dark:divide-[#D4AF37]/18 dark:border-[#D4AF37]/24">
                   {selectedUser.activationHistory.map((act) => (
                     <div key={act.id} className="space-y-1.5 px-3.5 py-3">
                       <div className="flex items-center justify-between gap-2">
@@ -701,7 +701,7 @@ export function UsersPage() {
             </section>
 
             {/* 6. Account Status Control (only allowed mutation via admin_set_user_status) */}
-            <div className="border-t border-slate-200 pt-4 dark:border-slate-800">
+            <div className="border-t border-[#b89024]/30 pt-4 dark:border-[#D4AF37]/24">
               {!canManageUsers && (
                 <p className="mb-2 text-amber-700 dark:text-amber-300">{t.users.noPermissionHint}</p>
               )}
