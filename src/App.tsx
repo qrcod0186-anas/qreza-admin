@@ -20,6 +20,7 @@ import { LoginPage } from '@/src/pages/LoginPage';
 import { RestaurantMenuPage } from '@/src/pages/RestaurantMenuPage';
 import { RestaurantRecordsPage } from '@/src/pages/RestaurantRecordsPage';
 import { RestaurantRequestsPage } from '@/src/pages/RestaurantRequestsPage';
+import { RestaurantTablesPage } from '@/src/pages/RestaurantTablesPage';
 import { ServicesPage } from '@/src/pages/ServicesPage';
 import { SettingsPage } from '@/src/pages/SettingsPage';
 import { UsersPage } from '@/src/pages/UsersPage';
@@ -42,7 +43,8 @@ function AdminAppShell() {
     if (
       (section === 'restaurant-requests' ||
         section === 'restaurant-records' ||
-        section === 'restaurant-menu') &&
+        section === 'restaurant-menu' ||
+        section === 'restaurant-tables') &&
       !hasPermission('restaurants.manage')
     ) {
       setActiveSection('dashboard');
@@ -138,6 +140,23 @@ function AdminAppShell() {
           );
         }
         return <RestaurantMenuPage />;
+      case 'restaurant-tables':
+        if (!hasPermission('restaurants.manage')) {
+          return (
+            <div className="mx-auto max-w-2xl rounded-xl border border-red-300/60 bg-white px-6 py-12 text-center dark:border-red-900/60 dark:bg-slate-900">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-red-600 dark:bg-red-950/60 dark:text-red-400">
+                <Lock className="h-6 w-6" />
+              </div>
+              <h2 className="mt-4 text-lg font-bold text-slate-900 dark:text-[#F5E9C6]">
+                {t.restaurantTables.accessDeniedTitle}
+              </h2>
+              <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
+                {t.restaurantTables.accessDeniedDesc}
+              </p>
+            </div>
+          );
+        }
+        return <RestaurantTablesPage />;
       case 'settings':
         return <SettingsPage />;
     }

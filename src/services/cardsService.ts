@@ -140,6 +140,84 @@ function applyCardClientFilters(cards: QRCard[], filters: CardFilterParams): QRC
   });
 }
 
+export interface CardsRpcPageParams {
+  search?: string;
+  serviceId?: string;
+  status?: CardStatus;
+  batchId?: string;
+  limit?: number;
+  offset?: number;
+}
+
+export interface CardsRpcPageResult {
+  data: QRCard[];
+  isDemoData: boolean;
+  limit: number;
+  offset: number;
+  hasMore: boolean;
+  totalCount: number | null;
+}
+
+function extractOptionalTotalCount(raw: unknown): number | null {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+    return null;
+  }
+  const rec = asRecord(raw);
+  const candidates = [rec.total_count, rec.totalCount, rec.total, rec.count];
+  for (const candidate of candidates) {
+    if (typeof candidate === 'number' && Number.isFinite(candidate) && candidate >= 0) {
+      return Math.floor(candidate);
+    }
+    if (typeof candidate === 'string' && /^\d+$/.test(candidate.trim())) {
+      const parsed = Number(candidate.trim());
+      if (Number.isSafeInteger(parsed) && parsed >= 0) {
+        return parsed;
+      }
+    }
+  }
+  return null;
+}
+
+/**
+ * Fetches a single paginated page from admin_list_cards using explicit p_limit / p_offset.
+ * Intentionally does NOT use callListRpc so a PGRST202 error cannot silently drop pagination/filters.
+ */
+export async function fetchCardsPageWithRpc(
+  rpcFn: (fnName: string, params?: Record<string, unknown>) => Promise<unknown>,
+  params: CardsRpcPageParams = {},
+): Promise<CardsRpcPageResult> {
+  const rawLimit = params.limit ?? 50;
+  const limit = Number.isFinite(rawLimit)
+    ? Math.min(200, Math.max(1, Math.floor(rawLimit)))
+    : 50;
+  const rawOffset = params.offset ?? 0;
+  const offset = Number.isFinite(rawOffset) ? Math.max(0, Math.floor(rawOffset)) : 0;
+
+  const rpcPayload: Record<string, unknown> = {
+    p_limit: limit,
+    p_offset: offset,
+  };
+  if (params.search?.trim()) rpcPayload.p_search = params.search.trim();
+  if (params.serviceId?.trim()) rpcPayload.p_service_id = params.serviceId.trim();
+  if (params.status) rpcPayload.p_status = params.status;
+  if (params.batchId?.trim()) rpcPayload.p_batch_id = params.batchId.trim();
+
+  const raw = await rpcFn('admin_list_cards', rpcPayload);
+  const mapped = asRecordArray(raw, ['cards']).map(mapCardRow);
+  const totalCount = extractOptionalTotalCount(raw);
+  const hasMore =
+    totalCount !== null ? offset + mapped.length < totalCount : mapped.length === limit;
+
+  return {
+    data: mapped,
+    isDemoData: false,
+    limit,
+    offset,
+    hasMore,
+    totalCount,
+  };
+}
+
 export const cardsService = {
   async listCards(filters: CardFilterParams = {}): Promise<ServiceResult<QRCard[]>> {
     const baseRpcPayload: Record<string, unknown> = {};
@@ -186,6 +264,27 @@ export const cardsService = {
     }
 
     return { data: applyCardClientFilters(initialMapped, filters), isDemoData: false };
+  },
+
+  async listCardsPage(params: {
+    search?: string;
+    serviceId?: string;
+    status?: CardStatus;
+    batchId?: string;
+    limit?: number;
+    offset?: number;
+  }): Promise<{
+    data: QRCard[];
+    isDemoData: boolean;
+    limit: number;
+    offset: number;
+    hasMore: boolean;
+    totalCount: number | null;
+  }> {
+    return fetchCardsPageWithRpc(
+      (fnName, rpcParams) => callAdminRpc<unknown>(fnName, rpcParams),
+      params,
+    );
   },
 
   async createBatchCardsAuto(

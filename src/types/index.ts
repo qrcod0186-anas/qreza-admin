@@ -12,3 +12,4 @@ export * from './appUpdate';
 export * from './deletedAccount';
 export * from './restaurant';
 export * from './restaurantMenu';
+export * from './restaurantTable';

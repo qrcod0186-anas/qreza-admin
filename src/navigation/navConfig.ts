@@ -9,6 +9,7 @@ import {
   FileClock,
   Layers,
   LayoutDashboard,
+  LayoutGrid,
   QrCode,
   Settings,
   ShieldAlert,
@@ -35,6 +36,7 @@ export type NavTranslationKey =
   | 'restaurantRequests'
   | 'restaurantRecords'
   | 'restaurantMenu'
+  | 'restaurantTables'
   | 'settings';
 
 export interface NavSubItemConfig {
@@ -80,6 +82,12 @@ export const NAV_ITEMS: NavItemConfig[] = [
         id: 'restaurant-menu',
         translationKey: 'restaurantMenu',
         icon: UtensilsCrossed,
+        requiredPermission: 'restaurants.manage',
+      },
+      {
+        id: 'restaurant-tables',
+        translationKey: 'restaurantTables',
+        icon: LayoutGrid,
         requiredPermission: 'restaurants.manage',
       },
     ],
