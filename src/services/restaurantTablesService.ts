@@ -4,6 +4,7 @@ import { fetchCardsPageWithRpc } from '@/src/services/cardsService';
 import { toRestaurantIntegrationError } from '@/src/services/restaurantsService';
 import type {
   AssignableQrCard,
+  CardStatus,
   CardsPageResult,
   RestaurantRegistrationStatus,
   RestaurantTableFormInput,
@@ -12,6 +13,7 @@ import type {
   RestaurantTableValidationErrorCode,
   ServiceResult,
   TableRestaurantOption,
+  ValidatedScannedQrCard,
 } from '@/src/types';
 import {
   asRecord,
@@ -24,7 +26,8 @@ import {
 
 /**
  * Explicit column projections for Phase 4 Restaurant Tables.
- * ZERO select('*') usage and ZERO direct queries against public.qr_cards.
+ * ZERO select('*') usage, ZERO direct queries against public.qr_cards,
+ * and ZERO reads/writes of the legacy "seats" column (left untouched in DB).
  */
 export const TABLE_RESTAURANT_SELECT_COLUMNS = [
   'id',
@@ -40,7 +43,6 @@ export const RESTAURANT_TABLE_SELECT_COLUMNS = [
   'restaurant_id',
   'table_number',
   'table_name',
-  'seats',
   'qr_card_id',
   'sort_order',
   'is_active',
@@ -52,6 +54,7 @@ export const RESTAURANT_TABLE_SELECT_COLUMNS = [
 export const ASSIGNED_QR_LINKS_SELECT_COLUMNS = 'id, qr_card_id';
 
 export const QR_PICKER_PAGE_SIZE = 50;
+export const ASSIGNED_QR_LINKS_PAGE_SIZE = 500;
 
 const VALID_STATUSES: RestaurantRegistrationStatus[] = [
   'pending',
@@ -60,12 +63,32 @@ const VALID_STATUSES: RestaurantRegistrationStatus[] = [
   'suspended',
 ];
 
+const VALID_CARD_STATUSES: CardStatus[] = [
+  'available',
+  'reserved',
+  'active',
+  'suspended',
+  'blocked',
+  'retired',
+];
+
+const QR_URL_PATTERN = /^https:\/\/qreza\.pages\.dev\/q\/[0-9a-fA-F]{64}$/;
+const QR_HEX_PATTERN = /^[0-9a-fA-F]{64}$/;
+
 function normalizeStatus(raw: string): RestaurantRegistrationStatus {
   const lower = raw.trim().toLowerCase();
   if (VALID_STATUSES.includes(lower as RestaurantRegistrationStatus)) {
     return lower as RestaurantRegistrationStatus;
   }
   return 'pending';
+}
+
+function normalizeCardStatus(raw: string): CardStatus {
+  const lower = raw.trim().toLowerCase();
+  if (VALID_CARD_STATUSES.includes(lower as CardStatus)) {
+    return lower as CardStatus;
+  }
+  return 'available';
 }
 
 function normalizeOptionalText(value?: string | null): string | null {
@@ -102,15 +125,25 @@ function assertRestaurantsPermission(perms?: RestaurantTablePermissionContext): 
 function assertQrAssignmentPermissions(perms?: RestaurantTablePermissionContext): void {
   if (perms && (!perms.canManageRestaurants || !perms.canManageCards)) {
     throw new SupabaseIntegrationError(
-      'Permission denied: both restaurants.manage and cards.manage are required to assign or unlink QR cards.',
-      '42501',
+      'Permission denied: both restaurants.manage and cards.manage are required to scan, validate, assign, or unlink QR cards or create tables.',
+      'QR_PERMISSION_REQUIRED',
     );
   }
 }
 
 /**
- * Normalizes Postgres, RLS, UNIQUE, FK, and custom trigger errors into safe,
- * user-friendly messages without exposing raw SQL internals.
+ * Validates that a scanned QR string matches either the QREZA HTTPS URL
+ * or a raw 64-character hexadecimal token. Never includes the scanned value
+ * in errors or logs.
+ */
+export function isValidScannedQrFormat(rawPayload: string): boolean {
+  const trimmed = rawPayload.trim();
+  return QR_URL_PATTERN.test(trimmed) || QR_HEX_PATTERN.test(trimmed);
+}
+
+/**
+ * Normalizes Postgres, RLS, UNIQUE, FK, and custom trigger/RPC errors into safe,
+ * user-friendly messages without exposing raw SQL internals or secret QR payloads.
  */
 export function toTableIntegrationError(
   error: unknown,
@@ -123,30 +156,65 @@ export function toTableIntegrationError(
   const rawMessage = pickNullableString(rec, ['message', 'details', 'hint']) ?? fallback;
   const lower = rawMessage.toLowerCase();
 
-  if (lower.includes('qr_card_assignment_requires_cards_manage')) {
+  if (
+    lower.includes('qr_card_assignment_requires_cards_manage') ||
+    lower.includes('permission denied') && lower.includes('cards.manage')
+  ) {
     return new SupabaseIntegrationError(
-      'Assigning or unlinking a QR card requires both restaurants.manage and cards.manage permissions.',
+      'Creating tables and scanning, validating, assigning, or unlinking QR cards require both restaurants.manage and cards.manage permissions.',
       'QR_PERMISSION_REQUIRED',
     );
   }
 
   if (
-    lower.includes('restaurant_table_qr_card_validate') ||
-    lower.includes('invalid qr card') ||
-    lower.includes('wrong service') ||
-    lower.includes('card service') ||
-    lower.includes('card status')
+    lower.includes('already linked') ||
+    lower.includes('already assigned') ||
+    code === '23505'
   ) {
     return new SupabaseIntegrationError(
-      'The selected QR card is not valid for this restaurant service or status.',
-      'QR_CARD_INVALID',
+      'This QR card is already linked to another table.',
+      '23505',
     );
   }
 
-  if (code === '23505') {
+  if (lower.includes('not found') || lower.includes('card_not_found')) {
     return new SupabaseIntegrationError(
-      'This QR card is already linked to another table. Please reload the available cards list and choose a different card.',
-      '23505',
+      'No QR card matches the scanned code.',
+      'QR_CARD_NOT_FOUND',
+    );
+  }
+
+  if (
+    lower.includes('wrong service') ||
+    lower.includes('card service') ||
+    lower.includes('not a restaurant') ||
+    lower.includes('service mismatch')
+  ) {
+    return new SupabaseIntegrationError(
+      'The scanned QR card does not belong to the restaurant service.',
+      'QR_CARD_WRONG_SERVICE',
+    );
+  }
+
+  if (
+    lower.includes('not available') ||
+    lower.includes('card status') ||
+    lower.includes('unavailable')
+  ) {
+    return new SupabaseIntegrationError(
+      'The scanned QR card is not currently available for assignment.',
+      'QR_CARD_UNAVAILABLE',
+    );
+  }
+
+  if (
+    lower.includes('invalid qr') ||
+    lower.includes('invalid_qr') ||
+    lower.includes('restaurant_table_qr_card_validate')
+  ) {
+    return new SupabaseIntegrationError(
+      'The scanned QR card is not valid for this restaurant table.',
+      'QR_CARD_INVALID',
     );
   }
 
@@ -186,7 +254,6 @@ export function mapRestaurantTableRow(rec: DbRecord): RestaurantTableRecord {
     restaurantId: pickString(rec, ['restaurant_id']),
     tableNumber: pickString(rec, ['table_number'], ''),
     tableName: pickNullableString(rec, ['table_name']),
-    seats: pickNumber(rec, ['seats'], 2),
     qrCardId: pickNullableString(rec, ['qr_card_id']),
     sortOrder: pickNumber(rec, ['sort_order'], 0),
     isActive: pickBoolean(rec, ['is_active'], true),
@@ -196,25 +263,34 @@ export function mapRestaurantTableRow(rec: DbRecord): RestaurantTableRecord {
   };
 }
 
+function extractScanValidationRecord(raw: unknown): DbRecord {
+  const first = Array.isArray(raw) ? raw[0] : raw;
+  const outer = asRecord(first);
+  const nested = outer.admin_validate_restaurant_table_qr_scan;
+  if (nested && typeof nested === 'object' && !Array.isArray(nested)) {
+    return asRecord(nested);
+  }
+  return outer;
+}
+
 // ---------- Validation ----------
 
 export interface TableValidationResult {
   valid: boolean;
   errors: Partial<
-    Record<'tableNumber' | 'tableName' | 'seats' | 'sortOrder', RestaurantTableValidationErrorCode>
+    Record<'tableNumber' | 'tableName' | 'sortOrder', RestaurantTableValidationErrorCode>
   >;
   payload: {
     table_number: string;
     table_name: string | null;
-    seats: number;
     sort_order: number;
     is_active: boolean;
   };
 }
 
 /**
- * Validates and builds strictly the 5 general editable fields for public.restaurant_tables.
- * Never includes id, restaurant_id, created_at, updated_at, or qr_card_id.
+ * Validates and builds strictly the 4 general editable fields for public.restaurant_tables.
+ * Never includes id, restaurant_id, seats, created_at, updated_at, or qr_card_id.
  */
 export function validateRestaurantTableForm(
   input: RestaurantTableFormInput,
@@ -233,11 +309,6 @@ export function validateRestaurantTableForm(
     errors.tableName = 'too_long';
   }
 
-  const seats = parseStrictInteger(input.seats);
-  if (seats === null || seats < 1 || seats > 100) {
-    errors.seats = 'invalid_seats';
-  }
-
   const sortOrder = parseStrictInteger(input.sortOrder);
   if (sortOrder === null || sortOrder < 0) {
     errors.sortOrder = 'invalid_integer';
@@ -249,7 +320,6 @@ export function validateRestaurantTableForm(
     payload: {
       table_number: tableNumber,
       table_name: tableName,
-      seats: seats ?? 2,
       sort_order: sortOrder ?? 0,
       is_active: Boolean(input.isActive),
     },
@@ -289,7 +359,7 @@ function throwTableConflict(expectedUpdatedAt?: string | null): never {
   );
 }
 
-// ---------- Pure *WithClient Execution Helpers ----------
+// ---------- Pure *WithClient / *WithRpc Execution Helpers ----------
 
 export async function listTableRestaurantsWithClient(
   client: SupabaseClient,
@@ -329,40 +399,136 @@ export async function listRestaurantTablesWithClient(
 }
 
 /**
- * Fetches all qr_card_id values currently assigned across public.restaurant_tables
- * so the QR picker excludes cards already linked to any table.
+ * Fetches ALL qr_card_id values currently assigned across public.restaurant_tables
+ * using deterministic ordering + sequential .range() pagination so no rows are
+ * skipped, duplicated, or truncated by PostgREST default limits.
  * Never queries public.qr_cards directly.
  */
 export async function listAssignedQrCardIdsWithClient(
   client: SupabaseClient,
   perms?: RestaurantTablePermissionContext,
+  pageSize = ASSIGNED_QR_LINKS_PAGE_SIZE,
 ): Promise<Set<string>> {
   assertQrAssignmentPermissions(perms);
 
-  const { data, error } = await client
-    .from('restaurant_tables')
-    .select(ASSIGNED_QR_LINKS_SELECT_COLUMNS)
-    .not('qr_card_id', 'is', null);
-
-  if (error) throw toTableIntegrationError(error, 'Failed to check currently assigned QR cards.');
+  const safePageSize = Math.min(1000, Math.max(1, Math.floor(pageSize)));
   const set = new Set<string>();
-  for (const rec of filterRecordArray(data)) {
-    const cardId = pickNullableString(rec, ['qr_card_id']);
-    if (cardId) set.add(cardId);
+  const MAX_PAGES = 1000;
+
+  for (let page = 0; page < MAX_PAGES; page++) {
+    const from = page * safePageSize;
+    const to = from + safePageSize - 1;
+
+    const { data, error } = await client
+      .from('restaurant_tables')
+      .select(ASSIGNED_QR_LINKS_SELECT_COLUMNS)
+      .not('qr_card_id', 'is', null)
+      .order('id', { ascending: true })
+      .range(from, to);
+
+    if (error) {
+      throw toTableIntegrationError(error, 'Failed to check currently assigned QR cards.');
+    }
+
+    const rows = filterRecordArray(data);
+    for (const rec of rows) {
+      const cardId = pickNullableString(rec, ['qr_card_id']);
+      if (cardId) set.add(cardId);
+    }
+
+    if (rows.length < safePageSize) {
+      break;
+    }
   }
+
   return set;
 }
 
+/**
+ * Validates a scanned QR payload through public.admin_validate_restaurant_table_qr_scan.
+ * Never calls reserve_card_for_activation or activate_card_by_qr.
+ * Never logs, stores, or returns the raw scanned payload or qr_token.
+ */
+export async function validateRestaurantTableQrScanWithRpc(
+  rpcFn: (fnName: string, params?: Record<string, unknown>) => Promise<unknown>,
+  rawQrPayload: string,
+  perms?: RestaurantTablePermissionContext,
+): Promise<ValidatedScannedQrCard> {
+  assertQrAssignmentPermissions(perms);
+
+  const trimmed = rawQrPayload.trim();
+  if (!trimmed || !isValidScannedQrFormat(trimmed)) {
+    throw new SupabaseIntegrationError(
+      'Invalid QR format. Please scan a valid QREZA table QR card.',
+      'QR_FORMAT_INVALID',
+    );
+  }
+
+  const rawResult = await rpcFn('admin_validate_restaurant_table_qr_scan', {
+    p_qr_payload: trimmed,
+  });
+
+  const rec = extractScanValidationRecord(rawResult);
+  const isValid = pickBoolean(rec, ['valid'], false);
+  const cardId = pickNullableString(rec, ['card_id', 'cardId']);
+  const serialNumber = pickNullableString(rec, ['serial_number', 'serialNumber']);
+  const rawStatus = pickNullableString(rec, ['status']);
+  const reason = pickNullableString(rec, ['reason', 'error', 'message']);
+
+  if (!isValid || !cardId) {
+    if (reason) {
+      throw toTableIntegrationError(
+        { message: reason },
+        'The scanned QR card is not valid for this restaurant table.',
+      );
+    }
+    throw new SupabaseIntegrationError(
+      'The scanned QR card could not be validated for table assignment.',
+      'QR_CARD_INVALID',
+    );
+  }
+
+  const status = normalizeCardStatus(rawStatus ?? '');
+  if (status !== 'available') {
+    throw new SupabaseIntegrationError(
+      'The scanned QR card is not currently available for assignment.',
+      'QR_CARD_UNAVAILABLE',
+    );
+  }
+
+  return {
+    valid: true,
+    cardId,
+    serialNumber: serialNumber ?? cardId,
+    status,
+  };
+}
+
+/**
+ * Creates a new restaurant table AND links the verified QR card in ONE single INSERT.
+ * Requires both restaurants.manage and cards.manage.
+ * Never sends "seats" so the database default remains intact.
+ * Re-reads the created row to confirm qr_card_id matches the validated cardId.
+ */
 export async function createRestaurantTableWithClient(
   client: SupabaseClient,
   restaurantId: string,
   input: RestaurantTableFormInput,
+  qrCardId: string,
   perms?: RestaurantTablePermissionContext,
 ): Promise<RestaurantTableRecord> {
-  assertRestaurantsPermission(perms);
+  assertQrAssignmentPermissions(perms);
+
   const cleanRestaurantId = restaurantId.trim();
+  const cleanQrCardId = (qrCardId ?? '').trim();
   if (!cleanRestaurantId) {
     throw new SupabaseIntegrationError('A restaurant must be selected first.', 'VALIDATION_ERROR');
+  }
+  if (!cleanQrCardId) {
+    throw new SupabaseIntegrationError(
+      'A validated QR card scan is required before creating a new table.',
+      'QR_SCAN_REQUIRED',
+    );
   }
 
   const validation = validateRestaurantTableForm(input);
@@ -370,19 +536,30 @@ export async function createRestaurantTableWithClient(
     throw new SupabaseIntegrationError('Please fix invalid table fields.', 'VALIDATION_ERROR');
   }
 
+  // Strictly ONE atomic INSERT containing restaurant_id, 4 table fields, and qr_card_id.
+  // Never sends "seats". Never creates an unlinked table first.
   const { data, error } = await client
     .from('restaurant_tables')
     .insert({
       restaurant_id: cleanRestaurantId,
       ...validation.payload,
+      qr_card_id: cleanQrCardId,
     })
     .select(RESTAURANT_TABLE_SELECT_COLUMNS)
     .single();
 
   if (error) throw toTableIntegrationError(error, 'Failed to create restaurant table.');
+
   const createdId = pickString(asRecord(data), ['id']);
   const verified = await assertTableBelongsToRestaurant(client, createdId, cleanRestaurantId);
-  return mapRestaurantTableRow(verified);
+  const mapped = mapRestaurantTableRow(verified);
+  if (mapped.qrCardId !== cleanQrCardId) {
+    throw new SupabaseIntegrationError(
+      'Created table QR card link could not be verified after reloading.',
+      'VERIFICATION_FAILED',
+    );
+  }
+  return mapped;
 }
 
 export async function updateRestaurantTableWithClient(
@@ -407,7 +584,7 @@ export async function updateRestaurantTableWithClient(
 
   await assertTableBelongsToRestaurant(client, cleanTableId, cleanRestaurantId);
 
-  // Strictly updates the 5 general table fields only; NEVER mutates qr_card_id.
+  // Strictly updates the 4 general table fields only; NEVER mutates "seats" or "qr_card_id".
   let query = client
     .from('restaurant_tables')
     .update(validation.payload)
@@ -521,7 +698,7 @@ export async function listAssignableQrCardsPageWithRpc(
   const cleanServiceId = params.restaurantServiceId.trim();
   if (!cleanServiceId) {
     throw new SupabaseIntegrationError(
-      'This restaurant does not have a linked restaurant service_id.',
+      'This restaurant does not have a linked restaurant service.',
       'VALIDATION_ERROR',
     );
   }
@@ -584,13 +761,13 @@ export async function assignQrCardToTableWithClient(
   if (card.status !== 'available') {
     throw new SupabaseIntegrationError(
       'Only QR cards with status "available" can be assigned from this screen.',
-      'QR_CARD_INVALID',
+      'QR_CARD_UNAVAILABLE',
     );
   }
   if (card.serviceId !== restaurantServiceId.trim()) {
     throw new SupabaseIntegrationError(
       'The selected QR card does not belong to this restaurant service.',
-      'QR_CARD_INVALID',
+      'QR_CARD_WRONG_SERVICE',
     );
   }
 
@@ -613,7 +790,7 @@ export async function assignQrCardToTableWithClient(
     );
   }
 
-  // Strictly updates qr_card_id ONLY. Never modifies qr_cards directly.
+  // Strictly updates qr_card_id ONLY. Never modifies qr_cards directly or "seats".
   let query = client
     .from('restaurant_tables')
     .update({ qr_card_id: cleanCardId })
@@ -702,12 +879,34 @@ export const restaurantTablesService = {
     return listAssignedQrCardIdsWithClient(requireSupabase(), perms);
   },
 
+  async validateQrScan(
+    rawQrPayload: string,
+    perms: RestaurantTablePermissionContext,
+  ): Promise<ValidatedScannedQrCard> {
+    assertQrAssignmentPermissions(perms);
+    const client = requireSupabase();
+    return validateRestaurantTableQrScanWithRpc(
+      async (fnName, rpcParams) => {
+        const { data, error } = rpcParams
+          ? await client.rpc(fnName, rpcParams)
+          : await client.rpc(fnName);
+        if (error) {
+          throw toTableIntegrationError(error, 'Failed to validate scanned QR card.');
+        }
+        return data;
+      },
+      rawQrPayload,
+      perms,
+    );
+  },
+
   async createTable(
     restaurantId: string,
     input: RestaurantTableFormInput,
+    qrCardId: string,
     perms: RestaurantTablePermissionContext,
   ): Promise<RestaurantTableRecord> {
-    return createRestaurantTableWithClient(requireSupabase(), restaurantId, input, perms);
+    return createRestaurantTableWithClient(requireSupabase(), restaurantId, input, qrCardId, perms);
   },
 
   async updateTable(

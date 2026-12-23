@@ -2,26 +2,29 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Archive,
   ArchiveRestore,
+  CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Info,
   LayoutGrid,
   Link2,
+  Loader2,
   Lock,
   Pencil,
   Plus,
   Power,
   QrCode,
   RefreshCw,
+  RotateCcw,
   Search,
   ShieldAlert,
   Store,
   Unlink,
-  Users,
 } from 'lucide-react';
 import { ConfirmDialog } from '@/src/components/ConfirmDialog';
 import { DataStateWrapper } from '@/src/components/DataStateWrapper';
 import { Modal } from '@/src/components/Modal';
+import { QrCameraScanner } from '@/src/components/QrCameraScanner';
 import { StatusTag } from '@/src/components/StatusTag';
 import { useCurrentAdmin } from '@/src/hooks/useCurrentAdmin';
 import { useToast } from '@/src/hooks/useToast';
@@ -42,6 +45,7 @@ import type {
   RestaurantTableRecord,
   RestaurantTableValidationErrorCode,
   TableRestaurantOption,
+  ValidatedScannedQrCard,
 } from '@/src/types';
 import { formatNumber } from '@/src/utils/formatters';
 import { getRestaurantStatusTone } from '@/src/utils/statusHelpers';
@@ -66,7 +70,7 @@ const dangerBtnClass =
   'inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-lg border border-red-300/70 bg-white px-3 py-1.5 text-xs font-medium text-red-700 transition-colors hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60 dark:border-red-900/60 dark:bg-slate-900 dark:text-red-300 dark:hover:bg-red-950/40';
 
 type FormFieldErrors = Partial<
-  Record<'tableNumber' | 'tableName' | 'seats' | 'sortOrder', RestaurantTableValidationErrorCode>
+  Record<'tableNumber' | 'tableName' | 'sortOrder', RestaurantTableValidationErrorCode>
 >;
 
 type PendingTableConfirm =
@@ -80,7 +84,6 @@ function createEmptyTableForm(defaultSortOrder = 0): RestaurantTableFormInput {
   return {
     tableNumber: '',
     tableName: '',
-    seats: 4,
     sortOrder: defaultSortOrder,
     isActive: true,
   };
@@ -88,25 +91,33 @@ function createEmptyTableForm(defaultSortOrder = 0): RestaurantTableFormInput {
 
 function formatTableActionError(err: unknown, t: TranslationDictionary): string {
   if (err instanceof SupabaseIntegrationError) {
-    if (err.code === 'QR_PERMISSION_REQUIRED') {
-      return t.restaurantTables.messages.qrPermissionHint;
+    switch (err.code) {
+      case 'QR_PERMISSION_REQUIRED':
+        return t.restaurantTables.messages.qrPermissionHint;
+      case 'QR_SCAN_REQUIRED':
+        return t.restaurantTables.messages.qrScanRequiredHint;
+      case 'QR_FORMAT_INVALID':
+        return t.restaurantTables.messages.qrFormatInvalidHint;
+      case 'QR_CARD_NOT_FOUND':
+        return t.restaurantTables.messages.qrNotFoundHint;
+      case 'QR_CARD_WRONG_SERVICE':
+        return t.restaurantTables.messages.qrWrongServiceHint;
+      case 'QR_CARD_UNAVAILABLE':
+        return t.restaurantTables.messages.qrUnavailableHint;
+      case 'QR_CARD_INVALID':
+        return t.restaurantTables.messages.qrInvalidHint;
+      case '23505':
+        return t.restaurantTables.messages.qrDuplicateHint;
+      case 'CONCURRENCY_CONFLICT':
+        return t.restaurantTables.messages.conflictHint;
+      case 'VALIDATION_ERROR':
+        return t.restaurantTables.messages.actionError;
+      default:
+        if (err.isPermissionError) {
+          return t.restaurantTables.messages.rlsHint;
+        }
+        return err.message;
     }
-    if (err.code === 'QR_CARD_INVALID') {
-      return t.restaurantTables.messages.qrInvalidHint;
-    }
-    if (err.code === '23505') {
-      return t.restaurantTables.messages.qrDuplicateHint;
-    }
-    if (err.code === 'CONCURRENCY_CONFLICT') {
-      return t.restaurantTables.messages.conflictHint;
-    }
-    if (err.isPermissionError) {
-      return t.restaurantTables.messages.rlsHint;
-    }
-    if (err.code === 'VALIDATION_ERROR') {
-      return t.restaurantTables.messages.actionError;
-    }
-    return err.message;
   }
   return err instanceof Error ? err.message : t.restaurantTables.messages.actionError;
 }
@@ -161,10 +172,15 @@ export function RestaurantTablesPage() {
   const [formSubmitError, setFormSubmitError] = useState<string | null>(null);
   const [formSaving, setFormSaving] = useState(false);
 
+  // Mandatory QR Scan state for Create Table (holds ONLY cardId, serialNumber, status — never raw QR payload)
+  const [scannedCard, setScannedCard] = useState<ValidatedScannedQrCard | null>(null);
+  const [scanValidating, setScanValidating] = useState(false);
+  const [scanError, setScanError] = useState<string | null>(null);
+
   // Confirmation dialog state
   const [pendingConfirm, setPendingConfirm] = useState<PendingTableConfirm>(null);
 
-  // QR Card Picker Modal state (used ONLY when canManageCards is true)
+  // QR Card Picker Modal state (for changing/linking QR on existing tables; requires canManageCards)
   const [qrPickerTable, setQrPickerTable] = useState<RestaurantTableRecord | null>(null);
   const [assignedCardIds, setAssignedCardIds] = useState<Set<string>>(() => new Set());
   const [qrSearchDraft, setQrSearchDraft] = useState('');
@@ -182,6 +198,7 @@ export function RestaurantTablesPage() {
   // Monotonic sequence counters to guard against stale responses
   const tablesSeqRef = useRef(0);
   const qrPickerSeqRef = useRef(0);
+  const scanSeqRef = useRef(0);
 
   const selectedRestaurant = useMemo(
     () => restaurants.find((r) => r.id === selectedRestaurantId) ?? null,
@@ -192,6 +209,21 @@ export function RestaurantTablesPage() {
     (status: RestaurantRegistrationStatus) => t.statuses.restaurant[status],
     [t.statuses.restaurant],
   );
+
+  const resetScanState = useCallback(() => {
+    scanSeqRef.current += 1;
+    setScannedCard(null);
+    setScanValidating(false);
+    setScanError(null);
+  }, []);
+
+  const closeFormModal = useCallback(() => {
+    resetScanState();
+    setFormOpen(false);
+    setEditingTable(null);
+    setFormErrors({});
+    setFormSubmitError(null);
+  }, [resetScanState]);
 
   const loadRestaurants = useCallback(async () => {
     if (!canManageRestaurants) {
@@ -270,11 +302,8 @@ export function RestaurantTablesPage() {
     setTablesPermError(false);
     setTableSearch('');
     setArchiveFilter('active');
-    setFormOpen(false);
-    setEditingTable(null);
+    closeFormModal();
     setFormState(createEmptyTableForm(0));
-    setFormErrors({});
-    setFormSubmitError(null);
     setPendingConfirm(null);
     setAssignedCardIds(new Set());
     closeQrPicker();
@@ -336,15 +365,16 @@ export function RestaurantTablesPage() {
     });
   }, [tables, tableSearch, archiveFilter]);
 
-  // Create/Edit handlers
+  // Create/Edit modal openers
   const openCreateModal = () => {
-    if (!selectedRestaurantId) return;
+    if (!selectedRestaurantId || !canManageCards) return;
     const nextSortOrder =
       tables.length > 0 ? Math.max(...tables.map((row) => row.sortOrder)) + 1 : 0;
     setEditingTable(null);
     setFormState(createEmptyTableForm(nextSortOrder));
     setFormErrors({});
     setFormSubmitError(null);
+    resetScanState();
     setFormOpen(true);
   };
 
@@ -353,14 +383,48 @@ export function RestaurantTablesPage() {
     setFormState({
       tableNumber: table.tableNumber,
       tableName: table.tableName ?? '',
-      seats: table.seats,
       sortOrder: table.sortOrder,
       isActive: table.isActive,
     });
     setFormErrors({});
     setFormSubmitError(null);
+    resetScanState();
     setFormOpen(true);
   };
+
+  // Validate scanned QR code via public.admin_validate_restaurant_table_qr_scan
+  const handleQrDecoded = useCallback(
+    async (rawQrPayload: string) => {
+      if (!canManageCards) {
+        setScanError(t.restaurantTables.messages.qrPermissionHint);
+        return;
+      }
+
+      const seq = ++scanSeqRef.current;
+      setScanValidating(true);
+      setScanError(null);
+      setScannedCard(null);
+
+      // Copy into a local variable only for the RPC call; never log, cache, or persist it.
+      let payloadToVerify: string | null = rawQrPayload;
+      try {
+        const verified = await restaurantTablesService.validateQrScan(payloadToVerify, perms);
+        if (seq !== scanSeqRef.current) return;
+        setScannedCard(verified);
+      } catch (err) {
+        if (seq !== scanSeqRef.current) return;
+        setScannedCard(null);
+        setScanError(formatTableActionError(err, t));
+      } finally {
+        // Clear raw QR payload reference immediately after validation completes.
+        payloadToVerify = null;
+        if (seq === scanSeqRef.current) {
+          setScanValidating(false);
+        }
+      }
+    },
+    [canManageCards, perms, t],
+  );
 
   const handleSaveTable = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -375,8 +439,19 @@ export function RestaurantTablesPage() {
 
     setFormErrors({});
     setFormSubmitError(null);
-    setFormSaving(true);
 
+    if (!editingTable) {
+      if (!canManageCards) {
+        setFormSubmitError(t.restaurantTables.messages.qrPermissionHint);
+        return;
+      }
+      if (!scannedCard?.cardId) {
+        setFormSubmitError(t.restaurantTables.messages.qrScanRequiredHint);
+        return;
+      }
+    }
+
+    setFormSaving(true);
     try {
       if (editingTable) {
         await restaurantTablesService.updateTable(
@@ -388,15 +463,30 @@ export function RestaurantTablesPage() {
         );
         notify(t.restaurantTables.messages.updateSuccess, 'success');
       } else {
-        await restaurantTablesService.createTable(selectedRestaurantId, formState, perms);
+        await restaurantTablesService.createTable(
+          selectedRestaurantId,
+          formState,
+          scannedCard!.cardId,
+          perms,
+        );
         notify(t.restaurantTables.messages.createSuccess, 'success');
       }
-      setFormOpen(false);
-      setEditingTable(null);
+      closeFormModal();
       await loadTablesForRestaurant(selectedRestaurantId);
     } catch (err) {
-      // Keep modal open on failure so admin does not lose typed changes
+      // Keep modal open on failure; if duplicate/invalid QR during INSERT, require rescan.
       setFormSubmitError(formatTableActionError(err, t));
+      if (
+        !editingTable &&
+        err instanceof SupabaseIntegrationError &&
+        (err.code === '23505' ||
+          err.code === 'QR_CARD_INVALID' ||
+          err.code === 'QR_CARD_UNAVAILABLE' ||
+          err.code === 'QR_CARD_WRONG_SERVICE' ||
+          err.code === 'QR_CARD_NOT_FOUND')
+      ) {
+        setScannedCard(null);
+      }
     } finally {
       setFormSaving(false);
     }
@@ -454,7 +544,7 @@ export function RestaurantTablesPage() {
     }
   };
 
-  // QR Picker loader (strictly guarded by canManageCards)
+  // QR Picker loader for existing tables (strictly guarded by canManageCards)
   const loadQrCardsPage = useCallback(
     async (restaurantServiceId: string, page: number, search: string) => {
       if (!canManageCards) return;
@@ -558,7 +648,6 @@ export function RestaurantTablesPage() {
     } catch (err) {
       notify(formatTableActionError(err, t), 'error');
       setCardPendingLink(null);
-      // Refresh available cards page & assigned IDs after conflict/duplicate
       await loadQrCardsPage(selectedRestaurant.serviceId, qrPage, qrSearchApplied);
       await loadTablesForRestaurant(selectedRestaurant.id);
     } finally {
@@ -582,6 +671,8 @@ export function RestaurantTablesPage() {
       </div>
     );
   }
+
+  const createDisabledMissingQr = !editingTable && (!scannedCard || scanValidating);
 
   return (
     <div className="space-y-5">
@@ -618,13 +709,11 @@ export function RestaurantTablesPage() {
           </button>
         </div>
 
-        {/* Scope Notice */}
         <div className="mt-4 flex items-start gap-2.5 rounded-lg border border-[#b89024]/25 bg-[#D4AF37]/8 px-3.5 py-2.5 text-xs text-slate-700 dark:border-[#D4AF37]/20 dark:bg-[#D4AF37]/10 dark:text-[#F5E9C6]">
           <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#9f7b16] dark:text-[#E2C15A]" />
           <span>{t.restaurantTables.scopeNotice}</span>
         </div>
 
-        {/* Missing cards.manage explanatory notice */}
         {!canManageCards && (
           <div className="mt-3 flex items-start gap-2.5 rounded-lg border border-amber-300/70 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-900 dark:border-amber-700/60 dark:bg-amber-950/40 dark:text-amber-200">
             <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
@@ -638,7 +727,7 @@ export function RestaurantTablesPage() {
         )}
       </div>
 
-      {/* Main Split Workspace: Restaurant Selector + Tables Workspace */}
+      {/* Main Split Workspace */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         {/* Restaurant Picker Sidebar */}
         <aside className="rounded-xl border border-[#b89024]/30 bg-white p-4 lg:col-span-4 xl:col-span-3 dark:border-[#D4AF37]/25 dark:bg-slate-900">
@@ -772,7 +861,13 @@ export function RestaurantTablesPage() {
                       <RefreshCw className="h-3.5 w-3.5" />
                       <span>{t.restaurantTables.filters.refreshTables}</span>
                     </button>
-                    <button type="button" onClick={openCreateModal} className={primaryBtnClass}>
+                    <button
+                      type="button"
+                      disabled={!canManageCards}
+                      title={!canManageCards ? t.restaurantTables.messages.qrPermissionHint : undefined}
+                      onClick={openCreateModal}
+                      className={primaryBtnClass}
+                    >
                       <Plus className="h-4 w-4" />
                       <span>{t.restaurantTables.table.addTable}</span>
                     </button>
@@ -852,7 +947,6 @@ export function RestaurantTablesPage() {
                         <tr>
                           <th className="px-4 py-3 text-start">{t.restaurantTables.table.number}</th>
                           <th className="px-4 py-3 text-start">{t.restaurantTables.table.name}</th>
-                          <th className="px-4 py-3 text-start">{t.restaurantTables.table.seats}</th>
                           <th className="px-4 py-3 text-start">
                             {t.restaurantTables.table.sortOrder}
                           </th>
@@ -881,12 +975,6 @@ export function RestaurantTablesPage() {
                                     {t.restaurantTables.table.noName}
                                   </span>
                                 )}
-                              </td>
-                              <td className="px-4 py-3 text-slate-700 dark:text-slate-200">
-                                <span className="inline-flex items-center gap-1">
-                                  <Users className="h-3.5 w-3.5 text-slate-400" />
-                                  {formatNumber(row.seats, language)}
-                                </span>
                               </td>
                               <td className="px-4 py-3 text-slate-600 dark:text-slate-300">
                                 {formatNumber(row.sortOrder, language)}
@@ -1037,10 +1125,6 @@ export function RestaurantTablesPage() {
                         </div>
 
                         <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
-                          <span className="inline-flex items-center gap-1">
-                            <Users className="h-3.5 w-3.5 text-slate-400" />
-                            {formatNumber(row.seats, language)} {t.restaurantTables.table.seatsUnit}
-                          </span>
                           <span>
                             {t.restaurantTables.table.sortOrder}:{' '}
                             {formatNumber(row.sortOrder, language)}
@@ -1149,26 +1233,101 @@ export function RestaurantTablesPage() {
         </section>
       </div>
 
-      {/* Create / Edit Table Modal (strictly 5 general fields; never edits qr_card_id) */}
+      {/* Create / Edit Table Modal */}
       <Modal
         open={formOpen}
         onClose={() => {
-          if (!formSaving) {
-            setFormOpen(false);
-            setEditingTable(null);
-          }
+          if (!formSaving) closeFormModal();
         }}
         title={
           editingTable
             ? t.restaurantTables.form.editTitle
             : t.restaurantTables.form.createTitle
         }
-        subtitle={t.restaurantTables.form.subtitle}
+        subtitle={
+          editingTable
+            ? t.restaurantTables.form.editSubtitle
+            : t.restaurantTables.form.createSubtitle
+        }
       >
         <form onSubmit={(e) => void handleSaveTable(e)} className="space-y-4">
           {formSubmitError && (
             <div className="rounded-lg border border-red-300/60 bg-red-50 px-3 py-2 text-xs text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300">
               {formSubmitError}
+            </div>
+          )}
+
+          {/* Mandatory Camera QR Scanner (Create mode ONLY) */}
+          {!editingTable && canManageCards && (
+            <div className="space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="flex items-center gap-1.5 text-xs font-semibold text-slate-800 dark:text-[#F5E9C6]">
+                  <QrCode className="h-4 w-4 text-[#9f7b16] dark:text-[#E2C15A]" />
+                  <span>{t.restaurantTables.scanner.sectionTitle} *</span>
+                </span>
+                {scannedCard && !scanValidating && (
+                  <button
+                    type="button"
+                    onClick={resetScanState}
+                    className="inline-flex items-center gap-1 text-xs font-medium text-[#8a680d] hover:underline dark:text-[#E2C15A]"
+                  >
+                    <RotateCcw className="h-3 w-3" />
+                    <span>{t.restaurantTables.scanner.rescanButton}</span>
+                  </button>
+                )}
+              </div>
+
+              {scanValidating && (
+                <div className="flex items-center gap-2 rounded-lg border border-[#b89024]/30 bg-[#D4AF37]/10 px-3 py-2.5 text-xs font-medium text-[#8a680d] dark:border-[#D4AF37]/25 dark:text-[#E2C15A]">
+                  <Loader2 className="h-4 w-4 animate-spin shrink-0" />
+                  <span>{t.restaurantTables.scanner.validating}</span>
+                </div>
+              )}
+
+              {scannedCard && !scanValidating && (
+                <div className="flex items-start gap-2.5 rounded-lg border border-emerald-300/70 bg-emerald-50 px-3 py-3 text-xs text-emerald-900 dark:border-emerald-700/60 dark:bg-emerald-950/40 dark:text-emerald-200">
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                  <div className="space-y-1">
+                    <p className="font-semibold">{t.restaurantTables.scanner.verifiedTitle}</p>
+                    <p>
+                      <span className="text-emerald-800 dark:text-emerald-300">
+                        {t.restaurantTables.scanner.verifiedSerialLabel}{' '}
+                      </span>
+                      <span className="font-mono font-bold">{scannedCard.serialNumber}</span>
+                    </p>
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-emerald-800 dark:text-emerald-300">
+                        {t.restaurantTables.scanner.verifiedStatusLabel}
+                      </span>
+                      <StatusTag label={t.statuses.card[scannedCard.status]} tone="success" />
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {scanError && !scanValidating && (
+                <div
+                  role="alert"
+                  className="rounded-lg border border-red-300/60 bg-red-50 px-3 py-2 text-xs text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300"
+                >
+                  {scanError}
+                </div>
+              )}
+
+              {!scannedCard && (
+                <QrCameraScanner
+                  disabled={scanValidating || formSaving}
+                  onDecoded={handleQrDecoded}
+                  labels={{
+                    permissionHint: t.restaurantTables.scanner.permissionHint,
+                    startButton: t.restaurantTables.scanner.startButton,
+                    stopButton: t.restaurantTables.scanner.stopButton,
+                    starting: t.restaurantTables.scanner.starting,
+                    scanningHint: t.restaurantTables.scanner.scanningHint,
+                    errors: t.restaurantTables.scanner.errors,
+                  }}
+                />
+              )}
             </div>
           )}
 
@@ -1217,55 +1376,28 @@ export function RestaurantTablesPage() {
             )}
           </div>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-200">
-                {t.restaurantTables.form.seats} *
-              </label>
-              <input
-                type="number"
-                min={1}
-                max={100}
-                step={1}
-                value={formState.seats}
-                onChange={(e) =>
-                  setFormState((prev) => ({ ...prev, seats: e.target.value }))
-                }
-                className={inputClass}
-              />
-              <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
-                {t.restaurantTables.form.seatsHint}
+          <div>
+            <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-200">
+              {t.restaurantTables.form.sortOrder} *
+            </label>
+            <input
+              type="number"
+              min={0}
+              step={1}
+              value={formState.sortOrder}
+              onChange={(e) =>
+                setFormState((prev) => ({ ...prev, sortOrder: e.target.value }))
+              }
+              className={inputClass}
+            />
+            <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+              {t.restaurantTables.form.sortOrderHint}
+            </p>
+            {formErrors.sortOrder && (
+              <p className="mt-1 text-xs text-red-600 dark:text-red-400">
+                {t.restaurantTables.form.validation[formErrors.sortOrder]}
               </p>
-              {formErrors.seats && (
-                <p className="mt-1 text-xs text-red-600 dark:text-red-400">
-                  {t.restaurantTables.form.validation[formErrors.seats]}
-                </p>
-              )}
-            </div>
-
-            <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-200">
-                {t.restaurantTables.form.sortOrder} *
-              </label>
-              <input
-                type="number"
-                min={0}
-                step={1}
-                value={formState.sortOrder}
-                onChange={(e) =>
-                  setFormState((prev) => ({ ...prev, sortOrder: e.target.value }))
-                }
-                className={inputClass}
-              />
-              <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
-                {t.restaurantTables.form.sortOrderHint}
-              </p>
-              {formErrors.sortOrder && (
-                <p className="mt-1 text-xs text-red-600 dark:text-red-400">
-                  {t.restaurantTables.form.validation[formErrors.sortOrder]}
-                </p>
-              )}
-            </div>
+            )}
           </div>
 
           <label className="flex cursor-pointer items-center gap-2.5 rounded-lg border border-[#b89024]/25 bg-slate-50 px-3 py-2.5 text-sm text-slate-800 dark:border-[#D4AF37]/20 dark:bg-slate-800/60 dark:text-slate-200">
@@ -1280,19 +1412,26 @@ export function RestaurantTablesPage() {
             <span>{t.restaurantTables.form.isActive}</span>
           </label>
 
+          {!editingTable && !scannedCard && (
+            <p className="text-[11px] text-amber-700 dark:text-amber-300">
+              {t.restaurantTables.form.qrScanRequiredNote}
+            </p>
+          )}
+
           <div className="flex flex-col-reverse gap-2 border-t border-[#b89024]/20 pt-4 sm:flex-row sm:justify-end dark:border-[#D4AF37]/15">
             <button
               type="button"
               disabled={formSaving}
-              onClick={() => {
-                setFormOpen(false);
-                setEditingTable(null);
-              }}
+              onClick={closeFormModal}
               className={secondaryBtnClass}
             >
               {t.common.cancel}
             </button>
-            <button type="submit" disabled={formSaving} className={primaryBtnClass}>
+            <button
+              type="submit"
+              disabled={formSaving || createDisabledMissingQr}
+              className={primaryBtnClass}
+            >
               {formSaving
                 ? t.restaurantTables.form.saving
                 : editingTable
@@ -1303,7 +1442,7 @@ export function RestaurantTablesPage() {
         </form>
       </Modal>
 
-      {/* QR Card Picker Modal (ONLY rendered & active when canManageCards is true) */}
+      {/* QR Card Picker Modal (existing tables only; guarded by canManageCards) */}
       {canManageCards && (
         <Modal
           open={Boolean(qrPickerTable)}
@@ -1407,7 +1546,6 @@ export function RestaurantTablesPage() {
               </div>
             </DataStateWrapper>
 
-            {/* Pagination Controls */}
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#b89024]/20 pt-3 text-xs text-slate-600 dark:border-[#D4AF37]/15 dark:text-slate-300">
               <div className="flex items-center gap-2">
                 <span>
@@ -1487,7 +1625,7 @@ export function RestaurantTablesPage() {
         }
       />
 
-      {/* Explicit Confirmation Dialog before Linking QR Card */}
+      {/* Explicit Confirmation Dialog before Linking QR Card on existing table */}
       <ConfirmDialog
         open={Boolean(cardPendingLink && qrPickerTable)}
         onClose={() => {
