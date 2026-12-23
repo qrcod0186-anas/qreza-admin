@@ -305,10 +305,16 @@ export async function updateRestaurantProfileWithClient(
   const payload = validation.payload;
   assertPayloadHasOnlyEditableColumns(payload as unknown as Record<string, unknown>);
 
-  const { data: updated, error: updateError } = await client
+  let updateQuery = client
     .from('restaurants')
     .update(payload)
-    .eq('id', cleanId)
+    .eq('id', cleanId);
+
+  if (expectedStatus) {
+    updateQuery = updateQuery.eq('registration_status', expectedStatus);
+  }
+
+  const { data: updated, error: updateError } = await updateQuery
     .select(RESTAURANT_RECORD_SELECT_COLUMNS)
     .maybeSingle();
 
@@ -318,8 +324,10 @@ export async function updateRestaurantProfileWithClient(
 
   if (!updated) {
     throw new SupabaseIntegrationError(
-      'Update affected 0 rows. Your current RLS policy or permissions may not allow editing this restaurant.',
-      '42501',
+      expectedStatus
+        ? 'Update affected 0 rows. The restaurant status may have changed concurrently or the update was denied by database access policies (RLS). Please reload the record and try again.'
+        : 'Update affected 0 rows. Your current RLS policy or permissions may not allow editing this restaurant. Please reload the record and try again.',
+      expectedStatus ? 'STATUS_CONFLICT' : '42501',
     );
   }
 
