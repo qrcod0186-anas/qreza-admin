@@ -66,7 +66,7 @@ export function ModifiersTab({
     name: '',
     isRequired: false,
     minSelections: 0,
-    maxSelections: '',
+    maxSelections: 1,
     isActive: true,
     sortOrder: 0,
   });
@@ -140,7 +140,7 @@ export function ModifiersTab({
       name: '',
       isRequired: false,
       minSelections: 0,
-      maxSelections: '',
+      maxSelections: 1,
       isActive: true,
       sortOrder: groups.length,
     });
@@ -155,7 +155,7 @@ export function ModifiersTab({
       name: group.name,
       isRequired: group.isRequired,
       minSelections: group.minSelections,
-      maxSelections: group.maxSelections !== null ? String(group.maxSelections) : '',
+      maxSelections: String(group.maxSelections),
       isActive: group.isActive,
       sortOrder: group.sortOrder,
     });
@@ -408,10 +408,8 @@ export function ModifiersTab({
 
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500 tabular-nums dark:text-slate-400">
                       <span>
-                        min: {formatNumber(group.minSelections, language)}
-                        {group.maxSelections !== null
-                          ? ` / max: ${formatNumber(group.maxSelections, language)}`
-                          : ''}
+                        min: {formatNumber(group.minSelections, language)} / max:{' '}
+                        {formatNumber(group.maxSelections, language)}
                       </span>
                       <span>
                         {t.restaurantMenu.modifiers.optionsCount}:{' '}
@@ -622,21 +620,24 @@ export function ModifiersTab({
 
             <div>
               <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
-                {t.restaurantMenu.modifiers.maxSelections}
+                {t.restaurantMenu.modifiers.maxSelections} *
               </label>
               <input
                 type="number"
                 min={0}
                 step={1}
-                value={groupForm.maxSelections ?? ''}
+                required
+                value={groupForm.maxSelections}
                 onChange={(e) => {
                   setGroupForm((prev) => ({ ...prev, maxSelections: e.target.value }));
                   setGroupErrors((prev) => ({ ...prev, maxSelections: undefined }));
                 }}
-                placeholder={t.restaurantMenu.modifiers.maxSelectionsHint}
                 className={menuInputClass}
                 disabled={groupSaving}
               />
+              <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+                {t.restaurantMenu.modifiers.maxSelectionsHint}
+              </p>
               {groupErrors.maxSelections && (
                 <p className="mt-1 text-xs text-red-600 dark:text-red-400">
                   {t.restaurantMenu.validation[groupErrors.maxSelections]}

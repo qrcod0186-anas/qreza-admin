@@ -249,6 +249,7 @@ export function ItemRelationsDrawer({
         item.id,
         groupId,
         draft,
+        currentOrder,
       );
       await onReloadMenu();
       pushToast({ variant: 'success', title: t.restaurantMenu.links.orderSuccess });
@@ -477,8 +478,7 @@ export function ItemRelationsDrawer({
                               {group.isRequired
                                 ? t.restaurantMenu.badges.required
                                 : t.restaurantMenu.badges.optional}{' '}
-                              · min {group.minSelections}
-                              {group.maxSelections !== null ? ` / max ${group.maxSelections}` : ''}
+                              · min {group.minSelections} / max {group.maxSelections}
                             </p>
                           )}
                         </div>

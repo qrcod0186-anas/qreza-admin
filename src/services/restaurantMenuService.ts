@@ -331,10 +331,7 @@ export function mapModifierGroupRow(rec: DbRecord): RestaurantModifierGroup {
     name: pickString(rec, ['name'], ''),
     isRequired: pickBoolean(rec, ['is_required'], false),
     minSelections: pickNumber(rec, ['min_selections'], 0),
-    maxSelections:
-      rec.max_selections === null || rec.max_selections === undefined
-        ? null
-        : pickNumber(rec, ['max_selections'], 0),
+    maxSelections: pickNumber(rec, ['max_selections'], 1),
     isActive: pickBoolean(rec, ['is_active'], true),
     sortOrder: pickNumber(rec, ['sort_order'], 0),
     archivedAt: pickNullableString(rec, ['archived_at']),
@@ -542,7 +539,7 @@ export function validateModifierGroupForm(input: ModifierGroupFormInput): Valida
     name: string;
     is_required: boolean;
     min_selections: number;
-    max_selections: number | null;
+    max_selections: number;
     is_active: boolean;
     sort_order: number;
   }
@@ -562,14 +559,11 @@ export function validateModifierGroupForm(input: ModifierGroupFormInput): Valida
     errors.minSelections = 'required_min_at_least_one';
   }
 
-  const maxParsed = parseOptionalNullableInteger(input.maxSelections);
-  if (!maxParsed.valid) {
+  // max_selections is integer NOT NULL DEFAULT 1 in public.restaurant_modifier_groups
+  const maxSelections = parseNonNegativeInteger(input.maxSelections);
+  if (maxSelections === null) {
     errors.maxSelections = 'invalid_integer';
-  } else if (
-    maxParsed.value !== null &&
-    minSelections !== null &&
-    maxParsed.value < minSelections
-  ) {
+  } else if (minSelections !== null && maxSelections < minSelections) {
     errors.maxSelections = 'invalid_min_max';
   }
 
@@ -583,7 +577,7 @@ export function validateModifierGroupForm(input: ModifierGroupFormInput): Valida
       name,
       is_required: Boolean(input.isRequired),
       min_selections: minSelections ?? 0,
-      max_selections: maxParsed.value,
+      max_selections: maxSelections ?? 1,
       is_active: Boolean(input.isActive),
       sort_order: sortOrder ?? 0,
     },
@@ -841,9 +835,8 @@ export async function setCategoryArchiveStateWithClient(
     'Category',
   );
 
-  const payload = archived
-    ? { archived_at: new Date().toISOString(), is_active: false }
-    : { archived_at: null, is_active: true };
+  // Strictly updates archived_at only; preserves the original is_active state.
+  const payload = archived ? { archived_at: new Date().toISOString() } : { archived_at: null };
 
   let query = client
     .from('restaurant_menu_categories')
@@ -1124,9 +1117,8 @@ export async function setItemSizeArchiveStateWithClient(
     'Size',
   );
 
-  const payload = archived
-    ? { archived_at: new Date().toISOString(), is_active: false }
-    : { archived_at: null, is_active: true };
+  // Strictly updates archived_at only; preserves the original is_active state.
+  const payload = archived ? { archived_at: new Date().toISOString() } : { archived_at: null };
 
   let query = client
     .from('restaurant_item_sizes')
@@ -1250,9 +1242,8 @@ export async function setModifierGroupArchiveStateWithClient(
     'Modifier group',
   );
 
-  const payload = archived
-    ? { archived_at: new Date().toISOString(), is_active: false }
-    : { archived_at: null, is_active: true };
+  // Strictly updates archived_at only; preserves the original is_active state.
+  const payload = archived ? { archived_at: new Date().toISOString() } : { archived_at: null };
 
   let query = client
     .from('restaurant_modifier_groups')
@@ -1390,9 +1381,8 @@ export async function setModifierOptionArchiveStateWithClient(
     'Modifier option',
   );
 
-  const payload = archived
-    ? { archived_at: new Date().toISOString(), is_active: false }
-    : { archived_at: null, is_active: true };
+  // Strictly updates archived_at only; preserves the original is_active state.
+  const payload = archived ? { archived_at: new Date().toISOString() } : { archived_at: null };
 
   let query = client
     .from('restaurant_modifier_options')
@@ -1501,12 +1491,18 @@ export async function linkModifierGroupToItemWithClient(
   return mapItemModifierLinkRow(asRecord(verified.data));
 }
 
+/**
+ * Updates sort_order on restaurant_item_modifier_groups.
+ * NOTE: This junction table has NO updated_at column, so optimistic conflict protection
+ * compares against expectedSortOrder when provided.
+ */
 export async function updateItemModifierLinkSortOrderWithClient(
   client: SupabaseClient,
   restaurantId: string,
   itemId: string,
   modifierGroupId: string,
   sortOrder: number | string,
+  expectedSortOrder?: number,
 ): Promise<RestaurantItemModifierGroupLink> {
   const cleanRestaurantId = assertRestaurantId(restaurantId);
   const cleanItemId = assertRecordId(itemId, 'Menu item');
@@ -1516,19 +1512,53 @@ export async function updateItemModifierLinkSortOrderWithClient(
     throw new SupabaseIntegrationError('Sort order must be a non-negative integer.', 'VALIDATION_ERROR');
   }
 
-  const { data, error } = await client
+  let query = client
     .from('restaurant_item_modifier_groups')
     .update({ sort_order: parsedSort })
     .eq('restaurant_id', cleanRestaurantId)
     .eq('item_id', cleanItemId)
-    .eq('modifier_group_id', cleanGroupId)
-    .select(ITEM_MODIFIER_LINK_SELECT_COLUMNS)
-    .maybeSingle();
+    .eq('modifier_group_id', cleanGroupId);
+
+  if (expectedSortOrder !== undefined) {
+    query = query.eq('sort_order', expectedSortOrder);
+  }
+
+  const { data, error } = await query.select(ITEM_MODIFIER_LINK_SELECT_COLUMNS).maybeSingle();
 
   if (error) throw toMenuIntegrationError(error, 'Failed to update modifier link order.');
-  if (!data) throwZeroRowsConflict(null);
+  if (!data) {
+    throw new SupabaseIntegrationError(
+      expectedSortOrder !== undefined
+        ? 'Update affected 0 rows. The link sort order may have changed concurrently or been denied by RLS policies. Please reload and try again.'
+        : 'Update affected 0 rows. The link may not exist under this restaurant or RLS policies denied this update. Please reload and try again.',
+      expectedSortOrder !== undefined ? 'CONCURRENCY_CONFLICT' : '42501',
+    );
+  }
 
-  return mapItemModifierLinkRow(asRecord(data));
+  // Re-read to verify persisted sort_order
+  const verified = await client
+    .from('restaurant_item_modifier_groups')
+    .select(ITEM_MODIFIER_LINK_SELECT_COLUMNS)
+    .eq('restaurant_id', cleanRestaurantId)
+    .eq('item_id', cleanItemId)
+    .eq('modifier_group_id', cleanGroupId)
+    .maybeSingle();
+
+  if (verified.error || !verified.data) {
+    throw new SupabaseIntegrationError(
+      'Modifier link order could not be verified after saving.',
+      'VERIFICATION_FAILED',
+    );
+  }
+
+  const mapped = mapItemModifierLinkRow(asRecord(verified.data));
+  if (mapped.sortOrder !== parsedSort) {
+    throw new SupabaseIntegrationError(
+      'Modifier link sort order did not match after reloading from the database.',
+      'VERIFICATION_FAILED',
+    );
+  }
+  return mapped;
 }
 
 export async function unlinkModifierGroupFromItemWithClient(
@@ -1701,8 +1731,16 @@ export const restaurantMenuService = {
     itemId: string,
     modifierGroupId: string,
     sortOrder: number | string,
+    expectedSortOrder?: number,
   ): Promise<RestaurantItemModifierGroupLink> {
-    return updateItemModifierLinkSortOrderWithClient(requireSupabase(), restaurantId, itemId, modifierGroupId, sortOrder);
+    return updateItemModifierLinkSortOrderWithClient(
+      requireSupabase(),
+      restaurantId,
+      itemId,
+      modifierGroupId,
+      sortOrder,
+      expectedSortOrder,
+    );
   },
   async unlinkModifierGroupFromItem(
     restaurantId: string,

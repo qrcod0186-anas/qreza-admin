@@ -86,7 +86,7 @@ export interface RestaurantModifierGroup {
   name: string;
   isRequired: boolean;
   minSelections: number;
-  maxSelections: number | null;
+  maxSelections: number;
   isActive: boolean;
   sortOrder: number;
   archivedAt: string | null;
@@ -179,7 +179,7 @@ export interface ModifierGroupFormInput {
   name: string;
   isRequired: boolean;
   minSelections: number | string;
-  maxSelections?: number | string | null;
+  maxSelections: number | string;
   isActive: boolean;
   sortOrder: number | string;
 }
