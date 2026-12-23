@@ -10,31 +10,6 @@ import {
   type DbRecord,
 } from '@/src/utils/mappers';
 
-export const ROLE_PERMISSIONS_MAP: Record<AdminRole, AdminPermission[]> = {
-  super_admin: [
-    'cards.manage',
-    'users.manage',
-    'services.manage',
-    'activations.view',
-    'protection.manage',
-    'alerts.manage',
-    'audit.view',
-    'admins.manage',
-    'settings.manage',
-  ],
-  admin: [
-    'cards.manage',
-    'users.manage',
-    'services.manage',
-    'activations.view',
-    'protection.manage',
-    'alerts.manage',
-    'audit.view',
-  ],
-  operator: ['cards.manage', 'services.manage', 'activations.view', 'alerts.manage'],
-  support: ['activations.view', 'protection.manage', 'alerts.manage'],
-};
-
 const ALL_PERMISSIONS: AdminPermission[] = [
   'cards.manage',
   'users.manage',
@@ -48,6 +23,21 @@ const ALL_PERMISSIONS: AdminPermission[] = [
   'restaurants.manage',
 ];
 
+export const ROLE_PERMISSIONS_MAP: Record<AdminRole, AdminPermission[]> = {
+  super_admin: [...ALL_PERMISSIONS],
+  admin: [
+    'cards.manage',
+    'users.manage',
+    'services.manage',
+    'activations.view',
+    'protection.manage',
+    'alerts.manage',
+    'audit.view',
+  ],
+  operator: ['cards.manage', 'services.manage', 'activations.view', 'alerts.manage'],
+  support: ['activations.view', 'protection.manage', 'alerts.manage'],
+};
+
 export function normalizeAdminRole(raw: string): AdminRole {
   const lower = raw.toLowerCase();
   if (lower === 'super_admin' || lower === 'admin' || lower === 'operator' || lower === 'support') {
@@ -57,6 +47,9 @@ export function normalizeAdminRole(raw: string): AdminRole {
 }
 
 export function normalizePermissions(rawList: string[], role: AdminRole): AdminPermission[] {
+  if (role === 'super_admin') {
+    return [...ALL_PERMISSIONS];
+  }
   const filtered = rawList.filter((item): item is AdminPermission =>
     ALL_PERMISSIONS.includes(item as AdminPermission),
   );
@@ -64,6 +57,10 @@ export function normalizePermissions(rawList: string[], role: AdminRole): AdminP
 }
 
 export function extractPermissions(rawPermissions: unknown, role: AdminRole): AdminPermission[] {
+  if (role === 'super_admin') {
+    return [...ALL_PERMISSIONS];
+  }
+
   if (Array.isArray(rawPermissions)) {
     const filtered = rawPermissions.filter(
       (item): item is AdminPermission =>
