@@ -4,6 +4,7 @@
  */
 
 import { useEffect, useState } from 'react';
+import { Lock } from 'lucide-react';
 import { CurrentAdminProvider, useCurrentAdmin } from '@/src/hooks/useCurrentAdmin';
 import { ToastProvider } from '@/src/hooks/useToast';
 import { LanguageProvider, useLanguage } from '@/src/i18n/LanguageContext';
@@ -16,6 +17,7 @@ import { CardsPage } from '@/src/pages/CardsPage';
 import { DashboardPage } from '@/src/pages/DashboardPage';
 import { DeletedAccountsPage } from '@/src/pages/DeletedAccountsPage';
 import { LoginPage } from '@/src/pages/LoginPage';
+import { RestaurantRequestsPage } from '@/src/pages/RestaurantRequestsPage';
 import { ServicesPage } from '@/src/pages/ServicesPage';
 import { SettingsPage } from '@/src/pages/SettingsPage';
 import { UsersPage } from '@/src/pages/UsersPage';
@@ -25,7 +27,7 @@ import type { NavSectionId } from '@/src/types';
 
 function AdminAppShell() {
   const { t } = useLanguage();
-  const { authState, currentAdmin } = useCurrentAdmin();
+  const { authState, currentAdmin, hasPermission } = useCurrentAdmin();
   const [activeSection, setActiveSection] = useState<NavSectionId>('dashboard');
 
   useEffect(() => {
@@ -33,6 +35,14 @@ function AdminAppShell() {
       setActiveSection('dashboard');
     }
   }, [authState]);
+
+  const handleSelectSection = (section: NavSectionId) => {
+    if (section === 'restaurant-requests' && !hasPermission('restaurants.manage')) {
+      setActiveSection('dashboard');
+      return;
+    }
+    setActiveSection(section);
+  };
 
   if (authState === 'checking' || authState === 'authenticated') {
     return (
@@ -70,13 +80,30 @@ function AdminAppShell() {
         return <AdminManagementPage />;
       case 'app-updates':
         return <AppUpdatesPage />;
+      case 'restaurant-requests':
+        if (!hasPermission('restaurants.manage')) {
+          return (
+            <div className="mx-auto max-w-2xl rounded-xl border border-red-300/60 bg-white px-6 py-12 text-center dark:border-red-900/60 dark:bg-slate-900">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-red-600 dark:bg-red-950/60 dark:text-red-400">
+                <Lock className="h-6 w-6" />
+              </div>
+              <h2 className="mt-4 text-lg font-bold text-slate-900 dark:text-[#F5E9C6]">
+                {t.restaurants.accessDeniedTitle}
+              </h2>
+              <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
+                {t.restaurants.accessDeniedDesc}
+              </p>
+            </div>
+          );
+        }
+        return <RestaurantRequestsPage />;
       case 'settings':
         return <SettingsPage />;
     }
   };
 
   return (
-    <AdminLayout activeSection={activeSection} onSelectSection={setActiveSection}>
+    <AdminLayout activeSection={activeSection} onSelectSection={handleSelectSection}>
       {renderSection()}
     </AdminLayout>
   );

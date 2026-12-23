@@ -4,40 +4,70 @@ import {
   ArchiveRestore,
   ArrowUpCircle,
   BellRing,
+  ClipboardList,
   FileClock,
   Layers,
   LayoutDashboard,
   QrCode,
   Settings,
   ShieldAlert,
+  Store,
   UserCog,
   Users,
 } from 'lucide-react';
-import type { NavSectionId } from '@/src/types';
+import type { AdminPermission, NavSectionId } from '@/src/types';
+
+export type NavTranslationKey =
+  | 'dashboard'
+  | 'cards'
+  | 'users'
+  | 'deletedAccounts'
+  | 'services'
+  | 'activations'
+  | 'visitorProtection'
+  | 'alerts'
+  | 'auditLogs'
+  | 'adminManagement'
+  | 'appUpdates'
+  | 'restaurantManagement'
+  | 'restaurantRequests'
+  | 'settings';
+
+export interface NavSubItemConfig {
+  id: NavSectionId;
+  translationKey: NavTranslationKey;
+  icon: LucideIcon;
+  requiredPermission?: AdminPermission;
+}
 
 export interface NavItemConfig {
-  id: NavSectionId;
-  translationKey:
-    | 'dashboard'
-    | 'cards'
-    | 'users'
-    | 'deletedAccounts'
-    | 'services'
-    | 'activations'
-    | 'visitorProtection'
-    | 'alerts'
-    | 'auditLogs'
-    | 'adminManagement'
-    | 'appUpdates'
-    | 'settings';
+  id: NavSectionId | 'restaurant-management';
+  translationKey: NavTranslationKey;
   icon: LucideIcon;
   group: 'core' | 'operations' | 'governance';
+  requiredPermission?: AdminPermission;
+  children?: NavSubItemConfig[];
 }
 
 export const NAV_ITEMS: NavItemConfig[] = [
   { id: 'dashboard', translationKey: 'dashboard', icon: LayoutDashboard, group: 'core' },
   { id: 'cards', translationKey: 'cards', icon: QrCode, group: 'core' },
   { id: 'users', translationKey: 'users', icon: Users, group: 'core' },
+  {
+    id: 'restaurant-management',
+    translationKey: 'restaurantManagement',
+    icon: Store,
+    group: 'operations',
+    requiredPermission: 'restaurants.manage',
+    children: [
+      {
+        id: 'restaurant-requests',
+        translationKey: 'restaurantRequests',
+        icon: ClipboardList,
+        requiredPermission: 'restaurants.manage',
+      },
+    ],
+  },
   { id: 'deleted-accounts', translationKey: 'deletedAccounts', icon: ArchiveRestore, group: 'governance' },
   { id: 'services', translationKey: 'services', icon: Layers, group: 'core' },
   { id: 'activations', translationKey: 'activations', icon: Activity, group: 'operations' },
@@ -48,3 +78,33 @@ export const NAV_ITEMS: NavItemConfig[] = [
   { id: 'app-updates', translationKey: 'appUpdates', icon: ArrowUpCircle, group: 'governance' },
   { id: 'settings', translationKey: 'settings', icon: Settings, group: 'governance' },
 ];
+
+export interface FlatNavLeaf {
+  id: NavSectionId;
+  translationKey: NavTranslationKey;
+  parentTranslationKey?: NavTranslationKey;
+  requiredPermission?: AdminPermission;
+}
+
+export function getFlatNavLeaves(): FlatNavLeaf[] {
+  const leaves: FlatNavLeaf[] = [];
+  for (const item of NAV_ITEMS) {
+    if (item.children && item.children.length > 0) {
+      for (const child of item.children) {
+        leaves.push({
+          id: child.id,
+          translationKey: child.translationKey,
+          parentTranslationKey: item.translationKey,
+          requiredPermission: child.requiredPermission ?? item.requiredPermission,
+        });
+      }
+    } else {
+      leaves.push({
+        id: item.id as NavSectionId,
+        translationKey: item.translationKey,
+        requiredPermission: item.requiredPermission,
+      });
+    }
+  }
+  return leaves;
+}

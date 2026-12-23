@@ -5,6 +5,7 @@ import type {
   ArchiveDeletionStatus,
   CardStatus,
   ReportStatus,
+  RestaurantRegistrationStatus,
   UnblockRequestStatus,
   UserAccountStatus,
   VisitorDeviceStatus,
@@ -112,6 +113,19 @@ export function getUnblockStatusTone(status: UnblockRequestStatus): ToneVariant 
       return 'success';
     case 'rejected':
       return 'danger';
+  }
+}
+
+export function getRestaurantStatusTone(status: RestaurantRegistrationStatus): ToneVariant {
+  switch (status) {
+    case 'pending':
+      return 'warning';
+    case 'approved':
+      return 'success';
+    case 'rejected':
+      return 'danger';
+    case 'suspended':
+      return 'neutral';
   }
 }
 

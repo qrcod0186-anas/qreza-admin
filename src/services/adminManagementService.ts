@@ -45,6 +45,7 @@ const ALL_PERMISSIONS: AdminPermission[] = [
   'audit.view',
   'admins.manage',
   'settings.manage',
+  'restaurants.manage',
 ];
 
 export function normalizeAdminRole(raw: string): AdminRole {

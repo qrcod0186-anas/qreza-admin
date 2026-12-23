@@ -10,3 +10,4 @@ export * from './admin';
 export * from './settings';
 export * from './appUpdate';
 export * from './deletedAccount';
+export * from './restaurant';

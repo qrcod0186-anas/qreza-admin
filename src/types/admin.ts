@@ -9,7 +9,8 @@ export type AdminPermission =
   | 'alerts.manage'
   | 'audit.view'
   | 'admins.manage'
-  | 'settings.manage';
+  | 'settings.manage'
+  | 'restaurants.manage';
 
 export interface AdminAccount {
   id: string;

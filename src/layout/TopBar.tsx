@@ -3,7 +3,7 @@ import { Bell, Globe, LogOut, Menu, Moon, Search, Sun, UserCheck } from 'lucide-
 import { useCurrentAdmin } from '@/src/hooks/useCurrentAdmin';
 import type { ThemeMode } from '@/src/hooks/useTheme';
 import { useLanguage } from '@/src/i18n/LanguageContext';
-import { NAV_ITEMS } from '@/src/navigation/navConfig';
+import { getFlatNavLeaves } from '@/src/navigation/navConfig';
 import { alertsService } from '@/src/services';
 import type { NavSectionId, VisitorAlert } from '@/src/types';
 import { formatDateTime } from '@/src/utils/formatters';
@@ -31,8 +31,11 @@ export function TopBar({
   const [profileOpen, setProfileOpen] = useState(false);
   const [recentAlerts, setRecentAlerts] = useState<VisitorAlert[]>([]);
 
-  const activeNav = NAV_ITEMS.find((i) => i.id === activeSection) ?? NAV_ITEMS[0];
-  const activeTitle = t.nav[activeNav.translationKey];
+  const navLeaves = useMemo(() => getFlatNavLeaves(), []);
+  const activeNav = navLeaves.find((i) => i.id === activeSection) ?? navLeaves[0];
+  const activeTitle = activeNav.parentTranslationKey
+    ? `${t.nav[activeNav.parentTranslationKey]} · ${t.nav[activeNav.translationKey]}`
+    : t.nav[activeNav.translationKey];
   const canViewAlerts = authState === 'active_admin' && hasPermission('alerts.manage');
 
   useEffect(() => {
@@ -60,14 +63,24 @@ export function TopBar({
   const quickNavResults = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     if (!q) return [];
-    return NAV_ITEMS.filter((item) => {
-      const label = t.nav[item.translationKey].toLowerCase();
-      return label.includes(q) || item.id.toLowerCase().includes(q);
-    }).map((item) => ({
-      id: item.id,
-      label: t.nav[item.translationKey],
-    }));
-  }, [searchQuery, t.nav]);
+    return navLeaves
+      .filter((item) => {
+        if (item.requiredPermission && !hasPermission(item.requiredPermission)) {
+          return false;
+        }
+        const label = t.nav[item.translationKey].toLowerCase();
+        const parentLabel = item.parentTranslationKey
+          ? t.nav[item.parentTranslationKey].toLowerCase()
+          : '';
+        return label.includes(q) || parentLabel.includes(q) || item.id.toLowerCase().includes(q);
+      })
+      .map((item) => ({
+        id: item.id,
+        label: item.parentTranslationKey
+          ? `${t.nav[item.parentTranslationKey]} · ${t.nav[item.translationKey]}`
+          : t.nav[item.translationKey],
+      }));
+  }, [hasPermission, navLeaves, searchQuery, t.nav]);
 
   const closeMenus = () => {
     setNotifOpen(false);

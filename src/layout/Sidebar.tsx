@@ -1,7 +1,8 @@
-import { useState } from 'react';
-import { PanelLeftClose, PanelLeftOpen, QrCode, Search, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { ChevronDown, PanelLeftClose, PanelLeftOpen, QrCode, Search, X } from 'lucide-react';
+import { useCurrentAdmin } from '@/src/hooks/useCurrentAdmin';
 import { useLanguage } from '@/src/i18n/LanguageContext';
-import { NAV_ITEMS } from '@/src/navigation/navConfig';
+import { NAV_ITEMS, type NavItemConfig } from '@/src/navigation/navConfig';
 import type { NavSectionId } from '@/src/types';
 import { cn } from '@/src/utils/cn';
 
@@ -23,7 +24,20 @@ export function Sidebar({
   onCloseMobile,
 }: SidebarProps) {
   const { language, dir, t } = useLanguage();
+  const { hasPermission } = useCurrentAdmin();
   const [mobileFilter, setMobileFilter] = useState('');
+  const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({
+    'restaurant-management': activeSection === 'restaurant-requests',
+  });
+
+  useEffect(() => {
+    const parentMatch = NAV_ITEMS.find((item) =>
+      item.children?.some((child) => child.id === activeSection),
+    );
+    if (parentMatch) {
+      setExpandedGroups((prev) => ({ ...prev, [parentMatch.id]: true }));
+    }
+  }, [activeSection]);
 
   const handleSelect = (id: NavSectionId) => {
     onSelectSection(id);
@@ -31,26 +45,136 @@ export function Sidebar({
     onCloseMobile();
   };
 
+  const toggleGroup = (groupId: string) => {
+    setExpandedGroups((prev) => ({ ...prev, [groupId]: !prev[groupId] }));
+  };
+
+  const getPermittedItems = (): NavItemConfig[] => {
+    return NAV_ITEMS.reduce<NavItemConfig[]>((acc, item) => {
+      if (item.requiredPermission && !hasPermission(item.requiredPermission)) {
+        return acc;
+      }
+      if (item.children && item.children.length > 0) {
+        const permittedChildren = item.children.filter(
+          (child) => !child.requiredPermission || hasPermission(child.requiredPermission),
+        );
+        if (permittedChildren.length === 0) {
+          return acc;
+        }
+        acc.push({ ...item, children: permittedChildren });
+        return acc;
+      }
+      acc.push(item);
+      return acc;
+    }, []);
+  };
+
   const renderNavList = (isCollapsed: boolean, filterQuery = '') => {
     const q = filterQuery.trim().toLowerCase();
+    const permittedItems = getPermittedItems();
     const visibleItems = q
-      ? NAV_ITEMS.filter((item) => {
+      ? permittedItems.filter((item) => {
           const label = t.nav[item.translationKey].toLowerCase();
-          return label.includes(q) || item.id.toLowerCase().includes(q);
+          if (label.includes(q) || item.id.toLowerCase().includes(q)) return true;
+          return Boolean(
+            item.children?.some((child) => {
+              const childLabel = t.nav[child.translationKey].toLowerCase();
+              return childLabel.includes(q) || child.id.toLowerCase().includes(q);
+            }),
+          );
         })
-      : NAV_ITEMS;
+      : permittedItems;
 
     return (
       <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4" aria-label="Main navigation">
         {visibleItems.map((item) => {
           const Icon = item.icon;
-          const isActive = activeSection === item.id;
           const label = t.nav[item.translationKey];
+
+          if (item.children && item.children.length > 0) {
+            const hasActiveChild = item.children.some((child) => child.id === activeSection);
+            const isExpanded = Boolean(q) || Boolean(expandedGroups[item.id]) || hasActiveChild;
+
+            if (isCollapsed) {
+              const firstChild = item.children[0];
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => handleSelect(firstChild.id)}
+                  title={`${label} — ${t.nav[firstChild.translationKey]}`}
+                  className={cn(
+                    'flex min-h-[44px] w-full items-center justify-center rounded-lg px-2 py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]/70',
+                    hasActiveChild
+                      ? 'bg-[#D4AF37] text-[#070709] font-semibold shadow-sm'
+                      : 'text-slate-700 hover:bg-[#D4AF37]/10 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-[#D4AF37]/12 dark:hover:text-[#F5E9C6]',
+                  )}
+                >
+                  <Icon className="h-4 w-4 shrink-0" />
+                </button>
+              );
+            }
+
+            return (
+              <div key={item.id} className="space-y-1">
+                <button
+                  type="button"
+                  onClick={() => toggleGroup(item.id)}
+                  aria-expanded={isExpanded}
+                  className={cn(
+                    'flex min-h-[44px] w-full items-center justify-between gap-2 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]/70',
+                    hasActiveChild
+                      ? 'border border-[#b89024]/35 bg-[#fbf6e6] text-[#61480a] dark:border-[#D4AF37]/30 dark:bg-[#1a1509] dark:text-[#F5E9C6]'
+                      : 'text-slate-700 hover:bg-[#D4AF37]/10 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-[#D4AF37]/12 dark:hover:text-[#F5E9C6]',
+                  )}
+                >
+                  <span className="flex min-w-0 items-center gap-3">
+                    <Icon className="h-4 w-4 shrink-0" />
+                    <span className="truncate">{label}</span>
+                  </span>
+                  <ChevronDown
+                    className={cn(
+                      'h-4 w-4 shrink-0 transition-transform duration-150',
+                      isExpanded && 'rotate-180',
+                    )}
+                  />
+                </button>
+
+                {isExpanded && (
+                  <div className="space-y-1 border-[#b89024]/25 ps-4 ms-4 border-s dark:border-[#D4AF37]/25">
+                    {item.children.map((child) => {
+                      const ChildIcon = child.icon;
+                      const isChildActive = activeSection === child.id;
+                      const childLabel = t.nav[child.translationKey];
+                      return (
+                        <button
+                          key={child.id}
+                          type="button"
+                          onClick={() => handleSelect(child.id)}
+                          className={cn(
+                            'flex min-h-[40px] w-full items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]/70',
+                            isChildActive
+                              ? 'bg-[#D4AF37] font-semibold text-[#070709] shadow-sm'
+                              : 'text-slate-600 hover:bg-[#D4AF37]/10 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-[#D4AF37]/12 dark:hover:text-[#F5E9C6]',
+                          )}
+                        >
+                          <ChildIcon className="h-3.5 w-3.5 shrink-0" />
+                          <span className="truncate">{childLabel}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            );
+          }
+
+          const isActive = activeSection === item.id;
           return (
             <button
               key={item.id}
               type="button"
-              onClick={() => handleSelect(item.id)}
+              onClick={() => handleSelect(item.id as NavSectionId)}
               title={isCollapsed ? label : undefined}
               className={cn(
                 'flex min-h-[44px] w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]/70',
