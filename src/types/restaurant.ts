@@ -25,3 +25,53 @@ export interface RestaurantFilterParams {
   search?: string;
   status?: RestaurantRegistrationStatus | 'all';
 }
+
+/**
+ * Mapped strictly from verified Phase 2 public.restaurants columns.
+ * Excludes owner_user_id, service_id, approved_by, and non-existent owner_name.
+ */
+export interface RestaurantRecord {
+  id: string;
+  restaurantName: string;
+  legalName: string | null;
+  description: string | null;
+  phone: string | null;
+  email: string | null;
+  address: string | null;
+  logoUrl: string | null;
+  bannerUrl: string | null;
+  registrationStatus: RestaurantRegistrationStatus;
+  adminNotes: string | null;
+  approvedAt: string | null;
+  createdAt: string;
+  updatedAt: string | null;
+}
+
+/**
+ * Strictly the 8 editable restaurant profile fields permitted in Phase 2.
+ */
+export interface RestaurantProfileUpdateInput {
+  restaurantName: string;
+  legalName?: string | null;
+  description?: string | null;
+  phone?: string | null;
+  email?: string | null;
+  address?: string | null;
+  logoUrl?: string | null;
+  bannerUrl?: string | null;
+}
+
+export type RestaurantProfileFieldKey = keyof RestaurantProfileUpdateInput;
+
+export interface RestaurantProfileUpdatePayload {
+  restaurant_name: string;
+  legal_name: string | null;
+  description: string | null;
+  phone: string | null;
+  email: string | null;
+  address: string | null;
+  logo_url: string | null;
+  banner_url: string | null;
+}
+
+export type RestaurantRecordAllowedNextStatus = 'suspended' | 'approved';

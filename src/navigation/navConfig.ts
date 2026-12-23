@@ -4,6 +4,7 @@ import {
   ArchiveRestore,
   ArrowUpCircle,
   BellRing,
+  Building2,
   ClipboardList,
   FileClock,
   Layers,
@@ -31,6 +32,7 @@ export type NavTranslationKey =
   | 'appUpdates'
   | 'restaurantManagement'
   | 'restaurantRequests'
+  | 'restaurantRecords'
   | 'settings';
 
 export interface NavSubItemConfig {
@@ -64,6 +66,12 @@ export const NAV_ITEMS: NavItemConfig[] = [
         id: 'restaurant-requests',
         translationKey: 'restaurantRequests',
         icon: ClipboardList,
+        requiredPermission: 'restaurants.manage',
+      },
+      {
+        id: 'restaurant-records',
+        translationKey: 'restaurantRecords',
+        icon: Building2,
         requiredPermission: 'restaurants.manage',
       },
     ],

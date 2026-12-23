@@ -13,6 +13,7 @@ export type NavSectionId =
   | 'admin-management'
   | 'app-updates'
   | 'restaurant-requests'
+  | 'restaurant-records'
   | 'settings';
 
 export interface ServiceResult<T> {
