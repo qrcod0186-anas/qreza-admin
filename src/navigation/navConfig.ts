@@ -15,6 +15,7 @@ import {
   Store,
   UserCog,
   Users,
+  UtensilsCrossed,
 } from 'lucide-react';
 import type { AdminPermission, NavSectionId } from '@/src/types';
 
@@ -33,6 +34,7 @@ export type NavTranslationKey =
   | 'restaurantManagement'
   | 'restaurantRequests'
   | 'restaurantRecords'
+  | 'restaurantMenu'
   | 'settings';
 
 export interface NavSubItemConfig {
@@ -72,6 +74,12 @@ export const NAV_ITEMS: NavItemConfig[] = [
         id: 'restaurant-records',
         translationKey: 'restaurantRecords',
         icon: Building2,
+        requiredPermission: 'restaurants.manage',
+      },
+      {
+        id: 'restaurant-menu',
+        translationKey: 'restaurantMenu',
+        icon: UtensilsCrossed,
         requiredPermission: 'restaurants.manage',
       },
     ],

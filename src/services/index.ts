@@ -7,6 +7,7 @@ import { cardsService } from './cardsService';
 import { currentAdminService } from './currentAdminService';
 import { dashboardService } from './dashboardService';
 import { deletedAccountsService } from './deletedAccountsService';
+import { restaurantMenuService } from './restaurantMenuService';
 import { restaurantRecordsService } from './restaurantRecordsService';
 import { restaurantsService } from './restaurantsService';
 import { servicesService } from './servicesService';
@@ -24,6 +25,7 @@ export {
   currentAdminService,
   dashboardService,
   deletedAccountsService,
+  restaurantMenuService,
   restaurantRecordsService,
   restaurantsService,
   servicesService,

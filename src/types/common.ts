@@ -14,6 +14,7 @@ export type NavSectionId =
   | 'app-updates'
   | 'restaurant-requests'
   | 'restaurant-records'
+  | 'restaurant-menu'
   | 'settings';
 
 export interface ServiceResult<T> {
