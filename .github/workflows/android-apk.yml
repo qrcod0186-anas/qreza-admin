@@ -110,13 +110,24 @@ jobs:
           java-version: '21'
 
       - name: Setup Android SDK (API 36)
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools platforms;android-36 build-tools;36.0.0'
 
-      - name: Install Android SDK API 36 & Build Tools 36.0.0
+      - name: Verify Android SDK components
         shell: bash
         run: |
-          yes | sdkmanager --licenses > /dev/null || true
-          sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+          SDK_DIR="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
+          if [ -z "$SDK_DIR" ]; then
+            echo "::error::ANDROID_SDK_ROOT and ANDROID_HOME are not set."
+            exit 1
+          fi
+          command -v sdkmanager >/dev/null || { echo "::error::sdkmanager (cmdline-tools) not found on PATH."; exit 1; }
+          test -d "$SDK_DIR/cmdline-tools" || { echo "::error::Missing cmdline-tools in $SDK_DIR"; exit 1; }
+          test -d "$SDK_DIR/platform-tools" || { echo "::error::Missing platform-tools in $SDK_DIR"; exit 1; }
+          test -d "$SDK_DIR/platforms/android-36" || { echo "::error::Missing platforms;android-36 in $SDK_DIR"; exit 1; }
+          test -d "$SDK_DIR/build-tools/36.0.0" || { echo "::error::Missing build-tools;36.0.0 in $SDK_DIR"; exit 1; }
+          echo "Verified Android SDK at $SDK_DIR (cmdline-tools, platform-tools, platforms;android-36, build-tools;36.0.0)."
 
       - name: Setup Gradle & caching
         uses: gradle/actions/setup-gradle@v4
