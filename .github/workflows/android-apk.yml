@@ -1,0 +1,221 @@
+name: Build QREZA Admin Android APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_type:
+        description: 'Android APK build type (debug requires no signing key; release requires GitHub signing secrets)'
+        required: true
+        type: choice
+        default: debug
+        options:
+          - debug
+          - release
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-android-apk:
+    name: Build Android APK (${{ github.event_name == 'workflow_dispatch' && inputs.build_type || 'debug' }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    env:
+      BUILD_TYPE: ${{ github.event_name == 'workflow_dispatch' && inputs.build_type || 'debug' }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate required Supabase build secrets
+        shell: bash
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+        run: |
+          MISSING=""
+          if [ -z "$VITE_SUPABASE_URL" ]; then
+            MISSING="$MISSING VITE_SUPABASE_URL"
+          fi
+          if [ -z "$VITE_SUPABASE_ANON_KEY" ]; then
+            MISSING="$MISSING VITE_SUPABASE_ANON_KEY"
+          fi
+          if [ -n "$MISSING" ]; then
+            echo "::error::Missing required GitHub Actions secrets:$MISSING. Add them under Repository Settings -> Secrets and variables -> Actions. Never use the service_role key."
+            exit 1
+          fi
+          if [[ "$VITE_SUPABASE_URL" != https://* ]]; then
+            echo "::error::VITE_SUPABASE_URL must start with https:// (HTTPS is enforced by AndroidManifest.xml)."
+            exit 1
+          fi
+          # Sanity guard: reject accidental Supabase service_role JWTs without printing the secret value.
+          if node -e '
+            const tok = process.env.VITE_SUPABASE_ANON_KEY || "";
+            const parts = tok.split(".");
+            if (parts.length !== 3) process.exit(0);
+            try {
+              const payload = JSON.parse(Buffer.from(parts[1], "base64url").toString("utf8"));
+              if (payload && payload.role === "service_role") process.exit(1);
+            } catch {}
+            process.exit(0);
+          '; then
+            echo "Required Supabase build secrets are present (values not logged)."
+          else
+            echo "::error::VITE_SUPABASE_ANON_KEY appears to be a service_role key. Only the public anon key is allowed in client APK builds."
+            exit 1
+          fi
+
+      - name: Validate release signing secrets (release builds only)
+        if: env.BUILD_TYPE == 'release'
+        shell: bash
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          MISSING=""
+          [ -z "$ANDROID_KEYSTORE_BASE64" ] && MISSING="$MISSING ANDROID_KEYSTORE_BASE64"
+          [ -z "$ANDROID_KEYSTORE_PASSWORD" ] && MISSING="$MISSING ANDROID_KEYSTORE_PASSWORD"
+          [ -z "$ANDROID_KEY_ALIAS" ] && MISSING="$MISSING ANDROID_KEY_ALIAS"
+          [ -z "$ANDROID_KEY_PASSWORD" ] && MISSING="$MISSING ANDROID_KEY_PASSWORD"
+          if [ -n "$MISSING" ]; then
+            echo "::error::Release build requires GitHub Actions signing secrets:$MISSING. Debug builds do not require signing secrets."
+            exit 1
+          fi
+          echo "All release signing secrets are present (values not logged)."
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Setup Bun (project lockfile is bun.lock)
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.4.5'
+
+      - name: Setup JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Setup Android SDK (API 36)
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK API 36 & Build Tools 36.0.0
+        shell: bash
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Setup Gradle & caching
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Install dependencies from bun.lock
+        shell: bash
+        run: bun install --frozen-lockfile
+
+      - name: Run TypeScript check
+        shell: bash
+        run: bun run lint
+
+      - name: Build React/Vite web bundle
+        shell: bash
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+        run: bun run build
+
+      - name: Sync Capacitor Android project
+        shell: bash
+        run: npx cap sync android
+
+      - name: Verify Capacitor Android identity & bundled web assets
+        shell: bash
+        run: |
+          test -f android/app/src/main/assets/public/index.html
+          test -f android/app/src/main/assets/capacitor.config.json
+          grep -q '"appId": "com.anas.qrezaadmin"' android/app/src/main/assets/capacitor.config.json
+          grep -q 'applicationId "com.anas.qrezaadmin"' android/app/build.gradle
+          test -f android/gradlew
+          test -f android/gradle/wrapper/gradle-wrapper.jar
+          test -f android/gradle/wrapper/gradle-wrapper.properties
+          chmod +x android/gradlew
+          echo "Verified appId=com.anas.qrezaadmin, web assets, and Gradle Wrapper."
+
+      - name: Build Debug APK
+        if: env.BUILD_TYPE == 'debug'
+        working-directory: android
+        shell: bash
+        run: ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - name: Verify Debug APK output
+        if: env.BUILD_TYPE == 'debug'
+        shell: bash
+        run: |
+          APK_PATH="android/app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK_PATH"
+          ls -lh "$APK_PATH"
+
+      - name: Upload Debug APK artifact
+        if: env.BUILD_TYPE == 'debug'
+        uses: actions/upload-artifact@v4
+        with:
+          name: qreza-admin-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Prepare temporary release keystore outside repository
+        if: env.BUILD_TYPE == 'release'
+        shell: bash
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          KEYSTORE_PATH="$RUNNER_TEMP/qreza-admin-release.jks"
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | tr -d '\r\n' | base64 --decode > "$KEYSTORE_PATH"
+          chmod 600 "$KEYSTORE_PATH"
+          test -s "$KEYSTORE_PATH"
+          echo "QREZA_KEYSTORE_PATH=$KEYSTORE_PATH" >> "$GITHUB_ENV"
+
+      - name: Build signed Release APK
+        if: env.BUILD_TYPE == 'release'
+        working-directory: android
+        shell: bash
+        env:
+          QREZA_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          QREZA_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          QREZA_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: ./gradlew assembleRelease --no-daemon --stacktrace
+
+      - name: Remove temporary release keystore
+        if: always() && env.BUILD_TYPE == 'release'
+        shell: bash
+        run: rm -f "$RUNNER_TEMP/qreza-admin-release.jks"
+
+      - name: Verify signed Release APK output
+        if: env.BUILD_TYPE == 'release'
+        shell: bash
+        run: |
+          APK_PATH="android/app/build/outputs/apk/release/app-release.apk"
+          test -s "$APK_PATH"
+          ls -lh "$APK_PATH"
+
+      - name: Upload signed Release APK artifact
+        if: env.BUILD_TYPE == 'release'
+        uses: actions/upload-artifact@v4
+        with:
+          name: qreza-admin-release-apk
+          path: android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+          retention-days: 30
