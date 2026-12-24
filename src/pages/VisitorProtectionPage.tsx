@@ -7,6 +7,7 @@ import { StatusTag } from '@/src/components/StatusTag';
 import { useAsyncData } from '@/src/hooks/useAsyncData';
 import { useToast } from '@/src/hooks/useToast';
 import { useLanguage } from '@/src/i18n/LanguageContext';
+import { SupabaseIntegrationError } from '@/src/lib/supabase';
 import { visitorProtectionService } from '@/src/services';
 import type { OwnerReport, UnblockRequest, VisitorBanRecord, VisitorDevice } from '@/src/types';
 import { formatDateTime, formatNumber } from '@/src/utils/formatters';
@@ -124,10 +125,18 @@ export function VisitorProtectionPage() {
         description: req.deviceFingerprint,
       });
     } catch (err) {
+      const isMissingRpc =
+        err instanceof SupabaseIntegrationError && err.code === 'UNBLOCK_RPC_NOT_AVAILABLE';
       pushToast({
         variant: 'error',
-        title: t.common.operationFailed,
-        description: err instanceof Error ? err.message : undefined,
+        title: isMissingRpc
+          ? t.visitorProtection.unblockRpcUnavailableTitle
+          : t.common.operationFailed,
+        description: isMissingRpc
+          ? t.visitorProtection.unblockRpcUnavailableDesc
+          : err instanceof Error
+            ? err.message
+            : undefined,
       });
     }
   };

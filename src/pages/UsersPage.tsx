@@ -159,16 +159,34 @@ export function UsersPage() {
 
   const authNoticeText = useMemo(() => {
     if (!directory) return null;
-    if (directory.authLookupStatus === 'edge_function_not_deployed') {
-      return t.users.authLookupNotDeployedNotice;
+    let base: string | null = null;
+    switch (directory.authLookupStatus) {
+      case 'edge_function_not_deployed':
+        base = t.users.authLookupNotDeployedNotice;
+        break;
+      case 'auth_required':
+        base = t.users.authLookupAuthRequiredNotice;
+        break;
+      case 'permission_denied':
+        base = t.users.authLookupPermissionNotice;
+        break;
+      case 'cors_blocked':
+        base = t.users.authLookupCorsNotice;
+        break;
+      case 'server_misconfigured':
+        base = t.users.authLookupServerConfigNotice;
+        break;
+      case 'unavailable':
+        base = t.users.authLookupUnavailableNotice;
+        break;
+      case 'connected':
+        return directory.authLookupTruncated ? t.users.authLookupTruncatedNotice : null;
+      default:
+        return null;
     }
-    if (directory.authLookupStatus === 'permission_denied') {
-      return t.users.authLookupPermissionNotice;
-    }
-    if (directory.authLookupStatus === 'unavailable') {
-      return t.users.authLookupUnavailableNotice;
-    }
-    return null;
+    return directory.hasRpcEmailFallback
+      ? `${base} ${t.users.authLookupProfilesFallbackHint}`
+      : base;
   }, [directory, t.users]);
 
   const partialRelationsNotice =

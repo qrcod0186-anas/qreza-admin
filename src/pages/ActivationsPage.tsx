@@ -43,6 +43,28 @@ export function ActivationsPage() {
   const totalPages = Math.max(1, Math.ceil(rows.length / pageSize));
   const paginatedRows = rows.slice((page - 1) * pageSize, page * pageSize);
 
+  const formatOwnerName = (item: CardActivation) =>
+    item.userName && item.userName !== '—' ? item.userName : t.users.notAvailable;
+
+  const formatOwnerPhone = (item: CardActivation) =>
+    item.userPhone && item.userPhone !== '—' ? item.userPhone : t.users.notAvailable;
+
+  const formatServiceName = (item: CardActivation) => {
+    const primary = language === 'ar' ? item.serviceNameAr : item.serviceNameEn;
+    const secondary = language === 'ar' ? item.serviceNameEn : item.serviceNameAr;
+    if (primary && primary !== '—') return primary;
+    if (secondary && secondary !== '—') return secondary;
+    if (item.serviceId) {
+      const matched = servicesList.find((srv) => srv.id === item.serviceId);
+      if (matched) {
+        return language === 'ar'
+          ? matched.nameAr || matched.nameEn || t.users.notAvailable
+          : matched.nameEn || matched.nameAr || t.users.notAvailable;
+      }
+    }
+    return t.users.notAvailable;
+  };
+
   const handleResetFilters = () => {
     setSearch('');
     setServiceFilter('all');
@@ -59,7 +81,19 @@ export function ActivationsPage() {
       );
       await reload();
       if (selectedActivation?.id === pendingRevoke.id) {
-        setSelectedActivation(res.data ?? { ...pendingRevoke, status: 'revoked' });
+        setSelectedActivation(
+          res.data
+            ? {
+                ...res.data,
+                userId: res.data.userId || pendingRevoke.userId,
+                userName: res.data.userName || pendingRevoke.userName,
+                userPhone: res.data.userPhone || pendingRevoke.userPhone,
+                serviceId: res.data.serviceId || pendingRevoke.serviceId,
+                serviceNameAr: res.data.serviceNameAr || pendingRevoke.serviceNameAr,
+                serviceNameEn: res.data.serviceNameEn || pendingRevoke.serviceNameEn,
+              }
+            : { ...pendingRevoke, status: 'revoked' },
+        );
       }
       pushToast({
         variant: 'success',
@@ -161,14 +195,14 @@ export function ActivationsPage() {
                     </td>
                     <td className="px-4 py-3">
                       <div className="font-medium text-slate-800 dark:text-slate-200">
-                        {item.userName}
+                        {formatOwnerName(item)}
                       </div>
                       <div className="font-mono text-[11px] text-slate-400 tabular-nums">
-                        {item.userPhone}
+                        {formatOwnerPhone(item)}
                       </div>
                     </td>
                     <td className="px-4 py-3 text-slate-700 dark:text-slate-300">
-                      {language === 'ar' ? item.serviceNameAr : item.serviceNameEn}
+                      {formatServiceName(item)}
                     </td>
                     <td className="px-4 py-3 text-slate-500 tabular-nums dark:text-slate-400">
                       {formatDateTime(item.activatedAt, language)}
@@ -219,7 +253,7 @@ export function ActivationsPage() {
                       {item.serialNumber}
                     </div>
                     <div className="text-xs text-slate-500">
-                      {item.userName} · {language === 'ar' ? item.serviceNameAr : item.serviceNameEn}
+                      {formatOwnerName(item)} · {formatServiceName(item)}
                     </div>
                   </div>
                   <StatusTag
@@ -229,7 +263,7 @@ export function ActivationsPage() {
                 </div>
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-400 tabular-nums">
                   <span>{formatDateTime(item.activatedAt, language)}</span>
-                  {item.userPhone && (
+                  {item.userPhone && item.userPhone !== '—' && (
                     <>
                       <span>·</span>
                       <span className="font-mono">{item.userPhone}</span>
@@ -289,17 +323,25 @@ export function ActivationsPage() {
               <div>
                 <div className="text-slate-500">{t.cards.owner}</div>
                 <div className="mt-1 font-semibold text-slate-900 dark:text-slate-100">
-                  {selectedActivation.userName}
+                  {formatOwnerName(selectedActivation)}
                 </div>
-                <div className="font-mono text-slate-500">{selectedActivation.userPhone}</div>
+                <div className="font-mono text-slate-500">{formatOwnerPhone(selectedActivation)}</div>
+                {selectedActivation.userId && (
+                  <div className="mt-0.5 break-all font-mono text-[11px] text-slate-400">
+                    {selectedActivation.userId}
+                  </div>
+                )}
               </div>
               <div>
                 <div className="text-slate-500">{t.cards.service}</div>
                 <div className="mt-1 font-medium text-slate-900 dark:text-slate-100">
-                  {language === 'ar'
-                    ? selectedActivation.serviceNameAr
-                    : selectedActivation.serviceNameEn}
+                  {formatServiceName(selectedActivation)}
                 </div>
+                {selectedActivation.serviceId && (
+                  <div className="mt-0.5 break-all font-mono text-[11px] text-slate-400">
+                    {selectedActivation.serviceId}
+                  </div>
+                )}
               </div>
               <div>
                 <div className="text-slate-500">{t.common.activatedAt}</div>
@@ -355,7 +397,7 @@ export function ActivationsPage() {
         title={t.activations.confirmRevokeTitle}
         description={t.activations.confirmRevokeDesc}
         targetLabel={
-          pendingRevoke ? `${pendingRevoke.serialNumber} · ${pendingRevoke.userName}` : undefined
+          pendingRevoke ? `${pendingRevoke.serialNumber} · ${formatOwnerName(pendingRevoke)}` : undefined
         }
       />
     </div>

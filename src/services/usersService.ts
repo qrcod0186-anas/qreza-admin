@@ -113,16 +113,43 @@ function mapInlineOwnershipHistory(raw: unknown): UserOwnershipHistoryItem[] {
   });
 }
 
-async function fetchAuthUsersMap(): Promise<{
+export function classifyAuthLookupHttpError(
+  status: number,
+  body: DbRecord,
+): Exclude<AuthLookupStatus, 'connected' | 'rpc_provided'> {
+  const code = pickString(body, ['code'], '').trim().toUpperCase();
+
+  if (status === 404) {
+    return 'edge_function_not_deployed';
+  }
+  if (status === 401) {
+    return 'auth_required';
+  }
+  if (code === 'ORIGIN_NOT_ALLOWED' || code === 'ALLOWED_ORIGIN_NOT_CONFIGURED') {
+    return 'cors_blocked';
+  }
+  if (status === 403) {
+    return 'permission_denied';
+  }
+  if (status === 503 || code === 'SERVER_CONFIG_MISSING') {
+    return 'server_misconfigured';
+  }
+  return 'unavailable';
+}
+
+interface AuthUsersFetchOutcome {
   status: AuthLookupStatus;
+  truncated: boolean;
   map: Map<string, AuthUserMetadataRow>;
-}> {
+}
+
+async function fetchAuthUsersMap(): Promise<AuthUsersFetchOutcome> {
   try {
     const client = requireSupabase();
     const { data: sessionData, error: sessionError } = await client.auth.getSession();
     const token = sessionData.session?.access_token;
     if (sessionError || !token) {
-      return { status: 'unavailable', map: new Map() };
+      return { status: 'auth_required', truncated: false, map: new Map() };
     }
 
     const { url, anonKey } = getEdgeFunctionUrl(ADMIN_LIST_AUTH_USERS_ENDPOINT);
@@ -136,22 +163,22 @@ async function fetchAuthUsersMap(): Promise<{
       body: JSON.stringify({}),
     });
 
-    if (response.status === 404) {
-      return { status: 'edge_function_not_deployed', map: new Map() };
-    }
-    if (response.status === 401 || response.status === 403) {
-      return { status: 'permission_denied', map: new Map() };
-    }
     if (!response.ok) {
-      return { status: 'unavailable', map: new Map() };
+      const errorBody = asRecord(await response.json().catch(() => ({})));
+      return {
+        status: classifyAuthLookupHttpError(response.status, errorBody),
+        truncated: false,
+        map: new Map(),
+      };
     }
 
     const payload = asRecord(await response.json().catch(() => ({})));
     const rows = asRecordArray(payload, ['users']);
+    const truncated = pickBoolean(payload, ['truncated'], false);
     const map = new Map<string, AuthUserMetadataRow>();
 
     for (const row of rows) {
-      const userId = pickString(row, ['user_id', 'id']);
+      const userId = pickString(row, ['user_id', 'id']).trim();
       if (!userId) continue;
       map.set(userId, {
         user_id: userId,
@@ -165,9 +192,9 @@ async function fetchAuthUsersMap(): Promise<{
       });
     }
 
-    return { status: 'connected', map };
+    return { status: 'connected', truncated, map };
   } catch {
-    return { status: 'unavailable', map: new Map() };
+    return { status: 'unavailable', truncated: false, map: new Map() };
   }
 }
 
@@ -181,11 +208,12 @@ function buildUserRecord(params: {
   const { rec, authMap, cardsByUser, activationsByUser, serviceById } = params;
 
   // Prefer canonical user_id (auth user UUID) before generic profile id
-  const userId = pickString(rec, ['user_id', 'auth_user_id', 'id', 'profile_id']);
-  const rawRowId = pickNullableString(rec, ['profile_id', 'id']);
+  const userId = pickString(rec, ['user_id', 'auth_user_id', 'id', 'profile_id']).trim();
+  const rawRowId = pickNullableString(rec, ['profile_id', 'id'])?.trim() ?? null;
   const profileId = rawRowId && rawRowId !== userId ? rawRowId : null;
 
-  const authInfo = authMap.get(userId);
+  // Always match Auth records strictly by canonical auth user_id (never profileId).
+  const authInfo = userId ? authMap.get(userId) : undefined;
 
   const fullName =
     pickString(rec, ['full_name', 'fullName', 'display_name', 'name', 'username'], '') ||
@@ -523,17 +551,15 @@ export const usersService = {
 
     const filteredUsers = filterUsers(enrichedUsers, filters);
 
-    const authLookupStatus: AuthLookupStatus =
-      authOutcome.status === 'connected'
-        ? 'connected'
-        : hasRpcEmail
-          ? 'rpc_provided'
-          : authOutcome.status;
+    // Never hide an Edge Function failure just because profiles returned some emails.
+    const authLookupStatus: AuthLookupStatus = authOutcome.status;
 
     return {
       data: {
         users: filteredUsers,
         authLookupStatus,
+        authLookupTruncated: authOutcome.truncated,
+        hasRpcEmailFallback: hasRpcEmail,
         cardsLookupOk: cardsOutcome.ok,
         activationsLookupOk: activationsOutcome.ok,
         servicesLookupOk: servicesOutcome.ok,

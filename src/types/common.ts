@@ -8,7 +8,6 @@ export type NavSectionId =
   | 'services'
   | 'activations'
   | 'visitor-protection'
-  | 'alerts'
   | 'audit-logs'
   | 'admin-management'
   | 'app-updates'

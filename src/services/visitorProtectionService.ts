@@ -1,4 +1,4 @@
-import { callAdminRpc, callListRpc } from '@/src/lib/supabase';
+import { callAdminRpc, callListRpc, SupabaseIntegrationError } from '@/src/lib/supabase';
 import type {
   BanScope,
   OwnerReport,
@@ -220,11 +220,28 @@ export const visitorProtectionService = {
     decision: 'approved' | 'rejected',
     note?: string,
   ): Promise<ServiceResult<void>> {
-    await callAdminRpc<unknown>('review_car_visitor_unblock_request', {
-      p_request_id: requestId,
-      p_decision: decision,
-      p_decision_note: note?.trim() || null,
-    });
-    return { data: undefined, isDemoData: false };
+    try {
+      await callAdminRpc<unknown>('review_car_visitor_unblock_request', {
+        p_request_id: requestId,
+        p_decision: decision,
+        p_decision_note: note?.trim() || null,
+      });
+      return { data: undefined, isDemoData: false };
+    } catch (err) {
+      if (err instanceof SupabaseIntegrationError) {
+        const lower = err.message.toLowerCase();
+        if (
+          err.code === 'PGRST202' ||
+          err.code === '42883' ||
+          lower.includes('could not find the function')
+        ) {
+          throw new SupabaseIntegrationError(
+            err.message,
+            'UNBLOCK_RPC_NOT_AVAILABLE',
+          );
+        }
+      }
+      throw err;
+    }
   },
 };

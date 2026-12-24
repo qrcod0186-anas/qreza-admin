@@ -1,12 +1,10 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Bell, Globe, LogOut, Menu, Moon, Search, Sun, UserCheck } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { Globe, LogOut, Menu, Moon, Search, Sun, UserCheck } from 'lucide-react';
 import { useCurrentAdmin } from '@/src/hooks/useCurrentAdmin';
 import type { ThemeMode } from '@/src/hooks/useTheme';
 import { useLanguage } from '@/src/i18n/LanguageContext';
 import { getFlatNavLeaves } from '@/src/navigation/navConfig';
-import { alertsService } from '@/src/services';
-import type { NavSectionId, VisitorAlert } from '@/src/types';
-import { formatDateTime } from '@/src/utils/formatters';
+import type { NavSectionId } from '@/src/types';
 
 interface TopBarProps {
   activeSection: NavSectionId;
@@ -27,38 +25,14 @@ export function TopBar({
   const { authState, currentAdmin, signOut, hasPermission } = useCurrentAdmin();
   const [searchQuery, setSearchQuery] = useState('');
   const [searchFocused, setSearchFocused] = useState(false);
-  const [notifOpen, setNotifOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
-  const [recentAlerts, setRecentAlerts] = useState<VisitorAlert[]>([]);
 
   const navLeaves = useMemo(() => getFlatNavLeaves(), []);
   const activeNav = navLeaves.find((i) => i.id === activeSection) ?? navLeaves[0];
   const activeTitle = activeNav.parentTranslationKey
     ? `${t.nav[activeNav.parentTranslationKey]} · ${t.nav[activeNav.translationKey]}`
     : t.nav[activeNav.translationKey];
-  const canViewAlerts = authState === 'active_admin' && hasPermission('alerts.manage');
-
-  useEffect(() => {
-    if (!canViewAlerts) {
-      setRecentAlerts([]);
-      return;
-    }
-
-    let cancelled = false;
-    alertsService
-      .listAlerts()
-      .then((res) => {
-        if (!cancelled) setRecentAlerts(res.data);
-      })
-      .catch(() => {
-        if (!cancelled) setRecentAlerts([]);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [activeSection, canViewAlerts]);
-
-  const unreadAlertsCount = recentAlerts.filter((a) => a.status === 'unread').length;
+  void authState;
 
   const quickNavResults = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -83,14 +57,13 @@ export function TopBar({
   }, [hasPermission, navLeaves, searchQuery, t.nav]);
 
   const closeMenus = () => {
-    setNotifOpen(false);
     setProfileOpen(false);
   };
 
   return (
     <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-2 border-b border-[#b89024]/30 bg-white/95 px-3 backdrop-blur print:hidden sm:gap-4 sm:px-6 dark:border-[#D4AF37]/25 dark:bg-slate-900/95">
       <div className="gold-hairline-top pointer-events-none absolute inset-x-0 bottom-0 h-px opacity-80" aria-hidden="true" />
-      {(notifOpen || profileOpen) && (
+      {profileOpen && (
         <div
           className="fixed inset-0 z-40"
           aria-hidden="true"
@@ -180,87 +153,12 @@ export function TopBar({
           {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
         </button>
 
-        {/* Live Visitor Alerts Popover */}
-        <div className="relative">
-          <button
-            type="button"
-            onClick={() => {
-              setNotifOpen((prev) => !prev);
-              setProfileOpen(false);
-            }}
-            aria-label={t.topBar.notifications}
-            className="relative inline-flex h-11 w-11 items-center justify-center rounded-lg border border-[#b89024]/30 bg-white text-slate-700 transition-colors hover:border-[#D4AF37]/60 hover:bg-[#D4AF37]/10 sm:h-9 sm:w-9 dark:border-[#D4AF37]/25 dark:bg-slate-800 dark:text-[#E2C15A] dark:hover:border-[#D4AF37]/55 dark:hover:bg-[#D4AF37]/12"
-          >
-            <Bell className="h-4 w-4" />
-            {unreadAlertsCount > 0 && (
-              <span className="absolute -top-1 -end-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#D4AF37] px-1 text-[10px] font-bold text-[#070709] tabular-nums">
-                {unreadAlertsCount}
-              </span>
-            )}
-          </button>
-
-          {notifOpen && (
-            <div className="fixed inset-x-3 top-[4.25rem] z-50 rounded-xl border border-[#b89024]/35 bg-white shadow-xl sm:absolute sm:inset-x-auto sm:end-0 sm:top-full sm:mt-2 sm:w-80 dark:border-[#D4AF37]/30 dark:bg-slate-900">
-              <div className="flex items-center justify-between border-b border-[#b89024]/25 px-4 py-3 dark:border-[#D4AF37]/20">
-                <span className="text-xs font-semibold text-slate-900 dark:text-[#F5E9C6]">
-                  {t.topBar.notifications}
-                </span>
-                <span className="text-[11px] text-slate-500 tabular-nums dark:text-slate-400">
-                  {unreadAlertsCount} {t.topBar.unreadCount}
-                </span>
-              </div>
-              <div className="max-h-64 divide-y divide-[#b89024]/15 overflow-y-auto dark:divide-[#D4AF37]/15">
-                {recentAlerts.length === 0 ? (
-                  <p className="px-4 py-3 text-xs text-slate-500">{t.common.emptyTitle}</p>
-                ) : (
-                  recentAlerts.slice(0, 4).map((alert) => (
-                    <button
-                      key={alert.id}
-                      type="button"
-                      onClick={() => {
-                        setNotifOpen(false);
-                        onSelectSection('alerts');
-                      }}
-                      className="block w-full px-4 py-2.5 text-start transition-colors hover:bg-[#D4AF37]/8 dark:hover:bg-[#D4AF37]/10"
-                    >
-                      <div className="flex items-center justify-between gap-2 text-xs">
-                        <span className="font-mono font-medium text-[#9f7b16] dark:text-[#E2C15A]">
-                          {alert.cardSerialNumber}
-                        </span>
-                        <span className="text-[11px] text-slate-400 tabular-nums">
-                          {formatDateTime(alert.createdAt, language)}
-                        </span>
-                      </div>
-                      <p className="mt-1 line-clamp-1 text-xs text-slate-600 dark:text-slate-300">
-                        {language === 'ar' ? alert.summaryAr : alert.summaryEn}
-                      </p>
-                    </button>
-                  ))
-                )}
-              </div>
-              <div className="border-t border-[#b89024]/25 p-2 dark:border-[#D4AF37]/20">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setNotifOpen(false);
-                    onSelectSection('alerts');
-                  }}
-                  className="min-h-[40px] w-full rounded-lg py-1.5 text-center text-xs font-medium text-[#9f7b16] hover:bg-[#D4AF37]/10 sm:min-h-0 dark:text-[#E2C15A] dark:hover:bg-[#D4AF37]/12"
-                >
-                  {t.topBar.viewAllAlerts}
-                </button>
-              </div>
-            </div>
-          )}
-        </div>
-
         {/* Admin Profile Menu */}
         <div className="relative">
           <button
             type="button"
             onClick={() => {
               setProfileOpen((prev) => !prev);
-              setNotifOpen(false);
             }}
             aria-label={currentAdmin?.fullName ?? 'Admin'}
             className="flex h-11 min-w-[44px] items-center justify-center gap-2 rounded-lg border border-[#b89024]/30 bg-white px-2.5 text-xs font-medium text-slate-800 transition-colors hover:border-[#D4AF37]/60 hover:bg-[#D4AF37]/10 sm:h-9 sm:min-w-0 dark:border-[#D4AF37]/25 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-[#D4AF37]/55 dark:hover:bg-[#D4AF37]/12"

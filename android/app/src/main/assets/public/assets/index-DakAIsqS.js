@@ -11656,43 +11656,6 @@ var Ban = createLucideIcon("ban", [["path", {
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
-var BellRing = createLucideIcon("bell-ring", [
-	["path", {
-		d: "M10.268 21a2 2 0 0 0 3.464 0",
-		key: "vwvbt9"
-	}],
-	["path", {
-		d: "M22 8c0-2.3-.8-4.3-2-6",
-		key: "5bb3ad"
-	}],
-	["path", {
-		d: "M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326",
-		key: "11g9vi"
-	}],
-	["path", {
-		d: "M4 2C2.8 3.7 2 5.7 2 8",
-		key: "tap9e0"
-	}]
-]);
-/**
-* @license lucide-react v0.546.0 - ISC
-*
-* This source code is licensed under the ISC license.
-* See the LICENSE file in the root directory of this source tree.
-*/
-var Bell = createLucideIcon("bell", [["path", {
-	d: "M10.268 21a2 2 0 0 0 3.464 0",
-	key: "vwvbt9"
-}], ["path", {
-	d: "M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326",
-	key: "11g9vi"
-}]]);
-/**
-* @license lucide-react v0.546.0 - ISC
-*
-* This source code is licensed under the ISC license.
-* See the LICENSE file in the root directory of this source tree.
-*/
 var Building2 = createLucideIcon("building-2", [
 	["path", {
 		d: "M10 12h4",
@@ -13405,6 +13368,11 @@ var import_client = require_client();
 * the unmodified `src/assets/qreza_qr_center_mark.png` via `src/utils/qrezaQr.ts`.
 */
 var QREZA_ADMIN_APP_ICON_SRC = "/assets/aistudio/1798131869429_dddcaaf8.jpg";
+/**
+* Official QREZA Admin application visual background (Login, Dashboard, and internal admin pages).
+* Kept strictly separate from the app icon and QR center logo (`src/assets/qreza_qr_center_mark.png`).
+*/
+var QREZA_ADMIN_BACKGROUND_SRC = "/assets/aistudio/9f77afda1a7f5c133c86e00fe8a0f59d_3e35ed8a.jpg";
 /** Minimum startup splash display duration in milliseconds (3 full seconds). */
 var QREZA_MIN_SPLASH_DURATION_MS = 3e3;
 // src/i18n/ar.ts
@@ -13444,7 +13412,6 @@ var ar = {
 		services: "إدارة الخدمات",
 		activations: "التفعيلات",
 		visitorProtection: "حماية الزوار",
-		alerts: "تنبيهات مالكي البطاقات",
 		auditLogs: "سجل العمليات",
 		adminManagement: "المديرون والصلاحيات",
 		appUpdates: "إدارة تحديثات التطبيق",
@@ -13460,9 +13427,6 @@ var ar = {
 	topBar: {
 		globalSearchPlaceholder: "انتقل سريعًا عبر الأقسام أو ابحث في السجلات...",
 		searchNoResults: "اكتب للبحث داخل الصفحة الحالية أو اختر قسمًا من القائمة.",
-		notifications: "تنبيهات الزوار",
-		unreadCount: "غير مقروء",
-		viewAllAlerts: "عرض كل التنبيهات",
 		switchLanguage: "English",
 		toggleTheme: "تبديل المظهر",
 		adminRoleLabel: "الدور الفعلي",
@@ -13557,12 +13521,6 @@ var ar = {
 			approved: "مقبول",
 			rejected: "مرفوض"
 		},
-		alert: {
-			unread: "غير مقروء",
-			acknowledged: "تم الاطلاع",
-			resolved: "محلول",
-			escalated: "مصعّد"
-		},
 		adminRole: {
 			super_admin: "مدير عام (Super Admin)",
 			admin: "مدير نظام (Admin)",
@@ -13597,7 +13555,22 @@ var ar = {
 		reportsSeries: "البلاغات",
 		recentOperations: "أحدث العمليات الإدارية",
 		viewFullAudit: "عرض السجل الكامل",
-		serviceDistribution: "توزيع البطاقات حسب الخدمة"
+		serviceDistribution: "توزيع البطاقات حسب الخدمة",
+		restaurantSectionTitle: "إدارة المطاعم",
+		restaurantSectionSubtitle: "اختصارات سريعة لإدارة طلبات التسجيل والسجلات والمنيو والطاولات وبطاقات QR.",
+		restaurantCards: {
+			requestsTitle: "طلبات تسجيل المطاعم",
+			requestsDesc: "مراجعة الطلبات الجديدة واعتمادها أو رفضها مع الملاحظات الإدارية.",
+			pendingBadge: "بانتظار المراجعة",
+			recordsTitle: "سجل المطاعم",
+			recordsDesc: "تحديث بيانات المطاعم وإيقافها أو إعادة تفعيلها وفق الصلاحيات.",
+			totalBadge: "مطعم مسجل",
+			menuTitle: "إدارة منيو المطاعم",
+			menuDesc: "تنظيم الأقسام والأصناف والإضافات لمساعدة المطاعم المسجلة.",
+			tablesTitle: "إدارة الطاولات وبطاقات QR",
+			tablesDesc: "إدارة طاولات المطاعم وربط بطاقات QR وفك ربطها عبر المسح المصرح.",
+			openSection: "فتح القسم"
+		}
 	},
 	cards: {
 		title: "إدارة بطاقات QR",
@@ -13697,9 +13670,14 @@ var ar = {
 		reactivateAccount: "إعادة تفعيل الحساب",
 		noPermissionHint: "حسابك الإداري لا يملك صلاحية users.manage.",
 		privacyNote: "الأمان والخصوصية: تُجلب بيانات الملف الشخصي والبطاقات والتفعيلات عبر دوال الإدارة المصرح بها، ويُستعلم عن البريد من Auth عبر Edge Function خادمي محمي بصلاحية users.manage دون كشف أي مفاتيح خدمة.",
-		authLookupNotDeployedNotice: "دالة التحقق من بريد Auth الخادمية (admin-list-auth-users) غير منشورة بعد؛ تُعرض حقول البريد المتوفرة من profiles فقط.",
+		authLookupNotDeployedNotice: "دالة جلب البريد من Auth الخادمية (admin-list-auth-users) غير منشورة بعد.",
+		authLookupAuthRequiredNotice: "تعذر جلب البريد من Auth بسبب انتهاء الجلسة أو عدم إرسال رمز مصادقة صالح. أعد تسجيل الدخول ثم حاول مجددًا.",
 		authLookupPermissionNotice: "تعذر جلب البريد الإلكتروني من Auth لعدم توفر صلاحية users.manage في الجلسة الحالية.",
+		authLookupCorsNotice: "رفضت دالة جلب البريد من Auth الطلب بسبب إعداد ALLOWED_ORIGIN (CORS). أضف نطاق لوحة الإدارة/التطبيق في أسرار الدالة الخادمية.",
+		authLookupServerConfigNotice: "إعدادات الخادم لدالة جلب البريد من Auth غير مكتملة (SUPABASE_URL أو المفاتيح الخادمية).",
 		authLookupUnavailableNotice: "تعذر الاتصال بخدمة جلب البريد من Auth حاليًا؛ قد لا تظهر عناوين البريد غير المخزنة في profiles.",
+		authLookupTruncatedNotice: "تم الوصول إلى الحد الأقصى للصفحات عند جلب مستخدمي Auth؛ قد لا تظهر بعض عناوين البريد الإضافية.",
+		authLookupProfilesFallbackHint: "تُعرض حاليًا عناوين البريد المتوفرة مباشرةً في profiles فقط.",
 		cardsPermissionPartialNotice: "تعذر جلب سجل البطاقات أو التفعيلات بالكامل (تحقق من صلاحيات عرض البطاقات والتفعيلات).",
 		derivedOwnershipNotice: "ملاحظة: يتم استنتاج أحداث الملكية الحالية من ربط البطاقات (owner_id) وسجل التفعيلات لعدم وجود سجل نقل ملكية منفصل في الرد الحالي.",
 		ownershipEvents: {
@@ -13778,29 +13756,9 @@ var ar = {
 		requesterNote: "ملاحظة مقدم الطلب",
 		decisionNote: "ملاحظة القرار الإداري",
 		confirmActionTitle: "تأكيد إجراء الحماية",
-		confirmActionDesc: "سيتم تنفيذ هذا الإجراء وحفظه مباشرة في قاعدة البيانات."
-	},
-	alerts: {
-		title: "تنبيهات مالكي البطاقات",
-		subtitle: "قراءة وتحديث تنبيهات qr_card_visitor_alerts عبر admin_list_alerts و admin_update_alert_status.",
-		searchPlaceholder: "ابحث برقم البطاقة أو اسم المالك أو ملخص التنبيه...",
-		alertType: "نوع التنبيه",
-		filterType: "تصفية حسب النوع",
-		filterStatus: "تصفية حسب الحالة",
-		linkedCard: "البطاقة المرتبطة",
-		cardOwner: "مالك البطاقة",
-		createdTime: "وقت التنبيه",
-		additionalDetails: "تفاصيل إضافية",
-		acknowledge: "تحديد كمطّلع عليه",
-		resolveAlert: "إغلاق التنبيه",
-		escalateAlert: "تصعيد التنبيه",
-		types: {
-			new_scan: "مسح جديد",
-			urgent_contact: "تواصل عاجل",
-			parking_notice: "تنبيه وقوف مركبة",
-			lost_found_ping: "بلاغ مفقودات",
-			suspicious_scan: "مسح مشبوه"
-		}
+		confirmActionDesc: "سيتم تنفيذ هذا الإجراء وحفظه مباشرة في قاعدة البيانات.",
+		unblockRpcUnavailableTitle: "تعذر مراجعة طلب رفع الحظر",
+		unblockRpcUnavailableDesc: "الدالة الخادمية review_car_visitor_unblock_request غير متاحة في Schema Cache لقاعدة البيانات حاليًا. لم يُقبل الطلب ولم يُحفظ أي تغيير."
 	},
 	auditLogs: {
 		title: "سجل العمليات الإدارية",
@@ -14545,7 +14503,6 @@ var en = {
 		services: "Services",
 		activations: "Activations",
 		visitorProtection: "Visitor Protection",
-		alerts: "Visitor Alerts",
 		auditLogs: "Audit Logs",
 		adminManagement: "Admin Management",
 		appUpdates: "App Updates",
@@ -14561,9 +14518,6 @@ var en = {
 	topBar: {
 		globalSearchPlaceholder: "Quick jump across dashboard sections...",
 		searchNoResults: "Use page filters for live queries or choose a section below.",
-		notifications: "Visitor Alerts",
-		unreadCount: "unread",
-		viewAllAlerts: "View all alerts",
 		switchLanguage: "العربية",
 		toggleTheme: "Toggle theme",
 		adminRoleLabel: "Active role",
@@ -14658,12 +14612,6 @@ var en = {
 			approved: "Approved",
 			rejected: "Rejected"
 		},
-		alert: {
-			unread: "Unread",
-			acknowledged: "Acknowledged",
-			resolved: "Resolved",
-			escalated: "Escalated"
-		},
 		adminRole: {
 			super_admin: "Super Admin",
 			admin: "Admin",
@@ -14698,7 +14646,22 @@ var en = {
 		reportsSeries: "Reports",
 		recentOperations: "Recent Admin Operations",
 		viewFullAudit: "View full audit log",
-		serviceDistribution: "Cards by Service"
+		serviceDistribution: "Cards by Service",
+		restaurantSectionTitle: "Restaurant Management",
+		restaurantSectionSubtitle: "Quick access to registration requests, records, menus, tables, and QR cards.",
+		restaurantCards: {
+			requestsTitle: "Registration Requests",
+			requestsDesc: "Review incoming restaurant applications with approval, rejection, and admin notes.",
+			pendingBadge: "pending review",
+			recordsTitle: "Restaurant Records",
+			recordsDesc: "Update restaurant profile details and suspend or reactivate accounts.",
+			totalBadge: "registered restaurants",
+			menuTitle: "Menu Management",
+			menuDesc: "Manage categories, items, and modifiers for registered restaurants.",
+			tablesTitle: "Tables & QR Cards",
+			tablesDesc: "Manage restaurant tables and link or unlink QR cards via authorized scanning.",
+			openSection: "Open section"
+		}
 	},
 	cards: {
 		title: "QR Cards Management",
@@ -14798,9 +14761,14 @@ var en = {
 		reactivateAccount: "Reactivate Account",
 		noPermissionHint: "Your admin account lacks users.manage permission.",
 		privacyNote: "Security & Privacy: Profiles, cards, and activations load via authorized admin RPCs, while Auth emails load server-side via a permission-checked Edge Function without exposing service keys.",
-		authLookupNotDeployedNotice: "Server Auth Edge Function (admin-list-auth-users) is not deployed yet; displaying email fields returned directly by profiles only.",
+		authLookupNotDeployedNotice: "Server Auth Edge Function (admin-list-auth-users) is not deployed yet.",
+		authLookupAuthRequiredNotice: "Auth email lookup could not authenticate your session. Please sign in again and retry.",
 		authLookupPermissionNotice: "Auth email lookup was denied because your current admin session lacks users.manage permission.",
+		authLookupCorsNotice: "Auth email lookup was blocked by ALLOWED_ORIGIN (CORS) configuration. Add the admin web/app origin to the function secrets.",
+		authLookupServerConfigNotice: "Server configuration for the Auth email lookup Edge Function is incomplete.",
 		authLookupUnavailableNotice: "Auth email lookup service is temporarily unavailable; emails stored only in Auth may appear as N/A.",
+		authLookupTruncatedNotice: "Auth user lookup reached the maximum page limit; some additional emails may not be loaded.",
+		authLookupProfilesFallbackHint: "Showing email fields returned directly by profiles only.",
 		cardsPermissionPartialNotice: "Some card or activation relationships could not be loaded (check cards/activations view permissions).",
 		derivedOwnershipNotice: "Note: Ownership lifecycle events are derived from card ownership (owner_id) and activation records because no separate ownership transfer log was returned.",
 		ownershipEvents: {
@@ -14879,29 +14847,9 @@ var en = {
 		requesterNote: "Requester Note",
 		decisionNote: "Admin Decision Note",
 		confirmActionTitle: "Confirm Protection Action",
-		confirmActionDesc: "This moderation decision will be saved directly to Supabase."
-	},
-	alerts: {
-		title: "Card Owner Visitor Alerts",
-		subtitle: "Inspect and update qr_card_visitor_alerts via admin_list_alerts and admin_update_alert_status.",
-		searchPlaceholder: "Search by card serial, owner name, or alert summary...",
-		alertType: "Alert Type",
-		filterType: "Filter by type",
-		filterStatus: "Filter by status",
-		linkedCard: "Linked Card",
-		cardOwner: "Card Owner",
-		createdTime: "Created Time",
-		additionalDetails: "Additional Details",
-		acknowledge: "Acknowledge",
-		resolveAlert: "Mark Resolved",
-		escalateAlert: "Escalate",
-		types: {
-			new_scan: "New Scan",
-			urgent_contact: "Urgent Contact",
-			parking_notice: "Parking Notice",
-			lost_found_ping: "Lost & Found Ping",
-			suspicious_scan: "Suspicious Scan"
-		}
+		confirmActionDesc: "This moderation decision will be saved directly to Supabase.",
+		unblockRpcUnavailableTitle: "Unblock Review Function Unavailable",
+		unblockRpcUnavailableDesc: "The server RPC review_car_visitor_unblock_request was not found in the database schema cache. The request was not approved and no changes were saved."
 	},
 	auditLogs: {
 		title: "Admin Audit Logs",
@@ -38146,6 +38094,45 @@ function useToast() {
 	if (!ctx) throw new Error("useToast must be used within ToastProvider");
 	return ctx;
 }
+// src/utils/cn.ts
+function cn(...classes) {
+	return classes.filter(Boolean).join(" ");
+}
+// src/components/AppBackgroundBackdrop.tsx
+/**
+* Fixed GPU-composited responsive background layer for QREZA Admin.
+* - Uses `position: fixed` + `pointer-events: none` (never `background-attachment: fixed`)
+*   for smooth scrolling and safe modal/drawer stacking on Android WebView and mobile browsers.
+* - Preserves exact 9:16 aspect ratio with zero stretching or distortion:
+*   - Portrait mobile: fills naturally with `object-cover` anchored slightly below top edge.
+*   - Landscape/tablet/desktop: renders the full composition via `md:object-contain` over a
+*     softly blurred ambient matching layer so key details are not cropped out.
+* - Hidden in print output (`print:hidden`) so printed QR card sheets stay pure white.
+*/
+function AppBackgroundBackdrop({ variant }) {
+	const isLogin = variant === "login";
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "pointer-events-none fixed inset-0 z-0 select-none overflow-hidden bg-[#f4efe2] print:hidden dark:bg-[#0D1014]",
+		"aria-hidden": "true",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+				src: QREZA_ADMIN_BACKGROUND_SRC,
+				alt: "",
+				decoding: "async",
+				className: "hidden h-full w-full scale-110 object-cover object-center opacity-35 blur-2xl md:block dark:opacity-28"
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+				src: QREZA_ADMIN_BACKGROUND_SRC,
+				alt: "",
+				decoding: "async",
+				fetchPriority: isLogin ? "high" : "auto",
+				className: "absolute inset-0 h-full w-full object-cover object-[center_18%] md:object-contain md:object-center"
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-[#f4efe2] to-transparent dark:from-[#0D1014]" }),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: cn("absolute inset-0", isLogin ? "bg-gradient-to-b from-[#f8f4ea]/72 via-[#f8f4ea]/58 to-[#f8f4ea]/78 dark:from-[#0E1116]/68 dark:via-[#12151A]/52 dark:to-[#0B0D10]/76" : "bg-gradient-to-b from-[#f8f4ea]/86 via-[#f8f4ea]/80 to-[#f8f4ea]/88 dark:from-[#0E1116]/82 dark:via-[#12151A]/76 dark:to-[#0B0D10]/86") })
+		]
+	});
+}
 // src/components/ToastContainer.tsx
 function ToastContainer() {
 	const { toasts, dismissToast } = useToast();
@@ -38285,12 +38272,6 @@ var NAV_ITEMS = [
 		group: "operations"
 	},
 	{
-		id: "alerts",
-		translationKey: "alerts",
-		icon: BellRing,
-		group: "operations"
-	},
-	{
 		id: "audit-logs",
 		translationKey: "auditLogs",
 		icon: FileClock,
@@ -38329,10 +38310,6 @@ function getFlatNavLeaves() {
 		requiredPermission: item.requiredPermission
 	});
 	return leaves;
-}
-// src/utils/cn.ts
-function cn(...classes) {
-	return classes.filter(Boolean).join(" ");
 }
 // src/layout/Sidebar.tsx
 function Sidebar({ activeSection, onSelectSection, collapsed, onToggleCollapse, mobileOpen, onCloseMobile }) {
@@ -38548,12 +38525,962 @@ function Sidebar({ activeSection, onSelectSection, collapsed, onToggleCollapse, 
 		})
 	})] });
 }
+// src/layout/TopBar.tsx
+function TopBar({ activeSection, onSelectSection, onOpenMobileMenu, theme, onToggleTheme }) {
+	const { language, toggleLanguage, t } = useLanguage();
+	const { authState, currentAdmin, signOut, hasPermission } = useCurrentAdmin();
+	const [searchQuery, setSearchQuery] = (0, import_react.useState)("");
+	const [searchFocused, setSearchFocused] = (0, import_react.useState)(false);
+	const [profileOpen, setProfileOpen] = (0, import_react.useState)(false);
+	const navLeaves = (0, import_react.useMemo)(() => getFlatNavLeaves(), []);
+	const activeNav = navLeaves.find((i) => i.id === activeSection) ?? navLeaves[0];
+	const activeTitle = activeNav.parentTranslationKey ? `${t.nav[activeNav.parentTranslationKey]} · ${t.nav[activeNav.translationKey]}` : t.nav[activeNav.translationKey];
+	const quickNavResults = (0, import_react.useMemo)(() => {
+		const q = searchQuery.trim().toLowerCase();
+		if (!q) return [];
+		return navLeaves.filter((item) => {
+			if (item.requiredPermission && !hasPermission(item.requiredPermission)) return false;
+			const label = t.nav[item.translationKey].toLowerCase();
+			const parentLabel = item.parentTranslationKey ? t.nav[item.parentTranslationKey].toLowerCase() : "";
+			return label.includes(q) || parentLabel.includes(q) || item.id.toLowerCase().includes(q);
+		}).map((item) => ({
+			id: item.id,
+			label: item.parentTranslationKey ? `${t.nav[item.parentTranslationKey]} · ${t.nav[item.translationKey]}` : t.nav[item.translationKey]
+		}));
+	}, [
+		hasPermission,
+		navLeaves,
+		searchQuery,
+		t.nav
+	]);
+	const closeMenus = () => {
+		setProfileOpen(false);
+	};
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
+		className: "sticky top-0 z-30 flex h-16 items-center justify-between gap-2 border-b border-[#b89024]/30 bg-white/95 px-3 backdrop-blur print:hidden sm:gap-4 sm:px-6 dark:border-[#D4AF37]/25 dark:bg-slate-900/95",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "gold-hairline-top pointer-events-none absolute inset-x-0 bottom-0 h-px opacity-80",
+				"aria-hidden": "true"
+			}),
+			profileOpen && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "fixed inset-0 z-40",
+				"aria-hidden": "true",
+				onClick: closeMenus
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "flex min-w-0 items-center gap-2 sm:gap-3",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					type: "button",
+					onClick: onOpenMobileMenu,
+					className: "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-[#b89024]/30 text-slate-700 hover:border-[#D4AF37]/60 hover:bg-[#D4AF37]/10 lg:hidden dark:border-[#D4AF37]/25 dark:text-[#E2C15A] dark:hover:bg-[#D4AF37]/12",
+					"aria-label": "Open navigation menu",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Menu, { className: "h-5 w-5" })
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "min-w-0",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
+						className: "truncate text-sm font-semibold text-slate-900 sm:text-lg dark:text-[#F5E9C6]",
+						children: activeTitle
+					})
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "relative hidden max-w-md flex-1 md:block",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "relative",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, {
+						className: "pointer-events-none absolute top-1/2 h-4 w-4 -translate-y-1/2 text-[#9f7b16] dark:text-[#D4AF37]/80 start-3",
+						"aria-hidden": "true"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+						type: "search",
+						value: searchQuery,
+						onChange: (e) => setSearchQuery(e.target.value),
+						onFocus: () => setSearchFocused(true),
+						onBlur: () => window.setTimeout(() => setSearchFocused(false), 160),
+						placeholder: t.topBar.globalSearchPlaceholder,
+						className: "w-full rounded-lg border border-[#b89024]/30 bg-slate-50 py-2 ps-9 pe-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-[#D4AF37] focus:bg-white focus:outline-none dark:border-[#D4AF37]/25 dark:bg-slate-800/80 dark:text-slate-100 dark:focus:bg-slate-800"
+					})]
+				}), searchFocused && searchQuery.trim().length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "absolute top-full z-50 mt-1.5 w-full rounded-xl border border-[#b89024]/35 bg-white p-1.5 shadow-xl dark:border-[#D4AF37]/30 dark:bg-slate-900",
+					children: quickNavResults.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						className: "px-3 py-2 text-xs text-slate-500 dark:text-slate-400",
+						children: t.topBar.searchNoResults
+					}) : quickNavResults.map((hit) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						type: "button",
+						onMouseDown: () => {
+							onSelectSection(hit.id);
+							setSearchQuery("");
+						},
+						className: "flex w-full items-center justify-between rounded-lg px-3 py-2 text-start text-xs hover:bg-[#D4AF37]/10 dark:hover:bg-[#D4AF37]/12",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "font-medium text-slate-900 dark:text-slate-100",
+							children: hit.label
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "font-mono text-[11px] text-[#9f7b16] dark:text-[#D4AF37]",
+							children: hit.id
+						})]
+					}, hit.id))
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "relative z-50 flex shrink-0 items-center gap-1.5 sm:gap-2",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						type: "button",
+						onClick: toggleLanguage,
+						className: "inline-flex h-11 items-center gap-1.5 rounded-lg border border-[#b89024]/30 bg-white px-2.5 text-xs font-medium text-slate-700 transition-colors hover:border-[#D4AF37]/60 hover:bg-[#D4AF37]/10 whitespace-nowrap sm:h-9 dark:border-[#D4AF37]/25 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-[#D4AF37]/55 dark:hover:bg-[#D4AF37]/12",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Globe, { className: "h-3.5 w-3.5 shrink-0 text-[#9f7b16] dark:text-[#D4AF37]" }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "hidden xs:inline sm:inline",
+								children: t.topBar.switchLanguage
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "xs:hidden sm:hidden",
+								children: language === "ar" ? "EN" : "ع"
+							})
+						]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						onClick: onToggleTheme,
+						title: t.topBar.toggleTheme,
+						"aria-label": t.topBar.toggleTheme,
+						className: "inline-flex h-11 w-11 items-center justify-center rounded-lg border border-[#b89024]/30 bg-white text-slate-700 transition-colors hover:border-[#D4AF37]/60 hover:bg-[#D4AF37]/10 sm:h-9 sm:w-9 dark:border-[#D4AF37]/25 dark:bg-slate-800 dark:text-[#E2C15A] dark:hover:border-[#D4AF37]/55 dark:hover:bg-[#D4AF37]/12",
+						children: theme === "dark" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Sun, { className: "h-4 w-4" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Moon, { className: "h-4 w-4" })
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "relative",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							onClick: () => {
+								setProfileOpen((prev) => !prev);
+							},
+							"aria-label": currentAdmin?.fullName ?? "Admin",
+							className: "flex h-11 min-w-[44px] items-center justify-center gap-2 rounded-lg border border-[#b89024]/30 bg-white px-2.5 text-xs font-medium text-slate-800 transition-colors hover:border-[#D4AF37]/60 hover:bg-[#D4AF37]/10 sm:h-9 sm:min-w-0 dark:border-[#D4AF37]/25 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-[#D4AF37]/55 dark:hover:bg-[#D4AF37]/12",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(UserCheck, { className: "h-4 w-4 shrink-0 text-[#9f7b16] dark:text-[#D4AF37]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "hidden max-w-[140px] truncate sm:inline",
+								children: currentAdmin?.fullName ?? "Admin"
+							})]
+						}), profileOpen && currentAdmin && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "fixed inset-x-3 top-[4.25rem] z-50 rounded-xl border border-[#b89024]/35 bg-white p-3.5 shadow-xl sm:absolute sm:inset-x-auto sm:end-0 sm:top-full sm:mt-2 sm:w-64 sm:p-3 dark:border-[#D4AF37]/30 dark:bg-slate-900",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "border-b border-[#b89024]/20 pb-2.5 dark:border-[#D4AF37]/20",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										className: "truncate text-sm font-semibold text-slate-900 dark:text-[#F5E9C6]",
+										children: currentAdmin.fullName
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										className: "truncate text-xs text-slate-500 dark:text-slate-400",
+										children: currentAdmin.email
+									})]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "mt-2.5 space-y-1.5 text-xs",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex items-center justify-between gap-2 text-slate-600 dark:text-slate-300",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [t.topBar.adminRoleLabel, ":"] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "font-mono font-semibold text-[#9f7b16] dark:text-[#E2C15A]",
+											children: currentAdmin.role
+										})]
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "text-[11px] text-emerald-700 dark:text-emerald-400",
+										children: t.topBar.connectedBadge
+									})]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "mt-3 space-y-2 border-t border-[#b89024]/20 pt-2.5 dark:border-[#D4AF37]/20",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										onClick: () => {
+											setProfileOpen(false);
+											onSelectSection("admin-management");
+										},
+										className: "min-h-[40px] w-full rounded-lg border border-[#b89024]/25 bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-800 hover:bg-[#D4AF37]/15 sm:min-h-0 dark:border-[#D4AF37]/20 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-[#D4AF37]/15",
+										children: t.nav.adminManagement
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										onClick: () => {
+											setProfileOpen(false);
+											signOut();
+										},
+										className: "flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-lg border border-red-300/60 px-3 py-1.5 text-xs font-medium text-red-700 hover:bg-red-50 sm:min-h-0 dark:border-red-900/60 dark:text-red-300 dark:hover:bg-red-950/40",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LogOut, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.auth.signOut })]
+									})]
+								})
+							]
+						})]
+					})
+				]
+			})
+		]
+	});
+}
+// src/layout/AdminLayout.tsx
+function AdminLayout({ activeSection, onSelectSection, children }) {
+	const [sidebarCollapsed, setSidebarCollapsed] = (0, import_react.useState)(false);
+	const [mobileMenuOpen, setMobileMenuOpen] = (0, import_react.useState)(false);
+	const { theme, toggleTheme } = useTheme();
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "relative flex min-h-screen overflow-x-clip text-slate-900 print:block print:bg-white print:text-slate-900 dark:text-slate-100",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AppBackgroundBackdrop, { variant: "admin" }),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "relative z-10 flex min-h-screen w-full min-w-0",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Sidebar, {
+					activeSection,
+					onSelectSection,
+					collapsed: sidebarCollapsed,
+					onToggleCollapse: () => setSidebarCollapsed((prev) => !prev),
+					mobileOpen: mobileMenuOpen,
+					onCloseMobile: () => setMobileMenuOpen(false)
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex min-w-0 flex-1 flex-col",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TopBar, {
+						activeSection,
+						onSelectSection,
+						onOpenMobileMenu: () => setMobileMenuOpen(true),
+						theme,
+						onToggleTheme: toggleTheme
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("main", {
+						className: "mx-auto w-full max-w-[1440px] flex-1 space-y-4 px-3 py-4 print:max-w-none print:p-0 sm:space-y-5 sm:p-6",
+						children
+					})]
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ToastContainer, {})
+		]
+	});
+}
+// src/components/Modal.tsx
+function Modal({ open, onClose, title, subtitle, maxWidthClass = "max-w-lg", children }) {
+	(0, import_react.useEffect)(() => {
+		if (!open) return;
+		const handleKey = (e) => {
+			if (e.key === "Escape") onClose();
+		};
+		window.addEventListener("keydown", handleKey);
+		return () => window.removeEventListener("keydown", handleKey);
+	}, [open, onClose]);
+	if (!open) return null;
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+		className: "fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-3 backdrop-blur-[2px] sm:p-4",
+		role: "dialog",
+		"aria-modal": "true",
+		onClick: onClose,
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: cn("relative w-full overflow-hidden rounded-xl border border-[#b89024]/35 bg-white shadow-2xl dark:border-[#D4AF37]/30 dark:bg-slate-900", maxWidthClass),
+			onClick: (e) => e.stopPropagation(),
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "gold-hairline-top pointer-events-none absolute inset-x-0 top-0 h-px",
+					"aria-hidden": "true"
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex items-start justify-between gap-3 border-b border-[#b89024]/25 px-4 py-3.5 sm:px-5 sm:py-4 dark:border-[#D4AF37]/20",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "min-w-0",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+							className: "text-base font-semibold text-slate-900 dark:text-[#F5E9C6]",
+							children: title
+						}), subtitle && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "mt-0.5 text-xs text-slate-500 dark:text-slate-400",
+							children: subtitle
+						})]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						onClick: onClose,
+						className: "inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-[#D4AF37]/10 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37] sm:h-8 sm:w-8 dark:text-slate-400 dark:hover:bg-[#D4AF37]/15 dark:hover:text-[#F5E9C6]",
+						"aria-label": "Close",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X$1, { className: "h-4 w-4" })
+					})]
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "max-h-[calc(100dvh-7.5rem)] overflow-y-auto px-4 py-4 sm:px-5",
+					children
+				})
+			]
+		})
+	});
+}
+// src/components/ConfirmDialog.tsx
+function ConfirmDialog({ open, onClose, onConfirm, title, description, targetLabel, danger = true, confirmLabel }) {
+	const { t } = useLanguage();
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Modal, {
+		open,
+		onClose,
+		title,
+		maxWidthClass: "max-w-md",
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "space-y-4",
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "flex items-start gap-3",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: `mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${danger ? "bg-red-50 text-red-600 dark:bg-red-950/60 dark:text-red-400" : "bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300"}`,
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TriangleAlert, { className: "h-5 w-5" })
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "min-w-0 space-y-1.5 text-sm",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						className: "text-slate-700 dark:text-slate-300",
+						children: description
+					}), targetLabel && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						className: "break-all rounded-md bg-slate-100 px-2.5 py-1.5 font-mono text-xs font-medium text-slate-900 dark:bg-slate-800 dark:text-slate-100",
+						children: targetLabel
+					})]
+				})]
+			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "flex flex-col-reverse gap-2.5 border-t border-[#b89024]/25 pt-4 sm:flex-row sm:items-center sm:justify-end sm:gap-2 dark:border-[#D4AF37]/20",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					type: "button",
+					onClick: onClose,
+					className: "min-h-[44px] w-full rounded-lg border border-[#b89024]/30 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-[#D4AF37]/10 sm:min-h-0 sm:w-auto dark:border-[#D4AF37]/25 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-[#D4AF37]/12",
+					children: t.common.cancel
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					type: "button",
+					onClick: () => {
+						onConfirm();
+						onClose();
+					},
+					className: `min-h-[44px] w-full rounded-lg px-4 py-2 text-sm font-semibold transition-colors sm:min-h-0 sm:w-auto ${danger ? "bg-red-600 text-white hover:bg-red-700" : "bg-[#D4AF37] text-[#070709] hover:bg-[#E2C15A]"}`,
+					children: confirmLabel ?? t.common.confirm
+				})]
+			})]
+		})
+	});
+}
+// src/components/DataStateWrapper.tsx
+function DataStateWrapper({ loading, error, isPermissionError = false, isEmpty, onRetry, onResetFilters, skeletonRows = 5, children }) {
+	const { t } = useLanguage();
+	if (loading) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+		className: "rounded-xl border border-[#b89024]/30 bg-white p-4 dark:border-[#D4AF37]/25 dark:bg-slate-900",
+		"aria-busy": "true",
+		"aria-label": t.common.loadingText,
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "space-y-3",
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "h-9 w-full animate-pulse rounded-lg bg-slate-100 dark:bg-slate-800" }), Array.from({ length: skeletonRows }).map((_, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "h-11 w-full animate-pulse rounded-lg bg-slate-100/80 dark:bg-slate-800/70" }, index))]
+		})
+	});
+	if (error) return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "flex flex-col items-center justify-center rounded-xl border border-red-300/60 bg-white px-6 py-12 text-center dark:border-red-900/60 dark:bg-slate-900",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "flex h-11 w-11 items-center justify-center rounded-full bg-red-50 text-red-600 dark:bg-red-950/60 dark:text-red-400",
+				children: isPermissionError ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Lock, { className: "h-5 w-5" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleAlert, { className: "h-5 w-5" })
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+				className: "mt-3 text-base font-semibold text-slate-900 dark:text-[#F5E9C6]",
+				children: isPermissionError ? t.common.permissionDeniedTitle : t.common.errorTitle
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				className: "mt-1 max-w-md text-sm text-slate-500 dark:text-slate-400",
+				children: t.common.errorDescription
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				className: "mt-2 max-w-lg rounded-md bg-red-50 px-3 py-1.5 font-mono text-xs text-red-700 dark:bg-red-950/40 dark:text-red-300",
+				children: error
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+				type: "button",
+				onClick: onRetry,
+				className: "mt-4 inline-flex items-center gap-2 rounded-lg bg-[#D4AF37] px-4 py-2 text-sm font-semibold text-[#070709] transition-colors hover:bg-[#E2C15A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RotateCcw, { className: "h-4 w-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.common.retry })]
+			})
+		]
+	});
+	if (isEmpty) return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "flex flex-col items-center justify-center rounded-xl border border-[#b89024]/30 bg-white px-6 py-12 text-center dark:border-[#D4AF37]/25 dark:bg-slate-900",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "flex h-11 w-11 items-center justify-center rounded-full border border-[#b89024]/25 bg-slate-100 text-[#9f7b16] dark:border-[#D4AF37]/25 dark:bg-slate-800 dark:text-[#E2C15A]",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Inbox, { className: "h-5 w-5" })
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+				className: "mt-3 text-base font-semibold text-slate-900 dark:text-[#F5E9C6]",
+				children: t.common.emptyTitle
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				className: "mt-1 max-w-md text-sm text-slate-500 dark:text-slate-400",
+				children: t.common.emptyDescription
+			}),
+			onResetFilters && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+				type: "button",
+				onClick: onResetFilters,
+				className: "mt-4 inline-flex items-center gap-2 rounded-lg border border-[#b89024]/35 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-[#D4AF37]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37] dark:border-[#D4AF37]/30 dark:bg-slate-800 dark:text-[#F5E9C6] dark:hover:bg-[#D4AF37]/12",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.common.resetFilters })
+			})
+		]
+	});
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_jsx_runtime.Fragment, { children });
+}
+// src/utils/formatters.ts
+function formatDateTime(isoDate, lang) {
+	if (!isoDate) return lang === "ar" ? "غير متوفر" : "N/A";
+	try {
+		const date = new Date(isoDate);
+		return new Intl.DateTimeFormat(lang === "ar" ? "ar-SA" : "en-US", {
+			year: "numeric",
+			month: "short",
+			day: "2-digit",
+			hour: "2-digit",
+			minute: "2-digit"
+		}).format(date);
+	} catch {
+		return isoDate;
+	}
+}
+function formatDateOnly(isoDate, lang) {
+	if (!isoDate) return lang === "ar" ? "—" : "—";
+	try {
+		const date = new Date(isoDate);
+		return new Intl.DateTimeFormat(lang === "ar" ? "ar-SA" : "en-US", {
+			year: "numeric",
+			month: "short",
+			day: "2-digit"
+		}).format(date);
+	} catch {
+		return isoDate;
+	}
+}
+function formatNumber(value, lang) {
+	const safeValue = typeof value === "number" && Number.isFinite(value) ? value : 0;
+	return new Intl.NumberFormat(lang === "ar" ? "ar-SA" : "en-US").format(safeValue);
+}
+// src/components/Pagination.tsx
+function Pagination({ page, totalPages, totalItems, onPageChange }) {
+	const { language, dir, t } = useLanguage();
+	if (totalItems === 0) return null;
+	const PrevIcon = dir === "rtl" ? ChevronRight : ChevronLeft;
+	const NextIcon = dir === "rtl" ? ChevronLeft : ChevronRight;
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "flex flex-col gap-3 border-t border-[#b89024]/25 px-4 py-3 sm:flex-row sm:items-center sm:justify-between dark:border-[#D4AF37]/20",
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "text-xs text-slate-500 tabular-nums dark:text-slate-400",
+			children: [
+				t.common.totalRecords,
+				":",
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					className: "font-semibold text-[#9f7b16] dark:text-[#E2C15A]",
+					children: formatNumber(totalItems, language)
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					className: "mx-2",
+					children: "·"
+				}),
+				t.common.page,
+				" ",
+				formatNumber(page, language),
+				" ",
+				t.common.of,
+				" ",
+				formatNumber(totalPages, language)
+			]
+		}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "flex items-center gap-2.5",
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+				type: "button",
+				disabled: page <= 1,
+				onClick: () => onPageChange(page - 1),
+				className: "inline-flex min-h-[44px] flex-1 items-center justify-center gap-1 rounded-lg border border-[#b89024]/30 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:border-[#D4AF37]/60 hover:bg-[#D4AF37]/10 disabled:cursor-not-allowed disabled:opacity-45 sm:min-h-0 sm:flex-initial dark:border-[#D4AF37]/25 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-[#D4AF37]/12",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PrevIcon, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.common.previous })]
+			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+				type: "button",
+				disabled: page >= totalPages,
+				onClick: () => onPageChange(page + 1),
+				className: "inline-flex min-h-[44px] flex-1 items-center justify-center gap-1 rounded-lg border border-[#b89024]/30 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:border-[#D4AF37]/60 hover:bg-[#D4AF37]/10 disabled:cursor-not-allowed disabled:opacity-45 sm:min-h-0 sm:flex-initial dark:border-[#D4AF37]/25 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-[#D4AF37]/12",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.common.next }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(NextIcon, { className: "h-3.5 w-3.5" })]
+			})]
+		})]
+	});
+}
+// src/components/SlideOverDrawer.tsx
+function SlideOverDrawer({ open, onClose, title, subtitle, children }) {
+	const { dir } = useLanguage();
+	(0, import_react.useEffect)(() => {
+		if (!open) return;
+		const handleKey = (e) => {
+			if (e.key === "Escape") onClose();
+		};
+		window.addEventListener("keydown", handleKey);
+		return () => window.removeEventListener("keydown", handleKey);
+	}, [open, onClose]);
+	if (!open) return null;
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+		className: "fixed inset-0 z-50 flex bg-slate-950/75 backdrop-blur-[2px]",
+		role: "dialog",
+		"aria-modal": "true",
+		onClick: onClose,
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: `relative flex h-full w-full max-w-full flex-col border-[#b89024]/35 bg-white shadow-2xl sm:max-w-xl dark:border-[#D4AF37]/30 dark:bg-slate-900 ${dir === "rtl" ? "mr-auto border-r" : "ml-auto border-l"}`,
+			onClick: (e) => e.stopPropagation(),
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "gold-hairline-top pointer-events-none absolute inset-x-0 top-0 h-px",
+					"aria-hidden": "true"
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex items-start justify-between gap-3 border-b border-[#b89024]/25 px-4 py-3.5 sm:px-5 sm:py-4 dark:border-[#D4AF37]/20",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "min-w-0",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+							className: "truncate text-base font-semibold text-slate-900 dark:text-[#F5E9C6]",
+							children: title
+						}), subtitle && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "mt-0.5 truncate text-xs text-slate-500 dark:text-slate-400",
+							children: subtitle
+						})]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						onClick: onClose,
+						className: "inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-[#D4AF37]/10 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37] sm:h-8 sm:w-8 dark:text-slate-400 dark:hover:bg-[#D4AF37]/15 dark:hover:text-[#F5E9C6]",
+						"aria-label": "Close drawer",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X$1, { className: "h-4 w-4" })
+					})]
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "flex-1 overflow-y-auto px-4 py-4 sm:px-5",
+					children
+				})
+			]
+		})
+	});
+}
+// src/utils/statusHelpers.ts
+function getArchiveDeletionStatusTone(status) {
+	switch (status) {
+		case "auth_deleted": return "success";
+		case "auth_deletion_failed": return "danger";
+		case "cards_suspended":
+		case "archiving": return "warning";
+		case "pending": return "info";
+	}
+}
+function getCardStatusTone(status) {
+	switch (status) {
+		case "active": return "success";
+		case "available": return "info";
+		case "reserved": return "warning";
+		case "suspended": return "warning";
+		case "blocked": return "danger";
+		case "retired": return "neutral";
+	}
+}
+function getUserStatusTone(status) {
+	switch (status) {
+		case "active": return "success";
+		case "suspended": return "danger";
+		case "pending_verification": return "warning";
+	}
+}
+function getActivationStatusTone(status) {
+	switch (status) {
+		case "active": return "success";
+		case "revoked": return "danger";
+		case "expired": return "neutral";
+	}
+}
+function getRiskTone(risk) {
+	switch (risk) {
+		case "low": return "success";
+		case "medium": return "info";
+		case "high": return "warning";
+		case "critical": return "danger";
+	}
+}
+function getDeviceStatusTone(status) {
+	switch (status) {
+		case "trusted": return "success";
+		case "monitored": return "warning";
+		case "card_blocked":
+		case "globally_blocked": return "danger";
+	}
+}
+function getReportStatusTone(status) {
+	switch (status) {
+		case "new": return "danger";
+		case "under_review": return "warning";
+		case "resolved": return "success";
+		case "dismissed": return "neutral";
+	}
+}
+function getUnblockStatusTone(status) {
+	switch (status) {
+		case "pending": return "warning";
+		case "approved": return "success";
+		case "rejected": return "danger";
+	}
+}
+function getRestaurantStatusTone(status) {
+	switch (status) {
+		case "pending": return "warning";
+		case "approved": return "success";
+		case "rejected": return "danger";
+		case "suspended": return "neutral";
+	}
+}
+function getAdminRoleTone(role) {
+	switch (role) {
+		case "super_admin": return "info";
+		case "admin": return "success";
+		case "operator": return "warning";
+		case "support": return "neutral";
+	}
+}
+var TONE_CLASSES = {
+	neutral: "bg-[#efe9d8] text-[#4a463d] border-[#b89024]/30 dark:bg-[#161511] dark:text-[#cfc5af] dark:border-[#d4af37]/25",
+	success: "bg-emerald-50 text-emerald-800 border-emerald-300/70 dark:bg-emerald-950/55 dark:text-emerald-300 dark:border-emerald-700/50",
+	warning: "bg-amber-50 text-amber-800 border-amber-300/70 dark:bg-amber-950/55 dark:text-[#e8c668] dark:border-[#d4af37]/40",
+	danger: "bg-red-50 text-red-700 border-red-300/70 dark:bg-red-950/55 dark:text-red-300 dark:border-red-700/50",
+	info: "bg-[#fbf6e6] text-[#8a680d] border-[#c29a24]/40 dark:bg-[#1d180b] dark:text-[#e8c668] dark:border-[#d4af37]/45"
+};
+// src/components/StatusTag.tsx
+function StatusTag({ label, tone, className }) {
+	const Icon = tone === "success" ? CircleCheck : tone === "danger" ? ShieldAlert : tone === "warning" ? TriangleAlert : Info;
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+		className: cn("inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-xs font-medium whitespace-nowrap shrink-0", TONE_CLASSES[tone], className),
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, {
+			className: "h-3.5 w-3.5 shrink-0",
+			"aria-hidden": "true"
+		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: label })]
+	});
+}
+// src/hooks/useAsyncData.ts
+function useAsyncData(fetcher, deps = []) {
+	const [data, setData] = (0, import_react.useState)(null);
+	const [loading, setLoading] = (0, import_react.useState)(true);
+	const [error, setError] = (0, import_react.useState)(null);
+	const [isPermissionError, setIsPermissionError] = (0, import_react.useState)(false);
+	const reload = (0, import_react.useCallback)(async () => {
+		setLoading(true);
+		setError(null);
+		setIsPermissionError(false);
+		try {
+			const res = await fetcher();
+			setData(res.data);
+		} catch (err) {
+			setData(null);
+			if (err instanceof SupabaseIntegrationError) {
+				setError(err.message);
+				setIsPermissionError(err.isPermissionError);
+			} else {
+				setError(err instanceof Error ? err.message : "Unknown connection error");
+				setIsPermissionError(false);
+			}
+		} finally {
+			setLoading(false);
+		}
+	}, deps);
+	(0, import_react.useEffect)(() => {
+		reload();
+	}, [reload]);
+	return {
+		data,
+		loading,
+		error,
+		isPermissionError,
+		reload
+	};
+}
+// src/services/cardsService.ts
+var VALID_CARD_STATUSES$1 = [
+	"available",
+	"reserved",
+	"active",
+	"suspended",
+	"blocked",
+	"retired"
+];
+function normalizeCardStatus$1(raw) {
+	const lower = raw.toLowerCase();
+	if (VALID_CARD_STATUSES$1.includes(lower)) return lower;
+	return "available";
+}
+function mapCardRow$1(rec) {
+	const status = normalizeCardStatus$1(pickString(rec, ["status"], "available"));
+	const activatedAt = pickNullableString(rec, ["activated_at", "activatedAt"]);
+	return {
+		id: pickString(rec, [
+			"id",
+			"card_id",
+			"cardId"
+		]),
+		serialNumber: pickString(rec, ["serial_number", "serialNumber"]),
+		batchId: pickNullableString(rec, ["batch_id", "batchId"]),
+		batchCode: pickNullableString(rec, [
+			"batch_code",
+			"batchCode",
+			"batch_name",
+			"batchName"
+		]),
+		serviceId: pickString(rec, ["service_id", "serviceId"]),
+		serviceNameAr: pickString(rec, [
+			"service_name_ar",
+			"serviceNameAr",
+			"service_name",
+			"serviceName"
+		], ""),
+		serviceNameEn: pickString(rec, [
+			"service_name_en",
+			"serviceNameEn",
+			"service_name",
+			"serviceName"
+		], ""),
+		status,
+		ownerId: pickNullableString(rec, [
+			"owner_id",
+			"ownerId",
+			"user_id",
+			"userId"
+		]),
+		ownerName: pickNullableString(rec, [
+			"owner_name",
+			"ownerName",
+			"full_name",
+			"fullName"
+		]),
+		ownerPhone: pickNullableString(rec, [
+			"owner_phone",
+			"ownerPhone",
+			"phone"
+		]),
+		tokenIssuanceStatus: activatedAt || status === "active" ? "issued_server_only" : "backend_pending",
+		scanCount: pickNumber(rec, [
+			"scan_count",
+			"scanCount",
+			"total_scans"
+		], 0),
+		createdAt: pickString(rec, ["created_at", "createdAt"]),
+		activatedAt,
+		lastScanAt: pickNullableString(rec, [
+			"last_scan_at",
+			"lastScanAt",
+			"last_scanned_at"
+		]),
+		notes: pickNullableString(rec, ["notes", "admin_notes"]) ?? void 0
+	};
+}
+function extractBatchPayload(raw) {
+	const outer = asRecord(Array.isArray(raw) ? raw[0] : raw);
+	if (outer.cards !== void 0 || outer.batch_id !== void 0 || outer.batch_code !== void 0 || outer.created_count !== void 0) return outer;
+	const nestedFn = outer.admin_create_card_batch_auto;
+	if (nestedFn && typeof nestedFn === "object" && !Array.isArray(nestedFn)) return asRecord(nestedFn);
+	const nestedData = outer.data;
+	if (nestedData && typeof nestedData === "object" && !Array.isArray(nestedData)) return asRecord(nestedData);
+	return outer;
+}
+function mapCreatedBatchCard(rec) {
+	return {
+		id: pickString(rec, [
+			"id",
+			"card_id",
+			"cardId"
+		]),
+		serialNumber: pickString(rec, ["serial_number", "serialNumber"]),
+		qrToken: pickString(rec, ["qr_token", "qrToken"]),
+		publicUrl: pickString(rec, ["public_url", "publicUrl"])
+	};
+}
+function applyCardClientFilters(cards, filters) {
+	const query = filters.search?.trim().toLowerCase() ?? "";
+	const batchCodeQuery = filters.batchCode?.trim().toLowerCase() ?? "";
+	const batchIdFilter = filters.batchId?.trim() ?? "";
+	return cards.filter((card) => {
+		if (query) {
+			const matchesSerial = card.serialNumber.toLowerCase().includes(query);
+			const matchesBatch = (card.batchCode ?? "").toLowerCase().includes(query);
+			const matchesOwner = (card.ownerName ?? "").toLowerCase().includes(query);
+			const matchesPhone = (card.ownerPhone ?? "").toLowerCase().includes(query);
+			if (!matchesSerial && !matchesBatch && !matchesOwner && !matchesPhone) return false;
+		}
+		if (batchIdFilter && card.batchId !== batchIdFilter) return false;
+		if (batchCodeQuery && !(card.batchCode ?? "").toLowerCase().includes(batchCodeQuery)) return false;
+		if (filters.serviceId && filters.serviceId !== "all" && card.serviceId !== filters.serviceId) return false;
+		if (filters.status && filters.status !== "all" && card.status !== filters.status) return false;
+		if (filters.createdFrom && card.createdAt.slice(0, 10) < filters.createdFrom) return false;
+		if (filters.createdTo && card.createdAt.slice(0, 10) > filters.createdTo) return false;
+		if (filters.activatedFrom) {
+			if (!card.activatedAt || card.activatedAt.slice(0, 10) < filters.activatedFrom) return false;
+		}
+		if (filters.activatedTo) {
+			if (!card.activatedAt || card.activatedAt.slice(0, 10) > filters.activatedTo) return false;
+		}
+		return true;
+	});
+}
+function extractOptionalTotalCount(raw) {
+	if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+	const rec = asRecord(raw);
+	const candidates = [
+		rec.total_count,
+		rec.totalCount,
+		rec.total,
+		rec.count
+	];
+	for (const candidate of candidates) {
+		if (typeof candidate === "number" && Number.isFinite(candidate) && candidate >= 0) return Math.floor(candidate);
+		if (typeof candidate === "string" && /^\d+$/.test(candidate.trim())) {
+			const parsed = Number(candidate.trim());
+			if (Number.isSafeInteger(parsed) && parsed >= 0) return parsed;
+		}
+	}
+	return null;
+}
+/**
+* Fetches a single paginated page from admin_list_cards using explicit p_limit / p_offset.
+* Intentionally does NOT use callListRpc so a PGRST202 error cannot silently drop pagination/filters.
+*/
+async function fetchCardsPageWithRpc(rpcFn, params = {}) {
+	const rawLimit = params.limit ?? 50;
+	const limit = Number.isFinite(rawLimit) ? Math.min(200, Math.max(1, Math.floor(rawLimit))) : 50;
+	const rawOffset = params.offset ?? 0;
+	const offset = Number.isFinite(rawOffset) ? Math.max(0, Math.floor(rawOffset)) : 0;
+	const rpcPayload = {
+		p_limit: limit,
+		p_offset: offset
+	};
+	if (params.search?.trim()) rpcPayload.p_search = params.search.trim();
+	if (params.serviceId?.trim()) rpcPayload.p_service_id = params.serviceId.trim();
+	if (params.status) rpcPayload.p_status = params.status;
+	if (params.batchId?.trim()) rpcPayload.p_batch_id = params.batchId.trim();
+	const raw = await rpcFn("admin_list_cards", rpcPayload);
+	const mapped = asRecordArray(raw, ["cards"]).map(mapCardRow$1);
+	const totalCount = extractOptionalTotalCount(raw);
+	return {
+		data: mapped,
+		isDemoData: false,
+		limit,
+		offset,
+		hasMore: totalCount !== null ? offset + mapped.length < totalCount : mapped.length === limit,
+		totalCount
+	};
+}
+var cardsService = {
+	async listCards(filters = {}) {
+		const baseRpcPayload = {};
+		if (filters.search?.trim()) baseRpcPayload.p_search = filters.search.trim();
+		if (filters.serviceId && filters.serviceId !== "all") baseRpcPayload.p_service_id = filters.serviceId;
+		if (filters.status && filters.status !== "all") baseRpcPayload.p_status = filters.status;
+		const explicitBatchId = filters.batchId?.trim();
+		if (explicitBatchId) return {
+			data: applyCardClientFilters(asRecordArray(await callListRpc("admin_list_cards", {
+				...baseRpcPayload,
+				p_batch_id: explicitBatchId
+			}), ["cards"]).map(mapCardRow$1), filters),
+			isDemoData: false
+		};
+		const batchCodeQuery = filters.batchCode?.trim().toLowerCase() ?? "";
+		const initialMapped = asRecordArray(await callListRpc("admin_list_cards", baseRpcPayload), ["cards"]).map(mapCardRow$1);
+		if (batchCodeQuery) {
+			const exactBatchIds = new Set(initialMapped.filter((card) => card.batchId && card.batchCode && card.batchCode.toLowerCase() === batchCodeQuery).map((card) => card.batchId));
+			if (exactBatchIds.size === 1) {
+				const [resolvedBatchId] = Array.from(exactBatchIds);
+				return {
+					data: applyCardClientFilters(asRecordArray(await callListRpc("admin_list_cards", {
+						...baseRpcPayload,
+						p_batch_id: resolvedBatchId
+					}), ["cards"]).map(mapCardRow$1), filters),
+					isDemoData: false
+				};
+			}
+		}
+		return {
+			data: applyCardClientFilters(initialMapped, filters),
+			isDemoData: false
+		};
+	},
+	async listCardsPage(params) {
+		return fetchCardsPageWithRpc((fnName, rpcParams) => callAdminRpc(fnName, rpcParams), params);
+	},
+	async createBatchCardsAuto(input) {
+		if (!input.serviceId.trim()) throw new SupabaseIntegrationError("Service selection is required.", "VALIDATION_ERROR");
+		if (!Number.isInteger(input.cardCount) || input.cardCount < 1 || input.cardCount > 5e3) throw new SupabaseIntegrationError("Card count must be an integer between 1 and 5000.", "VALIDATION_ERROR");
+		const payload = extractBatchPayload(await callAdminRpc("admin_create_card_batch_auto", {
+			p_service_id: input.serviceId,
+			p_card_count: input.cardCount,
+			p_initial_status: input.initialStatus,
+			p_notes: input.notes?.trim() || null
+		}));
+		const cards = asRecordArray(payload, ["cards"]).map(mapCreatedBatchCard);
+		return {
+			data: {
+				batchId: pickString(payload, ["batch_id", "batchId"]),
+				batchCode: pickString(payload, ["batch_code", "batchCode"]),
+				createdCount: pickNumber(payload, ["created_count", "createdCount"], cards.length),
+				cards
+			},
+			isDemoData: false
+		};
+	},
+	async updateCardStatus(cardId, nextStatus, reason) {
+		const rec = asRecord(await callAdminRpc("admin_update_card_status", {
+			p_card_id: cardId,
+			p_status: nextStatus,
+			p_reason: reason?.trim() || null
+		}));
+		return {
+			data: Boolean(pickNullableString(rec, [
+				"id",
+				"card_id",
+				"cardId"
+			])) ? mapCardRow$1(rec) : null,
+			isDemoData: false
+		};
+	}
+};
+// src/services/servicesService.ts
+var servicesService = {
+	async listServices() {
+		return {
+			data: asRecordArray(await callListRpc("admin_list_services"), ["services"]).map(mapServiceRecord).sort((a, b) => a.sortOrder - b.sortOrder),
+			isDemoData: false
+		};
+	},
+	async upsertService(input, existingId) {
+		const raw = await callAdminRpc("admin_upsert_service", {
+			p_service_id: existingId ?? null,
+			p_service_code: input.serviceCode.trim(),
+			p_service_name_ar: input.nameAr.trim(),
+			p_service_name_en: input.nameEn.trim(),
+			p_is_active: input.isActive,
+			p_sort_order: input.sortOrder
+		});
+		const rawRecord = asRecord(Array.isArray(raw) ? raw[0] : raw);
+		return {
+			data: mapServiceRecord(rawRecord.service && typeof rawRecord.service === "object" && !Array.isArray(rawRecord.service) ? asRecord(rawRecord.service) : rawRecord),
+			isDemoData: false
+		};
+	}
+};
 // src/services/activationsService.ts
 function normalizeActivationStatus(raw) {
 	const lower = raw.toLowerCase();
 	if (lower === "revoked" || lower === "deactivated" || lower === "cancelled") return "revoked";
 	if (lower === "expired") return "expired";
 	return "active";
+}
+function cleanDisplayValue(value) {
+	const trimmed = value.trim();
+	return trimmed === "—" ? "" : trimmed;
+}
+function mapUserLookupRow(rec) {
+	const userId = pickString(rec, ["user_id", "auth_user_id"], "").trim() || (!pickNullableString(rec, ["profile_id"]) ? pickString(rec, ["id"], "").trim() : "");
+	if (!userId) return null;
+	return {
+		userId,
+		fullName: cleanDisplayValue(pickString(rec, [
+			"full_name",
+			"fullName",
+			"display_name",
+			"name",
+			"username"
+		], "")),
+		phone: cleanDisplayValue(pickString(rec, [
+			"phone",
+			"phone_number",
+			"mobile",
+			"contact_phone"
+		], ""))
+	};
 }
 function mapActivationRow(rec) {
 	const initiatedRaw = pickString(rec, ["initiated_by", "initiatedBy"], "owner").toLowerCase();
@@ -38568,31 +39495,39 @@ function mapActivationRow(rec) {
 		userId: pickString(rec, [
 			"user_id",
 			"userId",
-			"owner_id"
-		]),
-		userName: pickString(rec, [
+			"owner_id",
+			"auth_user_id"
+		]).trim(),
+		userName: cleanDisplayValue(pickString(rec, [
 			"user_name",
 			"userName",
 			"owner_name",
-			"full_name"
-		], "—"),
-		userPhone: pickString(rec, [
+			"ownerName",
+			"full_name",
+			"fullName",
+			"display_name"
+		], "")),
+		userPhone: cleanDisplayValue(pickString(rec, [
 			"user_phone",
 			"userPhone",
 			"owner_phone",
-			"phone"
-		], "—"),
-		serviceId: pickString(rec, ["service_id", "serviceId"]),
-		serviceNameAr: pickString(rec, [
+			"ownerPhone",
+			"phone",
+			"mobile"
+		], "")),
+		serviceId: pickString(rec, ["service_id", "serviceId"]).trim(),
+		serviceNameAr: cleanDisplayValue(pickString(rec, [
 			"service_name_ar",
 			"serviceNameAr",
-			"service_name"
-		], "—"),
-		serviceNameEn: pickString(rec, [
+			"service_name",
+			"serviceName"
+		], "")),
+		serviceNameEn: cleanDisplayValue(pickString(rec, [
 			"service_name_en",
 			"serviceNameEn",
-			"service_name"
-		], "—"),
+			"service_name",
+			"serviceName"
+		], "")),
 		status: normalizeActivationStatus(pickString(rec, ["status"], "active")),
 		activatedAt: pickString(rec, [
 			"activated_at",
@@ -38617,6 +39552,30 @@ function mapActivationRow(rec) {
 		initiatedBy: initiatedRaw === "admin" ? "admin" : "owner"
 	};
 }
+function enrichActivationsWithLookups(rows, lookups) {
+	const { servicesById, usersByUserId, cardsById, cardsBySerial } = lookups;
+	return rows.map((row) => {
+		const matchedCard = (row.cardId ? cardsById.get(row.cardId) : void 0) ?? (row.serialNumber ? cardsBySerial.get(row.serialNumber) : void 0);
+		const resolvedUserId = row.userId || matchedCard?.ownerId?.trim() || "";
+		const matchedUser = resolvedUserId ? usersByUserId.get(resolvedUserId) : void 0;
+		const cardOwnerMatches = Boolean(matchedCard) && (!resolvedUserId || !matchedCard?.ownerId || matchedCard.ownerId.trim() === resolvedUserId);
+		const resolvedServiceId = row.serviceId || matchedCard?.serviceId?.trim() || "";
+		const matchedService = resolvedServiceId ? servicesById.get(resolvedServiceId) : void 0;
+		const userName = row.userName || matchedUser?.fullName || (cardOwnerMatches ? cleanDisplayValue(matchedCard?.ownerName ?? "") : "");
+		const userPhone = row.userPhone || matchedUser?.phone || (cardOwnerMatches ? cleanDisplayValue(matchedCard?.ownerPhone ?? "") : "");
+		const serviceNameAr = row.serviceNameAr || cleanDisplayValue(matchedService?.nameAr ?? "") || cleanDisplayValue(matchedCard?.serviceNameAr ?? "");
+		const serviceNameEn = row.serviceNameEn || cleanDisplayValue(matchedService?.nameEn ?? "") || cleanDisplayValue(matchedCard?.serviceNameEn ?? "");
+		return {
+			...row,
+			userId: resolvedUserId,
+			userName,
+			userPhone,
+			serviceId: resolvedServiceId,
+			serviceNameAr,
+			serviceNameEn
+		};
+	});
+}
 var activationsService = {
 	async listActivations(filters = {}) {
 		const rpcPayload = {};
@@ -38624,11 +39583,41 @@ var activationsService = {
 		if (filters.serviceId && filters.serviceId !== "all") rpcPayload.p_service_id = filters.serviceId;
 		if (filters.status && filters.status !== "all") rpcPayload.p_status = filters.status;
 		const mapped = asRecordArray(await callListRpc("admin_list_activations", rpcPayload)).map(mapActivationRow);
+		const needsOwnerLookup = mapped.some((item) => !item.userName || !item.userPhone);
+		const needsServiceLookup = mapped.some((item) => !item.serviceNameAr || !item.serviceNameEn);
+		const needsCardLookup = mapped.some((item) => !item.serviceId || !item.userId || !item.userName || !item.serviceNameAr);
+		let enriched = mapped;
+		if (mapped.length > 0 && (needsOwnerLookup || needsServiceLookup || needsCardLookup)) {
+			const [servicesResult, usersResult, cardsResult] = await Promise.all([
+				needsServiceLookup || needsCardLookup ? servicesService.listServices().then((res) => res.data).catch(() => []) : Promise.resolve([]),
+				needsOwnerLookup ? callListRpc("admin_list_users").then((res) => asRecordArray(res, ["users", "profiles"])).catch(() => []) : Promise.resolve([]),
+				needsCardLookup ? cardsService.listCards().then((res) => res.data).catch(() => []) : Promise.resolve([])
+			]);
+			const servicesById = /* @__PURE__ */ new Map();
+			for (const srv of servicesResult) if (srv.id) servicesById.set(srv.id.trim(), srv);
+			const usersByUserId = /* @__PURE__ */ new Map();
+			for (const uRec of usersResult) {
+				const entry = mapUserLookupRow(uRec);
+				if (entry) usersByUserId.set(entry.userId, entry);
+			}
+			const cardsById = /* @__PURE__ */ new Map();
+			const cardsBySerial = /* @__PURE__ */ new Map();
+			for (const card of cardsResult) {
+				if (card.id) cardsById.set(card.id.trim(), card);
+				if (card.serialNumber) cardsBySerial.set(card.serialNumber.trim(), card);
+			}
+			enriched = enrichActivationsWithLookups(mapped, {
+				servicesById,
+				usersByUserId,
+				cardsById,
+				cardsBySerial
+			});
+		}
 		const query = filters.search?.trim().toLowerCase() ?? "";
 		return {
-			data: mapped.filter((item) => {
+			data: enriched.filter((item) => {
 				if (query) {
-					if (!(item.serialNumber.toLowerCase().includes(query) || item.userName.toLowerCase().includes(query) || item.userPhone.toLowerCase().includes(query) || item.id.toLowerCase().includes(query))) return false;
+					if (!(item.serialNumber.toLowerCase().includes(query) || item.userName.toLowerCase().includes(query) || item.userPhone.toLowerCase().includes(query) || item.userId.toLowerCase().includes(query) || item.id.toLowerCase().includes(query))) return false;
 				}
 				if (filters.serviceId && filters.serviceId !== "all" && item.serviceId !== filters.serviceId) return false;
 				if (filters.status && filters.status !== "all" && item.status !== filters.status) return false;
@@ -38644,100 +39633,6 @@ var activationsService = {
 		}));
 		return {
 			data: Boolean(pickNullableString(rec, ["id", "activation_id"])) ? mapActivationRow(rec) : null,
-			isDemoData: false
-		};
-	}
-};
-// src/services/alertsService.ts
-function normalizeAlertType(raw) {
-	const lower = raw.toLowerCase();
-	if (lower === "new_scan" || lower === "urgent_contact" || lower === "parking_notice" || lower === "lost_found_ping" || lower === "suspicious_scan") return lower;
-	return "new_scan";
-}
-function normalizeAlertStatus(raw) {
-	const lower = raw.toLowerCase();
-	if (lower === "acknowledged" || lower === "read") return "acknowledged";
-	if (lower === "resolved" || lower === "closed") return "resolved";
-	if (lower === "escalated") return "escalated";
-	return "unread";
-}
-function mapAlertRow(rec) {
-	const ip = pickNullableString(rec, [
-		"visitor_ip_masked",
-		"ip_masked",
-		"ip_address"
-	]) ?? void 0;
-	const city = pickNullableString(rec, ["city", "location"]) ?? void 0;
-	const visitorMessage = pickNullableString(rec, [
-		"visitor_message",
-		"message",
-		"note"
-	]) ?? void 0;
-	const deviceType = pickNullableString(rec, [
-		"device_type",
-		"device_label",
-		"user_agent"
-	]) ?? void 0;
-	return {
-		id: pickString(rec, ["id", "alert_id"]),
-		type: normalizeAlertType(pickString(rec, ["alert_type", "type"], "new_scan")),
-		cardId: pickString(rec, ["card_id", "qr_card_id"]),
-		cardSerialNumber: pickString(rec, ["card_serial_number", "serial_number"], "—"),
-		ownerId: pickString(rec, ["owner_id", "user_id"]),
-		ownerName: pickString(rec, ["owner_name", "full_name"], "—"),
-		serviceNameAr: pickString(rec, ["service_name_ar", "service_name"], "—"),
-		serviceNameEn: pickString(rec, ["service_name_en", "service_name"], "—"),
-		status: normalizeAlertStatus(pickString(rec, ["status"], "unread")),
-		createdAt: pickString(rec, ["created_at", "createdAt"]),
-		summaryAr: pickString(rec, [
-			"summary_ar",
-			"summary",
-			"message",
-			"alert_type"
-		], "—"),
-		summaryEn: pickString(rec, [
-			"summary_en",
-			"summary",
-			"message",
-			"alert_type"
-		], "—"),
-		details: ip || city || visitorMessage || deviceType ? {
-			visitorIpMasked: ip,
-			city,
-			visitorMessage,
-			deviceType
-		} : void 0
-	};
-}
-var alertsService = {
-	async listAlerts(filters = {}) {
-		const rpcPayload = {};
-		if (filters.status && filters.status !== "all") rpcPayload.p_status = filters.status;
-		if (filters.type && filters.type !== "all") rpcPayload.p_type = filters.type;
-		if (filters.search?.trim()) rpcPayload.p_search = filters.search.trim();
-		const mapped = asRecordArray(await callListRpc("admin_list_alerts", rpcPayload)).map(mapAlertRow);
-		const query = filters.search?.trim().toLowerCase() ?? "";
-		return {
-			data: mapped.filter((alert) => {
-				if (query) {
-					if (!(alert.cardSerialNumber.toLowerCase().includes(query) || alert.ownerName.toLowerCase().includes(query) || alert.summaryAr.toLowerCase().includes(query) || alert.summaryEn.toLowerCase().includes(query))) return false;
-				}
-				if (filters.type && filters.type !== "all" && alert.type !== filters.type) return false;
-				if (filters.status && filters.status !== "all" && alert.status !== filters.status) return false;
-				if (filters.dateFrom && alert.createdAt.slice(0, 10) < filters.dateFrom) return false;
-				if (filters.dateTo && alert.createdAt.slice(0, 10) > filters.dateTo) return false;
-				return true;
-			}),
-			isDemoData: false
-		};
-	},
-	async updateAlertStatus(alertId, status) {
-		const rec = asRecord(await callAdminRpc("admin_update_alert_status", {
-			p_alert_id: alertId,
-			p_status: status
-		}));
-		return {
-			data: Boolean(pickNullableString(rec, ["id", "alert_id"])) ? mapAlertRow(rec) : null,
 			isDemoData: false
 		};
 	}
@@ -39162,276 +40057,6 @@ var auditLogsService = { async listAuditLogs(filters = {}) {
 		isDemoData: false
 	};
 } };
-// src/services/cardsService.ts
-var VALID_CARD_STATUSES$1 = [
-	"available",
-	"reserved",
-	"active",
-	"suspended",
-	"blocked",
-	"retired"
-];
-function normalizeCardStatus$1(raw) {
-	const lower = raw.toLowerCase();
-	if (VALID_CARD_STATUSES$1.includes(lower)) return lower;
-	return "available";
-}
-function mapCardRow$1(rec) {
-	const status = normalizeCardStatus$1(pickString(rec, ["status"], "available"));
-	const activatedAt = pickNullableString(rec, ["activated_at", "activatedAt"]);
-	return {
-		id: pickString(rec, [
-			"id",
-			"card_id",
-			"cardId"
-		]),
-		serialNumber: pickString(rec, ["serial_number", "serialNumber"]),
-		batchId: pickNullableString(rec, ["batch_id", "batchId"]),
-		batchCode: pickNullableString(rec, [
-			"batch_code",
-			"batchCode",
-			"batch_name",
-			"batchName"
-		]),
-		serviceId: pickString(rec, ["service_id", "serviceId"]),
-		serviceNameAr: pickString(rec, [
-			"service_name_ar",
-			"serviceNameAr",
-			"service_name",
-			"serviceName"
-		], ""),
-		serviceNameEn: pickString(rec, [
-			"service_name_en",
-			"serviceNameEn",
-			"service_name",
-			"serviceName"
-		], ""),
-		status,
-		ownerId: pickNullableString(rec, [
-			"owner_id",
-			"ownerId",
-			"user_id",
-			"userId"
-		]),
-		ownerName: pickNullableString(rec, [
-			"owner_name",
-			"ownerName",
-			"full_name",
-			"fullName"
-		]),
-		ownerPhone: pickNullableString(rec, [
-			"owner_phone",
-			"ownerPhone",
-			"phone"
-		]),
-		tokenIssuanceStatus: activatedAt || status === "active" ? "issued_server_only" : "backend_pending",
-		scanCount: pickNumber(rec, [
-			"scan_count",
-			"scanCount",
-			"total_scans"
-		], 0),
-		createdAt: pickString(rec, ["created_at", "createdAt"]),
-		activatedAt,
-		lastScanAt: pickNullableString(rec, [
-			"last_scan_at",
-			"lastScanAt",
-			"last_scanned_at"
-		]),
-		notes: pickNullableString(rec, ["notes", "admin_notes"]) ?? void 0
-	};
-}
-function extractBatchPayload(raw) {
-	const outer = asRecord(Array.isArray(raw) ? raw[0] : raw);
-	if (outer.cards !== void 0 || outer.batch_id !== void 0 || outer.batch_code !== void 0 || outer.created_count !== void 0) return outer;
-	const nestedFn = outer.admin_create_card_batch_auto;
-	if (nestedFn && typeof nestedFn === "object" && !Array.isArray(nestedFn)) return asRecord(nestedFn);
-	const nestedData = outer.data;
-	if (nestedData && typeof nestedData === "object" && !Array.isArray(nestedData)) return asRecord(nestedData);
-	return outer;
-}
-function mapCreatedBatchCard(rec) {
-	return {
-		id: pickString(rec, [
-			"id",
-			"card_id",
-			"cardId"
-		]),
-		serialNumber: pickString(rec, ["serial_number", "serialNumber"]),
-		qrToken: pickString(rec, ["qr_token", "qrToken"]),
-		publicUrl: pickString(rec, ["public_url", "publicUrl"])
-	};
-}
-function applyCardClientFilters(cards, filters) {
-	const query = filters.search?.trim().toLowerCase() ?? "";
-	const batchCodeQuery = filters.batchCode?.trim().toLowerCase() ?? "";
-	const batchIdFilter = filters.batchId?.trim() ?? "";
-	return cards.filter((card) => {
-		if (query) {
-			const matchesSerial = card.serialNumber.toLowerCase().includes(query);
-			const matchesBatch = (card.batchCode ?? "").toLowerCase().includes(query);
-			const matchesOwner = (card.ownerName ?? "").toLowerCase().includes(query);
-			const matchesPhone = (card.ownerPhone ?? "").toLowerCase().includes(query);
-			if (!matchesSerial && !matchesBatch && !matchesOwner && !matchesPhone) return false;
-		}
-		if (batchIdFilter && card.batchId !== batchIdFilter) return false;
-		if (batchCodeQuery && !(card.batchCode ?? "").toLowerCase().includes(batchCodeQuery)) return false;
-		if (filters.serviceId && filters.serviceId !== "all" && card.serviceId !== filters.serviceId) return false;
-		if (filters.status && filters.status !== "all" && card.status !== filters.status) return false;
-		if (filters.createdFrom && card.createdAt.slice(0, 10) < filters.createdFrom) return false;
-		if (filters.createdTo && card.createdAt.slice(0, 10) > filters.createdTo) return false;
-		if (filters.activatedFrom) {
-			if (!card.activatedAt || card.activatedAt.slice(0, 10) < filters.activatedFrom) return false;
-		}
-		if (filters.activatedTo) {
-			if (!card.activatedAt || card.activatedAt.slice(0, 10) > filters.activatedTo) return false;
-		}
-		return true;
-	});
-}
-function extractOptionalTotalCount(raw) {
-	if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
-	const rec = asRecord(raw);
-	const candidates = [
-		rec.total_count,
-		rec.totalCount,
-		rec.total,
-		rec.count
-	];
-	for (const candidate of candidates) {
-		if (typeof candidate === "number" && Number.isFinite(candidate) && candidate >= 0) return Math.floor(candidate);
-		if (typeof candidate === "string" && /^\d+$/.test(candidate.trim())) {
-			const parsed = Number(candidate.trim());
-			if (Number.isSafeInteger(parsed) && parsed >= 0) return parsed;
-		}
-	}
-	return null;
-}
-/**
-* Fetches a single paginated page from admin_list_cards using explicit p_limit / p_offset.
-* Intentionally does NOT use callListRpc so a PGRST202 error cannot silently drop pagination/filters.
-*/
-async function fetchCardsPageWithRpc(rpcFn, params = {}) {
-	const rawLimit = params.limit ?? 50;
-	const limit = Number.isFinite(rawLimit) ? Math.min(200, Math.max(1, Math.floor(rawLimit))) : 50;
-	const rawOffset = params.offset ?? 0;
-	const offset = Number.isFinite(rawOffset) ? Math.max(0, Math.floor(rawOffset)) : 0;
-	const rpcPayload = {
-		p_limit: limit,
-		p_offset: offset
-	};
-	if (params.search?.trim()) rpcPayload.p_search = params.search.trim();
-	if (params.serviceId?.trim()) rpcPayload.p_service_id = params.serviceId.trim();
-	if (params.status) rpcPayload.p_status = params.status;
-	if (params.batchId?.trim()) rpcPayload.p_batch_id = params.batchId.trim();
-	const raw = await rpcFn("admin_list_cards", rpcPayload);
-	const mapped = asRecordArray(raw, ["cards"]).map(mapCardRow$1);
-	const totalCount = extractOptionalTotalCount(raw);
-	return {
-		data: mapped,
-		isDemoData: false,
-		limit,
-		offset,
-		hasMore: totalCount !== null ? offset + mapped.length < totalCount : mapped.length === limit,
-		totalCount
-	};
-}
-var cardsService = {
-	async listCards(filters = {}) {
-		const baseRpcPayload = {};
-		if (filters.search?.trim()) baseRpcPayload.p_search = filters.search.trim();
-		if (filters.serviceId && filters.serviceId !== "all") baseRpcPayload.p_service_id = filters.serviceId;
-		if (filters.status && filters.status !== "all") baseRpcPayload.p_status = filters.status;
-		const explicitBatchId = filters.batchId?.trim();
-		if (explicitBatchId) return {
-			data: applyCardClientFilters(asRecordArray(await callListRpc("admin_list_cards", {
-				...baseRpcPayload,
-				p_batch_id: explicitBatchId
-			}), ["cards"]).map(mapCardRow$1), filters),
-			isDemoData: false
-		};
-		const batchCodeQuery = filters.batchCode?.trim().toLowerCase() ?? "";
-		const initialMapped = asRecordArray(await callListRpc("admin_list_cards", baseRpcPayload), ["cards"]).map(mapCardRow$1);
-		if (batchCodeQuery) {
-			const exactBatchIds = new Set(initialMapped.filter((card) => card.batchId && card.batchCode && card.batchCode.toLowerCase() === batchCodeQuery).map((card) => card.batchId));
-			if (exactBatchIds.size === 1) {
-				const [resolvedBatchId] = Array.from(exactBatchIds);
-				return {
-					data: applyCardClientFilters(asRecordArray(await callListRpc("admin_list_cards", {
-						...baseRpcPayload,
-						p_batch_id: resolvedBatchId
-					}), ["cards"]).map(mapCardRow$1), filters),
-					isDemoData: false
-				};
-			}
-		}
-		return {
-			data: applyCardClientFilters(initialMapped, filters),
-			isDemoData: false
-		};
-	},
-	async listCardsPage(params) {
-		return fetchCardsPageWithRpc((fnName, rpcParams) => callAdminRpc(fnName, rpcParams), params);
-	},
-	async createBatchCardsAuto(input) {
-		if (!input.serviceId.trim()) throw new SupabaseIntegrationError("Service selection is required.", "VALIDATION_ERROR");
-		if (!Number.isInteger(input.cardCount) || input.cardCount < 1 || input.cardCount > 5e3) throw new SupabaseIntegrationError("Card count must be an integer between 1 and 5000.", "VALIDATION_ERROR");
-		const payload = extractBatchPayload(await callAdminRpc("admin_create_card_batch_auto", {
-			p_service_id: input.serviceId,
-			p_card_count: input.cardCount,
-			p_initial_status: input.initialStatus,
-			p_notes: input.notes?.trim() || null
-		}));
-		const cards = asRecordArray(payload, ["cards"]).map(mapCreatedBatchCard);
-		return {
-			data: {
-				batchId: pickString(payload, ["batch_id", "batchId"]),
-				batchCode: pickString(payload, ["batch_code", "batchCode"]),
-				createdCount: pickNumber(payload, ["created_count", "createdCount"], cards.length),
-				cards
-			},
-			isDemoData: false
-		};
-	},
-	async updateCardStatus(cardId, nextStatus, reason) {
-		const rec = asRecord(await callAdminRpc("admin_update_card_status", {
-			p_card_id: cardId,
-			p_status: nextStatus,
-			p_reason: reason?.trim() || null
-		}));
-		return {
-			data: Boolean(pickNullableString(rec, [
-				"id",
-				"card_id",
-				"cardId"
-			])) ? mapCardRow$1(rec) : null,
-			isDemoData: false
-		};
-	}
-};
-// src/services/servicesService.ts
-var servicesService = {
-	async listServices() {
-		return {
-			data: asRecordArray(await callListRpc("admin_list_services"), ["services"]).map(mapServiceRecord).sort((a, b) => a.sortOrder - b.sortOrder),
-			isDemoData: false
-		};
-	},
-	async upsertService(input, existingId) {
-		const raw = await callAdminRpc("admin_upsert_service", {
-			p_service_id: existingId ?? null,
-			p_service_code: input.serviceCode.trim(),
-			p_service_name_ar: input.nameAr.trim(),
-			p_service_name_en: input.nameEn.trim(),
-			p_is_active: input.isActive,
-			p_sort_order: input.sortOrder
-		});
-		const rawRecord = asRecord(Array.isArray(raw) ? raw[0] : raw);
-		return {
-			data: mapServiceRecord(rawRecord.service && typeof rawRecord.service === "object" && !Array.isArray(rawRecord.service) ? asRecord(rawRecord.service) : rawRecord),
-			isDemoData: false
-		};
-	}
-};
 // src/services/dashboardService.ts
 function unwrapSummaryPayload(raw) {
 	const outer = asRecord(Array.isArray(raw) ? raw[0] : raw);
@@ -41767,12 +42392,22 @@ function mapInlineOwnershipHistory(raw) {
 		};
 	});
 }
+function classifyAuthLookupHttpError(status, body) {
+	const code = pickString(body, ["code"], "").trim().toUpperCase();
+	if (status === 404) return "edge_function_not_deployed";
+	if (status === 401) return "auth_required";
+	if (code === "ORIGIN_NOT_ALLOWED" || code === "ALLOWED_ORIGIN_NOT_CONFIGURED") return "cors_blocked";
+	if (status === 403) return "permission_denied";
+	if (status === 503 || code === "SERVER_CONFIG_MISSING") return "server_misconfigured";
+	return "unavailable";
+}
 async function fetchAuthUsersMap() {
 	try {
 		const { data: sessionData, error: sessionError } = await requireSupabase().auth.getSession();
 		const token = sessionData.session?.access_token;
 		if (sessionError || !token) return {
-			status: "unavailable",
+			status: "auth_required",
+			truncated: false,
 			map: /* @__PURE__ */ new Map()
 		};
 		const { url, anonKey } = getEdgeFunctionUrl(ADMIN_LIST_AUTH_USERS_ENDPOINT);
@@ -41785,22 +42420,20 @@ async function fetchAuthUsersMap() {
 			},
 			body: JSON.stringify({})
 		});
-		if (response.status === 404) return {
-			status: "edge_function_not_deployed",
-			map: /* @__PURE__ */ new Map()
-		};
-		if (response.status === 401 || response.status === 403) return {
-			status: "permission_denied",
-			map: /* @__PURE__ */ new Map()
-		};
-		if (!response.ok) return {
-			status: "unavailable",
-			map: /* @__PURE__ */ new Map()
-		};
-		const rows = asRecordArray(asRecord(await response.json().catch(() => ({}))), ["users"]);
+		if (!response.ok) {
+			const errorBody = asRecord(await response.json().catch(() => ({})));
+			return {
+				status: classifyAuthLookupHttpError(response.status, errorBody),
+				truncated: false,
+				map: /* @__PURE__ */ new Map()
+			};
+		}
+		const payload = asRecord(await response.json().catch(() => ({})));
+		const rows = asRecordArray(payload, ["users"]);
+		const truncated = pickBoolean(payload, ["truncated"], false);
 		const map = /* @__PURE__ */ new Map();
 		for (const row of rows) {
-			const userId = pickString(row, ["user_id", "id"]);
+			const userId = pickString(row, ["user_id", "id"]).trim();
 			if (!userId) continue;
 			map.set(userId, {
 				user_id: userId,
@@ -41815,11 +42448,13 @@ async function fetchAuthUsersMap() {
 		}
 		return {
 			status: "connected",
+			truncated,
 			map
 		};
 	} catch {
 		return {
 			status: "unavailable",
+			truncated: false,
 			map: /* @__PURE__ */ new Map()
 		};
 	}
@@ -41831,10 +42466,10 @@ function buildUserRecord(params) {
 		"auth_user_id",
 		"id",
 		"profile_id"
-	]);
-	const rawRowId = pickNullableString(rec, ["profile_id", "id"]);
+	]).trim();
+	const rawRowId = pickNullableString(rec, ["profile_id", "id"])?.trim() ?? null;
 	const profileId = rawRowId && rawRowId !== userId ? rawRowId : null;
-	const authInfo = authMap.get(userId);
+	const authInfo = userId ? authMap.get(userId) : void 0;
 	const fullName = pickString(rec, [
 		"full_name",
 		"fullName",
@@ -42143,7 +42778,9 @@ var usersService = {
 					if (hadInlineOwnershipHistory) hasExplicitOwnershipHistory = true;
 					return user;
 				}), filters),
-				authLookupStatus: authOutcome.status === "connected" ? "connected" : hasRpcEmail ? "rpc_provided" : authOutcome.status,
+				authLookupStatus: authOutcome.status,
+				authLookupTruncated: authOutcome.truncated,
+				hasRpcEmailFallback: hasRpcEmail,
 				cardsLookupOk: cardsOutcome.ok,
 				activationsLookupOk: activationsOutcome.ok,
 				servicesLookupOk: servicesOutcome.ok,
@@ -42449,772 +43086,25 @@ var visitorProtectionService = {
 		};
 	},
 	async reviewUnblockRequest(requestId, decision, note) {
-		await callAdminRpc("review_car_visitor_unblock_request", {
-			p_request_id: requestId,
-			p_decision: decision,
-			p_decision_note: note?.trim() || null
-		});
-		return {
-			data: void 0,
-			isDemoData: false
-		};
-	}
-};
-// src/utils/formatters.ts
-function formatDateTime(isoDate, lang) {
-	if (!isoDate) return lang === "ar" ? "غير متوفر" : "N/A";
-	try {
-		const date = new Date(isoDate);
-		return new Intl.DateTimeFormat(lang === "ar" ? "ar-SA" : "en-US", {
-			year: "numeric",
-			month: "short",
-			day: "2-digit",
-			hour: "2-digit",
-			minute: "2-digit"
-		}).format(date);
-	} catch {
-		return isoDate;
-	}
-}
-function formatDateOnly(isoDate, lang) {
-	if (!isoDate) return lang === "ar" ? "—" : "—";
-	try {
-		const date = new Date(isoDate);
-		return new Intl.DateTimeFormat(lang === "ar" ? "ar-SA" : "en-US", {
-			year: "numeric",
-			month: "short",
-			day: "2-digit"
-		}).format(date);
-	} catch {
-		return isoDate;
-	}
-}
-function formatNumber(value, lang) {
-	const safeValue = typeof value === "number" && Number.isFinite(value) ? value : 0;
-	return new Intl.NumberFormat(lang === "ar" ? "ar-SA" : "en-US").format(safeValue);
-}
-// src/layout/TopBar.tsx
-function TopBar({ activeSection, onSelectSection, onOpenMobileMenu, theme, onToggleTheme }) {
-	const { language, toggleLanguage, t } = useLanguage();
-	const { authState, currentAdmin, signOut, hasPermission } = useCurrentAdmin();
-	const [searchQuery, setSearchQuery] = (0, import_react.useState)("");
-	const [searchFocused, setSearchFocused] = (0, import_react.useState)(false);
-	const [notifOpen, setNotifOpen] = (0, import_react.useState)(false);
-	const [profileOpen, setProfileOpen] = (0, import_react.useState)(false);
-	const [recentAlerts, setRecentAlerts] = (0, import_react.useState)([]);
-	const navLeaves = (0, import_react.useMemo)(() => getFlatNavLeaves(), []);
-	const activeNav = navLeaves.find((i) => i.id === activeSection) ?? navLeaves[0];
-	const activeTitle = activeNav.parentTranslationKey ? `${t.nav[activeNav.parentTranslationKey]} · ${t.nav[activeNav.translationKey]}` : t.nav[activeNav.translationKey];
-	const canViewAlerts = authState === "active_admin" && hasPermission("alerts.manage");
-	(0, import_react.useEffect)(() => {
-		if (!canViewAlerts) {
-			setRecentAlerts([]);
-			return;
-		}
-		let cancelled = false;
-		alertsService.listAlerts().then((res) => {
-			if (!cancelled) setRecentAlerts(res.data);
-		}).catch(() => {
-			if (!cancelled) setRecentAlerts([]);
-		});
-		return () => {
-			cancelled = true;
-		};
-	}, [activeSection, canViewAlerts]);
-	const unreadAlertsCount = recentAlerts.filter((a) => a.status === "unread").length;
-	const quickNavResults = (0, import_react.useMemo)(() => {
-		const q = searchQuery.trim().toLowerCase();
-		if (!q) return [];
-		return navLeaves.filter((item) => {
-			if (item.requiredPermission && !hasPermission(item.requiredPermission)) return false;
-			const label = t.nav[item.translationKey].toLowerCase();
-			const parentLabel = item.parentTranslationKey ? t.nav[item.parentTranslationKey].toLowerCase() : "";
-			return label.includes(q) || parentLabel.includes(q) || item.id.toLowerCase().includes(q);
-		}).map((item) => ({
-			id: item.id,
-			label: item.parentTranslationKey ? `${t.nav[item.parentTranslationKey]} · ${t.nav[item.translationKey]}` : t.nav[item.translationKey]
-		}));
-	}, [
-		hasPermission,
-		navLeaves,
-		searchQuery,
-		t.nav
-	]);
-	const closeMenus = () => {
-		setNotifOpen(false);
-		setProfileOpen(false);
-	};
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
-		className: "sticky top-0 z-30 flex h-16 items-center justify-between gap-2 border-b border-[#b89024]/30 bg-white/95 px-3 backdrop-blur print:hidden sm:gap-4 sm:px-6 dark:border-[#D4AF37]/25 dark:bg-slate-900/95",
-		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "gold-hairline-top pointer-events-none absolute inset-x-0 bottom-0 h-px opacity-80",
-				"aria-hidden": "true"
-			}),
-			(notifOpen || profileOpen) && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "fixed inset-0 z-40",
-				"aria-hidden": "true",
-				onClick: closeMenus
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "flex min-w-0 items-center gap-2 sm:gap-3",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-					type: "button",
-					onClick: onOpenMobileMenu,
-					className: "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-[#b89024]/30 text-slate-700 hover:border-[#D4AF37]/60 hover:bg-[#D4AF37]/10 lg:hidden dark:border-[#D4AF37]/25 dark:text-[#E2C15A] dark:hover:bg-[#D4AF37]/12",
-					"aria-label": "Open navigation menu",
-					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Menu, { className: "h-5 w-5" })
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "min-w-0",
-					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
-						className: "truncate text-sm font-semibold text-slate-900 sm:text-lg dark:text-[#F5E9C6]",
-						children: activeTitle
-					})
-				})]
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "relative hidden max-w-md flex-1 md:block",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "relative",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, {
-						className: "pointer-events-none absolute top-1/2 h-4 w-4 -translate-y-1/2 text-[#9f7b16] dark:text-[#D4AF37]/80 start-3",
-						"aria-hidden": "true"
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-						type: "search",
-						value: searchQuery,
-						onChange: (e) => setSearchQuery(e.target.value),
-						onFocus: () => setSearchFocused(true),
-						onBlur: () => window.setTimeout(() => setSearchFocused(false), 160),
-						placeholder: t.topBar.globalSearchPlaceholder,
-						className: "w-full rounded-lg border border-[#b89024]/30 bg-slate-50 py-2 ps-9 pe-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-[#D4AF37] focus:bg-white focus:outline-none dark:border-[#D4AF37]/25 dark:bg-slate-800/80 dark:text-slate-100 dark:focus:bg-slate-800"
-					})]
-				}), searchFocused && searchQuery.trim().length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "absolute top-full z-50 mt-1.5 w-full rounded-xl border border-[#b89024]/35 bg-white p-1.5 shadow-xl dark:border-[#D4AF37]/30 dark:bg-slate-900",
-					children: quickNavResults.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-						className: "px-3 py-2 text-xs text-slate-500 dark:text-slate-400",
-						children: t.topBar.searchNoResults
-					}) : quickNavResults.map((hit) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-						type: "button",
-						onMouseDown: () => {
-							onSelectSection(hit.id);
-							setSearchQuery("");
-						},
-						className: "flex w-full items-center justify-between rounded-lg px-3 py-2 text-start text-xs hover:bg-[#D4AF37]/10 dark:hover:bg-[#D4AF37]/12",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-							className: "font-medium text-slate-900 dark:text-slate-100",
-							children: hit.label
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-							className: "font-mono text-[11px] text-[#9f7b16] dark:text-[#D4AF37]",
-							children: hit.id
-						})]
-					}, hit.id))
-				})]
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "relative z-50 flex shrink-0 items-center gap-1.5 sm:gap-2",
-				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-						type: "button",
-						onClick: toggleLanguage,
-						className: "inline-flex h-11 items-center gap-1.5 rounded-lg border border-[#b89024]/30 bg-white px-2.5 text-xs font-medium text-slate-700 transition-colors hover:border-[#D4AF37]/60 hover:bg-[#D4AF37]/10 whitespace-nowrap sm:h-9 dark:border-[#D4AF37]/25 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-[#D4AF37]/55 dark:hover:bg-[#D4AF37]/12",
-						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Globe, { className: "h-3.5 w-3.5 shrink-0 text-[#9f7b16] dark:text-[#D4AF37]" }),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "hidden xs:inline sm:inline",
-								children: t.topBar.switchLanguage
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "xs:hidden sm:hidden",
-								children: language === "ar" ? "EN" : "ع"
-							})
-						]
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-						type: "button",
-						onClick: onToggleTheme,
-						title: t.topBar.toggleTheme,
-						"aria-label": t.topBar.toggleTheme,
-						className: "inline-flex h-11 w-11 items-center justify-center rounded-lg border border-[#b89024]/30 bg-white text-slate-700 transition-colors hover:border-[#D4AF37]/60 hover:bg-[#D4AF37]/10 sm:h-9 sm:w-9 dark:border-[#D4AF37]/25 dark:bg-slate-800 dark:text-[#E2C15A] dark:hover:border-[#D4AF37]/55 dark:hover:bg-[#D4AF37]/12",
-						children: theme === "dark" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Sun, { className: "h-4 w-4" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Moon, { className: "h-4 w-4" })
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "relative",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-							type: "button",
-							onClick: () => {
-								setNotifOpen((prev) => !prev);
-								setProfileOpen(false);
-							},
-							"aria-label": t.topBar.notifications,
-							className: "relative inline-flex h-11 w-11 items-center justify-center rounded-lg border border-[#b89024]/30 bg-white text-slate-700 transition-colors hover:border-[#D4AF37]/60 hover:bg-[#D4AF37]/10 sm:h-9 sm:w-9 dark:border-[#D4AF37]/25 dark:bg-slate-800 dark:text-[#E2C15A] dark:hover:border-[#D4AF37]/55 dark:hover:bg-[#D4AF37]/12",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Bell, { className: "h-4 w-4" }), unreadAlertsCount > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "absolute -top-1 -end-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#D4AF37] px-1 text-[10px] font-bold text-[#070709] tabular-nums",
-								children: unreadAlertsCount
-							})]
-						}), notifOpen && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "fixed inset-x-3 top-[4.25rem] z-50 rounded-xl border border-[#b89024]/35 bg-white shadow-xl sm:absolute sm:inset-x-auto sm:end-0 sm:top-full sm:mt-2 sm:w-80 dark:border-[#D4AF37]/30 dark:bg-slate-900",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex items-center justify-between border-b border-[#b89024]/25 px-4 py-3 dark:border-[#D4AF37]/20",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "text-xs font-semibold text-slate-900 dark:text-[#F5E9C6]",
-										children: t.topBar.notifications
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-										className: "text-[11px] text-slate-500 tabular-nums dark:text-slate-400",
-										children: [
-											unreadAlertsCount,
-											" ",
-											t.topBar.unreadCount
-										]
-									})]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "max-h-64 divide-y divide-[#b89024]/15 overflow-y-auto dark:divide-[#D4AF37]/15",
-									children: recentAlerts.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-										className: "px-4 py-3 text-xs text-slate-500",
-										children: t.common.emptyTitle
-									}) : recentAlerts.slice(0, 4).map((alert) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-										type: "button",
-										onClick: () => {
-											setNotifOpen(false);
-											onSelectSection("alerts");
-										},
-										className: "block w-full px-4 py-2.5 text-start transition-colors hover:bg-[#D4AF37]/8 dark:hover:bg-[#D4AF37]/10",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "flex items-center justify-between gap-2 text-xs",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: "font-mono font-medium text-[#9f7b16] dark:text-[#E2C15A]",
-												children: alert.cardSerialNumber
-											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: "text-[11px] text-slate-400 tabular-nums",
-												children: formatDateTime(alert.createdAt, language)
-											})]
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-											className: "mt-1 line-clamp-1 text-xs text-slate-600 dark:text-slate-300",
-											children: language === "ar" ? alert.summaryAr : alert.summaryEn
-										})]
-									}, alert.id))
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "border-t border-[#b89024]/25 p-2 dark:border-[#D4AF37]/20",
-									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-										type: "button",
-										onClick: () => {
-											setNotifOpen(false);
-											onSelectSection("alerts");
-										},
-										className: "min-h-[40px] w-full rounded-lg py-1.5 text-center text-xs font-medium text-[#9f7b16] hover:bg-[#D4AF37]/10 sm:min-h-0 dark:text-[#E2C15A] dark:hover:bg-[#D4AF37]/12",
-										children: t.topBar.viewAllAlerts
-									})
-								})
-							]
-						})]
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "relative",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-							type: "button",
-							onClick: () => {
-								setProfileOpen((prev) => !prev);
-								setNotifOpen(false);
-							},
-							"aria-label": currentAdmin?.fullName ?? "Admin",
-							className: "flex h-11 min-w-[44px] items-center justify-center gap-2 rounded-lg border border-[#b89024]/30 bg-white px-2.5 text-xs font-medium text-slate-800 transition-colors hover:border-[#D4AF37]/60 hover:bg-[#D4AF37]/10 sm:h-9 sm:min-w-0 dark:border-[#D4AF37]/25 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-[#D4AF37]/55 dark:hover:bg-[#D4AF37]/12",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(UserCheck, { className: "h-4 w-4 shrink-0 text-[#9f7b16] dark:text-[#D4AF37]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "hidden max-w-[140px] truncate sm:inline",
-								children: currentAdmin?.fullName ?? "Admin"
-							})]
-						}), profileOpen && currentAdmin && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "fixed inset-x-3 top-[4.25rem] z-50 rounded-xl border border-[#b89024]/35 bg-white p-3.5 shadow-xl sm:absolute sm:inset-x-auto sm:end-0 sm:top-full sm:mt-2 sm:w-64 sm:p-3 dark:border-[#D4AF37]/30 dark:bg-slate-900",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "border-b border-[#b89024]/20 pb-2.5 dark:border-[#D4AF37]/20",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-										className: "truncate text-sm font-semibold text-slate-900 dark:text-[#F5E9C6]",
-										children: currentAdmin.fullName
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-										className: "truncate text-xs text-slate-500 dark:text-slate-400",
-										children: currentAdmin.email
-									})]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "mt-2.5 space-y-1.5 text-xs",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "flex items-center justify-between gap-2 text-slate-600 dark:text-slate-300",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [t.topBar.adminRoleLabel, ":"] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "font-mono font-semibold text-[#9f7b16] dark:text-[#E2C15A]",
-											children: currentAdmin.role
-										})]
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "text-[11px] text-emerald-700 dark:text-emerald-400",
-										children: t.topBar.connectedBadge
-									})]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "mt-3 space-y-2 border-t border-[#b89024]/20 pt-2.5 dark:border-[#D4AF37]/20",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-										type: "button",
-										onClick: () => {
-											setProfileOpen(false);
-											onSelectSection("admin-management");
-										},
-										className: "min-h-[40px] w-full rounded-lg border border-[#b89024]/25 bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-800 hover:bg-[#D4AF37]/15 sm:min-h-0 dark:border-[#D4AF37]/20 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-[#D4AF37]/15",
-										children: t.nav.adminManagement
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-										type: "button",
-										onClick: () => {
-											setProfileOpen(false);
-											signOut();
-										},
-										className: "flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-lg border border-red-300/60 px-3 py-1.5 text-xs font-medium text-red-700 hover:bg-red-50 sm:min-h-0 dark:border-red-900/60 dark:text-red-300 dark:hover:bg-red-950/40",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LogOut, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.auth.signOut })]
-									})]
-								})
-							]
-						})]
-					})
-				]
-			})
-		]
-	});
-}
-// src/layout/AdminLayout.tsx
-function AdminLayout({ activeSection, onSelectSection, children }) {
-	const [sidebarCollapsed, setSidebarCollapsed] = (0, import_react.useState)(false);
-	const [mobileMenuOpen, setMobileMenuOpen] = (0, import_react.useState)(false);
-	const { theme, toggleTheme } = useTheme();
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "flex min-h-screen overflow-x-clip bg-slate-50 text-slate-900 print:block print:bg-white print:text-slate-900 dark:bg-slate-950 dark:text-slate-100",
-		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Sidebar, {
-				activeSection,
-				onSelectSection,
-				collapsed: sidebarCollapsed,
-				onToggleCollapse: () => setSidebarCollapsed((prev) => !prev),
-				mobileOpen: mobileMenuOpen,
-				onCloseMobile: () => setMobileMenuOpen(false)
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "flex min-w-0 flex-1 flex-col",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TopBar, {
-					activeSection,
-					onSelectSection,
-					onOpenMobileMenu: () => setMobileMenuOpen(true),
-					theme,
-					onToggleTheme: toggleTheme
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("main", {
-					className: "mx-auto w-full max-w-[1440px] flex-1 space-y-4 px-3 py-4 print:max-w-none print:p-0 sm:space-y-5 sm:p-6",
-					children
-				})]
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ToastContainer, {})
-		]
-	});
-}
-// src/components/Modal.tsx
-function Modal({ open, onClose, title, subtitle, maxWidthClass = "max-w-lg", children }) {
-	(0, import_react.useEffect)(() => {
-		if (!open) return;
-		const handleKey = (e) => {
-			if (e.key === "Escape") onClose();
-		};
-		window.addEventListener("keydown", handleKey);
-		return () => window.removeEventListener("keydown", handleKey);
-	}, [open, onClose]);
-	if (!open) return null;
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-		className: "fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-3 backdrop-blur-[2px] sm:p-4",
-		role: "dialog",
-		"aria-modal": "true",
-		onClick: onClose,
-		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: cn("relative w-full overflow-hidden rounded-xl border border-[#b89024]/35 bg-white shadow-2xl dark:border-[#D4AF37]/30 dark:bg-slate-900", maxWidthClass),
-			onClick: (e) => e.stopPropagation(),
-			children: [
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "gold-hairline-top pointer-events-none absolute inset-x-0 top-0 h-px",
-					"aria-hidden": "true"
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "flex items-start justify-between gap-3 border-b border-[#b89024]/25 px-4 py-3.5 sm:px-5 sm:py-4 dark:border-[#D4AF37]/20",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "min-w-0",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-							className: "text-base font-semibold text-slate-900 dark:text-[#F5E9C6]",
-							children: title
-						}), subtitle && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-							className: "mt-0.5 text-xs text-slate-500 dark:text-slate-400",
-							children: subtitle
-						})]
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-						type: "button",
-						onClick: onClose,
-						className: "inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-[#D4AF37]/10 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37] sm:h-8 sm:w-8 dark:text-slate-400 dark:hover:bg-[#D4AF37]/15 dark:hover:text-[#F5E9C6]",
-						"aria-label": "Close",
-						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X$1, { className: "h-4 w-4" })
-					})]
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "max-h-[calc(100dvh-7.5rem)] overflow-y-auto px-4 py-4 sm:px-5",
-					children
-				})
-			]
-		})
-	});
-}
-// src/components/ConfirmDialog.tsx
-function ConfirmDialog({ open, onClose, onConfirm, title, description, targetLabel, danger = true, confirmLabel }) {
-	const { t } = useLanguage();
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Modal, {
-		open,
-		onClose,
-		title,
-		maxWidthClass: "max-w-md",
-		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: "space-y-4",
-			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "flex items-start gap-3",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: `mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${danger ? "bg-red-50 text-red-600 dark:bg-red-950/60 dark:text-red-400" : "bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300"}`,
-					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TriangleAlert, { className: "h-5 w-5" })
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "min-w-0 space-y-1.5 text-sm",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-						className: "text-slate-700 dark:text-slate-300",
-						children: description
-					}), targetLabel && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-						className: "break-all rounded-md bg-slate-100 px-2.5 py-1.5 font-mono text-xs font-medium text-slate-900 dark:bg-slate-800 dark:text-slate-100",
-						children: targetLabel
-					})]
-				})]
-			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "flex flex-col-reverse gap-2.5 border-t border-[#b89024]/25 pt-4 sm:flex-row sm:items-center sm:justify-end sm:gap-2 dark:border-[#D4AF37]/20",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-					type: "button",
-					onClick: onClose,
-					className: "min-h-[44px] w-full rounded-lg border border-[#b89024]/30 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-[#D4AF37]/10 sm:min-h-0 sm:w-auto dark:border-[#D4AF37]/25 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-[#D4AF37]/12",
-					children: t.common.cancel
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-					type: "button",
-					onClick: () => {
-						onConfirm();
-						onClose();
-					},
-					className: `min-h-[44px] w-full rounded-lg px-4 py-2 text-sm font-semibold transition-colors sm:min-h-0 sm:w-auto ${danger ? "bg-red-600 text-white hover:bg-red-700" : "bg-[#D4AF37] text-[#070709] hover:bg-[#E2C15A]"}`,
-					children: confirmLabel ?? t.common.confirm
-				})]
-			})]
-		})
-	});
-}
-// src/components/DataStateWrapper.tsx
-function DataStateWrapper({ loading, error, isPermissionError = false, isEmpty, onRetry, onResetFilters, skeletonRows = 5, children }) {
-	const { t } = useLanguage();
-	if (loading) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-		className: "rounded-xl border border-[#b89024]/30 bg-white p-4 dark:border-[#D4AF37]/25 dark:bg-slate-900",
-		"aria-busy": "true",
-		"aria-label": t.common.loadingText,
-		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: "space-y-3",
-			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "h-9 w-full animate-pulse rounded-lg bg-slate-100 dark:bg-slate-800" }), Array.from({ length: skeletonRows }).map((_, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "h-11 w-full animate-pulse rounded-lg bg-slate-100/80 dark:bg-slate-800/70" }, index))]
-		})
-	});
-	if (error) return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "flex flex-col items-center justify-center rounded-xl border border-red-300/60 bg-white px-6 py-12 text-center dark:border-red-900/60 dark:bg-slate-900",
-		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "flex h-11 w-11 items-center justify-center rounded-full bg-red-50 text-red-600 dark:bg-red-950/60 dark:text-red-400",
-				children: isPermissionError ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Lock, { className: "h-5 w-5" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleAlert, { className: "h-5 w-5" })
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-				className: "mt-3 text-base font-semibold text-slate-900 dark:text-[#F5E9C6]",
-				children: isPermissionError ? t.common.permissionDeniedTitle : t.common.errorTitle
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-				className: "mt-1 max-w-md text-sm text-slate-500 dark:text-slate-400",
-				children: t.common.errorDescription
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-				className: "mt-2 max-w-lg rounded-md bg-red-50 px-3 py-1.5 font-mono text-xs text-red-700 dark:bg-red-950/40 dark:text-red-300",
-				children: error
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-				type: "button",
-				onClick: onRetry,
-				className: "mt-4 inline-flex items-center gap-2 rounded-lg bg-[#D4AF37] px-4 py-2 text-sm font-semibold text-[#070709] transition-colors hover:bg-[#E2C15A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RotateCcw, { className: "h-4 w-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.common.retry })]
-			})
-		]
-	});
-	if (isEmpty) return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "flex flex-col items-center justify-center rounded-xl border border-[#b89024]/30 bg-white px-6 py-12 text-center dark:border-[#D4AF37]/25 dark:bg-slate-900",
-		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "flex h-11 w-11 items-center justify-center rounded-full border border-[#b89024]/25 bg-slate-100 text-[#9f7b16] dark:border-[#D4AF37]/25 dark:bg-slate-800 dark:text-[#E2C15A]",
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Inbox, { className: "h-5 w-5" })
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-				className: "mt-3 text-base font-semibold text-slate-900 dark:text-[#F5E9C6]",
-				children: t.common.emptyTitle
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-				className: "mt-1 max-w-md text-sm text-slate-500 dark:text-slate-400",
-				children: t.common.emptyDescription
-			}),
-			onResetFilters && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-				type: "button",
-				onClick: onResetFilters,
-				className: "mt-4 inline-flex items-center gap-2 rounded-lg border border-[#b89024]/35 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-[#D4AF37]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37] dark:border-[#D4AF37]/30 dark:bg-slate-800 dark:text-[#F5E9C6] dark:hover:bg-[#D4AF37]/12",
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.common.resetFilters })
-			})
-		]
-	});
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_jsx_runtime.Fragment, { children });
-}
-// src/components/Pagination.tsx
-function Pagination({ page, totalPages, totalItems, onPageChange }) {
-	const { language, dir, t } = useLanguage();
-	if (totalItems === 0) return null;
-	const PrevIcon = dir === "rtl" ? ChevronRight : ChevronLeft;
-	const NextIcon = dir === "rtl" ? ChevronLeft : ChevronRight;
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "flex flex-col gap-3 border-t border-[#b89024]/25 px-4 py-3 sm:flex-row sm:items-center sm:justify-between dark:border-[#D4AF37]/20",
-		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: "text-xs text-slate-500 tabular-nums dark:text-slate-400",
-			children: [
-				t.common.totalRecords,
-				":",
-				" ",
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-					className: "font-semibold text-[#9f7b16] dark:text-[#E2C15A]",
-					children: formatNumber(totalItems, language)
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-					className: "mx-2",
-					children: "·"
-				}),
-				t.common.page,
-				" ",
-				formatNumber(page, language),
-				" ",
-				t.common.of,
-				" ",
-				formatNumber(totalPages, language)
-			]
-		}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: "flex items-center gap-2.5",
-			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-				type: "button",
-				disabled: page <= 1,
-				onClick: () => onPageChange(page - 1),
-				className: "inline-flex min-h-[44px] flex-1 items-center justify-center gap-1 rounded-lg border border-[#b89024]/30 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:border-[#D4AF37]/60 hover:bg-[#D4AF37]/10 disabled:cursor-not-allowed disabled:opacity-45 sm:min-h-0 sm:flex-initial dark:border-[#D4AF37]/25 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-[#D4AF37]/12",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PrevIcon, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.common.previous })]
-			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-				type: "button",
-				disabled: page >= totalPages,
-				onClick: () => onPageChange(page + 1),
-				className: "inline-flex min-h-[44px] flex-1 items-center justify-center gap-1 rounded-lg border border-[#b89024]/30 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:border-[#D4AF37]/60 hover:bg-[#D4AF37]/10 disabled:cursor-not-allowed disabled:opacity-45 sm:min-h-0 sm:flex-initial dark:border-[#D4AF37]/25 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-[#D4AF37]/12",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.common.next }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(NextIcon, { className: "h-3.5 w-3.5" })]
-			})]
-		})]
-	});
-}
-// src/components/SlideOverDrawer.tsx
-function SlideOverDrawer({ open, onClose, title, subtitle, children }) {
-	const { dir } = useLanguage();
-	(0, import_react.useEffect)(() => {
-		if (!open) return;
-		const handleKey = (e) => {
-			if (e.key === "Escape") onClose();
-		};
-		window.addEventListener("keydown", handleKey);
-		return () => window.removeEventListener("keydown", handleKey);
-	}, [open, onClose]);
-	if (!open) return null;
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-		className: "fixed inset-0 z-50 flex bg-slate-950/75 backdrop-blur-[2px]",
-		role: "dialog",
-		"aria-modal": "true",
-		onClick: onClose,
-		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: `relative flex h-full w-full max-w-full flex-col border-[#b89024]/35 bg-white shadow-2xl sm:max-w-xl dark:border-[#D4AF37]/30 dark:bg-slate-900 ${dir === "rtl" ? "mr-auto border-r" : "ml-auto border-l"}`,
-			onClick: (e) => e.stopPropagation(),
-			children: [
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "gold-hairline-top pointer-events-none absolute inset-x-0 top-0 h-px",
-					"aria-hidden": "true"
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "flex items-start justify-between gap-3 border-b border-[#b89024]/25 px-4 py-3.5 sm:px-5 sm:py-4 dark:border-[#D4AF37]/20",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "min-w-0",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-							className: "truncate text-base font-semibold text-slate-900 dark:text-[#F5E9C6]",
-							children: title
-						}), subtitle && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-							className: "mt-0.5 truncate text-xs text-slate-500 dark:text-slate-400",
-							children: subtitle
-						})]
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-						type: "button",
-						onClick: onClose,
-						className: "inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-[#D4AF37]/10 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37] sm:h-8 sm:w-8 dark:text-slate-400 dark:hover:bg-[#D4AF37]/15 dark:hover:text-[#F5E9C6]",
-						"aria-label": "Close drawer",
-						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X$1, { className: "h-4 w-4" })
-					})]
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "flex-1 overflow-y-auto px-4 py-4 sm:px-5",
-					children
-				})
-			]
-		})
-	});
-}
-// src/utils/statusHelpers.ts
-function getArchiveDeletionStatusTone(status) {
-	switch (status) {
-		case "auth_deleted": return "success";
-		case "auth_deletion_failed": return "danger";
-		case "cards_suspended":
-		case "archiving": return "warning";
-		case "pending": return "info";
-	}
-}
-function getCardStatusTone(status) {
-	switch (status) {
-		case "active": return "success";
-		case "available": return "info";
-		case "reserved": return "warning";
-		case "suspended": return "warning";
-		case "blocked": return "danger";
-		case "retired": return "neutral";
-	}
-}
-function getUserStatusTone(status) {
-	switch (status) {
-		case "active": return "success";
-		case "suspended": return "danger";
-		case "pending_verification": return "warning";
-	}
-}
-function getActivationStatusTone(status) {
-	switch (status) {
-		case "active": return "success";
-		case "revoked": return "danger";
-		case "expired": return "neutral";
-	}
-}
-function getRiskTone(risk) {
-	switch (risk) {
-		case "low": return "success";
-		case "medium": return "info";
-		case "high": return "warning";
-		case "critical": return "danger";
-	}
-}
-function getDeviceStatusTone(status) {
-	switch (status) {
-		case "trusted": return "success";
-		case "monitored": return "warning";
-		case "card_blocked":
-		case "globally_blocked": return "danger";
-	}
-}
-function getReportStatusTone(status) {
-	switch (status) {
-		case "new": return "danger";
-		case "under_review": return "warning";
-		case "resolved": return "success";
-		case "dismissed": return "neutral";
-	}
-}
-function getUnblockStatusTone(status) {
-	switch (status) {
-		case "pending": return "warning";
-		case "approved": return "success";
-		case "rejected": return "danger";
-	}
-}
-function getRestaurantStatusTone(status) {
-	switch (status) {
-		case "pending": return "warning";
-		case "approved": return "success";
-		case "rejected": return "danger";
-		case "suspended": return "neutral";
-	}
-}
-function getAlertStatusTone(status) {
-	switch (status) {
-		case "unread": return "info";
-		case "acknowledged": return "neutral";
-		case "resolved": return "success";
-		case "escalated": return "danger";
-	}
-}
-function getAdminRoleTone(role) {
-	switch (role) {
-		case "super_admin": return "info";
-		case "admin": return "success";
-		case "operator": return "warning";
-		case "support": return "neutral";
-	}
-}
-var TONE_CLASSES = {
-	neutral: "bg-[#efe9d8] text-[#4a463d] border-[#b89024]/30 dark:bg-[#161511] dark:text-[#cfc5af] dark:border-[#d4af37]/25",
-	success: "bg-emerald-50 text-emerald-800 border-emerald-300/70 dark:bg-emerald-950/55 dark:text-emerald-300 dark:border-emerald-700/50",
-	warning: "bg-amber-50 text-amber-800 border-amber-300/70 dark:bg-amber-950/55 dark:text-[#e8c668] dark:border-[#d4af37]/40",
-	danger: "bg-red-50 text-red-700 border-red-300/70 dark:bg-red-950/55 dark:text-red-300 dark:border-red-700/50",
-	info: "bg-[#fbf6e6] text-[#8a680d] border-[#c29a24]/40 dark:bg-[#1d180b] dark:text-[#e8c668] dark:border-[#d4af37]/45"
-};
-// src/components/StatusTag.tsx
-function StatusTag({ label, tone, className }) {
-	const Icon = tone === "success" ? CircleCheck : tone === "danger" ? ShieldAlert : tone === "warning" ? TriangleAlert : Info;
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-		className: cn("inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-xs font-medium whitespace-nowrap shrink-0", TONE_CLASSES[tone], className),
-		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, {
-			className: "h-3.5 w-3.5 shrink-0",
-			"aria-hidden": "true"
-		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: label })]
-	});
-}
-// src/hooks/useAsyncData.ts
-function useAsyncData(fetcher, deps = []) {
-	const [data, setData] = (0, import_react.useState)(null);
-	const [loading, setLoading] = (0, import_react.useState)(true);
-	const [error, setError] = (0, import_react.useState)(null);
-	const [isPermissionError, setIsPermissionError] = (0, import_react.useState)(false);
-	const reload = (0, import_react.useCallback)(async () => {
-		setLoading(true);
-		setError(null);
-		setIsPermissionError(false);
 		try {
-			const res = await fetcher();
-			setData(res.data);
+			await callAdminRpc("review_car_visitor_unblock_request", {
+				p_request_id: requestId,
+				p_decision: decision,
+				p_decision_note: note?.trim() || null
+			});
+			return {
+				data: void 0,
+				isDemoData: false
+			};
 		} catch (err) {
-			setData(null);
 			if (err instanceof SupabaseIntegrationError) {
-				setError(err.message);
-				setIsPermissionError(err.isPermissionError);
-			} else {
-				setError(err instanceof Error ? err.message : "Unknown connection error");
-				setIsPermissionError(false);
+				const lower = err.message.toLowerCase();
+				if (err.code === "PGRST202" || err.code === "42883" || lower.includes("could not find the function")) throw new SupabaseIntegrationError(err.message, "UNBLOCK_RPC_NOT_AVAILABLE");
 			}
-		} finally {
-			setLoading(false);
+			throw err;
 		}
-	}, deps);
-	(0, import_react.useEffect)(() => {
-		reload();
-	}, [reload]);
-	return {
-		data,
-		loading,
-		error,
-		isPermissionError,
-		reload
-	};
-}
+	}
+};
 // src/pages/ActivationsPage.tsx
 function ActivationsPage() {
 	const { language, t } = useLanguage();
@@ -43240,6 +43130,19 @@ function ActivationsPage() {
 	const rows = activations ?? [];
 	const totalPages = Math.max(1, Math.ceil(rows.length / pageSize));
 	const paginatedRows = rows.slice((page - 1) * pageSize, page * pageSize);
+	const formatOwnerName = (item) => item.userName && item.userName !== "—" ? item.userName : t.users.notAvailable;
+	const formatOwnerPhone = (item) => item.userPhone && item.userPhone !== "—" ? item.userPhone : t.users.notAvailable;
+	const formatServiceName = (item) => {
+		const primary = language === "ar" ? item.serviceNameAr : item.serviceNameEn;
+		const secondary = language === "ar" ? item.serviceNameEn : item.serviceNameAr;
+		if (primary && primary !== "—") return primary;
+		if (secondary && secondary !== "—") return secondary;
+		if (item.serviceId) {
+			const matched = servicesList.find((srv) => srv.id === item.serviceId);
+			if (matched) return language === "ar" ? matched.nameAr || matched.nameEn || t.users.notAvailable : matched.nameEn || matched.nameAr || t.users.notAvailable;
+		}
+		return t.users.notAvailable;
+	};
 	const handleResetFilters = () => {
 		setSearch("");
 		setServiceFilter("all");
@@ -43251,7 +43154,15 @@ function ActivationsPage() {
 		try {
 			const res = await activationsService.revokeActivation(pendingRevoke.id, "Revoked by administrator");
 			await reload();
-			if (selectedActivation?.id === pendingRevoke.id) setSelectedActivation(res.data ?? {
+			if (selectedActivation?.id === pendingRevoke.id) setSelectedActivation(res.data ? {
+				...res.data,
+				userId: res.data.userId || pendingRevoke.userId,
+				userName: res.data.userName || pendingRevoke.userName,
+				userPhone: res.data.userPhone || pendingRevoke.userPhone,
+				serviceId: res.data.serviceId || pendingRevoke.serviceId,
+				serviceNameAr: res.data.serviceNameAr || pendingRevoke.serviceNameAr,
+				serviceNameEn: res.data.serviceNameEn || pendingRevoke.serviceNameEn
+			} : {
 				...pendingRevoke,
 				status: "revoked"
 			});
@@ -43410,15 +43321,15 @@ function ActivationsPage() {
 												className: "px-4 py-3",
 												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 													className: "font-medium text-slate-800 dark:text-slate-200",
-													children: item.userName
+													children: formatOwnerName(item)
 												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 													className: "font-mono text-[11px] text-slate-400 tabular-nums",
-													children: item.userPhone
+													children: formatOwnerPhone(item)
 												})]
 											}),
 											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
 												className: "px-4 py-3 text-slate-700 dark:text-slate-300",
-												children: language === "ar" ? item.serviceNameAr : item.serviceNameEn
+												children: formatServiceName(item)
 											}),
 											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
 												className: "px-4 py-3 text-slate-500 tabular-nums dark:text-slate-400",
@@ -43474,9 +43385,9 @@ function ActivationsPage() {
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 												className: "text-xs text-slate-500",
 												children: [
-													item.userName,
+													formatOwnerName(item),
 													" · ",
-													language === "ar" ? item.serviceNameAr : item.serviceNameEn
+													formatServiceName(item)
 												]
 											})]
 										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusTag, {
@@ -43486,7 +43397,7 @@ function ActivationsPage() {
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 										className: "flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-400 tabular-nums",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: formatDateTime(item.activatedAt, language) }), item.userPhone && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "·" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: formatDateTime(item.activatedAt, language) }), item.userPhone && item.userPhone !== "—" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "·" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 											className: "font-mono",
 											children: item.userPhone
 										})] })]
@@ -43545,20 +43456,31 @@ function ActivationsPage() {
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 										className: "mt-1 font-semibold text-slate-900 dark:text-slate-100",
-										children: selectedActivation.userName
+										children: formatOwnerName(selectedActivation)
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 										className: "font-mono text-slate-500",
-										children: selectedActivation.userPhone
+										children: formatOwnerPhone(selectedActivation)
+									}),
+									selectedActivation.userId && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "mt-0.5 break-all font-mono text-[11px] text-slate-400",
+										children: selectedActivation.userId
 									})
 								] }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "text-slate-500",
-									children: t.cards.service
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "mt-1 font-medium text-slate-900 dark:text-slate-100",
-									children: language === "ar" ? selectedActivation.serviceNameAr : selectedActivation.serviceNameEn
-								})] }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "text-slate-500",
+										children: t.cards.service
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "mt-1 font-medium text-slate-900 dark:text-slate-100",
+										children: formatServiceName(selectedActivation)
+									}),
+									selectedActivation.serviceId && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "mt-0.5 break-all font-mono text-[11px] text-slate-400",
+										children: selectedActivation.serviceId
+									})
+								] }),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 									className: "text-slate-500",
 									children: t.common.activatedAt
@@ -43610,7 +43532,7 @@ function ActivationsPage() {
 				onConfirm: executeRevoke,
 				title: t.activations.confirmRevokeTitle,
 				description: t.activations.confirmRevokeDesc,
-				targetLabel: pendingRevoke ? `${pendingRevoke.serialNumber} · ${pendingRevoke.userName}` : void 0
+				targetLabel: pendingRevoke ? `${pendingRevoke.serialNumber} · ${formatOwnerName(pendingRevoke)}` : void 0
 			})
 		]
 	});
@@ -48832,10 +48754,10 @@ var __vitePreload = function preload(baseModule, deps, importerUrl) {
 	});
 };
 // node_modules/@capacitor/filesystem/dist/esm/index.js
-var Filesystem = registerPlugin("Filesystem", { web: () => __vitePreload(() => import("./web-Ba_5_dlc.js").then((m) => new m.FilesystemWeb()), []) });
+var Filesystem = registerPlugin("Filesystem", { web: () => __vitePreload(() => import("./web-D5JvD6-o.js").then((m) => new m.FilesystemWeb()), []) });
 f$1();
 // node_modules/@capacitor/share/dist/esm/index.js
-var Share = registerPlugin("Share", { web: () => __vitePreload(() => import("./web-CSjpSAxX.js").then((m) => new m.ShareWeb()), []) });
+var Share = registerPlugin("Share", { web: () => __vitePreload(() => import("./web-BGDiQRus.js").then((m) => new m.ShareWeb()), []) });
 // node_modules/@babel/runtime/helpers/esm/typeof.js
 function _typeof(o) {
 	"@babel/helpers - typeof";
@@ -68172,7 +68094,7 @@ function le() {
 	}, t.allowFsRead = void 0, t.loadImageFile = t.loadFile;
 }(E.API), function(e) {
 	function r() {
-		return (i.html2canvas ? Promise.resolve(i.html2canvas) : __vitePreload(() => import("./html2canvas-Bvt6cLDT.js").then((m) => /* @__PURE__ */ __toESM(m.default)), [])).catch(function(t) {
+		return (i.html2canvas ? Promise.resolve(i.html2canvas) : __vitePreload(() => import("./html2canvas-DZwQiJDs.js").then((m) => /* @__PURE__ */ __toESM(m.default)), [])).catch(function(t) {
 			return Promise.reject(/* @__PURE__ */ new Error("Could not load html2canvas: " + t));
 		}).then(function(t) {
 			return t.default ? t.default : t;
@@ -69339,7 +69261,7 @@ function le() {
 		ignoreAnimation: !0,
 		ignoreDimensions: !0
 	}, d = this;
-	return (i.canvg ? Promise.resolve(i.canvg) : __vitePreload(() => import("./index.es-Bb_OOduf.js"), [])).catch(function(t) {
+	return (i.canvg ? Promise.resolve(i.canvg) : __vitePreload(() => import("./index.es-ZvqQUbqf.js"), [])).catch(function(t) {
 		return Promise.reject(/* @__PURE__ */ new Error("Could not load canvg: " + t));
 	}).then(function(t) {
 		return t.default ? t.default : t;
@@ -74485,8 +74407,71 @@ function StatCard({ label, value, subtext, icon, onClick, className }) {
 // src/pages/DashboardPage.tsx
 function DashboardPage({ onNavigate }) {
 	const { language, dir, t } = useLanguage();
+	const { hasPermission } = useCurrentAdmin();
 	const ArrowIcon = dir === "rtl" ? ArrowLeft : ArrowRight;
+	const canManageRestaurants = hasPermission("restaurants.manage");
+	const [restaurantStats, setRestaurantStats] = (0, import_react.useState)(null);
 	const { data, loading, error, isPermissionError, reload } = useAsyncData(() => dashboardService.getSummary(), []);
+	(0, import_react.useEffect)(() => {
+		if (!canManageRestaurants) {
+			setRestaurantStats(null);
+			return;
+		}
+		let cancelled = false;
+		restaurantsService.listRegistrationRequests().then((res) => {
+			if (cancelled) return;
+			const rows = res.data;
+			setRestaurantStats({
+				totalCount: rows.length,
+				pendingCount: rows.filter((r) => r.registrationStatus === "pending").length
+			});
+		}).catch(() => {
+			if (!cancelled) setRestaurantStats(null);
+		});
+		return () => {
+			cancelled = true;
+		};
+	}, [canManageRestaurants]);
+	const handleRefresh = async () => {
+		await reload();
+		if (canManageRestaurants) restaurantsService.listRegistrationRequests().then((res) => {
+			const rows = res.data;
+			setRestaurantStats({
+				totalCount: rows.length,
+				pendingCount: rows.filter((r) => r.registrationStatus === "pending").length
+			});
+		}).catch(() => {
+			setRestaurantStats(null);
+		});
+	};
+	const restaurantShortcuts = [
+		{
+			id: "restaurant-requests",
+			title: t.dashboard.restaurantCards.requestsTitle,
+			description: t.dashboard.restaurantCards.requestsDesc,
+			icon: ClipboardList,
+			statText: restaurantStats ? `${formatNumber(restaurantStats.pendingCount, language)} ${t.dashboard.restaurantCards.pendingBadge}` : void 0
+		},
+		{
+			id: "restaurant-records",
+			title: t.dashboard.restaurantCards.recordsTitle,
+			description: t.dashboard.restaurantCards.recordsDesc,
+			icon: Building2,
+			statText: restaurantStats ? `${formatNumber(restaurantStats.totalCount, language)} ${t.dashboard.restaurantCards.totalBadge}` : void 0
+		},
+		{
+			id: "restaurant-menu",
+			title: t.dashboard.restaurantCards.menuTitle,
+			description: t.dashboard.restaurantCards.menuDesc,
+			icon: UtensilsCrossed
+		},
+		{
+			id: "restaurant-tables",
+			title: t.dashboard.restaurantCards.tablesTitle,
+			description: t.dashboard.restaurantCards.tablesDesc,
+			icon: LayoutGrid
+		}
+	];
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 		className: "space-y-5 sm:space-y-6",
 		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -74502,7 +74487,7 @@ function DashboardPage({ onNavigate }) {
 				})]
 			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 				type: "button",
-				onClick: () => void reload(),
+				onClick: () => void handleRefresh(),
 				className: "inline-flex min-h-[44px] items-center justify-center gap-1.5 self-stretch rounded-lg border border-[#b89024]/35 bg-white px-4 py-2 text-xs font-medium text-slate-700 hover:border-[#D4AF37]/60 hover:bg-[#D4AF37]/10 sm:min-h-0 sm:self-auto dark:border-[#D4AF37]/25 dark:bg-slate-800 dark:text-[#E2C15A] dark:hover:border-[#D4AF37]/55 dark:hover:bg-[#D4AF37]/12",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.common.refresh })]
 			})]
@@ -74585,6 +74570,64 @@ function DashboardPage({ onNavigate }) {
 								onClick: () => onNavigate("visitor-protection")
 							})
 						]
+					}),
+					canManageRestaurants && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+						className: "space-y-3",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "flex items-start justify-between gap-2",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "min-w-0",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-center gap-2",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Store, { className: "h-4 w-4 shrink-0 text-[#9f7b16] dark:text-[#E2C15A]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+										className: "text-sm font-semibold text-slate-900 dark:text-[#F5E9C6]",
+										children: t.dashboard.restaurantSectionTitle
+									})]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+									className: "mt-0.5 text-xs text-slate-500 dark:text-slate-400",
+									children: t.dashboard.restaurantSectionSubtitle
+								})]
+							})
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "grid grid-cols-2 gap-2.5 sm:gap-3.5 lg:grid-cols-4",
+							children: restaurantShortcuts.map((card) => {
+								const Icon = card.icon;
+								return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									onClick: () => onNavigate(card.id),
+									className: "relative flex h-full min-h-[112px] w-full flex-col justify-between overflow-hidden rounded-xl border border-[#b89024]/30 bg-white p-3 text-start transition-[transform,colors,border-color] duration-150 cursor-pointer touch-manipulation hover:border-[#b89024]/70 hover:bg-[#D4AF37]/5 active:scale-[0.98] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]/70 sm:min-h-[124px] sm:p-4 dark:border-[#D4AF37]/25 dark:bg-slate-900 dark:hover:border-[#D4AF37]/60 dark:hover:bg-[#D4AF37]/8",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "gold-hairline-top pointer-events-none absolute inset-x-0 top-0 h-px opacity-75",
+											"aria-hidden": "true"
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "space-y-1.5 sm:space-y-2",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "flex items-start justify-between gap-2",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "min-w-0 text-xs font-semibold leading-snug text-slate-900 sm:text-sm dark:text-[#F5E9C6]",
+													children: card.title
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "shrink-0 rounded-lg border border-[#b89024]/25 bg-slate-100 p-1.5 text-[#9f7b16] dark:border-[#D4AF37]/25 dark:bg-slate-800 dark:text-[#E2C15A]",
+													children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { className: "h-4 w-4" })
+												})]
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+												className: "line-clamp-2 text-[11px] leading-relaxed text-slate-500 sm:line-clamp-none sm:text-xs dark:text-slate-400",
+												children: card.description
+											})]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "mt-2.5 flex items-center justify-between gap-1.5 border-t border-[#b89024]/15 pt-2 text-[11px] sm:mt-3 sm:gap-2 sm:pt-2.5 sm:text-xs dark:border-[#D4AF37]/15",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "truncate font-medium text-[#9f7b16] tabular-nums dark:text-[#E2C15A]",
+												children: card.statText ?? t.dashboard.restaurantCards.openSection
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowIcon, { className: "h-3.5 w-3.5 shrink-0 text-[#9f7b16] dark:text-[#E2C15A]" })]
+										})
+									]
+								}, card.id);
+							})
+						})]
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-3",
@@ -76073,188 +76116,192 @@ function LoginPage() {
 		}
 	};
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "flex min-h-screen flex-col items-center justify-center bg-slate-50 px-3 py-6 text-slate-900 sm:px-4 sm:py-10 dark:bg-[radial-gradient(ellipse_at_top,rgba(212,175,55,0.08),transparent_55%),#050507] dark:text-slate-100",
-		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: "mb-4 flex w-full max-w-md items-center justify-end gap-2",
-			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-				type: "button",
-				onClick: toggleLanguage,
-				className: "inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#b89024]/30 bg-white px-3 text-xs font-medium text-slate-700 hover:border-[#D4AF37]/60 hover:bg-[#D4AF37]/10 sm:h-9 sm:min-h-0 dark:border-[#D4AF37]/25 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-[#D4AF37]/55",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Globe, { className: "h-3.5 w-3.5 text-[#9f7b16] dark:text-[#D4AF37]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.topBar.switchLanguage })]
-			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-				type: "button",
-				onClick: toggleTheme,
-				"aria-label": t.topBar.toggleTheme,
-				className: "inline-flex h-11 w-11 items-center justify-center rounded-lg border border-[#b89024]/30 bg-white text-slate-700 hover:border-[#D4AF37]/60 hover:bg-[#D4AF37]/10 sm:h-9 sm:w-9 dark:border-[#D4AF37]/25 dark:bg-slate-900 dark:text-[#E2C15A] dark:hover:border-[#D4AF37]/55",
-				children: theme === "dark" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Sun, { className: "h-4 w-4" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Moon, { className: "h-4 w-4" })
-			})]
-		}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: "relative w-full max-w-md overflow-hidden rounded-2xl border border-[#b89024]/35 bg-white p-5 shadow-xl sm:p-8 dark:border-[#D4AF37]/30 dark:bg-slate-900",
-			children: [
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "gold-hairline-top pointer-events-none absolute inset-x-0 top-0 h-px",
-					"aria-hidden": "true"
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "flex items-center gap-3 border-b border-[#b89024]/20 pb-5 dark:border-[#D4AF37]/20",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "h-11 w-11 shrink-0 overflow-hidden rounded-xl border border-[#D4AF37]/50 bg-[#12151A] shadow-sm",
-						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-							src: QREZA_ADMIN_APP_ICON_SRC,
-							alt: "QREZA Admin",
-							className: "h-full w-full object-cover select-none",
-							draggable: false
-						})
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "min-w-0",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h1", {
-							className: "text-base font-bold tracking-tight text-slate-900 sm:text-lg dark:text-[#F5E9C6]",
-							children: [
-								t.brand.name,
-								" · ",
-								t.brand.consoleLabel
-							]
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-							className: "text-xs text-[#9f7b16] dark:text-[#D4AF37]/90",
-							children: t.brand.tagline
-						})]
-					})]
-				}),
-				authState === "misconfigured" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "mt-6 space-y-3 rounded-xl border border-red-300/60 bg-red-50/70 p-4 text-xs text-red-900 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-200",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex items-center gap-2 font-semibold",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShieldAlert, { className: "h-4 w-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.auth.misconfiguredTitle })]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-							className: "leading-relaxed",
-							children: t.auth.misconfiguredDescription
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							dir: "ltr",
-							className: "overflow-x-auto rounded-lg border border-[#D4AF37]/25 bg-slate-950 p-2.5 font-mono text-[11px] text-[#F5E9C6]",
-							children: [
-								"VITE_SUPABASE_URL",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("br", {}),
-								"VITE_SUPABASE_ANON_KEY"
-							]
-						}),
-						authError && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-							className: "break-words font-mono text-[11px] opacity-80",
-							children: authError
-						})
-					]
-				}),
-				authState === "error" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "mt-6 space-y-4",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "space-y-2 rounded-xl border border-[#b89024]/35 bg-amber-50/80 p-4 text-xs text-amber-950 dark:border-[#D4AF37]/30 dark:bg-[#1a150a] dark:text-[#F5E9C6]",
-						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex items-center gap-2 font-semibold",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TriangleAlert, { className: "h-4 w-4 shrink-0 text-[#D4AF37]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.auth.verificationErrorTitle })]
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-								className: "leading-relaxed",
-								children: t.auth.verificationErrorDescription
-							}),
-							authError && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-								className: "break-words font-mono text-[11px] opacity-85",
-								children: authError
+		className: "relative flex min-h-screen flex-col items-center justify-center overflow-x-clip px-3 py-6 text-slate-900 sm:px-4 sm:py-10 dark:text-slate-100",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AppBackgroundBackdrop, { variant: "login" }),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "relative z-10 mb-4 flex w-full max-w-md items-center justify-end gap-2",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+					type: "button",
+					onClick: toggleLanguage,
+					className: "inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#b89024]/30 bg-white px-3 text-xs font-medium text-slate-700 hover:border-[#D4AF37]/60 hover:bg-[#D4AF37]/10 sm:h-9 sm:min-h-0 dark:border-[#D4AF37]/25 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-[#D4AF37]/55",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Globe, { className: "h-3.5 w-3.5 text-[#9f7b16] dark:text-[#D4AF37]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.topBar.switchLanguage })]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					type: "button",
+					onClick: toggleTheme,
+					"aria-label": t.topBar.toggleTheme,
+					className: "inline-flex h-11 w-11 items-center justify-center rounded-lg border border-[#b89024]/30 bg-white text-slate-700 hover:border-[#D4AF37]/60 hover:bg-[#D4AF37]/10 sm:h-9 sm:w-9 dark:border-[#D4AF37]/25 dark:bg-slate-900 dark:text-[#E2C15A] dark:hover:border-[#D4AF37]/55",
+					children: theme === "dark" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Sun, { className: "h-4 w-4" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Moon, { className: "h-4 w-4" })
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "relative z-10 w-full max-w-md overflow-hidden rounded-2xl border border-[#b89024]/35 bg-white/95 p-5 shadow-2xl backdrop-blur-sm sm:p-8 dark:border-[#D4AF37]/30 dark:bg-slate-900/92",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "gold-hairline-top pointer-events-none absolute inset-x-0 top-0 h-px",
+						"aria-hidden": "true"
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex items-center gap-3 border-b border-[#b89024]/20 pb-5 dark:border-[#D4AF37]/20",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "h-11 w-11 shrink-0 overflow-hidden rounded-xl border border-[#D4AF37]/50 bg-[#12151A] shadow-sm",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+								src: QREZA_ADMIN_APP_ICON_SRC,
+								alt: "QREZA Admin",
+								className: "h-full w-full object-cover select-none",
+								draggable: false
 							})
-						]
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "flex flex-col gap-2.5 sm:flex-row",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-							type: "button",
-							disabled: retrying,
-							onClick: () => void handleRetryVerification(),
-							className: "flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-lg bg-[#D4AF37] px-4 py-2.5 text-xs font-semibold text-[#070709] hover:bg-[#E2C15A] disabled:opacity-50",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: `h-4 w-4 ${retrying ? "animate-spin" : ""}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.common.retry })]
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-							type: "button",
-							onClick: () => void signOut(),
-							className: "flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-lg border border-[#b89024]/30 bg-white px-4 py-2.5 text-xs font-medium text-slate-700 hover:bg-[#D4AF37]/10 dark:border-[#D4AF37]/25 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-[#D4AF37]/12",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LogOut, { className: "h-4 w-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.auth.signOut })]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "min-w-0",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h1", {
+								className: "text-base font-bold tracking-tight text-slate-900 sm:text-lg dark:text-[#F5E9C6]",
+								children: [
+									t.brand.name,
+									" · ",
+									t.brand.consoleLabel
+								]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "text-xs text-[#9f7b16] dark:text-[#D4AF37]/90",
+								children: t.brand.tagline
+							})]
 						})]
-					})]
-				}),
-				authState === "unauthorized" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "mt-6 space-y-4",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "space-y-2 rounded-xl border border-red-300/60 bg-red-50/70 p-4 text-xs text-red-900 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-200",
+					}),
+					authState === "misconfigured" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "mt-6 space-y-3 rounded-xl border border-red-300/60 bg-red-50/70 p-4 text-xs text-red-900 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-200",
 						children: [
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 								className: "flex items-center gap-2 font-semibold",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Lock, { className: "h-4 w-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.auth.unauthorizedTitle })]
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShieldAlert, { className: "h-4 w-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.auth.misconfiguredTitle })]
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 								className: "leading-relaxed",
-								children: t.auth.unauthorizedDescription
+								children: t.auth.misconfiguredDescription
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								dir: "ltr",
+								className: "overflow-x-auto rounded-lg border border-[#D4AF37]/25 bg-slate-950 p-2.5 font-mono text-[11px] text-[#F5E9C6]",
+								children: [
+									"VITE_SUPABASE_URL",
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("br", {}),
+									"VITE_SUPABASE_ANON_KEY"
+								]
 							}),
 							authError && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 								className: "break-words font-mono text-[11px] opacity-80",
 								children: authError
 							})
 						]
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-						type: "button",
-						onClick: () => void signOut(),
-						className: "flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-[#D4AF37] px-4 py-2.5 text-xs font-semibold text-[#070709] hover:bg-[#E2C15A]",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LogOut, { className: "h-4 w-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.auth.signOut })]
-					})]
-				}),
-				(authState === "unauthenticated" || authState === "checking" || authState === "authenticated") && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
-					onSubmit: handleSubmit,
-					className: "mt-6 space-y-4 text-xs",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-							className: "text-sm font-semibold text-slate-900 dark:text-[#F5E9C6]",
-							children: t.auth.signInTitle
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-							className: "mt-0.5 text-slate-500 dark:text-slate-400",
-							children: t.auth.signInSubtitle
-						})] }),
-						(formError || authError) && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "rounded-lg border border-red-300/60 bg-red-50 px-3 py-2.5 text-red-800 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-200",
-							children: formError ?? authError
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-							className: "mb-1 block font-medium text-slate-700 dark:text-slate-300",
-							children: t.users.email
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-							type: "email",
-							required: true,
-							autoComplete: "email",
-							dir: "ltr",
-							value: email,
-							onChange: (e) => setEmail(e.target.value),
-							placeholder: "admin@qreza.com",
-							className: "min-h-[44px] w-full rounded-lg border border-[#b89024]/30 bg-white px-3 py-2.5 text-sm text-slate-900 focus:border-[#D4AF37] focus:outline-none dark:border-[#D4AF37]/25 dark:bg-slate-800 dark:text-slate-100"
-						})] }),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-							className: "mb-1 block font-medium text-slate-700 dark:text-slate-300",
-							children: t.auth.password
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-							type: "password",
-							required: true,
-							autoComplete: "current-password",
-							dir: "ltr",
-							value: password,
-							onChange: (e) => setPassword(e.target.value),
-							className: "min-h-[44px] w-full rounded-lg border border-[#b89024]/30 bg-white px-3 py-2.5 text-sm text-slate-900 focus:border-[#D4AF37] focus:outline-none dark:border-[#D4AF37]/25 dark:bg-slate-800 dark:text-slate-100"
-						})] }),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							type: "submit",
-							disabled: submitting || authState === "checking" || authState === "authenticated",
-							className: "min-h-[44px] w-full rounded-lg bg-[#D4AF37] px-4 py-2.5 text-sm font-semibold text-[#070709] transition-colors hover:bg-[#E2C15A] disabled:opacity-50",
-							children: submitting ? t.auth.signingIn : t.auth.signInButton
-						})
-					]
-				})
-			]
-		})]
+					}),
+					authState === "error" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "mt-6 space-y-4",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "space-y-2 rounded-xl border border-[#b89024]/35 bg-amber-50/80 p-4 text-xs text-amber-950 dark:border-[#D4AF37]/30 dark:bg-[#1a150a] dark:text-[#F5E9C6]",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-center gap-2 font-semibold",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TriangleAlert, { className: "h-4 w-4 shrink-0 text-[#D4AF37]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.auth.verificationErrorTitle })]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+									className: "leading-relaxed",
+									children: t.auth.verificationErrorDescription
+								}),
+								authError && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+									className: "break-words font-mono text-[11px] opacity-85",
+									children: authError
+								})
+							]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex flex-col gap-2.5 sm:flex-row",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								disabled: retrying,
+								onClick: () => void handleRetryVerification(),
+								className: "flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-lg bg-[#D4AF37] px-4 py-2.5 text-xs font-semibold text-[#070709] hover:bg-[#E2C15A] disabled:opacity-50",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: `h-4 w-4 ${retrying ? "animate-spin" : ""}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.common.retry })]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								onClick: () => void signOut(),
+								className: "flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-lg border border-[#b89024]/30 bg-white px-4 py-2.5 text-xs font-medium text-slate-700 hover:bg-[#D4AF37]/10 dark:border-[#D4AF37]/25 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-[#D4AF37]/12",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LogOut, { className: "h-4 w-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.auth.signOut })]
+							})]
+						})]
+					}),
+					authState === "unauthorized" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "mt-6 space-y-4",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "space-y-2 rounded-xl border border-red-300/60 bg-red-50/70 p-4 text-xs text-red-900 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-200",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-center gap-2 font-semibold",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Lock, { className: "h-4 w-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.auth.unauthorizedTitle })]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+									className: "leading-relaxed",
+									children: t.auth.unauthorizedDescription
+								}),
+								authError && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+									className: "break-words font-mono text-[11px] opacity-80",
+									children: authError
+								})
+							]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							onClick: () => void signOut(),
+							className: "flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-[#D4AF37] px-4 py-2.5 text-xs font-semibold text-[#070709] hover:bg-[#E2C15A]",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LogOut, { className: "h-4 w-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.auth.signOut })]
+						})]
+					}),
+					(authState === "unauthenticated" || authState === "checking" || authState === "authenticated") && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+						onSubmit: handleSubmit,
+						className: "mt-6 space-y-4 text-xs",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+								className: "text-sm font-semibold text-slate-900 dark:text-[#F5E9C6]",
+								children: t.auth.signInTitle
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "mt-0.5 text-slate-500 dark:text-slate-400",
+								children: t.auth.signInSubtitle
+							})] }),
+							(formError || authError) && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "rounded-lg border border-red-300/60 bg-red-50 px-3 py-2.5 text-red-800 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-200",
+								children: formError ?? authError
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+								className: "mb-1 block font-medium text-slate-700 dark:text-slate-300",
+								children: t.users.email
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								type: "email",
+								required: true,
+								autoComplete: "email",
+								dir: "ltr",
+								value: email,
+								onChange: (e) => setEmail(e.target.value),
+								placeholder: "admin@qreza.com",
+								className: "min-h-[44px] w-full rounded-lg border border-[#b89024]/30 bg-white px-3 py-2.5 text-sm text-slate-900 focus:border-[#D4AF37] focus:outline-none dark:border-[#D4AF37]/25 dark:bg-slate-800 dark:text-slate-100"
+							})] }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+								className: "mb-1 block font-medium text-slate-700 dark:text-slate-300",
+								children: t.auth.password
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								type: "password",
+								required: true,
+								autoComplete: "current-password",
+								dir: "ltr",
+								value: password,
+								onChange: (e) => setPassword(e.target.value),
+								className: "min-h-[44px] w-full rounded-lg border border-[#b89024]/30 bg-white px-3 py-2.5 text-sm text-slate-900 focus:border-[#D4AF37] focus:outline-none dark:border-[#D4AF37]/25 dark:bg-slate-800 dark:text-slate-100"
+							})] }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "submit",
+								disabled: submitting || authState === "checking" || authState === "authenticated",
+								className: "min-h-[44px] w-full rounded-lg bg-[#D4AF37] px-4 py-2.5 text-sm font-semibold text-[#070709] transition-colors hover:bg-[#E2C15A] disabled:opacity-50",
+								children: submitting ? t.auth.signingIn : t.auth.signInButton
+							})
+						]
+					})
+				]
+			})
+		]
 	});
 }
 // src/pages/restaurant-menu/utils.ts
@@ -119655,10 +119702,30 @@ function UsersPage() {
 	};
 	const authNoticeText = (0, import_react.useMemo)(() => {
 		if (!directory) return null;
-		if (directory.authLookupStatus === "edge_function_not_deployed") return t.users.authLookupNotDeployedNotice;
-		if (directory.authLookupStatus === "permission_denied") return t.users.authLookupPermissionNotice;
-		if (directory.authLookupStatus === "unavailable") return t.users.authLookupUnavailableNotice;
-		return null;
+		let base = null;
+		switch (directory.authLookupStatus) {
+			case "edge_function_not_deployed":
+				base = t.users.authLookupNotDeployedNotice;
+				break;
+			case "auth_required":
+				base = t.users.authLookupAuthRequiredNotice;
+				break;
+			case "permission_denied":
+				base = t.users.authLookupPermissionNotice;
+				break;
+			case "cors_blocked":
+				base = t.users.authLookupCorsNotice;
+				break;
+			case "server_misconfigured":
+				base = t.users.authLookupServerConfigNotice;
+				break;
+			case "unavailable":
+				base = t.users.authLookupUnavailableNotice;
+				break;
+			case "connected": return directory.authLookupTruncated ? t.users.authLookupTruncatedNotice : null;
+			default: return null;
+		}
+		return directory.hasRpcEmailFallback ? `${base} ${t.users.authLookupProfilesFallbackHint}` : base;
 	}, [directory, t.users]);
 	const partialRelationsNotice = directory && (!directory.cardsLookupOk || !directory.activationsLookupOk) ? t.users.cardsPermissionPartialNotice : null;
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -120257,393 +120324,6 @@ function UsersPage() {
 		]
 	});
 }
-// src/pages/VisitorAlertsPage.tsx
-var ALERT_TYPES = [
-	"new_scan",
-	"urgent_contact",
-	"parking_notice",
-	"lost_found_ping",
-	"suspicious_scan"
-];
-var ALERT_STATUSES = [
-	"unread",
-	"acknowledged",
-	"resolved",
-	"escalated"
-];
-function VisitorAlertsPage() {
-	const { language, t } = useLanguage();
-	const { pushToast } = useToast();
-	const [search, setSearch] = (0, import_react.useState)("");
-	const [typeFilter, setTypeFilter] = (0, import_react.useState)("all");
-	const [statusFilter, setStatusFilter] = (0, import_react.useState)("all");
-	const [dateFrom, setDateFrom] = (0, import_react.useState)("");
-	const [page, setPage] = (0, import_react.useState)(1);
-	const pageSize = 10;
-	const [selectedAlert, setSelectedAlert] = (0, import_react.useState)(null);
-	const { data: alerts, loading, error, isPermissionError, reload } = useAsyncData(() => alertsService.listAlerts({
-		search,
-		type: typeFilter,
-		status: statusFilter,
-		dateFrom: dateFrom || void 0
-	}), [
-		search,
-		typeFilter,
-		statusFilter,
-		dateFrom
-	]);
-	const rows = alerts ?? [];
-	const totalPages = Math.max(1, Math.ceil(rows.length / pageSize));
-	const paginatedRows = rows.slice((page - 1) * pageSize, page * pageSize);
-	const handleResetFilters = () => {
-		setSearch("");
-		setTypeFilter("all");
-		setStatusFilter("all");
-		setDateFrom("");
-		setPage(1);
-	};
-	const handleStatusChange = async (alert, nextStatus) => {
-		try {
-			const res = await alertsService.updateAlertStatus(alert.id, nextStatus);
-			await reload();
-			if (selectedAlert?.id === alert.id) setSelectedAlert(res.data ?? {
-				...alert,
-				status: nextStatus
-			});
-			pushToast({
-				variant: "success",
-				title: t.common.savedSuccess,
-				description: `${alert.cardSerialNumber} → ${t.statuses.alert[nextStatus]}`
-			});
-		} catch (err) {
-			pushToast({
-				variant: "error",
-				title: t.common.operationFailed,
-				description: err instanceof Error ? err.message : void 0
-			});
-		}
-	};
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "space-y-5",
-		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-				className: "text-xl font-bold text-slate-900 dark:text-[#F5E9C6]",
-				children: t.alerts.title
-			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-				className: "mt-1 text-sm text-slate-500 dark:text-slate-400",
-				children: t.alerts.subtitle
-			})] }),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "grid grid-cols-1 gap-3 rounded-xl border border-[#b89024]/30 bg-white p-3.5 sm:grid-cols-2 sm:p-4 lg:grid-cols-4 dark:border-[#D4AF37]/24 dark:bg-slate-900",
-				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "relative",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, { className: "pointer-events-none absolute top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 start-3" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-							type: "search",
-							value: search,
-							onChange: (e) => {
-								setSearch(e.target.value);
-								setPage(1);
-							},
-							placeholder: t.alerts.searchPlaceholder,
-							className: "min-h-[44px] w-full rounded-lg border border-[#b89024]/30 bg-slate-50 py-2 ps-9 pe-3 text-xs text-slate-900 focus:border-[#D4AF37] focus:bg-white focus:outline-none sm:min-h-0 dark:border-[#D4AF37]/28 dark:bg-slate-800 dark:text-slate-100"
-						})]
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
-						value: typeFilter,
-						onChange: (e) => {
-							setTypeFilter(e.target.value);
-							setPage(1);
-						},
-						className: "min-h-[44px] rounded-lg border border-[#b89024]/30 bg-slate-50 px-3 py-2 text-xs text-slate-800 focus:border-[#D4AF37] focus:outline-none sm:min-h-0 dark:border-[#D4AF37]/28 dark:bg-slate-800 dark:text-slate-100",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("option", {
-							value: "all",
-							children: [
-								t.alerts.filterType,
-								": ",
-								t.common.all
-							]
-						}), ALERT_TYPES.map((tp) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-							value: tp,
-							children: t.alerts.types[tp]
-						}, tp))]
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
-						value: statusFilter,
-						onChange: (e) => {
-							setStatusFilter(e.target.value);
-							setPage(1);
-						},
-						className: "min-h-[44px] rounded-lg border border-[#b89024]/30 bg-slate-50 px-3 py-2 text-xs text-slate-800 focus:border-[#D4AF37] focus:outline-none sm:min-h-0 dark:border-[#D4AF37]/28 dark:bg-slate-800 dark:text-slate-100",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("option", {
-							value: "all",
-							children: [
-								t.alerts.filterStatus,
-								": ",
-								t.common.all
-							]
-						}), ALERT_STATUSES.map((st) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-							value: st,
-							children: t.statuses.alert[st]
-						}, st))]
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-						type: "date",
-						value: dateFrom,
-						onChange: (e) => {
-							setDateFrom(e.target.value);
-							setPage(1);
-						},
-						className: "min-h-[44px] rounded-lg border border-[#b89024]/30 bg-slate-50 px-3 py-2 text-xs text-slate-800 focus:border-[#D4AF37] focus:outline-none sm:min-h-0 dark:border-[#D4AF37]/28 dark:bg-slate-800 dark:text-slate-100"
-					})
-				]
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(DataStateWrapper, {
-				loading,
-				error,
-				isPermissionError,
-				isEmpty: rows.length === 0,
-				onRetry: reload,
-				onResetFilters: handleResetFilters,
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "overflow-hidden rounded-xl border border-[#b89024]/30 bg-white dark:border-[#D4AF37]/24 dark:bg-slate-900",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "hidden md:block overflow-x-auto",
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("table", {
-								className: "w-full text-start text-xs",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("thead", {
-									className: "border-b border-[#b89024]/30 bg-slate-50/80 text-slate-500 dark:border-[#D4AF37]/24 dark:bg-slate-800/60 dark:text-slate-400",
-									children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", { children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-											className: "px-4 py-3 text-start font-medium",
-											children: t.alerts.alertType
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-											className: "px-4 py-3 text-start font-medium",
-											children: t.alerts.linkedCard
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-											className: "px-4 py-3 text-start font-medium",
-											children: t.alerts.cardOwner
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-											className: "px-4 py-3 text-start font-medium",
-											children: t.common.status
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-											className: "px-4 py-3 text-start font-medium",
-											children: t.alerts.createdTime
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-											className: "px-4 py-3 text-end font-medium",
-											children: t.common.actions
-										})
-									] })
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tbody", {
-									className: "divide-y divide-[#b89024]/18 dark:divide-[#D4AF37]/18",
-									children: paginatedRows.map((alert) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", {
-										className: "hover:bg-slate-50/70 dark:hover:bg-slate-800/40",
-										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
-												className: "px-4 py-3",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-													className: "font-semibold text-slate-900 dark:text-slate-100",
-													children: t.alerts.types[alert.type]
-												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-													className: "line-clamp-1 text-[11px] text-slate-500",
-													children: language === "ar" ? alert.summaryAr : alert.summaryEn
-												})]
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
-												className: "px-4 py-3",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-													className: "font-mono font-medium text-slate-900 dark:text-slate-100",
-													children: alert.cardSerialNumber
-												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-													className: "text-[11px] text-slate-400",
-													children: language === "ar" ? alert.serviceNameAr : alert.serviceNameEn
-												})]
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-												className: "px-4 py-3 text-slate-700 dark:text-slate-300",
-												children: alert.ownerName
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-												className: "px-4 py-3",
-												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusTag, {
-													label: t.statuses.alert[alert.status],
-													tone: getAlertStatusTone(alert.status)
-												})
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-												className: "px-4 py-3 tabular-nums text-slate-500",
-												children: formatDateTime(alert.createdAt, language)
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-												className: "px-4 py-3 text-end",
-												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-													type: "button",
-													onClick: () => setSelectedAlert(alert),
-													className: "rounded-md p-1.5 text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800",
-													title: t.common.details,
-													children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Eye, { className: "h-4 w-4" })
-												})
-											})
-										]
-									}, alert.id))
-								})]
-							})
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "divide-y divide-[#b89024]/25 md:hidden dark:divide-[#D4AF37]/18",
-							children: paginatedRows.map((alert) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "space-y-2.5 p-4",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "flex items-start justify-between gap-2",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "min-w-0",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-												className: "text-sm font-semibold text-slate-900 dark:text-slate-100",
-												children: t.alerts.types[alert.type]
-											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-												className: "break-all font-mono text-xs text-slate-500",
-												children: [
-													alert.cardSerialNumber,
-													" · ",
-													alert.ownerName
-												]
-											})]
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusTag, {
-											label: t.statuses.alert[alert.status],
-											tone: getAlertStatusTone(alert.status)
-										})]
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-										className: "text-xs text-slate-600 dark:text-slate-300",
-										children: language === "ar" ? alert.summaryAr : alert.summaryEn
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "text-[11px] text-slate-400 tabular-nums",
-										children: [
-											language === "ar" ? alert.serviceNameAr : alert.serviceNameEn,
-											" ·",
-											" ",
-											formatDateTime(alert.createdAt, language)
-										]
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-										type: "button",
-										onClick: () => setSelectedAlert(alert),
-										className: "inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-lg border border-[#b89024]/30 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-[#D4AF37]/28 dark:text-slate-200",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Eye, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.common.details })]
-									})
-								]
-							}, alert.id))
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Pagination, {
-							page,
-							totalPages,
-							totalItems: rows.length,
-							onPageChange: setPage
-						})
-					]
-				})
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SlideOverDrawer, {
-				open: Boolean(selectedAlert),
-				onClose: () => setSelectedAlert(null),
-				title: selectedAlert ? t.alerts.types[selectedAlert.type] : "",
-				subtitle: selectedAlert?.cardSerialNumber,
-				children: selectedAlert && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "space-y-4 text-xs",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex items-center justify-between",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "text-slate-500",
-								children: t.common.status
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusTag, {
-								label: t.statuses.alert[selectedAlert.status],
-								tone: getAlertStatusTone(selectedAlert.status)
-							})]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "space-y-2 rounded-xl border border-[#b89024]/30 bg-slate-50/70 p-4 dark:border-[#D4AF37]/24 dark:bg-slate-800/40",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "font-semibold text-slate-900 dark:text-slate-100",
-									children: language === "ar" ? selectedAlert.summaryAr : selectedAlert.summaryEn
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "text-slate-500",
-									children: [
-										selectedAlert.ownerName,
-										" ·",
-										" ",
-										language === "ar" ? selectedAlert.serviceNameAr : selectedAlert.serviceNameEn
-									]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "tabular-nums text-slate-400",
-									children: formatDateTime(selectedAlert.createdAt, language)
-								})
-							]
-						}),
-						selectedAlert.details && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "space-y-2 rounded-xl border border-[#b89024]/30 p-4 dark:border-[#D4AF37]/24",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "font-semibold text-slate-900 dark:text-slate-100",
-									children: t.alerts.additionalDetails
-								}),
-								selectedAlert.details.visitorMessage && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									className: "rounded-lg bg-slate-50 p-3 text-slate-700 dark:bg-slate-800 dark:text-slate-200",
-									children: selectedAlert.details.visitorMessage
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "grid grid-cols-1 gap-2 text-[11px] text-slate-500 sm:grid-cols-2",
-									children: [
-										selectedAlert.details.city && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { children: selectedAlert.details.city }),
-										selectedAlert.details.deviceType && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { children: selectedAlert.details.deviceType }),
-										selectedAlert.details.visitorIpMasked && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "font-mono",
-											children: selectedAlert.details.visitorIpMasked
-										})
-									]
-								})
-							]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex flex-wrap gap-2.5 border-t border-[#b89024]/30 pt-4 dark:border-[#D4AF37]/24",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-									type: "button",
-									onClick: () => void handleStatusChange(selectedAlert, "acknowledged"),
-									className: "min-h-[44px] flex-1 rounded-lg border border-[#b89024]/30 px-3 py-2 font-medium text-slate-700 hover:bg-slate-50 sm:min-h-0 sm:flex-initial dark:border-[#D4AF37]/28 dark:text-slate-200 dark:hover:bg-slate-800",
-									children: t.alerts.acknowledge
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-									type: "button",
-									onClick: () => void handleStatusChange(selectedAlert, "resolved"),
-									className: "min-h-[44px] flex-1 rounded-lg bg-emerald-600 px-3 py-2 font-medium text-white hover:bg-emerald-700 sm:min-h-0 sm:flex-initial",
-									children: t.alerts.resolveAlert
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-									type: "button",
-									onClick: () => void handleStatusChange(selectedAlert, "escalated"),
-									className: "min-h-[44px] flex-1 rounded-lg bg-red-600 px-3 py-2 font-medium text-white hover:bg-red-700 sm:min-h-0 sm:flex-initial",
-									children: t.alerts.escalateAlert
-								})
-							]
-						})
-					]
-				})
-			})
-		]
-	});
-}
 // src/pages/VisitorProtectionPage.tsx
 function VisitorProtectionPage() {
 	const { language, t } = useLanguage();
@@ -120728,10 +120408,11 @@ function VisitorProtectionPage() {
 				description: req.deviceFingerprint
 			});
 		} catch (err) {
+			const isMissingRpc = err instanceof SupabaseIntegrationError && err.code === "UNBLOCK_RPC_NOT_AVAILABLE";
 			pushToast({
 				variant: "error",
-				title: t.common.operationFailed,
-				description: err instanceof Error ? err.message : void 0
+				title: isMissingRpc ? t.visitorProtection.unblockRpcUnavailableTitle : t.common.operationFailed,
+				description: isMissingRpc ? t.visitorProtection.unblockRpcUnavailableDesc : err instanceof Error ? err.message : void 0
 			});
 		}
 	};
@@ -121311,14 +120992,13 @@ function AdminAppShell() {
 	if (authState !== "active_admin" || !currentAdmin?.isActive) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoginPage, {});
 	const renderSection = () => {
 		switch (activeSection) {
-			case "dashboard": return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DashboardPage, { onNavigate: setActiveSection });
+			case "dashboard": return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DashboardPage, { onNavigate: handleSelectSection });
 			case "cards": return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardsPage, {});
 			case "users": return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(UsersPage, {});
 			case "deleted-accounts": return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DeletedAccountsPage, {});
 			case "services": return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ServicesPage, {});
 			case "activations": return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ActivationsPage, {});
 			case "visitor-protection": return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(VisitorProtectionPage, {});
-			case "alerts": return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(VisitorAlertsPage, {});
 			case "audit-logs": return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AuditLogsPage, {});
 			case "admin-management": return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AdminManagementPage, {});
 			case "app-updates": return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AppUpdatesPage, {});

@@ -3,7 +3,6 @@ import {
   Activity,
   ArchiveRestore,
   ArrowUpCircle,
-  BellRing,
   Building2,
   ClipboardList,
   FileClock,
@@ -28,7 +27,6 @@ export type NavTranslationKey =
   | 'services'
   | 'activations'
   | 'visitorProtection'
-  | 'alerts'
   | 'auditLogs'
   | 'adminManagement'
   | 'appUpdates'
@@ -96,7 +94,6 @@ export const NAV_ITEMS: NavItemConfig[] = [
   { id: 'services', translationKey: 'services', icon: Layers, group: 'core' },
   { id: 'activations', translationKey: 'activations', icon: Activity, group: 'operations' },
   { id: 'visitor-protection', translationKey: 'visitorProtection', icon: ShieldAlert, group: 'operations' },
-  { id: 'alerts', translationKey: 'alerts', icon: BellRing, group: 'operations' },
   { id: 'audit-logs', translationKey: 'auditLogs', icon: FileClock, group: 'governance' },
   { id: 'admin-management', translationKey: 'adminManagement', icon: UserCog, group: 'governance' },
   { id: 'app-updates', translationKey: 'appUpdates', icon: ArrowUpCircle, group: 'governance' },

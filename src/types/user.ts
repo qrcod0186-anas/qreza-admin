@@ -75,12 +75,17 @@ export type AuthLookupStatus =
   | 'connected'
   | 'rpc_provided'
   | 'edge_function_not_deployed'
+  | 'auth_required'
   | 'permission_denied'
+  | 'cors_blocked'
+  | 'server_misconfigured'
   | 'unavailable';
 
 export interface UsersDirectoryData {
   users: PlatformUser[];
   authLookupStatus: AuthLookupStatus;
+  authLookupTruncated?: boolean;
+  hasRpcEmailFallback?: boolean;
   cardsLookupOk: boolean;
   activationsLookupOk: boolean;
   servicesLookupOk: boolean;

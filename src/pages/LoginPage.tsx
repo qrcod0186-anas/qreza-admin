@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { AlertTriangle, Globe, Lock, LogOut, Moon, RefreshCw, ShieldAlert, Sun } from 'lucide-react';
+import { AppBackgroundBackdrop } from '@/src/components/AppBackgroundBackdrop';
 import { QREZA_ADMIN_APP_ICON_SRC } from '@/src/constants/branding';
 import { useCurrentAdmin } from '@/src/hooks/useCurrentAdmin';
 import { useTheme } from '@/src/hooks/useTheme';
@@ -39,8 +40,10 @@ export function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-slate-50 px-3 py-6 text-slate-900 sm:px-4 sm:py-10 dark:bg-[radial-gradient(ellipse_at_top,rgba(212,175,55,0.08),transparent_55%),#050507] dark:text-slate-100">
-      <div className="mb-4 flex w-full max-w-md items-center justify-end gap-2">
+    <div className="relative flex min-h-screen flex-col items-center justify-center overflow-x-clip px-3 py-6 text-slate-900 sm:px-4 sm:py-10 dark:text-slate-100">
+      <AppBackgroundBackdrop variant="login" />
+
+      <div className="relative z-10 mb-4 flex w-full max-w-md items-center justify-end gap-2">
         <button
           type="button"
           onClick={toggleLanguage}
@@ -59,7 +62,7 @@ export function LoginPage() {
         </button>
       </div>
 
-      <div className="relative w-full max-w-md overflow-hidden rounded-2xl border border-[#b89024]/35 bg-white p-5 shadow-xl sm:p-8 dark:border-[#D4AF37]/30 dark:bg-slate-900">
+      <div className="relative z-10 w-full max-w-md overflow-hidden rounded-2xl border border-[#b89024]/35 bg-white/95 p-5 shadow-2xl backdrop-blur-sm sm:p-8 dark:border-[#D4AF37]/30 dark:bg-slate-900/92">
         <div className="gold-hairline-top pointer-events-none absolute inset-x-0 top-0 h-px" aria-hidden="true" />
         <div className="flex items-center gap-3 border-b border-[#b89024]/20 pb-5 dark:border-[#D4AF37]/20">
           <div className="h-11 w-11 shrink-0 overflow-hidden rounded-xl border border-[#D4AF37]/50 bg-[#12151A] shadow-sm">

@@ -26,7 +26,6 @@ import { RestaurantTablesPage } from '@/src/pages/RestaurantTablesPage';
 import { ServicesPage } from '@/src/pages/ServicesPage';
 import { SettingsPage } from '@/src/pages/SettingsPage';
 import { UsersPage } from '@/src/pages/UsersPage';
-import { VisitorAlertsPage } from '@/src/pages/VisitorAlertsPage';
 import { VisitorProtectionPage } from '@/src/pages/VisitorProtectionPage';
 import type { NavSectionId } from '@/src/types';
 
@@ -105,7 +104,7 @@ function AdminAppShell() {
   const renderSection = () => {
     switch (activeSection) {
       case 'dashboard':
-        return <DashboardPage onNavigate={setActiveSection} />;
+        return <DashboardPage onNavigate={handleSelectSection} />;
       case 'cards':
         return <CardsPage />;
       case 'users':
@@ -118,8 +117,6 @@ function AdminAppShell() {
         return <ActivationsPage />;
       case 'visitor-protection':
         return <VisitorProtectionPage />;
-      case 'alerts':
-        return <VisitorAlertsPage />;
       case 'audit-logs':
         return <AuditLogsPage />;
       case 'admin-management':

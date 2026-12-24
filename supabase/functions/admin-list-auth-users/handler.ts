@@ -179,14 +179,16 @@ export function createAdminListAuthUsersHandler(deps: AdminListAuthUsersDependen
       accessRow && typeof accessRow === 'object' ? (accessRow as Record<string, unknown>) : {};
     const isActiveAdmin = accessRec.is_active === true;
     const role = typeof accessRec.role === 'string' ? accessRec.role.toLowerCase() : '';
-    const perms =
-      accessRec.permissions && typeof accessRec.permissions === 'object'
-        ? (accessRec.permissions as Record<string, unknown>)
-        : {};
-    const canManageUsers =
-      role === 'super_admin' ||
-      perms['users.manage'] === true ||
-      perms['users.manage'] === 'true';
+    const rawPerms = accessRec.permissions;
+    const hasUsersManage = Array.isArray(rawPerms)
+      ? rawPerms.some((p) => typeof p === 'string' && p.trim() === 'users.manage')
+      : rawPerms && typeof rawPerms === 'object'
+        ? (() => {
+            const val = (rawPerms as Record<string, unknown>)['users.manage'];
+            return val === true || val === 'true' || val === 1;
+          })()
+        : false;
+    const canManageUsers = role === 'super_admin' || hasUsersManage;
 
     if (!isActiveAdmin || !canManageUsers) {
       return jsonResponse(
@@ -201,9 +203,10 @@ export function createAdminListAuthUsersHandler(deps: AdminListAuthUsersDependen
     if (req.method === 'POST') {
       const body = (await req.json().catch(() => ({}))) as Record<string, unknown>;
       if (Array.isArray(body.user_ids)) {
-        const cleanIds = body.user_ids.filter(
-          (id): id is string => typeof id === 'string' && id.trim().length > 0,
-        );
+        const cleanIds = body.user_ids
+          .filter((id): id is string => typeof id === 'string')
+          .map((id) => id.trim())
+          .filter((id) => id.length > 0 && id.length <= 128);
         if (cleanIds.length > 0) {
           requestedUserIds = new Set(cleanIds);
         }
@@ -214,8 +217,11 @@ export function createAdminListAuthUsersHandler(deps: AdminListAuthUsersDependen
     try {
       const adminClient = deps.createServiceRoleClient(supabaseUrl, serviceRoleKey);
       const users: AuthUserSummary[] = [];
+      const seenUserIds = new Set<string>();
       const perPage = 1000;
-      const maxPages = 5;
+      const maxPages = 50;
+      let truncated = false;
+      let pagesScanned = 0;
 
       for (let page = 1; page <= maxPages; page += 1) {
         const { data, error } = await adminClient.auth.admin.listUsers({ page, perPage });
@@ -230,13 +236,19 @@ export function createAdminListAuthUsersHandler(deps: AdminListAuthUsersDependen
           );
         }
 
+        pagesScanned = page;
         const batch = data?.users ?? [];
         for (const u of batch) {
-          if (requestedUserIds && !requestedUserIds.has(u.id)) {
+          const cleanId = typeof u.id === 'string' ? u.id.trim() : '';
+          if (!cleanId || seenUserIds.has(cleanId)) {
+            continue;
+          }
+          seenUserIds.add(cleanId);
+          if (requestedUserIds && !requestedUserIds.has(cleanId)) {
             continue;
           }
           users.push({
-            user_id: u.id,
+            user_id: cleanId,
             email: typeof u.email === 'string' && u.email.length > 0 ? u.email : null,
             phone: typeof u.phone === 'string' && u.phone.length > 0 ? u.phone : null,
             full_name: pickMetadataName(u.user_metadata),
@@ -247,12 +259,29 @@ export function createAdminListAuthUsersHandler(deps: AdminListAuthUsersDependen
           });
         }
 
-        if (batch.length < perPage) {
+        const pagingMeta = data as { nextPage?: number | null; lastPage?: number | null } | null;
+        if (batch.length < perPage || pagingMeta?.nextPage === null) {
           break;
+        }
+        if (typeof pagingMeta?.lastPage === 'number' && page >= pagingMeta.lastPage) {
+          break;
+        }
+        if (requestedUserIds && seenUserIds.size >= requestedUserIds.size) {
+          // Only stop early if every requested id has actually been matched in users[]
+          if (users.length >= requestedUserIds.size) {
+            break;
+          }
+        }
+        if (page === maxPages) {
+          truncated = true;
         }
       }
 
-      return jsonResponse({ users, count: users.length }, 200, cors.headers);
+      return jsonResponse(
+        { users, count: users.length, pages_scanned: pagesScanned, truncated },
+        200,
+        cors.headers,
+      );
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Unexpected server error reading Auth users.';
       return jsonResponse(
