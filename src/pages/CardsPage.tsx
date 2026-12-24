@@ -31,9 +31,8 @@ import { cardsService, servicesService } from '@/src/services';
 import type { AutoCreateBatchResult, CardStatus, PlatformService, QRCard } from '@/src/types';
 import { formatDateOnly, formatDateTime, formatNumber } from '@/src/utils/formatters';
 import {
-  generatePersonalCardsPdf,
-  isPersonalServiceCode,
-  validatePersonalBatchForExport,
+  generateCardsPdf,
+  validateBatchForExport,
   type PdfGenerationProgress,
 } from '@/src/utils/personalCardsPdf';
 import { getCardStatusTone } from '@/src/utils/statusHelpers';
@@ -161,22 +160,18 @@ export function CardsPage() {
     return num;
   }, [batchCardCountInput]);
 
-  const isPersonalBatch = isPersonalServiceCode(createdBatchSession?.serviceCode);
   const previewCards = createdBatchSession?.result.cards ?? [];
   const previewTotalPages = Math.max(1, Math.ceil(previewCards.length / previewPageSize));
   const paginatedPreviewCards = previewCards.slice(
     (previewPage - 1) * previewPageSize,
     previewPage * previewPageSize,
   );
-  const hasMissingQrPayload = previewCards.some(
-    (item) => !item.publicUrl.trim() && !item.qrToken.trim(),
-  );
-  const personalValidation = useMemo(() => {
-    if (!createdBatchSession || !isPersonalBatch || createdBatchSession.sessionCleared) {
+  const batchValidation = useMemo(() => {
+    if (!createdBatchSession || createdBatchSession.sessionCleared) {
       return null;
     }
-    return validatePersonalBatchForExport(createdBatchSession.result);
-  }, [createdBatchSession, isPersonalBatch]);
+    return validateBatchForExport(createdBatchSession.result);
+  }, [createdBatchSession]);
 
   const handleResetFilters = () => {
     setSearch('');
@@ -213,7 +208,6 @@ export function CardsPage() {
 
     const selectedService = activeServices.find((srv) => srv.id === batchServiceId);
     const serviceCode = selectedService?.serviceCode ?? '';
-    const isPersonalSelection = isPersonalServiceCode(serviceCode);
     setSubmittingBatch(true);
     try {
       const result = await cardsService.createBatchCardsAuto({
@@ -223,9 +217,7 @@ export function CardsPage() {
         notes: batchNotes,
       });
 
-      const validation = isPersonalSelection
-        ? validatePersonalBatchForExport(result.data)
-        : null;
+      const validation = validateBatchForExport(result.data);
 
       setPdfError(null);
       setPdfProgress(null);
@@ -276,17 +268,12 @@ export function CardsPage() {
     }
   };
 
-  const handleDownloadPersonalPdf = async () => {
-    if (
-      !createdBatchSession ||
-      !isPersonalBatch ||
-      createdBatchSession.sessionCleared ||
-      generatingPdf
-    ) {
+  const handleDownloadBatchPdf = async () => {
+    if (!createdBatchSession || createdBatchSession.sessionCleared || generatingPdf) {
       return;
     }
 
-    const validation = validatePersonalBatchForExport(createdBatchSession.result);
+    const validation = validateBatchForExport(createdBatchSession.result);
     if (!validation.valid) {
       const validationMessage = validation.countMismatch || validation.emptyBatch
         ? t.cards.personalBatchCountMismatchError
@@ -303,8 +290,8 @@ export function CardsPage() {
     const targetBatch = createdBatchSession.result;
     const serviceLabel =
       language === 'ar'
-        ? createdBatchSession.serviceNameAr || 'الكارت الشخصي'
-        : createdBatchSession.serviceNameEn || 'Personal Card';
+        ? createdBatchSession.serviceNameAr || createdBatchSession.serviceCode || 'QREZA'
+        : createdBatchSession.serviceNameEn || createdBatchSession.serviceCode || 'QREZA';
 
     setGeneratingPdf(true);
     setPdfError(null);
@@ -315,8 +302,9 @@ export function CardsPage() {
     });
 
     try {
-      const pdfResult = await generatePersonalCardsPdf({
+      const pdfResult = await generateCardsPdf({
         batch: targetBatch,
+        serviceCode: createdBatchSession.serviceCode,
         serviceName: serviceLabel,
         language,
         onProgress: setPdfProgress,
@@ -450,11 +438,11 @@ export function CardsPage() {
               </div>
 
               <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
-                {isPersonalBatch && !createdBatchSession.sessionCleared && (
+                {!createdBatchSession.sessionCleared && (
                   <button
                     type="button"
-                    onClick={handleDownloadPersonalPdf}
-                    disabled={generatingPdf || !personalValidation?.valid}
+                    onClick={handleDownloadBatchPdf}
+                    disabled={generatingPdf || !batchValidation?.valid}
                     className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg bg-[#D4AF37] px-3.5 py-2 text-xs font-semibold text-[#070709] transition-colors hover:bg-[#E2C15A] disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-0"
                   >
                     {generatingPdf ? (
@@ -462,7 +450,13 @@ export function CardsPage() {
                     ) : (
                       <Download className="h-3.5 w-3.5" />
                     )}
-                    <span>{generatingPdf ? t.cards.generatingPdf : t.cards.downloadPdf}</span>
+                    <span>
+                      {generatingPdf
+                        ? t.cards.generatingPdf
+                        : pdfError
+                          ? t.cards.retryDownloadPdf
+                          : t.cards.downloadPdf}
+                    </span>
                   </button>
                 )}
                 {createdBatchSession.result.cards.length > 0 && (
@@ -470,11 +464,7 @@ export function CardsPage() {
                     type="button"
                     onClick={handlePrintBatch}
                     disabled={generatingPdf}
-                    className={
-                      isPersonalBatch
-                        ? 'inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-[#b89024]/30 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50 sm:min-h-0 dark:border-[#D4AF37]/28 dark:text-slate-200 dark:hover:bg-slate-800'
-                        : 'inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg bg-[#D4AF37] px-3.5 py-2 text-xs font-semibold text-[#070709] hover:bg-[#E2C15A] sm:min-h-0'
-                    }
+                    className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-[#b89024]/30 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50 sm:min-h-0 dark:border-[#D4AF37]/28 dark:text-slate-200 dark:hover:bg-slate-800"
                   >
                     <Printer className="h-3.5 w-3.5" />
                     <span>{t.cards.printCards}</span>
@@ -535,8 +525,8 @@ export function CardsPage() {
               </div>
             </div>
 
-            {/* Personal Card PDF Progress Indicator */}
-            {isPersonalBatch && generatingPdf && pdfProgress && (
+            {/* Batch PDF Progress Indicator */}
+            {generatingPdf && pdfProgress && (
               <div className="space-y-2 rounded-lg border border-[#b89024]/35 bg-[#fbf6e6] px-3.5 py-3 text-xs dark:border-[#D4AF37]/30 dark:bg-[#161309]">
                 <div className="flex items-center justify-between gap-2 font-medium text-[#61480a] dark:text-[#F5E9C6]">
                   <span className="flex items-center gap-2">
@@ -557,27 +547,24 @@ export function CardsPage() {
               </div>
             )}
 
-            {/* Personal Card Post-Download Cleared Banner */}
-            {isPersonalBatch && createdBatchSession.sessionCleared && (
+            {/* Post-Download Cleared Banner */}
+            {createdBatchSession.sessionCleared && (
               <div className="flex items-start gap-2.5 rounded-lg border border-emerald-200 bg-emerald-50/80 px-3.5 py-2.5 text-xs text-emerald-950 dark:border-emerald-900/60 dark:bg-emerald-950/30 dark:text-emerald-100">
                 <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
                 <span>{t.cards.pdfSessionClearedNote}</span>
               </div>
             )}
 
-            {/* Personal Card Ready Note */}
-            {isPersonalBatch &&
-              !createdBatchSession.sessionCleared &&
-              personalValidation?.valid &&
-              !pdfError && (
-                <div className="flex items-start gap-2.5 rounded-lg border border-[#b89024]/35 bg-[#fbf6e6] px-3.5 py-2.5 text-xs text-[#61480a] dark:border-[#D4AF37]/30 dark:bg-[#161309] dark:text-[#F5E9C6]">
-                  <Download className="mt-0.5 h-4 w-4 shrink-0 text-[#9f7b16] dark:text-[#E2C15A]" />
-                  <span>{t.cards.personalBatchReadyNote}</span>
-                </div>
-              )}
+            {/* Batch Ready Note */}
+            {!createdBatchSession.sessionCleared && batchValidation?.valid && !pdfError && (
+              <div className="flex items-start gap-2.5 rounded-lg border border-[#b89024]/35 bg-[#fbf6e6] px-3.5 py-2.5 text-xs text-[#61480a] dark:border-[#D4AF37]/30 dark:bg-[#161309] dark:text-[#F5E9C6]">
+                <Download className="mt-0.5 h-4 w-4 shrink-0 text-[#9f7b16] dark:text-[#E2C15A]" />
+                <span>{t.cards.personalBatchReadyNote}</span>
+              </div>
+            )}
 
-            {/* Personal Card Validation / PDF Error Banner */}
-            {isPersonalBatch && pdfError && (
+            {/* Validation / PDF Error Banner (batch stays in memory for retry) */}
+            {pdfError && (
               <div className="flex items-start gap-2.5 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-800 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-200">
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>{pdfError}</span>
@@ -589,13 +576,6 @@ export function CardsPage() {
               <div className="flex items-start gap-2.5 rounded-lg border border-amber-200 bg-amber-50/80 px-3.5 py-2.5 text-xs text-amber-950 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-100">
                 <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700 dark:text-amber-300" />
                 <span>{t.cards.batchEphemeralWarning}</span>
-              </div>
-            )}
-
-            {!createdBatchSession.sessionCleared && hasMissingQrPayload && !isPersonalBatch && (
-              <div className="flex items-start gap-2.5 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-800 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-200">
-                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-                <span>{t.cards.missingQrPayloadWarning}</span>
               </div>
             )}
 
@@ -640,7 +620,7 @@ export function CardsPage() {
                             ? createdBatchSession.serviceNameAr
                             : createdBatchSession.serviceNameEn}
                         </div>
-                        {isPersonalBatch && createdBatchSession.result.batchCode && (
+                        {createdBatchSession.result.batchCode && (
                           <div
                             dir="ltr"
                             className="mt-0.5 break-all font-mono text-[9px] text-slate-400 dark:text-slate-500"
@@ -1284,7 +1264,7 @@ export function CardsPage() {
                       ? createdBatchSession.serviceNameAr
                       : createdBatchSession.serviceNameEn}
                   </div>
-                  {isPersonalBatch && createdBatchSession.result.batchCode && (
+                  {createdBatchSession.result.batchCode && (
                     <div dir="ltr" className="mt-0.5 break-all font-mono text-[8px] text-slate-500">
                       {createdBatchSession.result.batchCode}
                     </div>

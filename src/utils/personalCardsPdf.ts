@@ -1,8 +1,14 @@
 import { jsPDF } from 'jspdf';
-import QRCode from 'qrcode';
 import type { AutoCreateBatchResult } from '@/src/types';
+import {
+  buildQrezaQrDesign,
+  getQrezaCornerBrackets,
+  getQrezaQrHorizontalRuns,
+  loadQrezaCenterMarkDataUrl,
+  QREZA_QR_COLORS,
+} from '@/src/utils/qrezaQr';
 
-export interface PersonalBatchValidationResult {
+export interface BatchExportValidationResult {
   valid: boolean;
   countMismatch: boolean;
   emptyBatch: boolean;
@@ -11,6 +17,9 @@ export interface PersonalBatchValidationResult {
   /** Ephemeral validated QR payloads aligned with batch.cards indices. Never log or persist. */
   payloads: string[];
 }
+
+/** Backwards-compatible alias retained for any existing imports. */
+export type PersonalBatchValidationResult = BatchExportValidationResult;
 
 export interface PdfGenerationProgress {
   processed: number;
@@ -35,8 +44,11 @@ export type TextImageRenderer = (
   },
 ) => RenderedTextImage | null;
 
-export interface GeneratePersonalCardsPdfOptions {
+export interface GenerateCardsPdfOptions {
   batch: AutoCreateBatchResult;
+  /** Service code from platform_services (e.g. 'personal', 'restaurant', 'cars'). */
+  serviceCode?: string | null;
+  /** Display name of the service in the active language. */
   serviceName: string;
   language: 'ar' | 'en';
   onProgress?: (progress: PdfGenerationProgress) => void;
@@ -44,30 +56,99 @@ export interface GeneratePersonalCardsPdfOptions {
   download?: boolean;
   /** Optional text-to-image renderer hook (used by browser canvas by default, or injected in tests). */
   renderTextImage?: TextImageRenderer;
+  /**
+   * Optional preloaded PNG data URL for the official unmodified `src/assets/qreza_qr_center_mark.png`.
+   * Browser callers omit this and load directly from the bundled official asset.
+   */
+  centerMarkDataUrl?: string;
 }
 
-export interface GeneratePersonalCardsPdfResult {
+/** Backwards-compatible alias retained for any existing imports. */
+export type GeneratePersonalCardsPdfOptions = GenerateCardsPdfOptions;
+
+export interface GenerateCardsPdfResult {
   filename: string;
   pageCount: number;
   cardCount: number;
   bytes: ArrayBuffer;
 }
 
+/** Backwards-compatible alias retained for any existing imports. */
+export type GeneratePersonalCardsPdfResult = GenerateCardsPdfResult;
+
 const ARABIC_CHAR_RE = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/;
 const MM_TO_PX = 3.7795275591; // 96 DPI base; scaled up by canvasScale for crisp print output.
 const CANVAS_SCALE = 4;
+const CENTER_MARK_PDF_ALIAS = 'qreza-qr-center-mark';
 
 export function isPersonalServiceCode(code?: string | null): boolean {
   return (code ?? '').trim().toLowerCase() === 'personal';
 }
 
-export function sanitizePdfFilename(batchCode: string): string {
-  const cleaned = batchCode
+function sanitizeTokenSegment(raw: string): string {
+  return raw
     .trim()
     .replace(/[^A-Za-z0-9_-]+/g, '-')
     .replace(/-+/g, '-')
     .replace(/^-|-$/g, '');
-  return `QREZA-Personal-Cards-${cleaned || 'BATCH'}.pdf`;
+}
+
+/**
+ * Resolves a clean, safe English service label for PDF filenames and document metadata.
+ */
+export function resolveServiceFilenameToken(serviceCode?: string | null): string {
+  const normalized = (serviceCode ?? '').trim().toLowerCase();
+  if (!normalized) return '';
+  if (normalized === 'personal') return 'Personal';
+  if (
+    normalized === 'restaurant' ||
+    normalized === 'restaurants' ||
+    normalized === 'restaurant_table' ||
+    normalized === 'restaurant_tables' ||
+    normalized === 'table' ||
+    normalized === 'tables' ||
+    normalized === 'menu' ||
+    normalized.includes('restaurant')
+  ) {
+    return 'Restaurant';
+  }
+  if (
+    normalized === 'car' ||
+    normalized === 'cars' ||
+    normalized === 'vehicle' ||
+    normalized === 'vehicles' ||
+    normalized.includes('car')
+  ) {
+    return 'Car';
+  }
+
+  const cleaned = sanitizeTokenSegment(normalized);
+  if (!cleaned) return '';
+  return cleaned
+    .split(/[-_]+/)
+    .filter(Boolean)
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1).toLowerCase())
+    .join('-');
+}
+
+/**
+ * Produces a safe PDF filename such as:
+ * - QREZA-Restaurant-Cards-BATCH01.pdf
+ * - QREZA-Personal-Cards-BATCH01.pdf
+ * - QREZA-Car-Cards-BATCH01.pdf
+ * - QREZA-Cards-BATCH01.pdf (fallback when serviceCode is omitted)
+ */
+export function sanitizeCardsPdfFilename(batchCode: string, serviceCode?: string | null): string {
+  const cleanedBatch = sanitizeTokenSegment(batchCode) || 'BATCH';
+  const serviceToken = resolveServiceFilenameToken(serviceCode);
+  return serviceToken
+    ? `QREZA-${serviceToken}-Cards-${cleanedBatch}.pdf`
+    : `QREZA-Cards-${cleanedBatch}.pdf`;
+}
+
+/** Backwards-compatible Personal Cards filename helper. */
+export function sanitizePdfFilename(batchCode: string): string {
+  return sanitizeCardsPdfFilename(batchCode, 'personal');
 }
 
 function isValidHttpUrl(value: string): boolean {
@@ -80,12 +161,10 @@ function isValidHttpUrl(value: string): boolean {
 }
 
 /**
- * Validates that a Personal Card batch returned complete card data and usable QR payloads.
+ * Validates that a card batch returned complete card data and usable QR payloads.
  * Strictly avoids leaking raw qr_token or public_url values in any returned field.
  */
-export function validatePersonalBatchForExport(
-  batch: AutoCreateBatchResult,
-): PersonalBatchValidationResult {
+export function validateBatchForExport(batch: AutoCreateBatchResult): BatchExportValidationResult {
   const expectedCount = Number.isInteger(batch.createdCount) ? batch.createdCount : 0;
   const actualCount = batch.cards.length;
   const emptyBatch = expectedCount <= 0 || actualCount === 0;
@@ -129,6 +208,9 @@ export function validatePersonalBatchForExport(
     payloads,
   };
 }
+
+/** Backwards-compatible alias retained for any existing imports. */
+export const validatePersonalBatchForExport = validateBatchForExport;
 
 function createBrowserTextImageRenderer(): TextImageRenderer {
   const cache = new Map<string, RenderedTextImage | null>();
@@ -190,48 +272,113 @@ function createBrowserTextImageRenderer(): TextImageRenderer {
   };
 }
 
-function drawQrVector(
+/**
+ * Draws the unified QREZA QR design onto the PDF page at (x, y) with side length `boxSizeMm`.
+ * Shares exact geometry, colors, ECC level H, 4-module quiet zone, outer gold corner accents,
+ * and centered official `qreza_qr_center_mark.png` with `QrCodeGraphic`.
+ */
+function drawUnifiedQrezaQr(
   doc: jsPDF,
   payload: string,
+  centerMarkDataUrl: string,
   x: number,
   y: number,
   boxSizeMm: number,
 ): void {
-  const qr = QRCode.create(payload, { errorCorrectionLevel: 'M' });
-  const moduleCount = qr.modules.size;
-  const quietZone = 3;
-  const totalModules = moduleCount + quietZone * 2;
-  const modSize = boxSizeMm / totalModules;
+  const design = buildQrezaQrDesign(payload);
+  if (!design) {
+    throw new Error('Failed to encode QR payload for card.');
+  }
 
-  // Ensure crisp pure-white QR background with full quiet zone.
-  doc.setFillColor(255, 255, 255);
+  const unitSize = boxSizeMm / design.totalUnits;
+  const { navyRgb, goldRgb, whiteRgb } = QREZA_QR_COLORS;
+
+  // 1. Pure white QR surface including full 4-module quiet zone.
+  doc.setFillColor(whiteRgb[0], whiteRgb[1], whiteRgb[2]);
   doc.rect(x, y, boxSizeMm, boxSizeMm, 'F');
 
-  doc.setFillColor(15, 23, 42); // Deep high-contrast slate/black for reliable phone scanning.
-  const data = qr.modules.data;
+  // 2. Subtle gold outer frame hairline (strictly outside the 4-module quiet zone).
+  const frameInsetUnits = 0.55;
+  const frameInsetMm = frameInsetUnits * unitSize;
+  const frameSpanMm = boxSizeMm - frameInsetMm * 2;
+  doc.setDrawColor(232, 214, 152); // Soft royal gold equivalent to #C9A227 @ ~42% on white.
+  doc.setLineWidth(Math.max(0.14, 0.22 * unitSize));
+  doc.roundedRect(
+    x + frameInsetMm,
+    y + frameInsetMm,
+    frameSpanMm,
+    frameSpanMm,
+    1.4 * unitSize,
+    1.4 * unitSize,
+    'S',
+  );
 
-  // Horizontal run-length merge dramatically reduces PDF vector count & size without altering pixels.
-  for (let row = 0; row < moduleCount; row += 1) {
-    let col = 0;
-    while (col < moduleCount) {
-      if (data[row * moduleCount + col]) {
-        const startCol = col;
-        while (col < moduleCount && data[row * moduleCount + col]) {
-          col += 1;
-        }
-        const runLen = col - startCol;
-        doc.rect(
-          x + (startCol + quietZone) * modSize,
-          y + (row + quietZone) * modSize,
-          runLen * modSize,
-          modSize + 0.008, // Tiny overlap prevents hairline anti-alias gaps in PDF viewers.
-          'F',
-        );
-      } else {
-        col += 1;
-      }
-    }
+  // 3. Subtle gold corner brackets (strictly outside the 4-module quiet zone).
+  const brackets = getQrezaCornerBrackets(design);
+  doc.setDrawColor(goldRgb[0], goldRgb[1], goldRgb[2]);
+  doc.setLineWidth(Math.max(0.28, 0.42 * unitSize));
+  doc.setLineCap('round');
+  doc.setLineJoin('round');
+  for (let i = 0; i < brackets.length; i += 1) {
+    const b = brackets[i];
+    doc.line(
+      x + b.x1 * unitSize,
+      y + b.y1 * unitSize,
+      x + b.x2 * unitSize,
+      y + b.y2 * unitSize,
+    );
+    doc.line(
+      x + b.x2 * unitSize,
+      y + b.y2 * unitSize,
+      x + b.x3 * unitSize,
+      y + b.y3 * unitSize,
+    );
   }
+  doc.setLineCap('butt');
+  doc.setLineJoin('miter');
+
+  // 4. Dark navy QR modules (horizontal run-length merged; finder zones stay 100% navy on white).
+  doc.setFillColor(navyRgb[0], navyRgb[1], navyRgb[2]);
+  const runs = getQrezaQrHorizontalRuns(design);
+  const offset = design.matrixOffset;
+  for (let i = 0; i < runs.length; i += 1) {
+    const run = runs[i];
+    doc.rect(
+      x + (run.startCol + offset) * unitSize,
+      y + (run.row + offset) * unitSize,
+      run.length * unitSize,
+      unitSize + 0.008, // Tiny overlap prevents hairline anti-alias gaps in PDF viewers.
+      'F',
+    );
+  }
+
+  // 5. Pure white safe box in the center (strictly clear of all 3 finder patterns).
+  const safeBox = design.centerBoxUnits;
+  const safeRadiusMm =
+    Math.min(0.85, Math.min(safeBox.width, safeBox.height) * 0.14) * unitSize;
+  doc.setFillColor(whiteRgb[0], whiteRgb[1], whiteRgb[2]);
+  doc.roundedRect(
+    x + safeBox.x * unitSize,
+    y + safeBox.y * unitSize,
+    safeBox.width * unitSize,
+    safeBox.height * unitSize,
+    safeRadiusMm,
+    safeRadiusMm,
+    'F',
+  );
+
+  // 6. Official unmodified QREZA golden center mark (reused via alias so bytes are embedded once).
+  const logoRect = design.logoRectUnits;
+  doc.addImage(
+    centerMarkDataUrl,
+    'PNG',
+    x + logoRect.x * unitSize,
+    y + logoRect.y * unitSize,
+    logoRect.width * unitSize,
+    logoRect.height * unitSize,
+    CENTER_MARK_PDF_ALIAS,
+    'FAST',
+  );
 }
 
 function drawCenteredTextLine(
@@ -243,7 +390,7 @@ function drawCenteredTextLine(
     fontSizePt: number;
     fontWeight?: '400' | '600' | '700';
     fontFamily?: 'helvetica' | 'courier';
-    colorRgb?: [number, number, number];
+    colorRgb?: readonly [number, number, number];
     colorHex?: string;
     maxWidthMm: number;
     renderTextImage: TextImageRenderer;
@@ -254,7 +401,7 @@ function drawCenteredTextLine(
     const img = options.renderTextImage(text, {
       fontSizePt: options.fontSizePt,
       fontWeight: options.fontWeight ?? '600',
-      color: options.colorHex ?? '#1e293b',
+      color: options.colorHex ?? '#0B1F3A',
       rtl: true,
       maxWidthMm: options.maxWidthMm,
     });
@@ -275,7 +422,7 @@ function drawCenteredTextLine(
     return;
   }
 
-  const [r, g, b] = options.colorRgb ?? [15, 23, 42];
+  const [r, g, b] = options.colorRgb ?? QREZA_QR_COLORS.navyRgb;
   doc.setFont(options.fontFamily ?? 'helvetica', options.fontWeight === '400' ? 'normal' : 'bold');
   doc.setFontSize(options.fontSizePt);
   doc.setTextColor(r, g, b);
@@ -307,15 +454,17 @@ function triggerBrowserDownload(bytes: ArrayBuffer, filename: string): void {
 }
 
 /**
- * Generates an A4 print-ready PDF containing all Personal Cards in a batch (3x3 = 9 cards per page).
- * Vector QR codes are encoded directly from validated server-returned public_url (fallback: qr_token).
+ * Generates an A4 print-ready PDF containing all cards in ANY QREZA batch (3x3 = 9 cards per page,
+ * supporting up to 5000 cards with non-blocking progress updates).
+ * Uses the unified QREZA QR design (ECC H, 4-module quiet zone, dark navy modules, subtle gold
+ * outer accents, and centered official `qreza_qr_center_mark.png`).
  * Raw tokens and URLs are NEVER rendered as copyable text, metadata, or annotations inside the PDF.
  */
-export async function generatePersonalCardsPdf(
-  options: GeneratePersonalCardsPdfOptions,
-): Promise<GeneratePersonalCardsPdfResult> {
-  const { batch, serviceName, language, onProgress, download = true } = options;
-  const validation = validatePersonalBatchForExport(batch);
+export async function generateCardsPdf(
+  options: GenerateCardsPdfOptions,
+): Promise<GenerateCardsPdfResult> {
+  const { batch, serviceCode, serviceName, language, onProgress, download = true } = options;
+  const validation = validateBatchForExport(batch);
 
   if (!validation.valid) {
     if (validation.countMismatch || validation.emptyBatch) {
@@ -326,10 +475,27 @@ export async function generatePersonalCardsPdf(
     throw new Error('Batch contains missing serial numbers or invalid QR payloads.');
   }
 
-  const filename = sanitizePdfFilename(batch.batchCode);
+  const centerMarkDataUrl = options.centerMarkDataUrl ?? (await loadQrezaCenterMarkDataUrl());
+  if (!centerMarkDataUrl || !centerMarkDataUrl.startsWith('data:image/png')) {
+    throw new Error('Official QREZA center logo asset is unavailable.');
+  }
+
+  const filename = sanitizeCardsPdfFilename(batch.batchCode, serviceCode);
   const totalCards = batch.cards.length;
+  const serviceToken = resolveServiceFilenameToken(serviceCode);
   const safeServiceLabel =
-    serviceName.trim() || (language === 'ar' ? 'الكارت الشخصي' : 'Personal Card');
+    serviceName.trim() ||
+    (language === 'ar'
+      ? serviceToken === 'Restaurant'
+        ? 'بطاقات المطاعم'
+        : serviceToken === 'Car'
+          ? 'بطاقات السيارات'
+          : serviceToken === 'Personal'
+            ? 'الكارت الشخصي'
+            : 'بطاقات QREZA'
+      : serviceToken
+        ? `${serviceToken} Card`
+        : 'QREZA Card');
   const safeBatchCode = batch.batchCode.trim() || '—';
   const renderTextImage = options.renderTextImage ?? createBrowserTextImageRenderer();
 
@@ -360,9 +526,10 @@ export async function generatePersonalCardsPdf(
   });
 
   // Never include tokens or URLs inside document metadata.
+  const metadataService = serviceToken || 'QR';
   doc.setProperties({
-    title: `QREZA Personal Cards - ${safeBatchCode}`,
-    subject: 'QREZA Personal Card QR Print Sheet',
+    title: `QREZA ${metadataService} Cards - ${safeBatchCode}`,
+    subject: `QREZA ${metadataService} Card QR Print Sheet`,
     creator: 'QREZA Admin',
   });
 
@@ -371,17 +538,18 @@ export async function generatePersonalCardsPdf(
     doc.setFillColor(255, 255, 255);
     doc.rect(0, 0, pageWidth, pageHeight, 'F');
 
-    // Subtle header bar with thin royal gold hairline
     const headerTitle =
-      language === 'ar' ? 'بطاقات QREZA الشخصية' : 'QREZA Personal Cards';
+      language === 'ar'
+        ? `بطاقات QREZA — ${safeServiceLabel}`
+        : `QREZA Cards — ${safeServiceLabel}`;
 
     if (ARABIC_CHAR_RE.test(headerTitle)) {
       const headerImg = renderTextImage(headerTitle, {
-        fontSizePt: 11.5,
+        fontSizePt: 11,
         fontWeight: '700',
-        color: '#0f172a',
+        color: QREZA_QR_COLORS.navyHex,
         rtl: true,
-        maxWidthMm: 95,
+        maxWidthMm: 120,
       });
       if (headerImg) {
         doc.addImage(
@@ -401,9 +569,13 @@ export async function generatePersonalCardsPdf(
       doc.text(safeBatchCode, marginX, 10, { align: 'left', baseline: 'middle' });
     } else {
       doc.setFont('helvetica', 'bold');
-      doc.setFontSize(11);
-      doc.setTextColor(15, 23, 42);
-      doc.text(headerTitle, marginX, 10, { align: 'left', baseline: 'middle' });
+      doc.setFontSize(10.5);
+      doc.setTextColor(
+        QREZA_QR_COLORS.navyRgb[0],
+        QREZA_QR_COLORS.navyRgb[1],
+        QREZA_QR_COLORS.navyRgb[2],
+      );
+      doc.text(headerTitle, marginX, 10, { align: 'left', baseline: 'middle', maxWidth: 120 });
 
       doc.setFont('courier', 'bold');
       doc.setFontSize(8.5);
@@ -412,7 +584,11 @@ export async function generatePersonalCardsPdf(
     }
 
     // Gold hairline separator below header
-    doc.setDrawColor(196, 158, 56);
+    doc.setDrawColor(
+      QREZA_QR_COLORS.goldRgb[0],
+      QREZA_QR_COLORS.goldRgb[1],
+      QREZA_QR_COLORS.goldRgb[2],
+    );
     doc.setLineWidth(0.35);
     doc.line(marginX, 15.5, pageWidth - marginX, 15.5);
 
@@ -422,7 +598,7 @@ export async function generatePersonalCardsPdf(
     doc.setLineWidth(0.25);
     doc.line(marginX, footerLineY, pageWidth - marginX, footerLineY);
 
-    // Footer batch & total count (left) + page number (right)
+    // Footer batch (left) + page number (right)
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(7.5);
     doc.setTextColor(100, 116, 139);
@@ -484,50 +660,54 @@ export async function generatePersonalCardsPdf(
       const cardY = marginTop + row * (cardHeight + gapY);
       const centerX = cardX + cardWidth / 2;
 
-      // Card container (white background, crisp hairline border, rounded corners — never split across pages)
+      // Pure white card container with subtle hairline border (never split across pages).
       doc.setFillColor(255, 255, 255);
-      doc.setDrawColor(209, 200, 173);
+      doc.setDrawColor(216, 206, 178);
       doc.setLineWidth(0.3);
       doc.roundedRect(cardX, cardY, cardWidth, cardHeight, 2.2, 2.2, 'FD');
 
-      // Subtle royal gold accent hairline across card top
-      doc.setDrawColor(196, 158, 56);
-      doc.setLineWidth(0.6);
-      doc.line(cardX + 8, cardY + 2.6, cardX + cardWidth - 8, cardY + 2.6);
+      // Subtle royal gold accent hairline across card top.
+      doc.setDrawColor(
+        QREZA_QR_COLORS.goldRgb[0],
+        QREZA_QR_COLORS.goldRgb[1],
+        QREZA_QR_COLORS.goldRgb[2],
+      );
+      doc.setLineWidth(0.55);
+      doc.line(cardX + 9, cardY + 2.4, cardX + cardWidth - 9, cardY + 2.4);
 
-      // Large crisp vector QR graphic
-      const qrBoxSize = 46;
+      // Large crisp unified QREZA vector QR with centered official mark (no text inside QR center).
+      const qrBoxSize = 48;
       const qrX = cardX + (cardWidth - qrBoxSize) / 2;
-      const qrY = cardY + 5.2;
-      drawQrVector(doc, payloads[index], qrX, qrY, qrBoxSize);
+      const qrY = cardY + 4.4;
+      drawUnifiedQrezaQr(doc, payloads[index], centerMarkDataUrl, qrX, qrY, qrBoxSize);
 
-      // Thin subtle divider below QR
+      // Thin subtle divider below QR.
       doc.setDrawColor(232, 226, 208);
       doc.setLineWidth(0.2);
-      doc.line(cardX + 7, cardY + 53.2, cardX + cardWidth - 7, cardY + 53.2);
+      doc.line(cardX + 7, cardY + 54.0, cardX + cardWidth - 7, cardY + 54.0);
 
       // Strictly ONLY the 4 allowed lines below each QR: QREZA, Serial Number, Service Name, Batch Code.
       const card = batch.cards[index];
-      drawCenteredTextLine(doc, 'QREZA', centerX, cardY + 57.6, {
-        fontSizePt: 9.5,
+      drawCenteredTextLine(doc, 'QREZA', centerX, cardY + 58.2, {
+        fontSizePt: 9.2,
         fontWeight: '700',
         fontFamily: 'helvetica',
-        colorRgb: [15, 23, 42],
+        colorRgb: QREZA_QR_COLORS.navyRgb,
         maxWidthMm: cardWidth - 6,
         renderTextImage,
       });
 
-      drawCenteredTextLine(doc, card.serialNumber.trim(), centerX, cardY + 64.2, {
-        fontSizePt: 7.4,
+      drawCenteredTextLine(doc, card.serialNumber.trim(), centerX, cardY + 64.6, {
+        fontSizePt: 7.3,
         fontWeight: '700',
         fontFamily: 'courier',
-        colorRgb: [15, 23, 42],
+        colorRgb: QREZA_QR_COLORS.navyRgb,
         maxWidthMm: cardWidth - 5,
         renderTextImage,
       });
 
-      drawCenteredTextLine(doc, safeServiceLabel, centerX, cardY + 70.6, {
-        fontSizePt: 8.5,
+      drawCenteredTextLine(doc, safeServiceLabel, centerX, cardY + 70.8, {
+        fontSizePt: 8.3,
         fontWeight: '600',
         colorRgb: [51, 65, 85],
         colorHex: '#334155',
@@ -577,4 +757,16 @@ export async function generatePersonalCardsPdf(
       payloads = null;
     }
   }
+}
+
+/**
+ * Backwards-compatible wrapper for Personal Card batches.
+ */
+export async function generatePersonalCardsPdf(
+  options: GenerateCardsPdfOptions,
+): Promise<GenerateCardsPdfResult> {
+  return generateCardsPdf({
+    ...options,
+    serviceCode: options.serviceCode ?? 'personal',
+  });
 }

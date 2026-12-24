@@ -239,10 +239,11 @@ export const en: TranslationDictionary = {
     printSheetHeader: 'QREZA Batch Print Sheet',
     noRawTokenPrintedNote: 'Cards display only the QR graphic and serial number — raw tokens are never printed as text.',
     downloadPdf: 'Download PDF',
+    retryDownloadPdf: 'Retry PDF Download',
     generatingPdf: 'Generating PDF...',
     pdfProgressLabel: 'Generating QR codes and assembling pages',
     pdfDownloadSuccess: 'PDF downloaded successfully and temporary QR tokens were cleared from memory.',
-    pdfDownloadError: 'Failed to generate PDF for this batch.',
+    pdfDownloadError: 'Failed to generate PDF for this batch. Ephemeral batch data remains in memory so you can retry.',
     pdfSessionClearedNote:
       'The PDF has been downloaded and temporary QR tokens/URLs were wiped from memory. You can still filter the table by this batch or close this panel.',
     personalBatchCountMismatchError:
@@ -250,7 +251,7 @@ export const en: TranslationDictionary = {
     personalBatchInvalidQrError:
       'Batch validation failed: some cards are missing a valid serial number or QR payload. No incomplete PDF will be generated.',
     personalBatchReadyNote:
-      'Personal Card batch created and verified. Download the complete print-ready PDF directly without exposing raw tokens.',
+      'Batch created and verified. Download the complete print-ready PDF directly with the unified QREZA QR design without exposing raw tokens.',
     confirmStatusTitle: 'Confirm Card Status Change',
     confirmStatusDesc: 'This transition will be persisted via admin_update_card_status in Supabase.',
   },

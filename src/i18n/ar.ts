@@ -237,10 +237,11 @@ export const ar = {
     printSheetHeader: 'ورقة طباعة بطاقات QREZA',
     noRawTokenPrintedNote: 'تحتوي البطاقات على صورة QR والرقم التسلسلي فقط دون عرض الرمز الخام كنص.',
     downloadPdf: 'تنزيل ملف PDF',
+    retryDownloadPdf: 'إعادة محاولة تنزيل PDF',
     generatingPdf: 'جارٍ تجهيز ملف PDF...',
     pdfProgressLabel: 'جارٍ توليد رموز QR وبناء الصفحات',
     pdfDownloadSuccess: 'تم إنشاء وتنزيل ملف PDF بنجاح ومسح الرموز المؤقتة من الذاكرة.',
-    pdfDownloadError: 'تعذر إنشاء ملف PDF لهذه الدفعة.',
+    pdfDownloadError: 'تعذر إنشاء ملف PDF لهذه الدفعة. لا تزال بيانات الدفعة محفوظة مؤقتًا لإعادة المحاولة.',
     pdfSessionClearedNote:
       'تم تنزيل ملف PDF ومسح رموز QR والروابط المؤقتة من الذاكرة بنجاح. يمكنك متابعة تصفية القائمة بهذه الدفعة أو إغلاق اللوحة.',
     personalBatchCountMismatchError:
@@ -248,7 +249,7 @@ export const ar = {
     personalBatchInvalidQrError:
       'فشل التحقق من الدفعة: بعض الكروت لا تحتوي على بيانات QR صالحة أو رقم تسلسلي. لن يتم إنشاء ملف PDF غير مكتمل.',
     personalBatchReadyNote:
-      'تم إنشاء دفعة الكارت الشخصي والتحقق من اكتمال بيانات QR لجميع الكروت. يمكنك تنزيل ملف PDF مباشرة دون عرض أي رموز خام.',
+      'تم إنشاء الدفعة والتحقق من اكتمال بيانات QR لجميع الكروت. يمكنك تنزيل ملف PDF مباشرة بالتصميم الموحد دون عرض أي رموز خام.',
     confirmStatusTitle: 'تأكيد تغيير حالة البطاقة',
     confirmStatusDesc: 'سيتم تنفيذ هذا التعديل عبر الدالة الإدارية admin_update_card_status في قاعدة البيانات.',
   },
