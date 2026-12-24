@@ -1055,7 +1055,18 @@ export const en: TranslationDictionary = {
     scanner: {
       sectionTitle: 'Scan QR Card (Mandatory)',
       permissionHint:
-        'Camera access is required to scan table QR cards (HTTPS and modern browsers). The scanned payload is never logged or stored.',
+        'Real browser camera permission is required to scan table QR cards (HTTPS and modern browsers). The scanned payload is never logged or stored.',
+      permissionStatusLabel: 'Camera permission:',
+      permissionStates: {
+        not_requested: 'Permission not requested yet',
+        requesting: 'Requesting permission...',
+        granted: 'Access granted',
+        denied: 'Permission denied',
+        no_camera: 'No camera found',
+        camera_busy: 'Camera unavailable or in use',
+      },
+      deniedInstructions:
+        'To enable the camera: open your browser site settings (lock icon beside the address bar) → Camera → Allow, then reload or click Start Scan again. Websites cannot force the browser to re-show the permission prompt after denial.',
       startButton: 'Start Scan',
       stopButton: 'Stop Camera',
       starting: 'Starting camera...',
@@ -1066,11 +1077,11 @@ export const en: TranslationDictionary = {
       verifiedStatusLabel: 'Status:',
       rescanButton: 'Scan Another Card',
       errors: {
-        insecure_context: 'Camera scanning requires a secure HTTPS connection.',
+        insecure_context: 'Camera scanning requires a secure HTTPS connection. Open the admin console via https:// and try again.',
         unsupported: 'This browser or device does not support camera access for QR scanning.',
-        permission_denied: 'Camera permission was denied. Enable camera access in browser settings and try again.',
+        permission_denied: 'Camera permission was denied. Enable camera access in browser site settings and try again.',
         no_camera: 'No camera was found on this device.',
-        camera_busy: 'The camera is already in use by another app or tab. Close it and try again.',
+        camera_busy: 'The camera is unavailable or already in use by another app or tab. Close it and try again.',
         scan_error: 'Unable to start camera QR scanning. Please try again.',
       },
     },

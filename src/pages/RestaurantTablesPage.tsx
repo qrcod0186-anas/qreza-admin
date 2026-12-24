@@ -1320,6 +1320,9 @@ export function RestaurantTablesPage() {
                   onDecoded={handleQrDecoded}
                   labels={{
                     permissionHint: t.restaurantTables.scanner.permissionHint,
+                    permissionStatusLabel: t.restaurantTables.scanner.permissionStatusLabel,
+                    permissionStates: t.restaurantTables.scanner.permissionStates,
+                    deniedInstructions: t.restaurantTables.scanner.deniedInstructions,
                     startButton: t.restaurantTables.scanner.startButton,
                     stopButton: t.restaurantTables.scanner.stopButton,
                     starting: t.restaurantTables.scanner.starting,

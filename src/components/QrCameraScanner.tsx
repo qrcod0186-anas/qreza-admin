@@ -1,6 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { BrowserQRCodeReader, type IScannerControls } from '@zxing/browser';
-import { AlertCircle, Camera, CameraOff, Loader2 } from 'lucide-react';
+import {
+  AlertCircle,
+  Camera,
+  CameraOff,
+  CheckCircle2,
+  Loader2,
+  ShieldAlert,
+  ShieldQuestion,
+} from 'lucide-react';
 
 export type CameraScannerErrorCode =
   | 'insecure_context'
@@ -10,8 +18,19 @@ export type CameraScannerErrorCode =
   | 'camera_busy'
   | 'scan_error';
 
+export type CameraPermissionState =
+  | 'not_requested'
+  | 'requesting'
+  | 'granted'
+  | 'denied'
+  | 'no_camera'
+  | 'camera_busy';
+
 export interface QrCameraScannerLabels {
   permissionHint: string;
+  permissionStatusLabel: string;
+  permissionStates: Record<CameraPermissionState, string>;
+  deniedInstructions: string;
   startButton: string;
   stopButton: string;
   starting: string;
@@ -25,7 +44,7 @@ interface QrCameraScannerProps {
   labels: QrCameraScannerLabels;
 }
 
-function classifyCameraError(err: unknown): CameraScannerErrorCode {
+export function classifyCameraError(err: unknown): CameraScannerErrorCode {
   if (!err || typeof err !== 'object') return 'scan_error';
   const name = 'name' in err && typeof err.name === 'string' ? err.name : '';
   switch (name) {
@@ -45,19 +64,147 @@ function classifyCameraError(err: unknown): CameraScannerErrorCode {
   }
 }
 
+export function errorCodeToPermissionState(
+  code: CameraScannerErrorCode,
+): CameraPermissionState | null {
+  switch (code) {
+    case 'permission_denied':
+      return 'denied';
+    case 'no_camera':
+      return 'no_camera';
+    case 'camera_busy':
+      return 'camera_busy';
+    default:
+      return null;
+  }
+}
+
+export interface TrackStoppable {
+  stop: () => void;
+}
+
+export interface StreamLike {
+  getTracks: () => TrackStoppable[];
+}
+
+export function stopStreamTracks(stream: StreamLike | null | undefined): void {
+  if (!stream) return;
+  for (const track of stream.getTracks()) {
+    try {
+      track.stop();
+    } catch {
+      // Ignore individual track cleanup errors.
+    }
+  }
+}
+
 export function stopMediaStreamOnVideo(videoEl: HTMLVideoElement | null): void {
   if (!videoEl) return;
   const srcObject = videoEl.srcObject;
   if (srcObject && typeof MediaStream !== 'undefined' && srcObject instanceof MediaStream) {
-    for (const track of srcObject.getTracks()) {
-      try {
-        track.stop();
-      } catch {
-        // Ignore track stop errors during cleanup.
-      }
-    }
+    stopStreamTracks(srcObject);
   }
   videoEl.srcObject = null;
+}
+
+export interface CameraScanSessionDeps<TStream extends StreamLike, TControls extends { stop: () => void }> {
+  getUserMedia: () => Promise<TStream>;
+  startDecode: (stream: TStream, onResult: (text: string) => void) => Promise<TControls>;
+  isSessionActive: () => boolean;
+  onPermissionChange: (state: CameraPermissionState) => void;
+  onStreamAcquired: (stream: TStream) => void;
+  onControlsAcquired: (controls: TControls) => void;
+  onScanningStarted: () => void;
+  onDecoded: (rawText: string) => void;
+  onCancelled: () => void;
+  onError: (code: CameraScannerErrorCode, mappedPermission: CameraPermissionState | null) => void;
+}
+
+/**
+ * Orchestrates explicit camera permission request BEFORE starting ZXing decode,
+ * with strict post-await cancellation checks so stale requests after tab hide,
+ * modal close, unmount, or stop can NEVER keep a camera stream alive.
+ */
+export async function runCameraScanSession<
+  TStream extends StreamLike,
+  TControls extends { stop: () => void },
+>(deps: CameraScanSessionDeps<TStream, TControls>): Promise<'started' | 'cancelled' | 'error'> {
+  let stream: TStream | null = null;
+  let controls: TControls | null = null;
+  let decodedOnce = false;
+
+  deps.onPermissionChange('requesting');
+
+  try {
+    stream = await deps.getUserMedia();
+
+    // Immediately verify component is still mounted, tab is visible, and session ID is still current.
+    if (!deps.isSessionActive()) {
+      stopStreamTracks(stream);
+      deps.onCancelled();
+      return 'cancelled';
+    }
+
+    deps.onPermissionChange('granted');
+    deps.onStreamAcquired(stream);
+
+    // Only start ZXing AFTER explicit browser permission & active stream acquisition.
+    controls = await deps.startDecode(stream, (decodedText) => {
+      if (decodedOnce || !deps.isSessionActive()) return;
+      decodedOnce = true;
+      stopStreamTracks(stream);
+      deps.onDecoded(decodedText);
+    });
+
+    // Re-check after decoder initialization completes.
+    if (!deps.isSessionActive()) {
+      try {
+        controls.stop();
+      } catch {
+        // Ignore stop errors during cleanup.
+      }
+      stopStreamTracks(stream);
+      deps.onCancelled();
+      return 'cancelled';
+    }
+
+    deps.onControlsAcquired(controls);
+    deps.onScanningStarted();
+    return 'started';
+  } catch (err) {
+    if (controls) {
+      try {
+        controls.stop();
+      } catch {
+        // Ignore stop errors during cleanup.
+      }
+    }
+    stopStreamTracks(stream);
+
+    if (!deps.isSessionActive()) {
+      deps.onCancelled();
+      return 'cancelled';
+    }
+
+    const code = classifyCameraError(err);
+    deps.onError(code, errorCodeToPermissionState(code));
+    return 'error';
+  }
+}
+
+function getPermissionBadgeClass(state: CameraPermissionState): string {
+  switch (state) {
+    case 'granted':
+      return 'border-emerald-300/70 bg-emerald-50 text-emerald-800 dark:border-emerald-700/60 dark:bg-emerald-950/40 dark:text-emerald-200';
+    case 'requesting':
+      return 'border-[#b89024]/40 bg-[#D4AF37]/12 text-[#8a680d] dark:border-[#D4AF37]/35 dark:text-[#E2C15A]';
+    case 'denied':
+    case 'no_camera':
+    case 'camera_busy':
+      return 'border-red-300/70 bg-red-50 text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300';
+    default:
+      return 'border-slate-300/70 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300';
+  }
 }
 
 export function QrCameraScanner({
@@ -68,15 +215,16 @@ export function QrCameraScanner({
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const controlsRef = useRef<IScannerControls | null>(null);
   const activeStreamRef = useRef<MediaStream | null>(null);
-  const decodedOnceRef = useRef(false);
+  const sessionSeqRef = useRef(0);
   const mountedRef = useRef(true);
   const onDecodedRef = useRef(onDecoded);
   onDecodedRef.current = onDecoded;
 
   const [status, setStatus] = useState<'idle' | 'starting' | 'scanning'>('idle');
+  const [permissionState, setPermissionState] = useState<CameraPermissionState>('not_requested');
   const [errorCode, setErrorCode] = useState<CameraScannerErrorCode | null>(null);
 
-  const releaseCamera = useCallback(() => {
+  const releaseActiveResources = useCallback(() => {
     if (controlsRef.current) {
       try {
         controlsRef.current.stop();
@@ -87,25 +235,65 @@ export function QrCameraScanner({
     }
 
     if (activeStreamRef.current) {
-      for (const track of activeStreamRef.current.getTracks()) {
-        try {
-          track.stop();
-        } catch {
-          // Ignore track stop errors during cleanup.
-        }
-      }
+      stopStreamTracks(activeStreamRef.current);
       activeStreamRef.current = null;
     }
 
     stopMediaStreamOnVideo(videoRef.current);
   }, []);
 
+  const invalidateSessionAndRelease = useCallback(() => {
+    // Advance session token so any pending getUserMedia / ZXing promise immediately aborts on resolution.
+    sessionSeqRef.current += 1;
+    releaseActiveResources();
+  }, [releaseActiveResources]);
+
   const stopScanning = useCallback(() => {
-    releaseCamera();
+    invalidateSessionAndRelease();
     if (mountedRef.current) {
       setStatus('idle');
     }
-  }, [releaseCamera]);
+  }, [invalidateSessionAndRelease]);
+
+  // Query real browser permission state when supported (never fakes or forces permission prompts).
+  useEffect(() => {
+    let active = true;
+    let statusObj: PermissionStatus | null = null;
+
+    const applyPermission = (state: PermissionState) => {
+      if (!active || !mountedRef.current) return;
+      if (state === 'granted') setPermissionState('granted');
+      else if (state === 'denied') setPermissionState('denied');
+      else setPermissionState('not_requested');
+    };
+
+    const handleChange = () => {
+      if (statusObj) applyPermission(statusObj.state);
+    };
+
+    if (
+      typeof navigator !== 'undefined' &&
+      navigator.permissions &&
+      typeof navigator.permissions.query === 'function'
+    ) {
+      void navigator.permissions
+        .query({ name: 'camera' as PermissionName })
+        .then((res) => {
+          if (!active) return;
+          statusObj = res;
+          applyPermission(res.state);
+          res.addEventListener?.('change', handleChange);
+        })
+        .catch(() => {
+          // Browsers like older Safari may not support querying 'camera'; keep 'not_requested'.
+        });
+    }
+
+    return () => {
+      active = false;
+      statusObj?.removeEventListener?.('change', handleChange);
+    };
+  }, []);
 
   const startScanning = useCallback(async () => {
     if (disabled || status === 'starting' || status === 'scanning') return;
@@ -125,64 +313,87 @@ export function QrCameraScanner({
       return;
     }
 
+    if (typeof document !== 'undefined' && document.hidden) {
+      return;
+    }
+
     const videoEl = videoRef.current;
     if (!videoEl) {
       setErrorCode('unsupported');
       return;
     }
 
-    decodedOnceRef.current = false;
+    // Ensure at most one active stream and invalidate any stale attempt.
+    invalidateSessionAndRelease();
+    const sessionId = sessionSeqRef.current;
+    const isSessionActive = () =>
+      mountedRef.current &&
+      sessionSeqRef.current === sessionId &&
+      (typeof document === 'undefined' || !document.hidden);
+
     setStatus('starting');
 
-    try {
-      const reader = new BrowserQRCodeReader();
-      const constraints: MediaStreamConstraints = {
-        audio: false,
-        video: {
-          facingMode: { ideal: 'environment' },
-        },
-      };
-
-      const controls = await reader.decodeFromConstraints(
-        constraints,
-        videoEl,
-        (result) => {
-          if (!result || decodedOnceRef.current || !mountedRef.current) return;
-          decodedOnceRef.current = true;
-          const decodedText = result.getText();
-          // Release camera immediately upon successful read; never log or persist decodedText.
-          releaseCamera();
+    await runCameraScanSession<MediaStream, IScannerControls>({
+      getUserMedia: () =>
+        navigator.mediaDevices.getUserMedia({
+          audio: false,
+          video: {
+            facingMode: { ideal: 'environment' },
+          },
+        }),
+      startDecode: async (stream, onResult) => {
+        videoEl.srcObject = stream;
+        const reader = new BrowserQRCodeReader();
+        return reader.decodeFromStream(stream, videoEl, (result) => {
+          if (!result) return;
+          onResult(result.getText());
+        });
+      },
+      isSessionActive,
+      onPermissionChange: (nextState) => {
+        if (mountedRef.current && sessionSeqRef.current === sessionId) {
+          setPermissionState(nextState);
+        }
+      },
+      onStreamAcquired: (stream) => {
+        activeStreamRef.current = stream;
+      },
+      onControlsAcquired: (controls) => {
+        controlsRef.current = controls;
+      },
+      onScanningStarted: () => {
+        if (mountedRef.current && sessionSeqRef.current === sessionId) {
+          setStatus('scanning');
+        }
+      },
+      onDecoded: (rawText) => {
+        // Immediately invalidate session & release all tracks before validating. Never log/store rawText.
+        invalidateSessionAndRelease();
+        if (mountedRef.current) {
           setStatus('idle');
-          void onDecodedRef.current(decodedText);
-        },
-      );
+        }
+        void onDecodedRef.current(rawText);
+      },
+      onCancelled: () => {
+        releaseActiveResources();
+        if (mountedRef.current) {
+          setStatus('idle');
+        }
+      },
+      onError: (code, mappedPermission) => {
+        releaseActiveResources();
+        if (mountedRef.current && sessionSeqRef.current === sessionId) {
+          if (mappedPermission) {
+            setPermissionState(mappedPermission);
+          }
+          setStatus('idle');
+          setErrorCode(code);
+        }
+      },
+    });
+  }, [disabled, invalidateSessionAndRelease, releaseActiveResources, status]);
 
-      if (!mountedRef.current) {
-        controls.stop();
-        stopMediaStreamOnVideo(videoEl);
-        return;
-      }
-
-      controlsRef.current = controls;
-      const attachedStream = videoEl.srcObject;
-      if (
-        attachedStream &&
-        typeof MediaStream !== 'undefined' &&
-        attachedStream instanceof MediaStream
-      ) {
-        activeStreamRef.current = attachedStream;
-      }
-      setStatus('scanning');
-    } catch (err) {
-      releaseCamera();
-      if (mountedRef.current) {
-        setStatus('idle');
-        setErrorCode(classifyCameraError(err));
-      }
-    }
-  }, [disabled, releaseCamera, status]);
-
-  // Release camera immediately on unmount, page hide, or modal close.
+  // Release camera and invalidate pending permission requests on unmount, tab hide, or page leave.
   useEffect(() => {
     mountedRef.current = true;
 
@@ -192,7 +403,7 @@ export function QrCameraScanner({
       }
     };
     const handlePageHide = () => {
-      releaseCamera();
+      invalidateSessionAndRelease();
     };
 
     document.addEventListener('visibilitychange', handleVisibilityChange);
@@ -204,9 +415,9 @@ export function QrCameraScanner({
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       window.removeEventListener('pagehide', handlePageHide);
       window.removeEventListener('beforeunload', handlePageHide);
-      releaseCamera();
+      invalidateSessionAndRelease();
     };
-  }, [releaseCamera, stopScanning]);
+  }, [invalidateSessionAndRelease, stopScanning]);
 
   useEffect(() => {
     if (disabled && (status === 'scanning' || status === 'starting')) {
@@ -214,8 +425,35 @@ export function QrCameraScanner({
     }
   }, [disabled, status, stopScanning]);
 
+  const PermissionIcon =
+    permissionState === 'granted'
+      ? CheckCircle2
+      : permissionState === 'requesting'
+        ? Loader2
+        : permissionState === 'denied' ||
+            permissionState === 'no_camera' ||
+            permissionState === 'camera_busy'
+          ? ShieldAlert
+          : ShieldQuestion;
+
   return (
     <div className="space-y-3 rounded-lg border border-[#b89024]/30 bg-slate-50/70 p-3 dark:border-[#D4AF37]/25 dark:bg-slate-800/40">
+      {/* Real Browser Camera Permission Status */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="text-[11px] font-medium text-slate-600 dark:text-slate-300">
+          {labels.permissionStatusLabel}
+        </span>
+        <span
+          data-testid="camera-permission-badge"
+          className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-[11px] font-semibold ${getPermissionBadgeClass(permissionState)}`}
+        >
+          <PermissionIcon
+            className={`h-3.5 w-3.5 shrink-0 ${permissionState === 'requesting' ? 'animate-spin' : ''}`}
+          />
+          <span>{labels.permissionStates[permissionState]}</span>
+        </span>
+      </div>
+
       <p className="text-xs text-slate-600 dark:text-slate-300">{labels.permissionHint}</p>
 
       <div className="relative overflow-hidden rounded-lg border border-[#b89024]/25 bg-slate-950">
@@ -234,7 +472,11 @@ export function QrCameraScanner({
             {status === 'starting' ? (
               <>
                 <Loader2 className="h-7 w-7 animate-spin text-[#E2C15A]" />
-                <span className="text-xs">{labels.starting}</span>
+                <span className="text-xs">
+                  {permissionState === 'requesting'
+                    ? labels.permissionStates.requesting
+                    : labels.starting}
+                </span>
               </>
             ) : (
               <>
@@ -256,6 +498,16 @@ export function QrCameraScanner({
         <p className="text-xs font-medium text-[#8a680d] dark:text-[#E2C15A]">
           {labels.scanningHint}
         </p>
+      )}
+
+      {permissionState === 'denied' && (
+        <div
+          role="alert"
+          className="flex items-start gap-2 rounded-lg border border-amber-300/70 bg-amber-50 px-3 py-2 text-xs text-amber-900 dark:border-amber-700/60 dark:bg-amber-950/40 dark:text-amber-200"
+        >
+          <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
+          <span>{labels.deniedInstructions}</span>
+        </div>
       )}
 
       {errorCode && (
