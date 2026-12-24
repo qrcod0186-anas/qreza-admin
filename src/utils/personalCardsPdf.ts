@@ -22,19 +22,33 @@ export interface BatchExportValidationResult {
 /** Backwards-compatible alias retained for any existing imports. */
 export type PersonalBatchValidationResult = BatchExportValidationResult;
 
-export type PdfExportErrorPhase = 'validation' | 'generation' | 'download';
+export type PdfExportErrorPhase = 'validation' | 'generation' | 'download' | 'share';
+export type PdfNativeShareStage = 'cache_write' | 'share_sheet';
+export type PdfDeliveryMethod = 'browser_download' | 'native_share' | 'none';
+export type PdfDeliveryStatus =
+  | 'download_initiated'
+  | 'share_completed'
+  | 'share_canceled'
+  | 'none';
 
 /**
  * Typed error distinguishing validation failures, PDF generation failures,
- * and synchronous browser download handoff failures without exposing QR payloads.
+ * synchronous browser download handoff failures, and native share/cache failures
+ * without exposing QR payloads.
  */
 export class PdfExportError extends Error {
   readonly phase: PdfExportErrorPhase;
+  readonly nativeStage?: PdfNativeShareStage;
 
-  constructor(phase: PdfExportErrorPhase, message: string, options?: { cause?: unknown }) {
+  constructor(
+    phase: PdfExportErrorPhase,
+    message: string,
+    options?: { cause?: unknown; nativeStage?: PdfNativeShareStage },
+  ) {
     super(message, options);
     this.name = 'PdfExportError';
     this.phase = phase;
+    this.nativeStage = options?.nativeStage;
   }
 }
 
@@ -82,6 +96,10 @@ export interface GenerateCardsPdfOptions {
    * Browser callers omit this and load directly from the bundled official asset.
    */
   centerMarkDataUrl?: string;
+  /** Optional platform override used only in automated tests. */
+  platformOverride?: 'native' | 'web';
+  /** Optional native share dependency overrides used only in automated tests. */
+  nativeShareDeps?: NativeShareDeps;
 }
 
 /** Backwards-compatible alias retained for any existing imports. */
@@ -96,6 +114,14 @@ export interface GenerateCardsPdfResult {
   pdfGenerated: true;
   /** True only when the browser download request was synchronously initiated without error. */
   downloadInitiated: boolean;
+  /** True only when native share handoff resolved without cancellation or error. */
+  shareCompleted: boolean;
+  /** Explicit delivery path executed for this export. */
+  deliveryMethod: PdfDeliveryMethod;
+  /** Explicit outcome of the delivery handoff. */
+  deliveryStatus: PdfDeliveryStatus;
+  /** Android target package name when reported by SharePlugin. */
+  activityType?: string;
 }
 
 /** Backwards-compatible alias retained for any existing imports. */
@@ -109,6 +135,27 @@ export interface BrowserDownloadDeps {
   appendChild?: (node: Node) => void;
   removeChild?: (node: Node) => void;
   scheduleRevoke?: (callback: () => void, delayMs: number) => void;
+}
+
+export interface NativeShareDeps {
+  writeFile?: (options: {
+    path: string;
+    data: string;
+    directory: Directory;
+    recursive: boolean;
+  }) => Promise<{ uri: string }>;
+  share?: (options: {
+    title: string;
+    files: string[];
+    dialogTitle: string;
+  }) => Promise<{ activityType?: string }>;
+}
+
+export interface NativePdfShareResult {
+  deliveryMethod: 'native_share';
+  deliveryStatus: 'share_completed' | 'share_canceled';
+  shareCompleted: boolean;
+  activityType?: string;
 }
 
 const ARABIC_CHAR_RE = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/;
@@ -614,19 +661,77 @@ function arrayBufferToBase64(bytes: ArrayBuffer): string {
   return btoa(binary);
 }
 
+export function isNativePdfShareMode(): boolean {
+  try {
+    return typeof Capacitor !== 'undefined' && Capacitor.isNativePlatform();
+  } catch {
+    return false;
+  }
+}
+
+export function extractErrorMessage(err: unknown, fallback: string): string {
+  if (err instanceof Error && err.message.trim()) {
+    return err.message.trim();
+  }
+  if (typeof err === 'string' && err.trim()) {
+    return err.trim();
+  }
+  if (typeof err === 'object' && err !== null && 'message' in err) {
+    const msg = (err as { message?: unknown }).message;
+    if (typeof msg === 'string' && msg.trim()) {
+      return msg.trim();
+    }
+  }
+  return fallback;
+}
+
+export function isShareCanceledError(err: unknown): boolean {
+  if (typeof err === 'object' && err !== null && 'name' in err) {
+    const name = (err as { name?: unknown }).name;
+    if (name === 'AbortError') return true;
+  }
+  const msg = extractErrorMessage(err, '').toLowerCase();
+  if (!msg) return false;
+  return (
+    msg === 'share canceled' ||
+    msg === 'share cancelled' ||
+    msg === 'user canceled' ||
+    msg === 'user cancelled' ||
+    msg.includes('share canceled') ||
+    msg.includes('share cancelled')
+  );
+}
+
 /**
  * Native Android handoff via app-private Cache directory + Android Share/Save sheet.
- * Standard Android WebView does not download blob: URLs via <a download>; this avoids
- * broad storage permissions and keeps web browser behavior unchanged.
+ * Uses `files: [uri]` (per Capacitor Share spec) and keeps the cached PDF intact so
+ * asynchronous targets like Google Drive can finish reading the content:// URI.
+ * Never falls back to browser Blob/<a download> and distinguishes user cancellation
+ * from genuine cache-write or share-sheet errors.
  */
-async function triggerNativePdfShare(
+export async function triggerNativePdfShare(
   bytes: ArrayBuffer,
   filename: string,
-): Promise<{ downloadInitiated: true }> {
+  deps: NativeShareDeps = {},
+): Promise<NativePdfShareResult> {
+  const writeFile =
+    deps.writeFile ??
+    ((options: {
+      path: string;
+      data: string;
+      directory: Directory;
+      recursive: boolean;
+    }) => Filesystem.writeFile(options));
+  const share =
+    deps.share ??
+    ((options: { title: string; files: string[]; dialogTitle: string }) => Share.share(options));
+
   let base64Data: string | null = null;
+  let fileUri = '';
+
   try {
     base64Data = arrayBufferToBase64(bytes);
-    const writeResult = await Filesystem.writeFile({
+    const writeResult = await writeFile({
       path: filename,
       data: base64Data,
       directory: Directory.Cache,
@@ -634,18 +739,45 @@ async function triggerNativePdfShare(
     });
     base64Data = null;
 
-    await Share.share({
+    fileUri = typeof writeResult?.uri === 'string' ? writeResult.uri.trim() : '';
+    if (!fileUri || (!fileUri.startsWith('file:') && !fileUri.startsWith('content:'))) {
+      throw new Error('Cached PDF URI is missing or invalid.');
+    }
+  } catch (err) {
+    const reason = extractErrorMessage(err, 'Failed to save PDF to app cache.');
+    throw new PdfExportError('share', reason, { cause: err, nativeStage: 'cache_write' });
+  } finally {
+    base64Data = null;
+  }
+
+  try {
+    const shareResult = await share({
       title: filename,
-      url: writeResult.uri,
+      files: [fileUri],
       dialogTitle: filename,
     });
 
-    return { downloadInitiated: true };
+    const activityType =
+      typeof shareResult?.activityType === 'string' && shareResult.activityType.trim()
+        ? shareResult.activityType.trim()
+        : undefined;
+
+    return {
+      deliveryMethod: 'native_share',
+      deliveryStatus: 'share_completed',
+      shareCompleted: true,
+      activityType,
+    };
   } catch (err) {
-    const reason = err instanceof Error ? err.message : 'Native PDF share handoff failed.';
-    throw new PdfExportError('download', reason, { cause: err });
-  } finally {
-    base64Data = null;
+    if (isShareCanceledError(err)) {
+      return {
+        deliveryMethod: 'native_share',
+        deliveryStatus: 'share_canceled',
+        shareCompleted: false,
+      };
+    }
+    const reason = extractErrorMessage(err, 'Native PDF share sheet failed.');
+    throw new PdfExportError('share', reason, { cause: err, nativeStage: 'share_sheet' });
   }
 }
 
@@ -961,14 +1093,28 @@ export async function generateCardsPdf(
     }
   }
 
+  let deliveryMethod: PdfDeliveryMethod = 'none';
+  let deliveryStatus: PdfDeliveryStatus = 'none';
   let downloadInitiated = false;
+  let shareCompleted = false;
+  let activityType: string | undefined;
+
   if (download) {
-    if (Capacitor.isNativePlatform()) {
-      const handoff = await triggerNativePdfShare(bytes, filename);
-      downloadInitiated = handoff.downloadInitiated;
+    const useNativeShare = options.platformOverride
+      ? options.platformOverride === 'native'
+      : isNativePdfShareMode();
+
+    if (useNativeShare) {
+      deliveryMethod = 'native_share';
+      const handoff = await triggerNativePdfShare(bytes, filename, options.nativeShareDeps);
+      deliveryStatus = handoff.deliveryStatus;
+      shareCompleted = handoff.shareCompleted;
+      activityType = handoff.activityType;
     } else {
+      deliveryMethod = 'browser_download';
       const handoff = triggerPdfBrowserDownload(bytes, filename);
       downloadInitiated = handoff.downloadInitiated;
+      deliveryStatus = handoff.downloadInitiated ? 'download_initiated' : 'none';
     }
   }
 
@@ -979,6 +1125,10 @@ export async function generateCardsPdf(
     bytes,
     pdfGenerated: true,
     downloadInitiated,
+    shareCompleted,
+    deliveryMethod,
+    deliveryStatus,
+    activityType,
   };
 }
 

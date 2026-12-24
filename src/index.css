@@ -66,6 +66,19 @@
   font-variant-numeric: tabular-nums;
 }
 
+@keyframes qreza-scan-line {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(260%);
+  }
+}
+
+.qreza-scan-beam {
+  animation: qreza-scan-line 1.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

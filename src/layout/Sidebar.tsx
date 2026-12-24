@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { ChevronDown, PanelLeftClose, PanelLeftOpen, QrCode, Search, X } from 'lucide-react';
+import { ChevronDown, PanelLeftClose, PanelLeftOpen, Search, X } from 'lucide-react';
+import { QREZA_ADMIN_APP_ICON_SRC } from '@/src/constants/branding';
 import { useCurrentAdmin } from '@/src/hooks/useCurrentAdmin';
 import { useLanguage } from '@/src/i18n/LanguageContext';
 import { NAV_ITEMS, type NavItemConfig } from '@/src/navigation/navConfig';
@@ -205,8 +206,13 @@ export function Sidebar({
       >
         <div className="flex h-16 items-center justify-between border-b border-[#b89024]/25 px-4 dark:border-[#D4AF37]/22">
           <div className={cn('flex min-w-0 items-center gap-2.5', collapsed && 'w-full justify-center')}>
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#D4AF37]/60 bg-[#08080B] text-[#E2C15A] shadow-sm">
-              <QrCode className="h-5 w-5" />
+            <div className="h-9 w-9 shrink-0 overflow-hidden rounded-lg border border-[#D4AF37]/50 bg-[#12151A] shadow-sm">
+              <img
+                src={QREZA_ADMIN_APP_ICON_SRC}
+                alt="QREZA Admin"
+                className="h-full w-full object-cover select-none"
+                draggable={false}
+              />
             </div>
             {!collapsed && (
               <div className="min-w-0">
@@ -268,8 +274,13 @@ export function Sidebar({
           >
             <div className="flex h-16 items-center justify-between border-b border-[#b89024]/25 px-4 dark:border-[#D4AF37]/22">
               <div className="flex min-w-0 items-center gap-2.5">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#D4AF37]/60 bg-[#08080B] text-[#E2C15A]">
-                  <QrCode className="h-5 w-5" />
+                <div className="h-9 w-9 shrink-0 overflow-hidden rounded-lg border border-[#D4AF37]/50 bg-[#12151A]">
+                  <img
+                    src={QREZA_ADMIN_APP_ICON_SRC}
+                    alt="QREZA Admin"
+                    className="h-full w-full object-cover select-none"
+                    draggable={false}
+                  />
                 </div>
                 <div className="min-w-0">
                   <span className="block truncate text-base font-bold text-slate-900 dark:text-[#F5E9C6]">

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { AlertTriangle, Globe, Lock, LogOut, Moon, QrCode, RefreshCw, ShieldAlert, Sun } from 'lucide-react';
+import { AlertTriangle, Globe, Lock, LogOut, Moon, RefreshCw, ShieldAlert, Sun } from 'lucide-react';
+import { QREZA_ADMIN_APP_ICON_SRC } from '@/src/constants/branding';
 import { useCurrentAdmin } from '@/src/hooks/useCurrentAdmin';
 import { useTheme } from '@/src/hooks/useTheme';
 import { useLanguage } from '@/src/i18n/LanguageContext';
@@ -61,8 +62,13 @@ export function LoginPage() {
       <div className="relative w-full max-w-md overflow-hidden rounded-2xl border border-[#b89024]/35 bg-white p-5 shadow-xl sm:p-8 dark:border-[#D4AF37]/30 dark:bg-slate-900">
         <div className="gold-hairline-top pointer-events-none absolute inset-x-0 top-0 h-px" aria-hidden="true" />
         <div className="flex items-center gap-3 border-b border-[#b89024]/20 pb-5 dark:border-[#D4AF37]/20">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#D4AF37]/60 bg-[#08080B] text-[#E2C15A]">
-            <QrCode className="h-6 w-6" />
+          <div className="h-11 w-11 shrink-0 overflow-hidden rounded-xl border border-[#D4AF37]/50 bg-[#12151A] shadow-sm">
+            <img
+              src={QREZA_ADMIN_APP_ICON_SRC}
+              alt="QREZA Admin"
+              className="h-full w-full object-cover select-none"
+              draggable={false}
+            />
           </div>
           <div className="min-w-0">
             <h1 className="text-base font-bold tracking-tight text-slate-900 sm:text-lg dark:text-[#F5E9C6]">

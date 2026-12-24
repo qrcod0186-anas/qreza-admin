@@ -5,6 +5,8 @@
 
 import { useEffect, useState } from 'react';
 import { Lock } from 'lucide-react';
+import { AppSplashScreen } from '@/src/components/AppSplashScreen';
+import { QREZA_MIN_SPLASH_DURATION_MS } from '@/src/constants/branding';
 import { CurrentAdminProvider, useCurrentAdmin } from '@/src/hooks/useCurrentAdmin';
 import { ToastProvider } from '@/src/hooks/useToast';
 import { LanguageProvider, useLanguage } from '@/src/i18n/LanguageContext';
@@ -30,8 +32,27 @@ import type { NavSectionId } from '@/src/types';
 
 function AdminAppShell() {
   const { t } = useLanguage();
-  const { authState, currentAdmin, hasPermission } = useCurrentAdmin();
+  const {
+    authState,
+    authError,
+    currentAdmin,
+    initialCheckCompleted,
+    refreshAdminSession,
+    signOut,
+    hasPermission,
+  } = useCurrentAdmin();
   const [activeSection, setActiveSection] = useState<NavSectionId>('dashboard');
+  const [minSplashElapsed, setMinSplashElapsed] = useState(false);
+
+  // Enforce a full 3-second minimum startup Splash duration.
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setMinSplashElapsed(true);
+    }, QREZA_MIN_SPLASH_DURATION_MS);
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, []);
 
   useEffect(() => {
     if (authState !== 'active_admin') {
@@ -53,11 +74,27 @@ function AdminAppShell() {
     setActiveSection(section);
   };
 
-  if (authState === 'checking' || authState === 'authenticated') {
+  const isSessionPending = authState === 'checking' || authState === 'authenticated';
+
+  // Keep branded Splash visible until BOTH minimum 3 seconds AND initial session check finish.
+  if (!minSplashElapsed || !initialCheckCompleted || isSessionPending) {
+    return <AppSplashScreen mode="loading" />;
+  }
+
+  // Never show Login form or protected admin data when Supabase configuration is missing.
+  if (authState === 'misconfigured') {
+    return <AppSplashScreen mode="misconfigured" errorMessage={authError} />;
+  }
+
+  // Preserve stored session safely on offline/network verification failures with explicit retry.
+  if (authState === 'error') {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4 text-sm text-slate-600 dark:bg-slate-950 dark:text-slate-300">
-        {t.auth.verifyingAccess}
-      </div>
+      <AppSplashScreen
+        mode="error"
+        errorMessage={authError}
+        onRetry={refreshAdminSession}
+        onSignOut={signOut}
+      />
     );
   }
 

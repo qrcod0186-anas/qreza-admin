@@ -32,8 +32,10 @@ import type { AutoCreateBatchResult, CardStatus, PlatformService, QRCard } from 
 import { formatDateOnly, formatDateTime, formatNumber } from '@/src/utils/formatters';
 import {
   generateCardsPdf,
+  isNativePdfShareMode,
   isPdfExportError,
   validateBatchForExport,
+  type PdfDeliveryMethod,
   type PdfGenerationProgress,
 } from '@/src/utils/personalCardsPdf';
 import { getCardStatusTone } from '@/src/utils/statusHelpers';
@@ -47,6 +49,13 @@ const ALL_STATUSES: CardStatus[] = [
   'retired',
 ];
 
+function sanitizeShareErrorDetail(raw: string): string | null {
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  if (/https?:\/\/|file:\/\//i.test(trimmed)) return null;
+  return trimmed.length > 140 ? `${trimmed.slice(0, 140)}…` : trimmed;
+}
+
 interface CreatedBatchSession {
   result: AutoCreateBatchResult;
   serviceCode: string;
@@ -55,6 +64,7 @@ interface CreatedBatchSession {
   initialStatus: 'available' | 'reserved';
   pdfDownloaded?: boolean;
   sessionCleared?: boolean;
+  deliveryMethod?: PdfDeliveryMethod;
 }
 
 export function CardsPage() {
@@ -87,10 +97,12 @@ export function CardsPage() {
   const previewPageSize = 24;
   const [confirmCloseBatchOpen, setConfirmCloseBatchOpen] = useState(false);
 
-  // Personal Card PDF export state
+  // PDF export state
+  const isNativeShare = isNativePdfShareMode();
   const [generatingPdf, setGeneratingPdf] = useState(false);
   const [pdfProgress, setPdfProgress] = useState<PdfGenerationProgress | null>(null);
   const [pdfError, setPdfError] = useState<string | null>(null);
+  const [pdfNotice, setPdfNotice] = useState<string | null>(null);
 
   const [pendingStatusAction, setPendingStatusAction] = useState<{
     card: QRCard;
@@ -222,6 +234,7 @@ export function CardsPage() {
       const validation = validateBatchForExport(result.data);
 
       setPdfError(null);
+      setPdfNotice(null);
       setPdfProgress(null);
       setCreatedBatchSession({
         result: result.data,
@@ -231,6 +244,7 @@ export function CardsPage() {
         initialStatus: batchInitialStatus,
         pdfDownloaded: false,
         sessionCleared: false,
+        deliveryMethod: 'none',
       });
       setPreviewPage(1);
       setBatchCardCountInput('10');
@@ -297,6 +311,7 @@ export function CardsPage() {
 
     setGeneratingPdf(true);
     setPdfError(null);
+    setPdfNotice(null);
     setPdfProgress({
       processed: 0,
       total: targetBatch.cards.length,
@@ -313,7 +328,60 @@ export function CardsPage() {
         download: true,
       });
 
-      if (!pdfResult.pdfGenerated || !pdfResult.downloadInitiated) {
+      if (!pdfResult.pdfGenerated) {
+        throw new Error(t.cards.pdfDownloadError);
+      }
+
+      if (pdfResult.deliveryMethod === 'native_share') {
+        if (pdfResult.deliveryStatus === 'share_canceled') {
+          // User closed or canceled the Android share sheet: keep batch in memory for retry
+          // and never claim the file was downloaded or display a browser download error.
+          setPdfNotice(t.cards.pdfShareCanceled);
+          pushToast({
+            variant: 'warning',
+            title: t.cards.pdfShareCanceled,
+            description: pdfResult.filename,
+          });
+          return;
+        }
+
+        if (pdfResult.deliveryStatus !== 'share_completed' || !pdfResult.shareCompleted) {
+          setPdfError(t.cards.pdfShareError);
+          pushToast({
+            variant: 'error',
+            title: t.cards.pdfShareError,
+            description: pdfResult.filename,
+          });
+          return;
+        }
+
+        setCreatedBatchSession((prev) => {
+          if (!prev || prev.result.batchId !== targetBatch.batchId) return prev;
+          return {
+            ...prev,
+            result: {
+              ...prev.result,
+              cards: [],
+            },
+            pdfDownloaded: true,
+            sessionCleared: true,
+            deliveryMethod: 'native_share',
+          };
+        });
+
+        pushToast({
+          variant: 'success',
+          title: t.cards.pdfShareSuccess,
+          description: pdfResult.filename,
+        });
+        return;
+      }
+
+      if (
+        pdfResult.deliveryMethod !== 'browser_download' ||
+        pdfResult.deliveryStatus !== 'download_initiated' ||
+        !pdfResult.downloadInitiated
+      ) {
         throw new Error(t.cards.pdfDownloadHandoffError);
       }
 
@@ -329,6 +397,7 @@ export function CardsPage() {
           },
           pdfDownloaded: true,
           sessionCleared: true,
+          deliveryMethod: 'browser_download',
         };
       });
 
@@ -338,21 +407,34 @@ export function CardsPage() {
         description: pdfResult.filename,
       });
     } catch (err) {
-      const msg = isPdfExportError(err)
-        ? err.phase === 'download'
-          ? t.cards.pdfDownloadHandoffError
-          : err.phase === 'validation'
-            ? t.cards.personalBatchInvalidQrError
-            : err.message || t.cards.pdfDownloadError
-        : err instanceof Error
-          ? err.message
-          : t.cards.pdfDownloadError;
+      let title = t.cards.pdfDownloadError;
+      let msg = t.cards.pdfDownloadError;
+
+      if (isPdfExportError(err)) {
+        if (err.phase === 'share') {
+          const baseMessage =
+            err.nativeStage === 'cache_write'
+              ? t.cards.pdfShareCacheWriteError
+              : t.cards.pdfShareError;
+          const safeDetail = sanitizeShareErrorDetail(err.message);
+          title = baseMessage;
+          msg = safeDetail ? `${baseMessage} (${safeDetail})` : baseMessage;
+        } else if (err.phase === 'download') {
+          title = t.cards.pdfDownloadHandoffError;
+          msg = t.cards.pdfDownloadHandoffError;
+        } else if (err.phase === 'validation') {
+          msg = t.cards.personalBatchInvalidQrError;
+        } else {
+          msg = err.message || t.cards.pdfDownloadError;
+        }
+      } else if (err instanceof Error && err.message.trim()) {
+        msg = err.message;
+      }
+
       setPdfError(msg);
       pushToast({
         variant: 'error',
-        title: isPdfExportError(err) && err.phase === 'download'
-          ? t.cards.pdfDownloadHandoffError
-          : t.cards.pdfDownloadError,
+        title,
         description: msg,
       });
     } finally {
@@ -378,6 +460,7 @@ export function CardsPage() {
     if (createdBatchSession.sessionCleared) {
       setCreatedBatchSession(null);
       setPdfError(null);
+      setPdfNotice(null);
       setPdfProgress(null);
       return;
     }
@@ -470,9 +553,13 @@ export function CardsPage() {
                     <span>
                       {generatingPdf
                         ? t.cards.generatingPdf
-                        : pdfError
-                          ? t.cards.retryDownloadPdf
-                          : t.cards.downloadPdf}
+                        : pdfError || pdfNotice
+                          ? isNativeShare
+                            ? t.cards.retrySharePdf
+                            : t.cards.retryDownloadPdf
+                          : isNativeShare
+                            ? t.cards.sharePdf
+                            : t.cards.downloadPdf}
                     </span>
                   </button>
                 )}
@@ -564,19 +651,33 @@ export function CardsPage() {
               </div>
             )}
 
-            {/* Post-Download Cleared Banner */}
+            {/* Post-Download / Post-Share Cleared Banner */}
             {createdBatchSession.sessionCleared && (
               <div className="flex items-start gap-2.5 rounded-lg border border-emerald-200 bg-emerald-50/80 px-3.5 py-2.5 text-xs text-emerald-950 dark:border-emerald-900/60 dark:bg-emerald-950/30 dark:text-emerald-100">
                 <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
-                <span>{t.cards.pdfSessionClearedNote}</span>
+                <span>
+                  {createdBatchSession.deliveryMethod === 'native_share'
+                    ? t.cards.pdfSessionClearedShareNote
+                    : t.cards.pdfSessionClearedNote}
+                </span>
               </div>
             )}
 
             {/* Batch Ready Note */}
-            {!createdBatchSession.sessionCleared && batchValidation?.valid && !pdfError && (
+            {!createdBatchSession.sessionCleared && batchValidation?.valid && !pdfError && !pdfNotice && (
               <div className="flex items-start gap-2.5 rounded-lg border border-[#b89024]/35 bg-[#fbf6e6] px-3.5 py-2.5 text-xs text-[#61480a] dark:border-[#D4AF37]/30 dark:bg-[#161309] dark:text-[#F5E9C6]">
                 <Download className="mt-0.5 h-4 w-4 shrink-0 text-[#9f7b16] dark:text-[#E2C15A]" />
-                <span>{t.cards.personalBatchReadyNote}</span>
+                <span>
+                  {isNativeShare ? t.cards.pdfShareReadyNote : t.cards.personalBatchReadyNote}
+                </span>
+              </div>
+            )}
+
+            {/* Share Canceled Notice (neutral warning; batch remains available for retry) */}
+            {pdfNotice && !pdfError && (
+              <div className="flex items-start gap-2.5 rounded-lg border border-amber-200 bg-amber-50/80 px-3.5 py-2.5 text-xs text-amber-950 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-100">
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700 dark:text-amber-300" />
+                <span>{pdfNotice}</span>
               </div>
             )}
 

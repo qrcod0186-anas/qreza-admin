@@ -13397,8 +13397,2414 @@ var X$1 = createLucideIcon("x", [["path", {
 	d: "m6 6 12 12",
 	key: "d8bk6v"
 }]]);
-// node_modules/@supabase/supabase-js/dist/tracingRegistry.mjs
+// src/constants/branding.ts
 var import_client = require_client();
+/**
+* Official QREZA Admin application brand icon (launcher, splash, sidebar, login).
+* NOTE: Never use this asset inside generated QR codes — QR center logos exclusively use
+* the unmodified `src/assets/qreza_qr_center_mark.png` via `src/utils/qrezaQr.ts`.
+*/
+var QREZA_ADMIN_APP_ICON_SRC = "/assets/aistudio/1798131869429_dddcaaf8.jpg";
+/** Minimum startup splash display duration in milliseconds (3 full seconds). */
+var QREZA_MIN_SPLASH_DURATION_MS = 3e3;
+// src/i18n/ar.ts
+var ar = {
+	brand: {
+		name: "QREZA",
+		nameAr: "كريزا",
+		tagline: "One QR. Multiple Possibilities.",
+		consoleLabel: "لوحة الإدارة المركزية"
+	},
+	auth: {
+		signInTitle: "تسجيل دخول الإدارة",
+		signInSubtitle: "أدخل بيانات حساب المدير المصرح له في Supabase Auth.",
+		password: "كلمة المرور",
+		signInButton: "دخول إلى لوحة الإدارة",
+		signingIn: "جارٍ تسجيل الدخول...",
+		verifyingAccess: "جارٍ فحص الجلسة وتحضير لوحة الإدارة...",
+		splashTitle: "QREZA Admin",
+		splashStatus: "جارٍ فحص الجلسة وتحضير لوحة الإدارة...",
+		connectionRetryTitle: "تعذر الاتصال بخادم Supabase للتحقق من الجلسة",
+		connectionRetryDescription: "تم الاحتفاظ بجلستك المخزنة بأمان دون تسجيل خروج تلقائي. لن تُعرض البيانات الإدارية المحمية حتى ينجح التحقق من الصلاحيات.",
+		signInFailed: "تعذر تسجيل الدخول. تحقق من البريد وكلمة المرور.",
+		signOut: "تسجيل الخروج",
+		misconfiguredTitle: "إعدادات الاتصال بقاعدة البيانات غير مكتملة",
+		misconfiguredDescription: "يرجى ضبط متغيرات البيئة التالية في إعدادات المشروع قبل تشغيل لوحة الإدارة. لا تُعرض أي بيانات تجريبية عند غياب الاتصال.",
+		unauthorizedTitle: "غير مصرح بالوصول إلى لوحة الإدارة",
+		unauthorizedDescription: "تم تسجيل الدخول بنجاح، ولكن هذا الحساب لا يملك سجل مدير نشط (is_active = true) وفق نتيجة التحقق من الصلاحيات.",
+		verificationErrorTitle: "تعذر التحقق من صلاحيات المدير",
+		verificationErrorDescription: "حدث خطأ في الاتصال أو الخادم أثناء التحقق من الجلسة. قد يكون حسابك مديرًا بالفعل؛ يُرجى إعادة المحاولة.",
+		sessionExpiredNotice: "انتهت صلاحية الجلسة. يرجى تسجيل الدخول مجددًا."
+	},
+	nav: {
+		dashboard: "الرئيسية",
+		cards: "إدارة البطاقات",
+		users: "إدارة المستخدمين",
+		deletedAccounts: "الحسابات المحذوفة والكروت",
+		services: "إدارة الخدمات",
+		activations: "التفعيلات",
+		visitorProtection: "حماية الزوار",
+		alerts: "تنبيهات مالكي البطاقات",
+		auditLogs: "سجل العمليات",
+		adminManagement: "المديرون والصلاحيات",
+		appUpdates: "إدارة تحديثات التطبيق",
+		restaurantManagement: "إدارة المطاعم",
+		restaurantRequests: "طلبات التسجيل",
+		restaurantRecords: "سجلات المطاعم",
+		restaurantMenu: "إدارة المنيو",
+		restaurantTables: "إدارة الطاولات",
+		settings: "الإعدادات",
+		collapseSidebar: "طي القائمة",
+		expandSidebar: "توسيع القائمة"
+	},
+	topBar: {
+		globalSearchPlaceholder: "انتقل سريعًا عبر الأقسام أو ابحث في السجلات...",
+		searchNoResults: "اكتب للبحث داخل الصفحة الحالية أو اختر قسمًا من القائمة.",
+		notifications: "تنبيهات الزوار",
+		unreadCount: "غير مقروء",
+		viewAllAlerts: "عرض كل التنبيهات",
+		switchLanguage: "English",
+		toggleTheme: "تبديل المظهر",
+		adminRoleLabel: "الدور الفعلي",
+		connectedBadge: "متصل بـ Supabase"
+	},
+	common: {
+		actions: "الإجراءات",
+		details: "التفاصيل",
+		close: "إغلاق",
+		cancel: "إلغاء",
+		confirm: "تأكيد التنفيذ",
+		save: "حفظ",
+		saving: "جارٍ الحفظ...",
+		create: "إنشاء",
+		edit: "تعديل",
+		search: "بحث",
+		resetFilters: "إعادة ضبط الفلاتر",
+		all: "الكل",
+		status: "الحالة",
+		createdAt: "تاريخ الإنشاء",
+		updatedAt: "آخر تحديث",
+		activatedAt: "تاريخ التفعيل",
+		dateFrom: "من تاريخ",
+		dateTo: "إلى تاريخ",
+		retry: "إعادة المحاولة",
+		loadingText: "جارٍ تحميل البيانات من قاعدة البيانات...",
+		errorTitle: "تعذر تحميل البيانات",
+		errorDescription: "حدث خطأ أثناء الاتصال بقاعدة بيانات Supabase أو التحقق من الصلاحيات.",
+		permissionDeniedTitle: "صلاحيات غير كافية",
+		emptyTitle: "لا توجد سجلات مطابقة",
+		emptyDescription: "لا توجد بيانات مطابقة في قاعدة البيانات لمعايير البحث الحالية.",
+		backendRequiredNotice: "يتطلب دالة خادمية مخصصة",
+		savedSuccess: "تم حفظ التغيير في قاعدة البيانات بنجاح.",
+		operationFailed: "فشلت العملية في قاعدة البيانات:",
+		page: "صفحة",
+		of: "من",
+		previous: "السابق",
+		next: "التالي",
+		totalRecords: "إجمالي السجلات",
+		yes: "نعم",
+		no: "لا",
+		notes: "ملاحظات",
+		none: "لا يوجد",
+		refresh: "تحديث"
+	},
+	statuses: {
+		card: {
+			available: "متاحة",
+			reserved: "محجوزة",
+			active: "مفعّلة",
+			suspended: "موقوفة",
+			blocked: "محظورة",
+			retired: "متقاعدة"
+		},
+		user: {
+			active: "نشط",
+			suspended: "موقوف",
+			pending_verification: "بانتظار التوثيق"
+		},
+		archiveDeletion: {
+			pending: "قيد الانتظار",
+			archiving: "جارٍ الأرشفة",
+			cards_suspended: "تم إيقاف الكروت",
+			auth_deleted: "مكتمل (حُذف من Auth)",
+			auth_deletion_failed: "فشل حذف Auth"
+		},
+		activation: {
+			active: "مفعّل",
+			revoked: "ملغى التفعيل",
+			expired: "منتهي"
+		},
+		risk: {
+			low: "منخفض",
+			medium: "متوسط",
+			high: "مرتفع",
+			critical: "حرج"
+		},
+		device: {
+			trusted: "موثوق",
+			monitored: "تحت المراقبة",
+			card_blocked: "محظور عن بطاقة",
+			globally_blocked: "حظر عام"
+		},
+		report: {
+			new: "جديد",
+			under_review: "قيد المراجعة",
+			resolved: "تمت المعالجة",
+			dismissed: "مرفوض"
+		},
+		unblock: {
+			pending: "بانتظار المراجعة",
+			approved: "مقبول",
+			rejected: "مرفوض"
+		},
+		alert: {
+			unread: "غير مقروء",
+			acknowledged: "تم الاطلاع",
+			resolved: "محلول",
+			escalated: "مصعّد"
+		},
+		adminRole: {
+			super_admin: "مدير عام (Super Admin)",
+			admin: "مدير نظام (Admin)",
+			operator: "مشغل عمليات (Operator)",
+			support: "دعم ومراجعة (Support)"
+		},
+		restaurant: {
+			pending: "قيد المراجعة",
+			approved: "مقبول",
+			rejected: "مرفوض",
+			suspended: "موقوف"
+		}
+	},
+	dashboard: {
+		title: "نظرة عامة على المنصة",
+		subtitle: "إحصاءات تشغيلية مباشرة من قاعدة بيانات Supabase.",
+		totalCards: "إجمالي البطاقات",
+		availableCards: "البطاقات المتاحة",
+		activeCards: "البطاقات المفعّلة",
+		inactiveCards: "البطاقات غير المفعّلة",
+		suspendedCards: "البطاقات الموقوفة",
+		totalUsers: "إجمالي المستخدمين",
+		activeUsers: "المستخدمون النشطون",
+		activationsCount: "عمليات التفعيل",
+		newReportsCount: "البلاغات الجديدة",
+		unblockRequestsCount: "طلبات رفع الحظر",
+		activityChartTitle: "نشاط المسح والتفعيل الأسبوعي",
+		activityChartSubtitle: "حركة البطاقات والبلاغات الواردة من ملخص الخادم",
+		noActivitySeries: "لا تتوفر سلسلة زمنية مفصلة من ملخص الخادم حاليًا.",
+		scansSeries: "عمليات المسح",
+		activationsSeries: "التفعيلات",
+		reportsSeries: "البلاغات",
+		recentOperations: "أحدث العمليات الإدارية",
+		viewFullAudit: "عرض السجل الكامل",
+		serviceDistribution: "توزيع البطاقات حسب الخدمة"
+	},
+	cards: {
+		title: "إدارة بطاقات QR",
+		subtitle: "إدارة البطاقات عبر دوال admin_list_cards و admin_create_card_batch_auto و admin_update_card_status.",
+		createBatch: "إنشاء دفعة كروت (Batch)",
+		serialNumber: "الرقم التسلسلي",
+		batchCode: "كود الدفعة",
+		service: "الخدمة",
+		owner: "المالك",
+		unassigned: "غير مخصصة لمالك",
+		tokenSecurityNote: "حالة رمز QR Token",
+		tokenBackendPending: "يُصدر في الخادم فقط",
+		tokenIssuedServerOnly: "محفوظ في الخادم فقط (غير معروض)",
+		tokenWarning: "سياسة الأمان: تُولّد الأرقام التسلسلية ورموز QR داخل قاعدة البيانات فقط، وتُعرض صور QR مؤقتًا في جلسة الإنشاء دون حفظ أو عرض الرمز الخام كنص.",
+		scans: "المسحات",
+		searchPlaceholder: "ابحث بالرقم التسلسلي أو كود الدفعة أو المالك...",
+		filterService: "تصفية حسب الخدمة",
+		filterStatus: "تصفية حسب الحالة",
+		filterBatchPlaceholder: "تصفية بكود الدفعة...",
+		createdRange: "تاريخ الإنشاء",
+		activatedRange: "تاريخ التفعيل",
+		suspendCard: "إيقاف البطاقة",
+		reactivateCard: "إعادة تفعيل",
+		blockCard: "حظر البطاقة",
+		retireCard: "إحالة للتقاعد",
+		exportRawTokensDisabled: "تصدير الرموز الخام غير متاح (آمن)",
+		cardCountLabel: "عدد الكروت (1 - 5000)",
+		notesOptionalLabel: "ملاحظات (اختياري)",
+		notesPlaceholder: "ملاحظات إضافية عن الدفعة...",
+		autoBatchNote: "تُنشأ أكواد الدفعات (QREZA-BATCH-DD-MM-YYYY-0001) والأرقام التسلسلية (QREZA-DD-MM-YYYY-000001) ورموز QR وبصماتها تلقائيًا من قاعدة البيانات.",
+		noActiveServices: "لا توجد خدمات نشطة حاليًا. يرجى تفعيل خدمة أولًا قبل إنشاء الدفعة.",
+		invalidCardCount: "يجب إدخال عدد صحيح للكروت من 1 إلى 5000.",
+		initialStatusLabel: "الحالة الابتدائية",
+		batchResultTitle: "تم إنشاء دفعة الكروت بنجاح",
+		batchEphemeralWarning: "تنبيه هام: صور QR متاحة مؤقتًا في ذاكرة الجلسة الحالية فقط للمعاينة والطباعة. عند إغلاق هذه النتيجة أو مغادرة الصفحة لن يمكن استرجاع الرموز الخام مرة أخرى.",
+		createdCountLabel: "عدد الكروت المُنشأة",
+		printCards: "معاينة وطباعة الكروت",
+		filterByThisBatch: "تصفية القائمة بهذه الدفعة",
+		closeBatchResult: "إغلاق ومسح الجلسة",
+		confirmCloseBatchTitle: "تأكيد إغلاق نتيجة الدفعة",
+		confirmCloseBatchDesc: "سيؤدي الإغلاق إلى مسح رموز QR المؤقتة من الذاكرة نهائيًا، ولن يمكنك استرجاعها أو إعادة طباعتها بعد ذلك.",
+		missingQrPayloadWarning: "بعض الكروت العائدة لا تحتوي على رمز QR أو رابط عام.",
+		previewCardsHeading: "معاينة الكروت",
+		printSheetHeader: "ورقة طباعة بطاقات QREZA",
+		noRawTokenPrintedNote: "تحتوي البطاقات على صورة QR والرقم التسلسلي فقط دون عرض الرمز الخام كنص.",
+		downloadPdf: "تنزيل ملف PDF",
+		retryDownloadPdf: "إعادة محاولة تنزيل PDF",
+		sharePdf: "حفظ / مشاركة ملف PDF",
+		retrySharePdf: "إعادة فتح مشاركة PDF",
+		generatingPdf: "جارٍ تجهيز ملف PDF...",
+		pdfProgressLabel: "جارٍ توليد رموز QR وبناء الصفحات",
+		pdfDownloadSuccess: "تم تجهيز ملف PDF وبدء طلب التنزيل في المتصفح (تحقق من مجلد التنزيلات للتأكد من الحفظ).",
+		pdfShareSuccess: "تم تجهيز ملف PDF وإرساله إلى نافذة المشاركة في Android (تحقق من التطبيق المختار للتأكد من اكتمال الحفظ أو الرفع).",
+		pdfShareCanceled: "تم إلغاء أو إغلاق نافذة المشاركة قبل تأكيد اختيار تطبيق. لم يتم تأكيد تنزيل أو حفظ الملف، ولا تزال بيانات الدفعة متاحة مؤقتًا لإعادة المحاولة.",
+		pdfDownloadError: "تعذر إكمال تجهيز ملف PDF لهذه الدفعة. لا تزال بيانات الدفعة في الذاكرة المؤقتة لإتاحة إعادة المحاولة.",
+		pdfDownloadHandoffError: "تم تجهيز ملف PDF لكن تعذر بدء طلب التنزيل في المتصفح. لا تزال بيانات الدفعة متاحة مؤقتًا لإعادة المحاولة.",
+		pdfShareCacheWriteError: "تم تجهيز ملف PDF لكن تعذر حفظه مؤقتًا داخل ذاكرة التطبيق قبل المشاركة. لا تزال بيانات الدفعة متاحة مؤقتًا لإعادة المحاولة.",
+		pdfShareError: "تم تجهيز ملف PDF لكن تعذر إتمام فتح نافذة المشاركة على Android. لا تزال بيانات الدفعة متاحة مؤقتًا لإعادة المحاولة.",
+		pdfSessionClearedNote: "تم تجهيز ملف PDF وبدء طلب التنزيل في المتصفح، وأُزيلت بيانات QR المؤقتة من حالة الواجهة. لا يُعد ذلك تأكيدًا لحفظ الملف على جهازك أو مسحه الفوري من ذاكرة JavaScript.",
+		pdfSessionClearedShareNote: "تم تجهيز ملف PDF وإرساله عبر نافذة المشاركة في Android، وأُزيلت بيانات QR المؤقتة من حالة الواجهة. تحقق من التطبيق الذي اخترته (مثل Google Drive) للتأكد من اكتمال الحفظ أو الرفع. لا يضمن ذلك مسحًا فوريًا من ذاكرة JavaScript.",
+		pdfShareReadyNote: "تم إنشاء الدفعة والتحقق من اكتمال بيانات QR لجميع الكروت. يمكنك تجهيز ملف PDF بالتصميم الموحد ومشاركته أو حفظه عبر التطبيقات المتاحة على جهازك (مثل Google Drive) دون عرض أي رموز خام.",
+		personalBatchCountMismatchError: "فشل التحقق من الدفعة: عدد الكروت المُرجَعة لا يطابق العدد المطلوب. لن يتم إنشاء ملف PDF غير مكتمل.",
+		personalBatchInvalidQrError: "فشل التحقق من الدفعة: بعض الكروت لا تحتوي على بيانات QR صالحة أو رقم تسلسلي. لن يتم إنشاء ملف PDF غير مكتمل.",
+		personalBatchReadyNote: "تم إنشاء الدفعة والتحقق من اكتمال بيانات QR لجميع الكروت. يمكنك تجهيز ملف PDF وبدء تنزيله بالتصميم الموحد دون عرض أي رموز خام.",
+		confirmStatusTitle: "تأكيد تغيير حالة البطاقة",
+		confirmStatusDesc: "سيتم تنفيذ هذا التعديل عبر الدالة الإدارية admin_update_card_status في قاعدة البيانات."
+	},
+	users: {
+		title: "إدارة المستخدمين",
+		subtitle: "عرض ملفات المستخدمين من public.profiles وربط البريد والبطاقات والخدمات وسجل التفعيل والملكية عبر user_id.",
+		searchPlaceholder: "ابحث بالاسم أو البريد أو رقم الهاتف أو user_id...",
+		userId: "معرف المستخدم (user_id)",
+		profileIdLabel: "معرف الملف الشخصي (profile_id)",
+		fullName: "الاسم الكامل",
+		email: "البريد الإلكتروني",
+		emailVerified: "مؤكد",
+		emailUnverified: "غير مؤكد",
+		phone: "رقم الهاتف",
+		city: "المدينة",
+		notAvailable: "غير متوفر",
+		profileSummaryTitle: "بيانات الملف الشخصي والحساب",
+		ownedCards: "البطاقات المملوكة",
+		enabledServices: "الخدمات المرتبطة",
+		ownershipHistory: "سجل ملكية البطاقة",
+		activationHistory: "سجل التفعيل والإلغاء",
+		joinedAt: "تاريخ إنشاء الحساب",
+		activatedAtLabel: "تاريخ التفعيل",
+		deactivatedAtLabel: "تاريخ الإيقاف",
+		deactivationReasonLabel: "سبب الإيقاف",
+		initiatedByLabel: "تم بواسطة",
+		initiatedByOwner: "المالك",
+		initiatedByAdmin: "الإدارة",
+		scansLabel: "عمليات المسح",
+		batchLabel: "الدفعة",
+		lastActive: "آخر نشاط",
+		suspendAccount: "إيقاف الحساب",
+		reactivateAccount: "إعادة تفعيل الحساب",
+		noPermissionHint: "حسابك الإداري لا يملك صلاحية users.manage.",
+		privacyNote: "الأمان والخصوصية: تُجلب بيانات الملف الشخصي والبطاقات والتفعيلات عبر دوال الإدارة المصرح بها، ويُستعلم عن البريد من Auth عبر Edge Function خادمي محمي بصلاحية users.manage دون كشف أي مفاتيح خدمة.",
+		authLookupNotDeployedNotice: "دالة التحقق من بريد Auth الخادمية (admin-list-auth-users) غير منشورة بعد؛ تُعرض حقول البريد المتوفرة من profiles فقط.",
+		authLookupPermissionNotice: "تعذر جلب البريد الإلكتروني من Auth لعدم توفر صلاحية users.manage في الجلسة الحالية.",
+		authLookupUnavailableNotice: "تعذر الاتصال بخدمة جلب البريد من Auth حاليًا؛ قد لا تظهر عناوين البريد غير المخزنة في profiles.",
+		cardsPermissionPartialNotice: "تعذر جلب سجل البطاقات أو التفعيلات بالكامل (تحقق من صلاحيات عرض البطاقات والتفعيلات).",
+		derivedOwnershipNotice: "ملاحظة: يتم استنتاج أحداث الملكية الحالية من ربط البطاقات (owner_id) وسجل التفعيلات لعدم وجود سجل نقل ملكية منفصل في الرد الحالي.",
+		ownershipEvents: {
+			activated: "تفعيل بطاقة",
+			transferred: "نقل ملكية",
+			deactivated: "إلغاء تفعيل",
+			assigned: "ربط ملكية"
+		},
+		confirmToggleTitle: "تأكيد تغيير حالة حساب المستخدم",
+		confirmToggleDesc: "سيتم حفظ حالة الحساب الجديدة عبر admin_set_user_status في قاعدة البيانات."
+	},
+	services: {
+		title: "إدارة الخدمات",
+		subtitle: "إدارة جدول public.services عبر admin_list_services و admin_upsert_service.",
+		addService: "إضافة خدمة جديدة",
+		editService: "تعديل الخدمة",
+		nameAr: "اسم الخدمة (بالعربية)",
+		nameEn: "اسم الخدمة (بالإنجليزية)",
+		serviceCode: "رمز الخدمة",
+		sortOrder: "الترتيب",
+		missingValue: "غير متوفر",
+		linkedCards: "البطاقات المرتبطة",
+		activeCards: "البطاقات المفعّلة",
+		enableService: "تفعيل الخدمة",
+		disableService: "تعطيل الخدمة",
+		moveUp: "رفع الترتيب",
+		moveDown: "خفض الترتيب",
+		confirmDisableTitle: "تأكيد تعطيل الخدمة",
+		confirmDisableDesc: "سيتم تحديث حالة الخدمة في جدول public.services عبر admin_upsert_service."
+	},
+	activations: {
+		title: "سجل التفعيلات",
+		subtitle: "عرض التفعيلات وإلغاؤها عبر admin_list_activations و admin_revoke_activation.",
+		searchPlaceholder: "ابحث بالرقم التسلسلي أو اسم المستخدم أو الهاتف...",
+		activationId: "رقم العملية",
+		initiatedBy: "بواسطة",
+		ownerInitiated: "المالك",
+		adminInitiated: "الإدارة",
+		deactivatedAt: "تاريخ الإلغاء",
+		deactivationReason: "سبب الإلغاء",
+		revokeActivation: "إلغاء التفعيل",
+		confirmRevokeTitle: "تأكيد إلغاء تفعيل البطاقة",
+		confirmRevokeDesc: "سيتم إلغاء التفعيل فعليًا في قاعدة البيانات عبر admin_revoke_activation."
+	},
+	visitorProtection: {
+		title: "حماية الزوار ومراجعة البلاغات",
+		subtitle: "إدارة الأجهزة والحظر العام والبلاغات وطلبات فك الحظر عبر دوال الحماية الرسمية.",
+		tabs: {
+			devices: "أجهزة الزوار",
+			bans: "سجل الحظر",
+			reports: "بلاغات الملاك",
+			unblockRequests: "طلبات رفع الحظر",
+			decisions: "قرارات الإدارة"
+		},
+		fingerprint: "بصمة الجهاز",
+		deviceInfo: "بيانات الجهاز",
+		ipMasked: "العنوان الشبكي",
+		riskLevel: "مستوى الخطورة",
+		totalScans: "إجمالي المسحات",
+		reportsCount: "عدد البلاغات",
+		lastSeen: "آخر ظهور",
+		applyGlobalBan: "حظر عام",
+		liftGlobalBan: "رفع الحظر العام",
+		cardBanUnavailable: "حظر بطاقة إداريًا (غير متوفر)",
+		cardBanUnavailableNotice: "تنبيه: حظر جهاز عن بطاقة محددة بواسطة المدير يتطلب دالة إدارية مخصصة في قاعدة البيانات. الدالة الحالية block_car_visitor_by_card_owner مخصصة لمالك البطاقة فقط ولن تُستخدم من لوحة الإدارة.",
+		banScope: "نطاق الحظر",
+		globalScope: "حظر عام على المنصة",
+		cardScope: "حظر مرتبط ببطاقة",
+		banReason: "سبب الحظر",
+		targetCardSerial: "الرقم التسلسلي للبطاقة",
+		reportCategory: "تصنيف البلاغ",
+		markResolved: "اعتماد ومعالجة",
+		dismissReport: "رفض البلاغ",
+		approveUnblock: "قبول رفع الحظر",
+		rejectUnblock: "رفض الطلب",
+		requesterNote: "ملاحظة مقدم الطلب",
+		decisionNote: "ملاحظة القرار الإداري",
+		confirmActionTitle: "تأكيد إجراء الحماية",
+		confirmActionDesc: "سيتم تنفيذ هذا الإجراء وحفظه مباشرة في قاعدة البيانات."
+	},
+	alerts: {
+		title: "تنبيهات مالكي البطاقات",
+		subtitle: "قراءة وتحديث تنبيهات qr_card_visitor_alerts عبر admin_list_alerts و admin_update_alert_status.",
+		searchPlaceholder: "ابحث برقم البطاقة أو اسم المالك أو ملخص التنبيه...",
+		alertType: "نوع التنبيه",
+		filterType: "تصفية حسب النوع",
+		filterStatus: "تصفية حسب الحالة",
+		linkedCard: "البطاقة المرتبطة",
+		cardOwner: "مالك البطاقة",
+		createdTime: "وقت التنبيه",
+		additionalDetails: "تفاصيل إضافية",
+		acknowledge: "تحديد كمطّلع عليه",
+		resolveAlert: "إغلاق التنبيه",
+		escalateAlert: "تصعيد التنبيه",
+		types: {
+			new_scan: "مسح جديد",
+			urgent_contact: "تواصل عاجل",
+			parking_notice: "تنبيه وقوف مركبة",
+			lost_found_ping: "بلاغ مفقودات",
+			suspicious_scan: "مسح مشبوه"
+		}
+	},
+	auditLogs: {
+		title: "سجل العمليات الإدارية",
+		subtitle: "عرض سجلات public.admin_audit_logs عبر admin_list_audit_logs (يُنشأ السجل من الخادم فقط).",
+		searchPlaceholder: "ابحث باسم المدير أو العنصر المتأثر أو الملخص...",
+		adminName: "اسم المدير",
+		actionType: "نوع العملية",
+		affectedEntity: "العنصر المتأثر",
+		executionTime: "وقت التنفيذ",
+		operationDetails: "تفاصيل العملية",
+		types: {
+			card_created: "إنشاء بطاقة",
+			card_batch_created: "إنشاء دفعة بطاقات",
+			card_status_changed: "تغيير حالة بطاقة",
+			user_status_changed: "تغيير حالة مستخدم",
+			service_updated: "تحديث خدمة",
+			ban_applied: "تطبيق حظر",
+			unblock_reviewed: "مراجعة طلب رفع حظر",
+			admin_updated: "تحديث صلاحيات مدير",
+			settings_updated: "تحديث الإعدادات"
+		}
+	},
+	adminManagement: {
+		title: "إدارة المديرين والصلاحيات",
+		subtitle: "عرض وتعديل صلاحيات حسابات admin_users (مقيدة بدور super_admin فقط).",
+		addAdminDisabled: "إضافة مدير جديد (يتطلب Edge Function / Auth)",
+		addAdminAuthNotice: "إنشاء حساب مدير جديد يتطلب إنشاء المستخدم في Supabase Auth عبر إجراء خادمي آمن أولًا؛ لا يُسمح بإدراج سجل في admin_users من المتصفح.",
+		role: "الدور",
+		permissions: "الصلاحيات",
+		lastLogin: "آخر تسجيل دخول",
+		activateAdmin: "تفعيل الحساب",
+		deactivateAdmin: "تعطيل الحساب",
+		changeRole: "تعديل الدور",
+		editPermissions: "تعديل الصلاحيات",
+		permissionGuardBanner: "قواعد الحماية: الإدارة مخصصة لدور super_admin فقط، ويُمنع تعطيل المدير الحالي أو خفض صلاحياته أو إزالة آخر super_admin نشط.",
+		selfEditBlocked: "لا يمكن تعديل صلاحيات أو تعطيل حسابك الإداري الحالي.",
+		lastSuperAdminBlocked: "لا يمكن تعطيل أو تخفيض دور آخر مدير super_admin نشط.",
+		superAdminOnlyHint: "تعديل المديرين والصلاحيات متاح لدور super_admin فقط.",
+		permissionLabels: {
+			"cards.manage": "إدارة البطاقات",
+			"users.manage": "إدارة المستخدمين",
+			"services.manage": "إدارة الخدمات",
+			"activations.view": "عرض التفعيلات",
+			"protection.manage": "إدارة حماية الزوار",
+			"alerts.manage": "إدارة التنبيهات",
+			"audit.view": "الاطلاع على سجل العمليات",
+			"admins.manage": "إدارة المديرين والصلاحيات",
+			"settings.manage": "تعديل إعدادات المنصة",
+			"restaurants.manage": "إدارة طلبات تسجيل المطاعم"
+		}
+	},
+	settings: {
+		title: "إعدادات المنصة",
+		subtitle: "تصنيف حقول الإعدادات وملاءمتها مع قاعدة البيانات الحالية.",
+		notPersistedBannerTitle: "الحفظ الدائم على الخادم غير متاح حاليًا",
+		notPersistedBannerDesc: "لا يوجد حتى الآن جدول إعدادات عام معتمد في قاعدة بيانات Supabase. لحماية دقة البيانات، لا يتم حفظ هذه الحقول في localStorage ولا ادعاء حفظها على الخادم.",
+		fieldKey: "الحقل",
+		suggestedColumn: "العمود المقترح مستقبلاً",
+		storageStatus: "حالة التخزين",
+		needsDbTable: "يحتاج جدول إعدادات في Supabase",
+		browserUiOnly: "تفضيل واجهة محلي في المتصفح فقط",
+		uiPreferencesTitle: "تفضيلات واجهة المتصفح المتاحة حاليًا",
+		languageLabel: "لغة العرض الحالية",
+		themeLabel: "المظهر الحالي"
+	},
+	appUpdates: {
+		title: "إدارة تحديثات تطبيق QREZA",
+		subtitle: "نشر ومتابعة إصدارات Android وWeb عبر دوال Supabase وخدمة النشر الخلفية.",
+		tabs: {
+			android: "تحديث Android",
+			web: "تحديث Web"
+		},
+		currentReleaseTitle: "الإصدار الحالي المنشور",
+		noPublishedTitle: "لا يوجد إصدار منشور حاليًا",
+		noPublishedDesc: "لم تُسجّل قاعدة البيانات أي إصدار منشور لهذه المنصة بعد.",
+		versionName: "اسم الإصدار (version_name)",
+		versionCode: "رقم الإصدار (version_code)",
+		publishedAt: "تاريخ النشر",
+		minimumSupported: "الحد الأدنى المدعوم",
+		mandatoryQuestion: "هل التحديث إلزامي؟",
+		mandatoryYes: "نعم، تحديث إلزامي",
+		mandatoryNo: "لا، تحديث اختياري",
+		downloadUrl: "رابط تنزيل الإصدار المنشور",
+		openDownload: "فتح رابط التنزيل",
+		releaseNotes: "ملاحظات الإصدار (release_notes)",
+		releaseNotesPlaceholder: "أدخل ملخص التحسينات أو الإصلاحات في هذا الإصدار...",
+		publishAndroidTitle: "نشر إصدار Android جديد (APK)",
+		publishAndroidHint: "يتم رفع ملف APK إلى خدمة النشر الخلفية (publish-app-release) لإنشاء GitHub Release وحساب SHA-256 ثم تسجيل الإصدار عبر admin_publish_app_version. لا يلزم إدخال رابط GitHub يدويًا.",
+		publishWebTitle: "تسجيل إصدار Web جديد",
+		publishWebHint: "لا يتطلب هذا القسم رفع ملف APK. يُسجّل إصدار Web في قاعدة البيانات عبر admin_publish_app_version بعد اكتمال نشر البناء على Cloudflare Pages.",
+		apkFileLabel: "ملف الحزمة (APK)",
+		apkFileSelect: "اختر ملف .apk من جهازك",
+		apkSelectedFile: "الملف المحدد",
+		apkSizeLabel: "حجم الملف",
+		isMandatoryLabel: "تحديث إلزامي للمستخدمين (is_mandatory)",
+		cloudflareConfirmedLabel: "أؤكد اكتمال نشر بناء Web الجديد بنجاح على Cloudflare Pages قبل تسجيل الإصدار في قاعدة البيانات.",
+		publishAndroidBtn: "رفع ونشر إصدار Android",
+		publishWebBtn: "تسجيل إصدار Web",
+		uploadingAndPublishing: "جارٍ الرفع إلى خدمة النشر وتثبيت الإصدار...",
+		publishingWeb: "جارٍ تسجيل إصدار Web في قاعدة البيانات...",
+		confirmAndroidTitle: "تأكيد نشر إصدار Android",
+		confirmAndroidDesc: "سيتم إرسال ملف APK إلى خدمة النشر الخلفية لإنشاء GitHub Release ثم تسجيل الإصدار عبر admin_publish_app_version.",
+		confirmWebTitle: "تأكيد تسجيل إصدار Web",
+		confirmWebDesc: "تأكد من اكتمال النشر الفعلي على Cloudflare Pages. سيتم تثبيت هذا الإصدار كأحدث إصدار Web عبر admin_publish_app_version.",
+		receiptTitle: "نتيجة النشر المؤكدة من الخادم",
+		receiptReleaseUrl: "رابط التنزيل الدائم",
+		receiptReleaseTag: "وسم GitHub Release",
+		receiptSha256: "بصمة SHA-256",
+		receiptFileSize: "حجم الملف الفعلي",
+		receiptStatus: "نتيجة التسجيل في القاعدة",
+		receiptSuccess: "تم تأكيد النشر والتسجيل بنجاح",
+		historyTitle: "سجل الإصدارات التاريخي",
+		historySubtitle: "جميع الإصدارات المسجلة للمنصة من admin_list_app_versions وربطها بحالة القناة.",
+		historyEmptyTitle: "لا توجد إصدارات مسجلة في السجل",
+		historyEmptyDesc: "لم يتم نشر أي إصدار لهذه المنصة بعد عبر admin_publish_app_version.",
+		channelGovernanceTitle: "بيانات قناة التحديث (app_update_channels)",
+		channelPlatform: "المنصة المستهدفة",
+		latestVersionId: "معرّف الإصدار النشط (latest_version_id)",
+		channelUpdatedAt: "آخر تحديث للقناة",
+		channelUpdatedBy: "حدّثت بواسطة",
+		updateRequiredSignal: "حالة الإلزام التشغيلية (update_required)",
+		updateRequiredYes: "إلزامي / يوجب التحديث",
+		updateRequiredNo: "غير محجوب / اختياري",
+		mandatorySemanticsTitle: "توضيح: ما الفرق بين is_mandatory و minimum_supported_version_code؟",
+		mandatorySemanticsDesc: "يمثل is_mandatory خاصية الإصدار نفسه (هل يظهر كتحديث إلزامي)، بينما يحدد minimum_supported_version_code في قناة التحديث أقل رقم إصدار مسموح بالاستمرار عليه، وتعيد دالة check_app_update إشارة update_required الفعلية للعميل عند مقارنة نسخته بالحد الأدنى.",
+		webStepsTitle: "سير العمل الرسمي لتحديث Web (Cloudflare Pages)",
+		webStep1: "1. نشر بناء الويب الجديد فعليًا على Cloudflare Pages والتحقق من نجاح النشر.",
+		webStep2: "2. إدخال version_name وversion_code الأعلى من آخر إصدار مسجل.",
+		webStep3: "3. تأكيد اكتمال النشر على Cloudflare Pages أدناه (دون رفع أي ملف APK).",
+		webStep4: "4. تثبيت الإصدار عبر admin_publish_app_version لتحديث القناة وإشعار العملاء.",
+		activeBadge: "الإصدار النشط بالقناة",
+		releaseTag: "وسم GitHub Release",
+		sha256: "بصمة SHA-256",
+		artifactSize: "حجم الملف",
+		publishedBy: "تم النشر بواسطة",
+		viewDetails: "التفاصيل",
+		releaseDetailsTitle: "تفاصيل الإصدار الكاملة",
+		containerCheckNote: "تنبيه أمني: تتحقق دالة النشر مبدئيًا من بنية حاوية APK/ZIP فقط ولا تتحقق تشفيريًا من توقيع الشهادة (v1–v4)؛ تأكد من توقيع APK بمفتاح الإصدار الرسمي قبل الرفع.",
+		noPermissionNotice: "حسابك الإداري لا يملك صلاحية settings.manage، لذلك تبقى عمليات النشر مخفية ومعطّلة.",
+		cannotPublishWithoutCheck: "يتعذر التحقق من آخر version_code حاليًا؛ أعد تحميل حالة المنصة قبل النشر لتفادي تعارض الإصدارات.",
+		backendNoticeTitle: "حالة خدمة GitHub Release الخلفية (publish-app-release)",
+		backendNoticeDesc: "تتطلب عملية رفع APK ونشر GitHub Release نشر Edge Function باسم publish-app-release وتزويدها بأسرار GITHUB_TOKEN وGITHUB_APP_REPO وALLOWED_ORIGIN على الخادم. إذا لم تكن منشورة أو مهيأة بعد، ستفشل العملية صراحةً ولن يُسجّل أي إصدار وهمي.",
+		validation: {
+			missing_file: "يرجى اختيار ملف APK أولًا.",
+			invalid_extension: "يجب أن ينتهي الملف المختار بامتداد .apk فقط.",
+			empty_file: "ملف APK المختار فارغ.",
+			file_too_large: "حجم ملف APK يتجاوز الحد الأقصى المسموح (200 MB).",
+			invalid_version_name: "صيغة version_name غير صالحة (مثال صحيح: 1.2.0).",
+			invalid_version_code: "يجب أن يكون version_code رقمًا صحيحًا موجبًا.",
+			version_code_not_higher: "لا يمكن نشر version_code يساوي أو يقل عن آخر إصدار منشور.",
+			cloudflare_not_confirmed: "يرجى تأكيد اكتمال النشر الفعلي على Cloudflare Pages أولًا."
+		}
+	},
+	deletedAccounts: {
+		title: "سجل الحسابات المحذوفة والكروت",
+		subtitle: "أرشفة الحسابات المحذوفة وإدارة الكروت الموقوفة وإعادة إصدار QR بنفس الرقم التسلسلي وتهيئة البيانات المؤقتة بأمان.",
+		securityNote: "الأمان والخصوصية: تُقرأ جداول الأرشيف حصريًا عبر Edge Function خادمي مصرح به دون منح صلاحية anon أو قراءة auth.users بعد الحذف، ودون تخزين أو عرض أي رمز QR خام كنص.",
+		tabAccounts: "الحسابات المحذوفة",
+		tabOperations: "سجل الحسابات والكروت",
+		tabInitialization: "تهيئة البيانات",
+		kpiDeletedAccounts: "الحسابات المحذوفة",
+		kpiArchivedCards: "إجمالي الكروت المؤرشفة",
+		kpiSuspendedCards: "الكروت الموقوفة",
+		kpiReissuedCards: "كروت أعيد إصدار QR لها",
+		kpiFailedAuth: "فشل حذف Auth (تحتاج استكمال)",
+		searchPlaceholder: "ابحث بالاسم أو البريد أو الهاتف أو معرف الحساب الأصلي...",
+		colUserName: "اسم المستخدم",
+		colEmail: "البريد الإلكتروني",
+		colPhone: "رقم الهاتف",
+		colDeletedAt: "تاريخ الحذف",
+		colCardsCount: "عدد الكروت",
+		colArchiveStatus: "حالة الحذف",
+		colReason: "سبب الحذف",
+		originalUserId: "معرف الحساب الأصلي",
+		requestedAt: "تاريخ طلب الحذف",
+		completedAt: "تاريخ اكتمال الحذف",
+		lastErrorLabel: "آخر خطأ مسجّل",
+		completeAuthBtn: "استكمال حذف Auth",
+		confirmCompleteTitle: "تأكيد استكمال حذف Auth",
+		confirmCompleteDesc: "سيتم تنفيذ حذف حساب Auth من الخادم لهذا الحساب المؤرشف مع الإبقاء على الأرشيف وجميع الكروت في حالة موقوف.",
+		completeSuccess: "تم استكمال حذف حساب Auth وتحديث حالة الأرشيف بنجاح.",
+		drawerAccountSection: "بيانات الحساب المؤرشفة",
+		drawerCardsSection: "الكروت المؤرشفة المرتبطة بالحساب",
+		drawerPrintSection: "سجل الطباعة وإعادة إصدار QR",
+		previousServiceLabel: "الخدمة السابقة",
+		previousStatusLabel: "الحالة السابقة",
+		currentStatusLabel: "الحالة الحالية",
+		activatedAtLabel: "تاريخ التفعيل",
+		deactivatedAtLabel: "تاريخ الإيقاف",
+		suspensionReasonLabel: "سبب إيقاف الكارت",
+		serviceSnapshotLabel: "بيانات الخدمة المؤرشفة وملف السيارة",
+		carDisplayFlagsLabel: "حقول إظهار بيانات المركبة",
+		ownershipHistoryLabel: "سجل الملكية والتغييرات",
+		reissueQrBtn: "إعادة إصدار وطباعة QR",
+		reissueBlockedNotDeleted: "إعادة إصدار QR متاحة فقط بعد اكتمال حذف Auth (الحالة: مكتمل).",
+		noCardsForAccount: "لا توجد كروت مرتبطة بهذا الحساب المؤرشف.",
+		reissueModalTitle: "إعادة إصدار وطباعة QR لكارت مؤرشف",
+		reissueModalSubtitle: "تُستدعى دالة admin_reissue_deleted_account_card مع بقاء الكارت موقوفًا وبنفس الرقم التسلسلي.",
+		reissueReasonLabel: "سبب إعادة الإصدار (إلزامي)",
+		reissueReasonPlaceholder: "مثال: إعادة طباعة ملصق تالف للمراجعة الإدارية أو إعادة التوثيق",
+		copiesCountLabel: "عدد نسخ الطباعة",
+		reissueSecurityRule: "تحذير أمني: يصبح رمز QR القديم غير صالح فور التنفيذ، ويظل الكارت في حالة موقوف (suspended) ولن يصبح متاحًا للزوار أو للمخزون تلقائيًا.",
+		reissueConfirmBtn: "تنفيذ إعادة الإصدار وتوليد QR",
+		reissuePreviewTitle: "معاينة QR الجديد الجاهز للطباعة (في الذاكرة فقط)",
+		reissuePreviewDesc: "يُعرض رمز QR كصورة فقط دون نص التوكن. بعد إغلاق النافذة يُمسح التوكن من الذاكرة نهائيًا مع بقاء سجل العملية في deleted_account_card_print_history.",
+		printNowBtn: "طباعة ملصق QR الآن",
+		closeAndClearBtn: "إغلاق ومسح من الذاكرة",
+		printSheetHeader: "ملصق بطاقة QREZA المعاد إصدارها (كارت مؤرشف موقوف)",
+		printActionReissue: "إعادة إصدار وطباعة",
+		printActionReprint: "إعادة طباعة",
+		resultSuccess: "ناجحة",
+		resultFailed: "فاشلة",
+		printedByLabel: "المسؤول",
+		copiesLabel: "النسخ",
+		operationsFilterAll: "جميع العمليات",
+		operationsActionArchive: "أرشفة حساب",
+		operationsActionSuspend: "إيقاف كارت",
+		operationsActionReissue: "إعادة إصدار QR",
+		operationsActionReprint: "إعادة طباعة",
+		operationsActionAuthFail: "فشل حذف Auth",
+		operationsActionAuthComplete: "استكمال حذف Auth",
+		operationsActionDataInit: "تهيئة البيانات",
+		initTitle: "تهيئة البيانات المؤقتة الآمنة",
+		initSubtitle: "تنظيف محدد للسجلات التشغيلية المؤقتة القابلة للحذف بأمان فقط، مع حماية كاملة لجداول الأرشيف والكروت والتدقيق.",
+		initNoPermission: "تتطلب تهيئة البيانات صلاحية admins.manage أو settings.manage.",
+		initCandidatesLabel: "السجلات المرشحة للحذف",
+		initDataTypeLabel: "نوع البيانات",
+		initDataTypeValue: "محاولات التفعيل الفاشلة/المنتهية الأقدم من 30 يومًا (card_activation_attempts)",
+		initEstimatedSizeLabel: "الحجم التقديري",
+		initCutoffLabel: "تاريخ القطع (أقدم من)",
+		initPreservedTitle: "البيانات التي ستظل محفوظة بشكل دائم (يُمنع حذفها)",
+		initNoCandidatesNote: "لا توجد سجلات مؤقتة أقدم من 30 يومًا مرشحة للحذف حاليًا.",
+		initAckCheckbox: "أؤكد مراجعة عدد السجلات ونوعها وأن جداول الأرشيف والكروت والتاريخ والتدقيق ستظل محفوظة.",
+		initConfirmPhraseLabel: "اكتب INITIALIZE للتأكيد الصريح",
+		initReasonLabel: "سبب التهيئة الإداري (إلزامي)",
+		initReasonPlaceholder: "مثال: تنظيف دوري لمحاولات التفعيل المنتهية أقدم من 30 يومًا",
+		initExecuteBtn: "تنفيذ تهيئة البيانات المحددة",
+		initSuccessTitle: "اكتملت تهيئة البيانات بنجاح"
+	},
+	restaurants: {
+		title: "طلبات تسجيل المطاعم",
+		subtitle: "مراجعة واعتماد أو رفض طلبات تسجيل المطاعم من جدول public.restaurants.",
+		accessDeniedTitle: "غير مصرح بالوصول إلى إدارة المطاعم",
+		accessDeniedDesc: "يتطلب الوصول إلى طلبات تسجيل المطاعم امتلاك صلاحية restaurants.manage بشكل صريح من الخادم.",
+		searchPlaceholder: "ابحث باسم المطعم...",
+		filterStatusLabel: "تصفية حسب حالة الطلب",
+		totalRequests: "إجمالي الطلبات",
+		pendingCount: "قيد المراجعة",
+		approvedCount: "مقبولة",
+		rejectedCount: "مرفوضة",
+		suspendedCount: "موقوفة",
+		restaurantName: "اسم المطعم",
+		legalName: "الاسم القانوني",
+		description: "الوصف",
+		phone: "رقم الهاتف",
+		email: "البريد الإلكتروني",
+		address: "العنوان",
+		contact: "التواصل",
+		logoLabel: "الشعار",
+		bannerLabel: "صورة الغلاف",
+		noLogo: "لا يوجد شعار",
+		noBanner: "لا توجد صورة غلاف",
+		registrationStatus: "حالة الطلب",
+		registeredAt: "تاريخ التسجيل",
+		approvedBy: "اعتمد بواسطة",
+		approvedAt: "تاريخ الموافقة",
+		adminNotes: "ملاحظات الإدارة",
+		adminNotesPlaceholder: "أضف ملاحظات إدارية داخلية لهذا الطلب...",
+		adminNotesHint: "تحديث الملاحظات يحفظ حالة التسجيل الحالية ولا يغيرها تلقائيًا.",
+		saveNotes: "حفظ الملاحظات",
+		confirmSaveNotesTitle: "تأكيد حفظ ملاحظات الإدارة",
+		confirmSaveNotesDesc: "سيتم تحديث حقل admin_notes فقط مع الحفاظ على حالة الطلب الحالية دون تغيير.",
+		notesSavedSuccess: "تم حفظ ملاحظات الإدارة والتحقق من السجل في قاعدة البيانات.",
+		notesSaveError: "تعذر حفظ ملاحظات الإدارة.",
+		approve: "موافقة",
+		reject: "رفض",
+		approveConfirmTitle: "تأكيد الموافقة على طلب المطعم",
+		approveConfirmDesc: "سيتم تحديث حالة المطعم إلى approved وتسجيل معرف حسابك الحالي في approved_by وتاريخ الموافقة في approved_at دون تعديل owner_user_id أو service_id.",
+		approveActionLabel: "تأكيد الموافقة",
+		approveSuccess: "تمت الموافقة على طلب المطعم والتحقق من تحديث الحالة إلى مقبول.",
+		approveError: "تعذر إتمام الموافقة على طلب المطعم.",
+		rejectModalTitle: "رفض طلب تسجيل المطعم",
+		rejectModalDesc: "أدخل سبب الرفض الإلزامي. سيتم تحديث الحالة إلى rejected وحفظ السبب في admin_notes مع إبقاء approved_by وapproved_at دون تغيير.",
+		rejectReasonLabel: "سبب الرفض (إلزامي)",
+		rejectReasonPlaceholder: "اكتب سبب رفض الطلب بوضوح...",
+		rejectReasonRequired: "يرجى كتابة سبب الرفض قبل إرسال الإجراء.",
+		rejectActionLabel: "تأكيد الرفض",
+		rejectSuccess: "تم رفض طلب المطعم وحفظ السبب والتحقق من البيانات بنجاح.",
+		rejectError: "تعذر رفض طلب المطعم.",
+		rlsErrorHint: "رفضت سياسة الأمان (RLS) أو صلاحيات قاعدة البيانات تنفيذ هذه العملية. لم يتم تعديل البيانات.",
+		detailsTitle: "تفاصيل طلب تسجيل المطعم",
+		notProvided: "غير متوفر",
+		currentStatusLabel: "الحالة الحالية",
+		phaseScopeNote: "تقتصر هذه المرحلة على مراجعة طلبات تسجيل المطاعم والموافقة عليها أو رفضها وإدارة ملاحظاتها فقط.",
+		noRequestsTitle: "لا توجد طلبات تسجيل مطابقة",
+		noRequestsDesc: "لم يتم العثور على مطاعم تطابق معايير البحث أو التصفية الحالية.",
+		imageLoadError: "تعذر عرض الصورة",
+		alreadyApprovedNote: "هذا الطلب مقبول حاليًا.",
+		alreadyRejectedNote: "هذا الطلب مرفوض حاليًا."
+	},
+	restaurantRecords: {
+		title: "سجلات المطاعم",
+		subtitle: "استعراض وتعديل بيانات المطاعم وإدارة الإيقاف وإعادة التفعيل من جدول public.restaurants.",
+		accessDeniedTitle: "غير مصرح بالوصول إلى سجلات المطاعم",
+		accessDeniedDesc: "يتطلب الوصول إلى سجلات المطاعم وتعديل بياناتها امتلاك صلاحية restaurants.manage بشكل صريح من الخادم.",
+		phaseScopeNote: "تقتصر هذه الصفحة على عرض سجلات المطاعم، تعديل الحقول الأساسية، وإيقاف المطاعم المقبولة أو إعادة تفعيل الموقوفة فقط. اعتماد أو رفض الطلبات الجديدة يتم من صفحة طلبات التسجيل.",
+		searchPlaceholder: "ابحث باسم المطعم...",
+		filterStatusLabel: "تصفية حسب حالة المطعم",
+		totalRecords: "إجمالي السجلات",
+		pendingCount: "قيد المراجعة",
+		approvedCount: "مقبولة",
+		rejectedCount: "مرفوضة",
+		suspendedCount: "موقوفة",
+		restaurantName: "اسم المطعم",
+		legalName: "الاسم القانوني",
+		description: "الوصف",
+		phone: "رقم الهاتف",
+		email: "البريد الإلكتروني",
+		address: "العنوان",
+		logoUrl: "رابط الشعار (logo_url)",
+		bannerUrl: "رابط الغلاف (banner_url)",
+		logoLabel: "الشعار",
+		bannerLabel: "صورة الغلاف",
+		noLogo: "لا يوجد شعار",
+		noBanner: "لا توجد صورة غلاف",
+		registrationStatus: "حالة التسجيل",
+		createdAt: "تاريخ الإنشاء",
+		updatedAt: "آخر تحديث",
+		approvedAt: "تاريخ الاعتماد",
+		adminNotes: "الملاحظات الإدارية",
+		adminNotesReadOnlyHint: "تُعرض الملاحظات الإدارية هنا للقراءة فقط ولا تتغير عند تعديل البيانات أو الإيقاف أو إعادة التفعيل.",
+		notProvided: "غير متوفر",
+		detailsTitle: "تفاصيل سجل المطعم",
+		editDetails: "تعديل البيانات",
+		editModalTitle: "تعديل بيانات المطعم",
+		editProtectedNotice: "سيتم تحديث الحقول الأساسية الثمانية فقط. تبقى الحالة والملاحظات الإدارية وowner_user_id وservice_id وapproved_by وapproved_at محمية دون تغيير.",
+		saveSuccess: "تم حفظ بيانات المطعم والتحقق من السجل في قاعدة البيانات بنجاح.",
+		saveError: "تعذر حفظ بيانات المطعم.",
+		validation: {
+			required: "هذا الحقل مطلوب.",
+			too_long: "النص أطول من الحد المسموح به.",
+			invalid_phone: "يرجى إدخال رقم هاتف صالح.",
+			invalid_email: "يرجى إدخال بريد إلكتروني صالح.",
+			invalid_url: "يجب أن يكون الرابط صالحًا ويبدأ بـ http:// أو https:// فقط."
+		},
+		suspend: "إيقاف المطعم",
+		reactivate: "إعادة التفعيل",
+		suspendConfirmTitle: "تأكيد إيقاف المطعم",
+		suspendConfirmDesc: "سيتم تغيير حالة التسجيل من approved إلى suspended فقط مع إبقاء الملاحظات الإدارية وبقية البيانات المحمية دون أي تغيير.",
+		suspendActionLabel: "تأكيد الإيقاف",
+		suspendSuccess: "تم إيقاف المطعم والتحقق من تحديث الحالة إلى suspended.",
+		suspendError: "تعذر إيقاف المطعم.",
+		reactivateConfirmTitle: "تأكيد إعادة تفعيل المطعم",
+		reactivateConfirmDesc: "سيتم تغيير حالة التسجيل من suspended إلى approved فقط مع إبقاء الملاحظات الإدارية وبقية البيانات المحمية دون أي تغيير.",
+		reactivateActionLabel: "تأكيد إعادة التفعيل",
+		reactivateSuccess: "تمت إعادة تفعيل المطعم والتحقق من تحديث الحالة إلى approved.",
+		reactivateError: "تعذر إعادة تفعيل المطعم.",
+		rlsErrorHint: "رفضت سياسة الأمان (RLS) أو صلاحيات قاعدة البيانات تنفيذ العملية. لم يتم تعديل البيانات.",
+		statusOnlyInRequestsHint: "اعتماد أو رفض الطلبات قيد المراجعة يتم حصريًا من صفحة طلبات التسجيل.",
+		imageLoadError: "تعذر عرض الصورة",
+		logoPreview: "معاينة الشعار",
+		bannerPreview: "معاينة الغلاف"
+	},
+	restaurantMenu: {
+		title: "إدارة منيو المطاعم",
+		subtitle: "إدارة التصنيفات والأصناف والأحجام ومجموعات الإضافات والخيارات وربطها بالأصناف عبر الجداول المعتمدة في Supabase.",
+		accessDeniedTitle: "غير مصرح بالوصول إلى إدارة المنيو",
+		accessDeniedDesc: "يتطلب الوصول إلى إدارة منيو المطاعم امتلاك صلاحية restaurants.manage بشكل صريح من الخادم.",
+		phaseScopeNote: "نطاق هذه المرحلة يقتصر على إدارة المنيو فقط مع استخدام الأرشفة الآمنة (archived_at) بدلًا من الحذف النهائي، ولا يغيّر حالة تسجيل المطعم تلقائيًا.",
+		selectRestaurantTitle: "اختيار المطعم",
+		selectRestaurantHint: "اختر مطعمًا لإدارة تصنيفاته وأصنافه وأحجامه وإضافاته.",
+		searchRestaurantsPlaceholder: "ابحث باسم المطعم...",
+		noRestaurantsFound: "لا توجد مطاعم مطابقة لبحثك.",
+		selectedRestaurantLabel: "المطعم المحدد",
+		changeRestaurant: "تغيير المطعم",
+		switchRestaurantConfirmNote: "تم تصفية النماذج والبيانات المفتوحة لضمان عدم اختلاط بيانات مطعم بمطعم آخر.",
+		storageNotice: "لا يوجد Storage Bucket مهيّأ لرفع الصور في لوحة الإدارة حاليًا، لذلك تُدار صور الأصناف عبر روابط صور آمنة (http/https).",
+		tabs: {
+			categories: "التصنيفات",
+			items: "الأصناف",
+			modifiers: "مجموعات الإضافات والخيارات"
+		},
+		filters: {
+			activeOnly: "النشطة فقط",
+			archivedOnly: "المؤرشفة فقط",
+			all: "الكل",
+			allCategories: "كل التصنيفات",
+			searchCategories: "ابحث باسم التصنيف...",
+			searchItems: "ابحث باسم الصنف أو الوصف...",
+			searchGroups: "ابحث باسم مجموعة الإضافات...",
+			sortByOrder: "الترتيب",
+			sortByName: "الاسم",
+			sortByPrice: "السعر"
+		},
+		badges: {
+			active: "نشط",
+			inactive: "غير نشط",
+			archived: "مؤرشف",
+			available: "متوفر",
+			unavailable: "غير متوفر",
+			outOfStock: "نفدت الكمية",
+			inStock: "متوفر بالمخزون",
+			required: "إلزامي",
+			optional: "اختياري"
+		},
+		common: {
+			archive: "أرشفة",
+			restore: "استعادة",
+			sortOrder: "ترتيب العرض",
+			price: "السعر",
+			name: "الاسم",
+			isActive: "مفعّل",
+			archivedAt: "تاريخ الأرشفة",
+			updatedAt: "آخر تحديث",
+			noData: "لا توجد سجلات مطابقة في هذا القسم.",
+			archiveHint: "عملية آمنة: يتم ضبط archived_at بدلًا من الحذف النهائي للحفاظ على العلاقات والبيانات المرتبطة.",
+			conflictHint: "قد يكون السجل قد تغيّر بالتزامن أو رُفضت العملية من سياسة RLS. يُرجى إعادة التحميل والمحاولة مجددًا.",
+			rlsHint: "رفضت سياسات RLS أو صلاحيات قاعدة البيانات تنفيذ العملية. لم تتغير البيانات.",
+			loadError: "تعذر تحميل بيانات منيو المطعم.",
+			saveSuccess: "تم الحفظ والتحقق من السجل في قاعدة البيانات بنجاح.",
+			archiveSuccess: "تمت أرشفة السجل والتحقق منه بنجاح.",
+			restoreSuccess: "تمت استعادة السجل والتحقق منه بنجاح."
+		},
+		validation: {
+			required: "هذا الحقل مطلوب.",
+			too_long: "القيمة أطول من الحد المسموح به.",
+			invalid_price: "يرجى إدخال سعر رقمي صالح (0 أو أكبر).",
+			invalid_integer: "يرجى إدخال عدد صحيح غير سالب (0 أو أكبر).",
+			invalid_url: "يجب أن يكون الرابط صالحًا ويبدأ بـ http:// أو https:// فقط.",
+			invalid_min_max: "يجب أن يكون الحد الأقصى أكبر من أو يساوي الحد الأدنى.",
+			required_min_at_least_one: "عند جعل المجموعة إلزامية يجب أن يكون الحد الأدنى 1 على الأقل.",
+			invalid_json: "صيغة JSON غير صحيحة لحقل ساعات التوفر."
+		},
+		categories: {
+			add: "إضافة تصنيف",
+			editTitle: "تعديل التصنيف",
+			createTitle: "إضافة تصنيف جديد",
+			titleAr: "الاسم بالعربية (title_ar)",
+			titleEn: "الاسم بالإنجليزية (title_en)",
+			icon: "الأيقونة (icon)",
+			iconPlaceholder: "مثال: utensils أو رمز تعبيري",
+			linkedItemsCount: "الأصناف المرتبطة",
+			archiveTitle: "تأكيد أرشفة التصنيف",
+			archiveDesc: "سيتم ضبط archived_at فقط لهذا التصنيف دون تغيير حالة is_active الأصلية ودون حذف التصنيف أو أصنافه نهائيًا.",
+			archiveLinkedWarning: "يحتوي هذا التصنيف على أصناف غير مؤرشفة مرتبطة به (قيد RESTRICT يمنع الحذف الفعلي). ستبقى الأصناف مرتبطة ويمكنك استعادة التصنيف لاحقًا.",
+			restoreTitle: "تأكيد استعادة التصنيف",
+			restoreDesc: "سيتم إزالة archived_at فقط مع الإبقاء على حالة is_active الأصلية كما كانت قبل الأرشفة.",
+			empty: "لا توجد تصنيفات لهذا المطعم بعد. أضف أول تصنيف لبدء بناء المنيو."
+		},
+		items: {
+			add: "إضافة صنف",
+			createTitle: "إضافة صنف جديد",
+			editTitle: "تعديل الصنف",
+			category: "التصنيف",
+			selectCategory: "اختر التصنيف...",
+			name: "اسم الصنف",
+			description: "الوصف",
+			price: "السعر الأساسي",
+			imageUrl: "رابط الصورة (image_url)",
+			imagePreview: "معاينة الصورة",
+			noImage: "لا توجد صورة",
+			prepTime: "وقت التحضير (دقيقة)",
+			availableHours: "ساعات التوفر (اختياري)",
+			availableHoursHint: "نص مثل 09:00-23:00 أو صيغة JSON حسب بنية المطعم.",
+			isAvailable: "متوفر في المنيو (is_available)",
+			isOutOfStock: "نفدت الكمية مؤقتًا (is_out_of_stock)",
+			noIsActiveNote: "جدول الأصناف لا يحتوي على عمود is_active؛ تُدار الأرشفة عبر archived_at فقط.",
+			sizesCount: "الأحجام",
+			modifiersCount: "الإضافات المرتبطة",
+			manageRelations: "الأحجام والإضافات",
+			archiveTitle: "تأكيد أرشفة الصنف",
+			archiveDesc: "سيتم ضبط archived_at لهذا الصنف دون حذفه نهائيًا، ودون تغيير is_available أو is_out_of_stock تلقائيًا.",
+			archiveLinkedWarning: "يرتبط بهذا الصنف أحجام أو مجموعات إضافات. ستبقى بيانات الأحجام والروابط محفوظة ويمكن استعادة الصنف لاحقًا.",
+			restoreTitle: "تأكيد استعادة الصنف",
+			restoreDesc: "سيتم إزالة archived_at وإعادة إظهار الصنف في القائمة النشطة.",
+			needCategoryHint: "يجب إضافة تصنيف نشط واحد على الأقل قبل إنشاء صنف جديد.",
+			empty: "لا توجد أصناف مطابقة لهذا المطعم."
+		},
+		sizes: {
+			sectionTitle: "أحجام الصنف",
+			optionalHint: "الأحجام اختيارية — ليس من الضروري أن يحتوي كل صنف على أحجام.",
+			add: "إضافة حجم",
+			createTitle: "إضافة حجم جديد",
+			editTitle: "تعديل الحجم",
+			name: "اسم الحجم",
+			price: "السعر",
+			archiveTitle: "تأكيد أرشفة الحجم",
+			archiveDesc: "سيتم ضبط archived_at فقط لهذا الحجم مع الإبقاء على حالة is_active الأصلية دون تغيير.",
+			restoreTitle: "تأكيد استعادة الحجم",
+			restoreDesc: "سيتم إزالة archived_at فقط مع الإبقاء على حالة is_active الأصلية كما كانت قبل الأرشفة.",
+			empty: "لا توجد أحجام مضافة لهذا الصنف."
+		},
+		modifiers: {
+			addGroup: "إضافة مجموعة إضافات",
+			createGroupTitle: "إضافة مجموعة إضافات جديدة",
+			editGroupTitle: "تعديل مجموعة الإضافات",
+			groupName: "اسم المجموعة",
+			isRequired: "مجموعة إلزامية (is_required)",
+			minSelections: "الحد الأدنى للاختيارات",
+			maxSelections: "الحد الأقصى للاختيارات (max_selections)",
+			maxSelectionsHint: "حقل إلزامي (NOT NULL) — عدد صحيح غير سالب، القيمة الافتراضية 1، ويجب أن يكون >= الحد الأدنى.",
+			optionsCount: "الخيارات",
+			linkedItemsCount: "الأصناف المرتبطة",
+			manageOptions: "عرض وإدارة الخيارات",
+			archiveGroupTitle: "تأكيد أرشفة مجموعة الإضافات",
+			archiveGroupDesc: "سيتم ضبط archived_at فقط للمجموعة مع الإبقاء على حالة is_active الأصلية ودون حذف خياراتها أو روابطها المرتبطة بقيد RESTRICT.",
+			archiveGroupWarning: "ترتبط هذه المجموعة بخيارات نشطة أو أصناف منيو. تبقى الارتباطات محفوظة ويمكن استعادة المجموعة في أي وقت.",
+			restoreGroupTitle: "تأكيد استعادة مجموعة الإضافات",
+			restoreGroupDesc: "سيتم إزالة archived_at فقط مع الإبقاء على حالة is_active الأصلية كما كانت قبل الأرشفة.",
+			emptyGroups: "لا توجد مجموعات إضافات لهذا المطعم بعد.",
+			optionsTitle: "خيارات المجموعة",
+			addOption: "إضافة خيار",
+			createOptionTitle: "إضافة خيار جديد",
+			editOptionTitle: "تعديل الخيار",
+			optionName: "اسم الخيار",
+			extraPrice: "السعر الإضافي",
+			archiveOptionTitle: "تأكيد أرشفة الخيار",
+			archiveOptionDesc: "سيتم ضبط archived_at فقط لهذا الخيار مع الإبقاء على حالة is_active الأصلية دون حذف نهائي.",
+			restoreOptionTitle: "تأكيد استعادة الخيار",
+			restoreOptionDesc: "سيتم إزالة archived_at فقط مع الإبقاء على حالة is_active الأصلية كما كانت قبل الأرشفة.",
+			emptyOptions: "لا توجد خيارات داخل هذه المجموعة بعد."
+		},
+		links: {
+			sectionTitle: "مجموعات الإضافات المرتبطة بالصنف",
+			selectGroupPlaceholder: "اختر مجموعة إضافات لربطها...",
+			linkButton: "ربط المجموعة",
+			sortOrderLabel: "ترتيب العرض",
+			updateOrder: "تحديث الترتيب",
+			unlinkButton: "فك الربط",
+			unlinkTitle: "تأكيد فك ربط مجموعة الإضافات",
+			unlinkDesc: "سيتم حذف سجل الربط فقط من جدول restaurant_item_modifier_groups لهذا الصنف دون حذف المجموعة أو خياراتها.",
+			linkSuccess: "تم ربط مجموعة الإضافات بالصنف والتحقق من الربط.",
+			unlinkSuccess: "تم فك ربط مجموعة الإضافات والتحقق من إزالة السجل.",
+			orderSuccess: "تم تحديث ترتيب المجموعة المرتبطة.",
+			alreadyLinked: "جميع مجموعات الإضافات النشطة مرتبطة بهذا الصنف بالفعل.",
+			empty: "لا توجد مجموعات إضافات مرتبطة بهذا الصنف بعد."
+		}
+	},
+	restaurantTables: {
+		pageTitle: "إدارة الطاولات وبطاقات QR",
+		pageSubtitle: "إدارة طاولات المطاعم وتفعيلها وأرشفتها وإضافة طاولات جديدة عبر مسح بطاقة QR إلزاميًا، دون التأثير على الطلبات أو الجلسات.",
+		scopeNotice: "هذه الشاشة مخصصة لتعريف الطاولات وربط بطاقات QR فقط؛ لا تعرض أو تدير الطلبات أو الفواتير أو جلسات العملاء أو نداءات النادل.",
+		accessDeniedTitle: "غير مصرح بالوصول إلى إدارة الطاولات",
+		accessDeniedDesc: "تتطلب هذه الشاشة صلاحية إدارة المطاعم (restaurants.manage).",
+		qrPermissionNoticeTitle: "عرض وتعديل بيانات الطاولات فقط (دون صلاحية البطاقات)",
+		qrPermissionNoticeDesc: "لديك صلاحية إدارة المطاعم فقط ولا تملك صلاحية إدارة البطاقات (cards.manage). إنشاء طاولة جديدة يتطلب مسح وربط بطاقة QR إلزاميًا، لذا تم تعطيل إضافة الطاولات وإخفاء أدوات مسح/ربط/فك ربط QR ولن يتم استدعاء دوال البطاقات.",
+		restaurantSelector: {
+			title: "اختيار المطعم",
+			searchPlaceholder: "ابحث باسم المطعم...",
+			statusAll: "كل الحالات",
+			refreshButton: "تحديث القائمة",
+			empty: "لا توجد مطاعم مطابقة للبحث أو الحالة المحددة.",
+			selectPromptTitle: "اختر مطعمًا للبدء",
+			selectPromptDesc: "حدد أحد المطاعم من القائمة لعرض طاولاته وإدارتها.",
+			missingServiceNotice: "هذا المطعم غير مرتبط حاليًا بخدمة مطاعم مفعلة، لذا لا يمكن جلب أو ربط بطاقات QR له."
+		},
+		stats: {
+			total: "إجمالي الطاولات",
+			active: "الطاولات النشطة",
+			archived: "الطاولات المؤرشفة",
+			linked: "المرتبطة ببطاقة QR",
+			unlinked: "غير المرتبطة ببطاقة QR"
+		},
+		filters: {
+			searchPlaceholder: "ابحث برقم الطاولة أو اسمها...",
+			archiveActive: "النشطة فقط (غير المؤرشفة)",
+			archiveArchived: "المؤرشفة فقط",
+			archiveAll: "الكل",
+			refreshTables: "تحديث الطاولات"
+		},
+		table: {
+			addTable: "إضافة طاولة",
+			number: "رقم الطاولة",
+			name: "اسم الطاولة",
+			noName: "بدون اسم",
+			sortOrder: "الترتيب",
+			status: "الحالة",
+			activeBadge: "نشطة",
+			inactiveBadge: "معطلة",
+			archivedBadge: "مؤرشفة",
+			qrStatus: "بطاقة QR",
+			qrLinked: "مرتبطة ببطاقة QR",
+			qrUnlinked: "غير مرتبطة",
+			actions: "الإجراءات",
+			edit: "تعديل",
+			activate: "تفعيل",
+			deactivate: "تعطيل",
+			archive: "أرشفة",
+			restore: "استعادة",
+			linkQr: "ربط QR",
+			changeQr: "تغيير QR",
+			unlinkQr: "فك ربط QR",
+			empty: "لا توجد طاولات مطابقة لمرشحات البحث الحالية.",
+			notAvailable: "غير متوفر"
+		},
+		form: {
+			createTitle: "إضافة طاولة جديدة",
+			editTitle: "تعديل بيانات الطاولة",
+			createSubtitle: "يجب مسح بطاقة QR متاحة لخدمة المطاعم والتحقق منها قبل حفظ الطاولة الجديدة. تُنشأ الطاولة وتُربط البطاقة في عملية واحدة.",
+			editSubtitle: "تُحفظ الحقول العامة للطاولة فقط ولا يتم تعديل بطاقة QR المرتبطة من هذا النموذج.",
+			tableNumber: "رقم الطاولة",
+			tableNumberPlaceholder: "مثال: T1 أو 12",
+			tableNumberHint: "من 1 إلى 32 حرفًا بعد إزالة المسافات.",
+			tableName: "اسم الطاولة (اختياري)",
+			tableNamePlaceholder: "مثال: الجلسة العائلية / الشرفة",
+			sortOrder: "ترتيب العرض",
+			sortOrderHint: "عدد صحيح يبدأ من 0.",
+			isActive: "الطاولة نشطة",
+			saveCreate: "إنشاء الطاولة وربط QR",
+			saveEdit: "حفظ التعديلات",
+			saving: "جارٍ الحفظ...",
+			qrScanRequiredNote: "يجب مسح بطاقة QR والتحقق منها بنجاح لتفعيل زر حفظ الطاولة.",
+			validation: {
+				required: "هذا الحقل مطلوب.",
+				invalid_table_number_length: "رقم الطاولة يجب أن يكون بين 1 و 32 حرفًا.",
+				too_long: "النص أطول من الحد المسموح به.",
+				invalid_integer: "يجب إدخال عدد صحيح لا يقل عن 0."
+			}
+		},
+		scanner: {
+			sectionTitle: "مسح بطاقة QR (إلزامي)",
+			permissionHint: "يتطلب المسح إذن الوصول إلى الكاميرا الحقيقي من المتصفح (يعمل على HTTPS والمتصفحات الحديثة). لا يتم حفظ أو تسجيل قيمة الرمز المقروءة.",
+			permissionStatusLabel: "حالة إذن الكاميرا:",
+			permissionStates: {
+				not_requested: "لم يُطلب الإذن بعد",
+				requesting: "جارٍ طلب الإذن...",
+				granted: "تم السماح بالوصول",
+				denied: "تم رفض الإذن",
+				no_camera: "الكاميرا غير موجودة",
+				camera_busy: "الكاميرا غير متاحة أو مستخدمة"
+			},
+			deniedInstructions: "لتفعيل الكاميرا: افتح إعدادات الموقع في المتصفح (أيقونة القفل بجانب العنوان) ← الكاميرا ← اختيار «سماح»، ثم أعد تحميل الصفحة أو اضغط «بدء المسح» مجددًا. لا يمكن للموقع إجبار المتصفح على إعادة إظهار نافذة الإذن بعد رفضه.",
+			startButton: "بدء المسح",
+			stopButton: "إيقاف الكاميرا",
+			starting: "جارٍ تشغيل الكاميرا...",
+			scanningHint: "وجّه الكاميرا نحو رمز QR الخاص بطاقة الطاولة ليتم التحقق تلقائيًا.",
+			validating: "جارٍ التحقق من البطاقة عبر قاعدة البيانات...",
+			verifiedTitle: "تم التحقق من البطاقة بنجاح",
+			verifiedSerialLabel: "الرقم التسلسلي:",
+			verifiedStatusLabel: "الحالة:",
+			rescanButton: "إعادة المسح ببطاقة أخرى",
+			errors: {
+				insecure_context: "تشغيل الكاميرا يتطلب اتصال HTTPS آمن. افتح لوحة الإدارة عبر رابط https:// ثم أعد المحاولة.",
+				unsupported: "المتصفح أو الجهاز الحالي لا يدعم الوصول إلى الكاميرا لمسح QR.",
+				permission_denied: "تم رفض إذن الكاميرا. فعّل الإذن من إعدادات الموقع في المتصفح ثم أعد المحاولة.",
+				no_camera: "لم يتم العثور على كاميرا متاحة على هذا الجهاز.",
+				camera_busy: "الكاميرا غير متاحة حاليًا أو مستخدمة بواسطة تطبيق أو تبويب آخر. أغلقه ثم أعد المحاولة.",
+				scan_error: "تعذر بدء مسح QR بالكاميرا. يُرجى المحاولة مجددًا."
+			}
+		},
+		dialogs: {
+			archiveTitle: "تأكيد أرشفة الطاولة",
+			archiveDesc: "سيتم ضبط archived_at فقط لهذه الطاولة مع الإبقاء على حالة is_active الأصلية كما هي دون حذف نهائي.",
+			restoreTitle: "تأكيد استعادة الطاولة",
+			restoreDesc: "سيتم إزالة archived_at فقط مع الإبقاء على حالة is_active الأصلية كما كانت قبل الأرشفة.",
+			toggleActiveTitle: "تأكيد تفعيل الطاولة",
+			toggleActiveDesc: "سيتم ضبط is_active = true لهذه الطاولة.",
+			toggleInactiveTitle: "تأكيد تعطيل الطاولة",
+			toggleInactiveDesc: "سيتم ضبط is_active = false لهذه الطاولة دون حذفها أو فك ربط QR.",
+			unlinkQrTitle: "تأكيد فك ربط بطاقة QR",
+			unlinkQrDesc: "سيتم تعيين qr_card_id إلى null لهذه الطاولة فقط دون تعديل حالة البطاقة في جدول البطاقات.",
+			confirmLinkQrTitle: "تأكيد ربط بطاقة QR بالطاولة",
+			confirmLinkQrDesc: "سيتم ربط بطاقة QR المحددة بهذه الطاولة فقط عبر تحديث qr_card_id، ولن يتم تعديل أي بيانات أخرى.",
+			confirmLinkButton: "تأكيد الربط",
+			confirmUnlinkButton: "تأكيد فك الربط"
+		},
+		qrPicker: {
+			title: "اختيار بطاقة QR متاحة",
+			subtitle: "تُعرض البطاقات المتاحة لخدمة هذا المطعم فقط وغير المرتبطة بأي طاولة أخرى.",
+			searchPlaceholder: "ابحث بالرقم التسلسلي للبطاقة...",
+			searchButton: "بحث",
+			serialNumber: "الرقم التسلسلي",
+			status: "الحالة",
+			selectButton: "اختيار وربط",
+			empty: "لا توجد بطاقات QR متاحة مطابقة في هذه الصفحة.",
+			assignedNotice: "تُستبعد البطاقات المرتبطة مسبقًا بأي طاولة أخرى تلقائيًا.",
+			loading: "جارٍ تحميل البطاقات المتاحة...",
+			pageLabel: "صفحة",
+			prevPage: "السابق",
+			nextPage: "التالي",
+			totalLabel: "الإجمالي:",
+			securityNote: "لا يتم عرض أو تخزين أو تمرير أي رمز QR سري أو رابط تفعيل داخل هذه الشاشة.",
+			linking: "جارٍ ربط البطاقة..."
+		},
+		messages: {
+			createSuccess: "تم إنشاء الطاولة وربط بطاقة QR والتحقق من الحفظ.",
+			updateSuccess: "تم حفظ تعديلات الطاولة دون تغيير بطاقة QR.",
+			toggleSuccess: "تم تحديث حالة تفعيل الطاولة.",
+			archiveSuccess: "تمت أرشفة الطاولة مع الإبقاء على حالة is_active الأصلية.",
+			restoreSuccess: "تمت استعادة الطاولة مع الإبقاء على حالة is_active الأصلية.",
+			linkSuccess: "تم ربط بطاقة QR بالطاولة والتحقق من الربط.",
+			unlinkSuccess: "تم فك ربط بطاقة QR من الطاولة والتحقق من التحديث.",
+			loadError: "تعذر تحميل بيانات الطاولات.",
+			actionError: "تعذر تنفيذ العملية.",
+			conflictHint: "تغيرت بيانات الطاولة بالتزامن أو رُفض التحديث. يُرجى إعادة التحميل والمحاولة مجددًا.",
+			rlsHint: "رفضت سياسات الصلاحيات (RLS) هذه العملية. لم تُطبّق أي تغييرات.",
+			qrPermissionHint: "إنشاء طاولة جديدة أو مسح/تحقق/ربط/فك ربط بطاقات QR يتطلب امتلاك الصلاحيتين معًا (restaurants.manage و cards.manage).",
+			qrScanRequiredHint: "يجب مسح بطاقة QR والتحقق منها بنجاح قبل حفظ الطاولة الجديدة.",
+			qrFormatInvalidHint: "صيغة رمز QR غير صالحة. يجب مسح بطاقة QR رسمية من QREZA.",
+			qrNotFoundHint: "البطاقة الممسوحة غير موجودة في قاعدة البيانات.",
+			qrWrongServiceHint: "البطاقة الممسوحة لا تخص خدمة المطاعم.",
+			qrUnavailableHint: "البطاقة الممسوحة ليست في حالة متاحة (available) ولا يمكن ربطها.",
+			qrInvalidHint: "بطاقة QR الممسوحة غير صالحة لهذه الخدمة أو حالتها لم تعد متاحة.",
+			qrDuplicateHint: "هذه البطاقة مرتبطة بالفعل بطاولة أخرى. امسح أو اختر بطاقة مختلفة."
+		}
+	}
+};
+// src/i18n/en.ts
+var en = {
+	brand: {
+		name: "QREZA",
+		nameAr: "QREZA",
+		tagline: "One QR. Multiple Possibilities.",
+		consoleLabel: "Central Admin Console"
+	},
+	auth: {
+		signInTitle: "Administrator Sign In",
+		signInSubtitle: "Sign in with an authorized Supabase Auth administrator account.",
+		password: "Password",
+		signInButton: "Sign In to Admin Console",
+		signingIn: "Signing in...",
+		verifyingAccess: "Checking session and preparing admin console...",
+		splashTitle: "QREZA Admin",
+		splashStatus: "Checking session and preparing admin console...",
+		connectionRetryTitle: "Unable to Reach Supabase to Verify Session",
+		connectionRetryDescription: "Your stored session has been safely preserved without signing you out. Protected admin data remains hidden until access verification succeeds.",
+		signInFailed: "Sign in failed. Please check your email and password.",
+		signOut: "Sign Out",
+		misconfiguredTitle: "Supabase Connection Not Configured",
+		misconfiguredDescription: "Configure the environment variables below before running the admin console. Demo data is never displayed when connection is missing.",
+		unauthorizedTitle: "Admin Access Denied",
+		unauthorizedDescription: "You are signed in, but this account does not have active administrator access (is_active = true).",
+		verificationErrorTitle: "Unable to Verify Administrator Access",
+		verificationErrorDescription: "A temporary network or server error occurred while verifying your administrator access. Please retry.",
+		sessionExpiredNotice: "Your session has expired. Please sign in again."
+	},
+	nav: {
+		dashboard: "Dashboard",
+		cards: "QR Cards",
+		users: "Users",
+		deletedAccounts: "Deleted Accounts & Cards",
+		services: "Services",
+		activations: "Activations",
+		visitorProtection: "Visitor Protection",
+		alerts: "Visitor Alerts",
+		auditLogs: "Audit Logs",
+		adminManagement: "Admin Management",
+		appUpdates: "App Updates",
+		restaurantManagement: "Restaurant Management",
+		restaurantRequests: "Registration Requests",
+		restaurantRecords: "Restaurant Records",
+		restaurantMenu: "Menu Management",
+		restaurantTables: "Table Management",
+		settings: "Settings",
+		collapseSidebar: "Collapse",
+		expandSidebar: "Expand"
+	},
+	topBar: {
+		globalSearchPlaceholder: "Quick jump across dashboard sections...",
+		searchNoResults: "Use page filters for live queries or choose a section below.",
+		notifications: "Visitor Alerts",
+		unreadCount: "unread",
+		viewAllAlerts: "View all alerts",
+		switchLanguage: "العربية",
+		toggleTheme: "Toggle theme",
+		adminRoleLabel: "Active role",
+		connectedBadge: "Supabase Connected"
+	},
+	common: {
+		actions: "Actions",
+		details: "Details",
+		close: "Close",
+		cancel: "Cancel",
+		confirm: "Confirm Action",
+		save: "Save",
+		saving: "Saving...",
+		create: "Create",
+		edit: "Edit",
+		search: "Search",
+		resetFilters: "Reset Filters",
+		all: "All",
+		status: "Status",
+		createdAt: "Created At",
+		updatedAt: "Last Updated",
+		activatedAt: "Activated At",
+		dateFrom: "From date",
+		dateTo: "To date",
+		retry: "Retry",
+		loadingText: "Loading live records from Supabase...",
+		errorTitle: "Unable to Load Records",
+		errorDescription: "A database connection or permission error occurred while calling Supabase.",
+		permissionDeniedTitle: "Insufficient Permissions",
+		emptyTitle: "No Matching Records",
+		emptyDescription: "No database records matched your current filter criteria.",
+		backendRequiredNotice: "Requires dedicated server RPC",
+		savedSuccess: "Saved to Supabase database successfully.",
+		operationFailed: "Database operation failed:",
+		page: "Page",
+		of: "of",
+		previous: "Previous",
+		next: "Next",
+		totalRecords: "Total records",
+		yes: "Yes",
+		no: "No",
+		notes: "Notes",
+		none: "None",
+		refresh: "Refresh"
+	},
+	statuses: {
+		card: {
+			available: "Available",
+			reserved: "Reserved",
+			active: "Active",
+			suspended: "Suspended",
+			blocked: "Blocked",
+			retired: "Retired"
+		},
+		user: {
+			active: "Active",
+			suspended: "Suspended",
+			pending_verification: "Pending Verification"
+		},
+		archiveDeletion: {
+			pending: "Pending",
+			archiving: "Archiving",
+			cards_suspended: "Cards Suspended",
+			auth_deleted: "Completed (Auth Deleted)",
+			auth_deletion_failed: "Auth Deletion Failed"
+		},
+		activation: {
+			active: "Active",
+			revoked: "Revoked",
+			expired: "Expired"
+		},
+		risk: {
+			low: "Low",
+			medium: "Medium",
+			high: "High",
+			critical: "Critical"
+		},
+		device: {
+			trusted: "Trusted",
+			monitored: "Monitored",
+			card_blocked: "Card Blocked",
+			globally_blocked: "Globally Blocked"
+		},
+		report: {
+			new: "New",
+			under_review: "Under Review",
+			resolved: "Resolved",
+			dismissed: "Dismissed"
+		},
+		unblock: {
+			pending: "Pending Review",
+			approved: "Approved",
+			rejected: "Rejected"
+		},
+		alert: {
+			unread: "Unread",
+			acknowledged: "Acknowledged",
+			resolved: "Resolved",
+			escalated: "Escalated"
+		},
+		adminRole: {
+			super_admin: "Super Admin",
+			admin: "Admin",
+			operator: "Operator",
+			support: "Support"
+		},
+		restaurant: {
+			pending: "Pending",
+			approved: "Approved",
+			rejected: "Rejected",
+			suspended: "Suspended"
+		}
+	},
+	dashboard: {
+		title: "Platform Overview",
+		subtitle: "Live operational summary from the Supabase database.",
+		totalCards: "Total Cards",
+		availableCards: "Available Cards",
+		activeCards: "Activated Cards",
+		inactiveCards: "Unactivated Cards",
+		suspendedCards: "Suspended Cards",
+		totalUsers: "Total Users",
+		activeUsers: "Active Users",
+		activationsCount: "Activations",
+		newReportsCount: "New Reports",
+		unblockRequestsCount: "Unblock Requests",
+		activityChartTitle: "Weekly Scan & Activation Activity",
+		activityChartSubtitle: "Card activity series returned by backend summary",
+		noActivitySeries: "No time-series array was returned by the backend summary.",
+		scansSeries: "Scans",
+		activationsSeries: "Activations",
+		reportsSeries: "Reports",
+		recentOperations: "Recent Admin Operations",
+		viewFullAudit: "View full audit log",
+		serviceDistribution: "Cards by Service"
+	},
+	cards: {
+		title: "QR Cards Management",
+		subtitle: "Manage QR cards via admin_list_cards, admin_create_card_batch_auto, and admin_update_card_status.",
+		createBatch: "Create Card Batch",
+		serialNumber: "Serial Number",
+		batchCode: "Batch Code",
+		service: "Service",
+		owner: "Owner",
+		unassigned: "Unassigned",
+		tokenSecurityNote: "QR Token State",
+		tokenBackendPending: "Issued by server only",
+		tokenIssuedServerOnly: "Server-managed (hidden)",
+		tokenWarning: "Security Policy: Serial numbers and QR tokens are generated exclusively in Supabase. QR images render transiently in memory during creation and raw tokens are never displayed as text or persisted.",
+		scans: "Scans",
+		searchPlaceholder: "Search by serial number, batch code, or owner...",
+		filterService: "Filter by service",
+		filterStatus: "Filter by status",
+		filterBatchPlaceholder: "Filter by batch code...",
+		createdRange: "Created Date",
+		activatedRange: "Activated Date",
+		suspendCard: "Suspend Card",
+		reactivateCard: "Reactivate Card",
+		blockCard: "Block Card",
+		retireCard: "Retire Card",
+		exportRawTokensDisabled: "Export Raw Tokens (Disabled)",
+		cardCountLabel: "Card Count (1 - 5000)",
+		notesOptionalLabel: "Notes (optional)",
+		notesPlaceholder: "Optional production batch note...",
+		autoBatchNote: "Batch codes (QREZA-BATCH-DD-MM-YYYY-0001), daily serial numbers (QREZA-DD-MM-YYYY-000001), random QR tokens, and hashes are generated automatically by the database.",
+		noActiveServices: "No active services found. Activate a service before creating a batch.",
+		invalidCardCount: "Enter a whole number of cards between 1 and 5000.",
+		initialStatusLabel: "Initial Status",
+		batchResultTitle: "Card Batch Created Successfully",
+		batchEphemeralWarning: "Important: QR codes are available in memory for this session only for preview and printing. Once you close this panel or leave the page, raw tokens cannot be retrieved again.",
+		createdCountLabel: "Created Cards",
+		printCards: "Preview & Print Cards",
+		filterByThisBatch: "Filter List by Batch",
+		closeBatchResult: "Close & Clear Session",
+		confirmCloseBatchTitle: "Close Batch Result Panel?",
+		confirmCloseBatchDesc: "Temporary QR codes will be cleared from memory immediately and cannot be retrieved or printed again.",
+		missingQrPayloadWarning: "Some created cards did not include a QR token or public URL.",
+		previewCardsHeading: "Card Preview",
+		printSheetHeader: "QREZA Batch Print Sheet",
+		noRawTokenPrintedNote: "Cards display only the QR graphic and serial number — raw tokens are never printed as text.",
+		downloadPdf: "Download PDF",
+		retryDownloadPdf: "Retry PDF Download",
+		sharePdf: "Save / Share PDF",
+		retrySharePdf: "Retry PDF Share",
+		generatingPdf: "Generating PDF...",
+		pdfProgressLabel: "Generating QR codes and assembling pages",
+		pdfDownloadSuccess: "PDF prepared and browser download request initiated (check your downloads folder to confirm it was saved).",
+		pdfShareSuccess: "PDF prepared and handed off to the Android share sheet (check the selected app to confirm saving or upload).",
+		pdfShareCanceled: "The share sheet was canceled or dismissed before confirming an app. Saving is not confirmed, and batch data remains temporarily available so you can retry.",
+		pdfDownloadError: "Could not finish preparing the PDF for this batch. Batch data remains in temporary memory so you can retry.",
+		pdfDownloadHandoffError: "The PDF was prepared, but the browser download request could not be started. Batch data remains temporarily available so you can retry.",
+		pdfShareCacheWriteError: "The PDF was prepared, but it could not be saved temporarily to app cache before sharing. Batch data remains temporarily available so you can retry.",
+		pdfShareError: "The PDF was prepared, but the Android share sheet could not be completed. Batch data remains temporarily available so you can retry.",
+		pdfSessionClearedNote: "The PDF was prepared and handed off to the browser download request, and temporary QR data was cleared from UI state. This does not confirm the file was saved to your device or guarantee immediate erasure from JavaScript memory.",
+		pdfSessionClearedShareNote: "The PDF was prepared and handed off to the Android share sheet, and temporary QR data was cleared from UI state. Check the app you selected (such as Google Drive) to confirm saving or upload. This does not guarantee immediate erasure from JavaScript memory.",
+		pdfShareReadyNote: "Batch created and verified. Prepare the print-ready PDF with the unified QREZA QR design and save or share it via Android apps (such as Google Drive) without exposing raw tokens.",
+		personalBatchCountMismatchError: "Batch validation failed: the returned card count does not match the created count. No incomplete PDF will be generated.",
+		personalBatchInvalidQrError: "Batch validation failed: some cards are missing a valid serial number or QR payload. No incomplete PDF will be generated.",
+		personalBatchReadyNote: "Batch created and verified. Prepare and start downloading the print-ready PDF with the unified QREZA QR design without exposing raw tokens.",
+		confirmStatusTitle: "Confirm Card Status Change",
+		confirmStatusDesc: "This transition will be persisted via admin_update_card_status in Supabase."
+	},
+	users: {
+		title: "Users Management",
+		subtitle: "Inspect public.profiles accounts joined by user_id with Auth emails, cards, linked services, ownership, and activation history.",
+		searchPlaceholder: "Search by name, email, phone, or user_id...",
+		userId: "User ID (user_id)",
+		profileIdLabel: "Profile Row ID",
+		fullName: "Full Name",
+		email: "Email",
+		emailVerified: "Verified",
+		emailUnverified: "Unverified",
+		phone: "Phone",
+		city: "City",
+		notAvailable: "N/A",
+		profileSummaryTitle: "Profile & Account Details",
+		ownedCards: "Owned Cards",
+		enabledServices: "Linked Services",
+		ownershipHistory: "Card Ownership History",
+		activationHistory: "Activation & Revocation History",
+		joinedAt: "Account Created",
+		activatedAtLabel: "Activated At",
+		deactivatedAtLabel: "Revoked At",
+		deactivationReasonLabel: "Reason",
+		initiatedByLabel: "Initiated By",
+		initiatedByOwner: "Owner",
+		initiatedByAdmin: "Admin",
+		scansLabel: "Scans",
+		batchLabel: "Batch",
+		lastActive: "Last Active",
+		suspendAccount: "Suspend Account",
+		reactivateAccount: "Reactivate Account",
+		noPermissionHint: "Your admin account lacks users.manage permission.",
+		privacyNote: "Security & Privacy: Profiles, cards, and activations load via authorized admin RPCs, while Auth emails load server-side via a permission-checked Edge Function without exposing service keys.",
+		authLookupNotDeployedNotice: "Server Auth Edge Function (admin-list-auth-users) is not deployed yet; displaying email fields returned directly by profiles only.",
+		authLookupPermissionNotice: "Auth email lookup was denied because your current admin session lacks users.manage permission.",
+		authLookupUnavailableNotice: "Auth email lookup service is temporarily unavailable; emails stored only in Auth may appear as N/A.",
+		cardsPermissionPartialNotice: "Some card or activation relationships could not be loaded (check cards/activations view permissions).",
+		derivedOwnershipNotice: "Note: Ownership lifecycle events are derived from card ownership (owner_id) and activation records because no separate ownership transfer log was returned.",
+		ownershipEvents: {
+			activated: "Card Activated",
+			transferred: "Ownership Transferred",
+			deactivated: "Activation Revoked",
+			assigned: "Ownership Linked"
+		},
+		confirmToggleTitle: "Confirm User Account Status Change",
+		confirmToggleDesc: "This account status update will be persisted via admin_set_user_status."
+	},
+	services: {
+		title: "Services Management",
+		subtitle: "Manage public.services via admin_list_services and admin_upsert_service.",
+		addService: "Add New Service",
+		editService: "Edit Service",
+		nameAr: "Service Name (Arabic)",
+		nameEn: "Service Name (English)",
+		serviceCode: "Service Code",
+		sortOrder: "Sort Order",
+		missingValue: "Missing",
+		linkedCards: "Linked Cards",
+		activeCards: "Active Cards",
+		enableService: "Enable Service",
+		disableService: "Disable Service",
+		moveUp: "Move Up",
+		moveDown: "Move Down",
+		confirmDisableTitle: "Confirm Service Deactivation",
+		confirmDisableDesc: "This updates the service status in public.services via admin_upsert_service."
+	},
+	activations: {
+		title: "Card Activations",
+		subtitle: "View and revoke activations via admin_list_activations and admin_revoke_activation.",
+		searchPlaceholder: "Search by serial number, user name, or phone...",
+		activationId: "Activation ID",
+		initiatedBy: "Initiated By",
+		ownerInitiated: "Owner",
+		adminInitiated: "Admin",
+		deactivatedAt: "Deactivated At",
+		deactivationReason: "Revocation Reason",
+		revokeActivation: "Revoke Activation",
+		confirmRevokeTitle: "Confirm Activation Revocation",
+		confirmRevokeDesc: "This will revoke the activation in Supabase via admin_revoke_activation."
+	},
+	visitorProtection: {
+		title: "Visitor Protection & Moderation",
+		subtitle: "Manage visitor devices, global blocks, reports, and unblock requests using official admin RPCs.",
+		tabs: {
+			devices: "Visitor Devices",
+			bans: "Ban Registry",
+			reports: "Owner Reports",
+			unblockRequests: "Unblock Requests",
+			decisions: "Admin Decisions"
+		},
+		fingerprint: "Device Fingerprint",
+		deviceInfo: "Device Details",
+		ipMasked: "Masked IP",
+		riskLevel: "Risk Level",
+		totalScans: "Total Scans",
+		reportsCount: "Reports",
+		lastSeen: "Last Seen",
+		applyGlobalBan: "Global Ban",
+		liftGlobalBan: "Lift Global Block",
+		cardBanUnavailable: "Admin Card Ban (Unavailable)",
+		cardBanUnavailableNotice: "Notice: Admin card-specific blocking requires a dedicated admin RPC. block_car_visitor_by_card_owner is restricted to card owners and is intentionally not called here.",
+		banScope: "Ban Scope",
+		globalScope: "Global Platform Ban",
+		cardScope: "Card-Specific Ban",
+		banReason: "Ban Reason",
+		targetCardSerial: "Target Card Serial",
+		reportCategory: "Report Category",
+		markResolved: "Resolve Report",
+		dismissReport: "Dismiss Report",
+		approveUnblock: "Approve Unblock",
+		rejectUnblock: "Reject Request",
+		requesterNote: "Requester Note",
+		decisionNote: "Admin Decision Note",
+		confirmActionTitle: "Confirm Protection Action",
+		confirmActionDesc: "This moderation decision will be saved directly to Supabase."
+	},
+	alerts: {
+		title: "Card Owner Visitor Alerts",
+		subtitle: "Inspect and update qr_card_visitor_alerts via admin_list_alerts and admin_update_alert_status.",
+		searchPlaceholder: "Search by card serial, owner name, or alert summary...",
+		alertType: "Alert Type",
+		filterType: "Filter by type",
+		filterStatus: "Filter by status",
+		linkedCard: "Linked Card",
+		cardOwner: "Card Owner",
+		createdTime: "Created Time",
+		additionalDetails: "Additional Details",
+		acknowledge: "Acknowledge",
+		resolveAlert: "Mark Resolved",
+		escalateAlert: "Escalate",
+		types: {
+			new_scan: "New Scan",
+			urgent_contact: "Urgent Contact",
+			parking_notice: "Parking Notice",
+			lost_found_ping: "Lost & Found Ping",
+			suspicious_scan: "Suspicious Scan"
+		}
+	},
+	auditLogs: {
+		title: "Admin Audit Logs",
+		subtitle: "Read public.admin_audit_logs via admin_list_audit_logs (logs are recorded server-side only).",
+		searchPlaceholder: "Search by admin name, affected entity, or summary...",
+		adminName: "Admin Name",
+		actionType: "Action Type",
+		affectedEntity: "Affected Entity",
+		executionTime: "Execution Time",
+		operationDetails: "Operation Details",
+		types: {
+			card_created: "Card Created",
+			card_batch_created: "Batch Created",
+			card_status_changed: "Card Status Changed",
+			user_status_changed: "User Status Changed",
+			service_updated: "Service Updated",
+			ban_applied: "Ban Applied",
+			unblock_reviewed: "Unblock Reviewed",
+			admin_updated: "Admin Updated",
+			settings_updated: "Settings Updated"
+		}
+	},
+	adminManagement: {
+		title: "Admin & Permissions Management",
+		subtitle: "View and update admin_users access via admin_list_admin_users and admin_set_admin_access (super_admin only).",
+		addAdminDisabled: "Add Admin (Requires Auth Provisioning)",
+		addAdminAuthNotice: "Creating a new admin requires provisioning a Supabase Auth user via a secure server-side Edge Function; direct browser inserts into admin_users are disabled.",
+		role: "Role",
+		permissions: "Permissions",
+		lastLogin: "Last Login",
+		activateAdmin: "Activate Account",
+		deactivateAdmin: "Deactivate Account",
+		changeRole: "Change Role",
+		editPermissions: "Edit Permissions",
+		permissionGuardBanner: "Security Rules: Only super_admin can modify admin access. Deactivating yourself, downgrading yourself, or removing the last active super_admin is blocked.",
+		selfEditBlocked: "You cannot modify permissions or deactivate your own active admin account.",
+		lastSuperAdminBlocked: "Cannot deactivate or demote the last active super_admin.",
+		superAdminOnlyHint: "Admin management requires the super_admin role.",
+		permissionLabels: {
+			"cards.manage": "Manage QR Cards",
+			"users.manage": "Manage Users",
+			"services.manage": "Manage Services",
+			"activations.view": "View Activations",
+			"protection.manage": "Visitor Protection",
+			"alerts.manage": "Manage Alerts",
+			"audit.view": "View Audit Logs",
+			"admins.manage": "Manage Admins & Roles",
+			"settings.manage": "Manage Platform Settings",
+			"restaurants.manage": "Manage Restaurant Registrations"
+		}
+	},
+	settings: {
+		title: "Platform Settings",
+		subtitle: "Classification of platform settings and their current database storage readiness.",
+		notPersistedBannerTitle: "Persistent Server Settings Storage Unavailable",
+		notPersistedBannerDesc: "No approved platform settings table exists in Supabase yet. Settings are not saved to localStorage as server data.",
+		fieldKey: "Setting Field",
+		suggestedColumn: "Suggested DB Column",
+		storageStatus: "Storage Status",
+		needsDbTable: "Needs Supabase Settings Table",
+		browserUiOnly: "Browser-local UI preference only",
+		uiPreferencesTitle: "Available Browser UI Preferences",
+		languageLabel: "Display Language",
+		themeLabel: "Display Theme"
+	},
+	appUpdates: {
+		title: "QREZA App Updates Management",
+		subtitle: "Manage and publish Android and Web releases via Supabase RPCs and backend release publisher.",
+		tabs: {
+			android: "Android Update",
+			web: "Web Update"
+		},
+		currentReleaseTitle: "Current Published Release",
+		noPublishedTitle: "No Published Release Yet",
+		noPublishedDesc: "No published release was returned for this platform yet.",
+		versionName: "Version Name (version_name)",
+		versionCode: "Version Code (version_code)",
+		publishedAt: "Published At",
+		minimumSupported: "Minimum Supported Code",
+		mandatoryQuestion: "Mandatory Update?",
+		mandatoryYes: "Yes, Mandatory",
+		mandatoryNo: "No, Optional",
+		downloadUrl: "Published Download URL",
+		openDownload: "Open Download Link",
+		releaseNotes: "Release Notes (release_notes)",
+		releaseNotesPlaceholder: "Describe fixes or improvements included in this release...",
+		publishAndroidTitle: "Publish New Android Release (APK)",
+		publishAndroidHint: "Upload the .apk artifact to the backend Edge Function (publish-app-release), which creates the GitHub Release, hashes SHA-256, and calls admin_publish_app_version. Never enter a GitHub URL manually.",
+		publishWebTitle: "Record New Web Release",
+		publishWebHint: "No APK upload is needed here. Record a Web release via admin_publish_app_version only after the new Cloudflare Pages build deployment succeeds.",
+		apkFileLabel: "Android Package File (APK)",
+		apkFileSelect: "Select an .apk file from your device",
+		apkSelectedFile: "Selected file",
+		apkSizeLabel: "File Size",
+		isMandatoryLabel: "Mandatory update for users (is_mandatory)",
+		cloudflareConfirmedLabel: "I confirm the new Web build has already finished deploying successfully on Cloudflare Pages.",
+		publishAndroidBtn: "Upload & Publish Android Release",
+		publishWebBtn: "Publish Web Release",
+		uploadingAndPublishing: "Uploading APK and publishing release on server...",
+		publishingWeb: "Recording Web release in Supabase...",
+		confirmAndroidTitle: "Confirm Android Release Publish",
+		confirmAndroidDesc: "The APK will be uploaded to the backend publisher to create a GitHub Release and persist via admin_publish_app_version.",
+		confirmWebTitle: "Confirm Web Release Publish",
+		confirmWebDesc: "Ensure Cloudflare Pages deployment is live first. This will register the new Web version via admin_publish_app_version.",
+		receiptTitle: "Server-Confirmed Publish Receipt",
+		receiptReleaseUrl: "Permanent Download URL",
+		receiptReleaseTag: "GitHub Release Tag",
+		receiptSha256: "Artifact SHA-256",
+		receiptFileSize: "Artifact Size",
+		receiptStatus: "Database Publish Result",
+		receiptSuccess: "Release published and persisted successfully",
+		historyTitle: "Version Release History",
+		historySubtitle: "All registered platform releases from admin_list_app_versions linked to channel state.",
+		historyEmptyTitle: "No Release History Yet",
+		historyEmptyDesc: "No releases have been recorded for this platform via admin_publish_app_version yet.",
+		channelGovernanceTitle: "Update Channel Governance (app_update_channels)",
+		channelPlatform: "Target Platform",
+		latestVersionId: "Active Version ID (latest_version_id)",
+		channelUpdatedAt: "Channel Updated At",
+		channelUpdatedBy: "Updated By",
+		updateRequiredSignal: "Blocking Signal (update_required)",
+		updateRequiredYes: "Required / Update Forced",
+		updateRequiredNo: "Optional / Not Blocked",
+		mandatorySemanticsTitle: "Clarification: is_mandatory vs. minimum_supported_version_code",
+		mandatorySemanticsDesc: "is_mandatory describes whether the release itself is marked mandatory, while minimum_supported_version_code on the update channel defines the lowest allowed client build. check_app_update computes update_required against that floor.",
+		webStepsTitle: "Official Web Release Workflow (Cloudflare Pages)",
+		webStep1: "1. Deploy the new Web build on Cloudflare Pages and verify the rollout is live.",
+		webStep2: "2. Enter a version_name and strictly higher version_code below.",
+		webStep3: "3. Confirm the Cloudflare Pages rollout below (no APK upload required).",
+		webStep4: "4. Persist the release via admin_publish_app_version to update the channel.",
+		activeBadge: "Active Channel Version",
+		releaseTag: "GitHub Release Tag",
+		sha256: "SHA-256 Digest",
+		artifactSize: "Artifact Size",
+		publishedBy: "Published By",
+		viewDetails: "Details",
+		releaseDetailsTitle: "Full Release Details",
+		containerCheckNote: "Security Note: The backend runs a preliminary APK/ZIP container structure check only and does not cryptographically verify APK signatures (v1–v4); always sign your APK with the official release key before uploading.",
+		noPermissionNotice: "Your admin account lacks the settings.manage permission, so release publishing actions are disabled.",
+		cannotPublishWithoutCheck: "Cannot verify the current version_code right now. Retry loading platform status before publishing.",
+		backendNoticeTitle: "Backend GitHub Release Publisher (publish-app-release)",
+		backendNoticeDesc: "Android APK publishing requires deploying the publish-app-release Edge Function with server-side GITHUB_TOKEN, GITHUB_APP_REPO, and ALLOWED_ORIGIN secrets. If unavailable, publishing fails explicitly without fake persistence.",
+		validation: {
+			missing_file: "Please choose an .apk file first.",
+			invalid_extension: "Selected file must have a .apk extension.",
+			empty_file: "Selected APK file is empty.",
+			file_too_large: "APK file exceeds the 200 MB upload limit.",
+			invalid_version_name: "Invalid version_name format (example: 1.2.0).",
+			invalid_version_code: "version_code must be a positive integer.",
+			version_code_not_higher: "version_code must be strictly higher than the latest published version_code.",
+			cloudflare_not_confirmed: "Confirm that Cloudflare Pages deployment is complete before recording."
+		}
+	},
+	deletedAccounts: {
+		title: "Deleted Accounts & Cards Archive",
+		subtitle: "Manage archived user deletions, suspended cards, serial-preserving QR reissuance, and safe scoped data initialization.",
+		securityNote: "Security & Privacy: Archive tables are accessed strictly via protected server-side Edge Functions with no anon access, no post-deletion auth.users lookups, and zero raw QR token exposure.",
+		tabAccounts: "Deleted Accounts",
+		tabOperations: "Operations & Card Log",
+		tabInitialization: "Data Initialization",
+		kpiDeletedAccounts: "Deleted Accounts",
+		kpiArchivedCards: "Archived Cards",
+		kpiSuspendedCards: "Suspended Cards",
+		kpiReissuedCards: "QR Reissued Cards",
+		kpiFailedAuth: "Failed Auth (Needs Action)",
+		searchPlaceholder: "Search by name, email, phone, or original user ID...",
+		colUserName: "User Name",
+		colEmail: "Email",
+		colPhone: "Phone",
+		colDeletedAt: "Deleted At",
+		colCardsCount: "Cards",
+		colArchiveStatus: "Deletion Status",
+		colReason: "Reason",
+		originalUserId: "Original User ID",
+		requestedAt: "Deletion Requested",
+		completedAt: "Deletion Completed",
+		lastErrorLabel: "Last Recorded Error",
+		completeAuthBtn: "Complete Auth Deletion",
+		confirmCompleteTitle: "Confirm Auth Deletion Completion",
+		confirmCompleteDesc: "This completes Supabase Auth user deletion on the server while keeping the archive and all cards suspended.",
+		completeSuccess: "Auth user deletion completed and archive finalized.",
+		drawerAccountSection: "Archived Account Snapshot",
+		drawerCardsSection: "Archived Account Cards",
+		drawerPrintSection: "QR Reissue & Print History",
+		previousServiceLabel: "Previous Service",
+		previousStatusLabel: "Previous Status",
+		currentStatusLabel: "Current Status",
+		activatedAtLabel: "Activated At",
+		deactivatedAtLabel: "Suspended At",
+		suspensionReasonLabel: "Card Suspension Reason",
+		serviceSnapshotLabel: "Archived Service & Vehicle Snapshot",
+		carDisplayFlagsLabel: "Vehicle Visibility Flags",
+		ownershipHistoryLabel: "Ownership & Change History",
+		reissueQrBtn: "Reissue & Print QR",
+		reissueBlockedNotDeleted: "QR reissuance is only allowed after Auth deletion is complete (auth_deleted).",
+		noCardsForAccount: "No archived cards linked to this deleted account.",
+		reissueModalTitle: "Reissue & Print QR for Archived Card",
+		reissueModalSubtitle: "Calls admin_reissue_deleted_account_card while preserving serial_number and keeping status suspended.",
+		reissueReasonLabel: "Reissue Reason (Required)",
+		reissueReasonPlaceholder: "e.g. Reprinting damaged QR label for administrative verification",
+		copiesCountLabel: "Print Copies",
+		reissueSecurityRule: "Security Rule: The old QR token is invalidated immediately. The card strictly stays suspended and is never returned to visitor mode or available inventory.",
+		reissueConfirmBtn: "Reissue & Generate QR",
+		reissuePreviewTitle: "In-Memory Reissued QR Preview",
+		reissuePreviewDesc: "Displayed strictly as a QR graphic without exposing the raw token text. Closing wipes the token from memory while print history remains recorded.",
+		printNowBtn: "Print QR Label",
+		closeAndClearBtn: "Close & Clear Memory",
+		printSheetHeader: "QREZA Reissued Archived Card (Suspended)",
+		printActionReissue: "Reissue & Print",
+		printActionReprint: "Reprint",
+		resultSuccess: "Success",
+		resultFailed: "Failed",
+		printedByLabel: "Admin",
+		copiesLabel: "Copies",
+		operationsFilterAll: "All Operations",
+		operationsActionArchive: "Account Archived",
+		operationsActionSuspend: "Card Suspended",
+		operationsActionReissue: "QR Reissued",
+		operationsActionReprint: "Reprinted",
+		operationsActionAuthFail: "Auth Deletion Failed",
+		operationsActionAuthComplete: "Deletion Completed",
+		operationsActionDataInit: "Data Initialization",
+		initTitle: "Safe Scoped Data Initialization",
+		initSubtitle: "Removes only provably disposable temporary records while permanently protecting all archive, card, ownership, and audit tables.",
+		initNoPermission: "Data initialization requires admins.manage or settings.manage permission.",
+		initCandidatesLabel: "Candidate Records",
+		initDataTypeLabel: "Data Type",
+		initDataTypeValue: "Expired / Failed Activation Attempts > 30 days (card_activation_attempts)",
+		initEstimatedSizeLabel: "Estimated Size",
+		initCutoffLabel: "Retention Cutoff",
+		initPreservedTitle: "Permanently Preserved Tables (Never Deleted)",
+		initNoCandidatesNote: "No disposable temporary records older than 30 days are eligible for cleanup right now.",
+		initAckCheckbox: "I confirm I reviewed the candidate count and understand archive, card, ownership, and audit tables remain untouched.",
+		initConfirmPhraseLabel: "Type INITIALIZE to confirm",
+		initReasonLabel: "Administrative Reason (Required)",
+		initReasonPlaceholder: "e.g. Scheduled cleanup of expired activation attempts older than 30 days",
+		initExecuteBtn: "Execute Scoped Initialization",
+		initSuccessTitle: "Scoped data initialization completed"
+	},
+	restaurants: {
+		title: "Registration Requests",
+		subtitle: "Review, approve, or reject restaurant registration requests from public.restaurants.",
+		accessDeniedTitle: "Restaurant Management Access Denied",
+		accessDeniedDesc: "Accessing restaurant registration requests requires the explicit restaurants.manage permission from the server.",
+		searchPlaceholder: "Search by restaurant name...",
+		filterStatusLabel: "Filter by registration status",
+		totalRequests: "Total Requests",
+		pendingCount: "Pending",
+		approvedCount: "Approved",
+		rejectedCount: "Rejected",
+		suspendedCount: "Suspended",
+		restaurantName: "Restaurant Name",
+		legalName: "Legal Name",
+		description: "Description",
+		phone: "Phone",
+		email: "Email",
+		address: "Address",
+		contact: "Contact",
+		logoLabel: "Logo",
+		bannerLabel: "Banner Image",
+		noLogo: "No logo",
+		noBanner: "No banner image",
+		registrationStatus: "Status",
+		registeredAt: "Registered At",
+		approvedBy: "Approved By",
+		approvedAt: "Approved At",
+		adminNotes: "Admin Notes",
+		adminNotesPlaceholder: "Add internal administrative notes for this request...",
+		adminNotesHint: "Updating notes preserves the current registration status automatically.",
+		saveNotes: "Save Notes",
+		confirmSaveNotesTitle: "Confirm Admin Notes Update",
+		confirmSaveNotesDesc: "Only admin_notes will be updated while keeping the current registration status unchanged.",
+		notesSavedSuccess: "Admin notes saved and verified in the database.",
+		notesSaveError: "Failed to save admin notes.",
+		approve: "Approve",
+		reject: "Reject",
+		approveConfirmTitle: "Confirm Restaurant Approval",
+		approveConfirmDesc: "This sets registration_status to approved, approved_by to your authenticated user ID, and approved_at to now without modifying owner_user_id or service_id.",
+		approveActionLabel: "Confirm Approval",
+		approveSuccess: "Restaurant registration approved and verified.",
+		approveError: "Failed to approve restaurant registration.",
+		rejectModalTitle: "Reject Restaurant Registration",
+		rejectModalDesc: "Provide a required rejection reason. This sets registration_status to rejected and saves the reason in admin_notes while preserving approved_by and approved_at.",
+		rejectReasonLabel: "Rejection Reason (Required)",
+		rejectReasonPlaceholder: "Write a clear reason for rejecting this request...",
+		rejectReasonRequired: "Please enter a rejection reason before submitting.",
+		rejectActionLabel: "Confirm Rejection",
+		rejectSuccess: "Restaurant registration rejected and verified.",
+		rejectError: "Failed to reject restaurant registration.",
+		rlsErrorHint: "Database permissions or RLS denied this action. No changes were applied.",
+		detailsTitle: "Registration Request Details",
+		notProvided: "Not provided",
+		currentStatusLabel: "Current Status",
+		phaseScopeNote: "Phase 1 covers restaurant registration review, approval, rejection, and admin notes only.",
+		noRequestsTitle: "No Matching Registration Requests",
+		noRequestsDesc: "No restaurants matched your current search or status filter.",
+		imageLoadError: "Failed to load image",
+		alreadyApprovedNote: "This request is currently approved.",
+		alreadyRejectedNote: "This request is currently rejected."
+	},
+	restaurantRecords: {
+		title: "Restaurant Records",
+		subtitle: "View and edit restaurant profiles and manage suspension or reactivation from public.restaurants.",
+		accessDeniedTitle: "Restaurant Records Access Denied",
+		accessDeniedDesc: "Accessing and updating restaurant records requires the explicit restaurants.manage permission from the server.",
+		phaseScopeNote: "This screen covers viewing restaurant records, editing core profile fields, and suspending approved or reactivating suspended restaurants only. Approving or rejecting pending requests stays in Registration Requests.",
+		searchPlaceholder: "Search by restaurant name...",
+		filterStatusLabel: "Filter by registration status",
+		totalRecords: "Total Records",
+		pendingCount: "Pending",
+		approvedCount: "Approved",
+		rejectedCount: "Rejected",
+		suspendedCount: "Suspended",
+		restaurantName: "Restaurant Name",
+		legalName: "Legal Name",
+		description: "Description",
+		phone: "Phone",
+		email: "Email",
+		address: "Address",
+		logoUrl: "Logo URL (logo_url)",
+		bannerUrl: "Banner URL (banner_url)",
+		logoLabel: "Logo",
+		bannerLabel: "Banner Image",
+		noLogo: "No logo",
+		noBanner: "No banner image",
+		registrationStatus: "Registration Status",
+		createdAt: "Created At",
+		updatedAt: "Last Updated",
+		approvedAt: "Approved At",
+		adminNotes: "Admin Notes",
+		adminNotesReadOnlyHint: "Admin notes are read-only here and are never overwritten when editing details, suspending, or reactivating.",
+		notProvided: "Not provided",
+		detailsTitle: "Restaurant Record Details",
+		editDetails: "Edit Details",
+		editModalTitle: "Edit Restaurant Details",
+		editProtectedNotice: "Only the 8 core profile fields are updated. Status, admin notes, owner_user_id, service_id, approved_by, and approved_at remain untouched.",
+		saveSuccess: "Restaurant details saved and verified in the database.",
+		saveError: "Failed to save restaurant details.",
+		validation: {
+			required: "This field is required.",
+			too_long: "Value exceeds maximum allowed length.",
+			invalid_phone: "Please enter a valid phone number.",
+			invalid_email: "Please enter a valid email address.",
+			invalid_url: "URL must be valid and start with http:// or https://."
+		},
+		suspend: "Suspend Restaurant",
+		reactivate: "Reactivate Restaurant",
+		suspendConfirmTitle: "Confirm Restaurant Suspension",
+		suspendConfirmDesc: "This updates registration_status from approved to suspended only while preserving admin_notes and all protected fields.",
+		suspendActionLabel: "Confirm Suspension",
+		suspendSuccess: "Restaurant suspended and verified as suspended.",
+		suspendError: "Failed to suspend restaurant.",
+		reactivateConfirmTitle: "Confirm Restaurant Reactivation",
+		reactivateConfirmDesc: "This updates registration_status from suspended to approved only while preserving admin_notes and all protected fields.",
+		reactivateActionLabel: "Confirm Reactivation",
+		reactivateSuccess: "Restaurant reactivated and verified as approved.",
+		reactivateError: "Failed to reactivate restaurant.",
+		rlsErrorHint: "Database permissions or RLS denied this action. No changes were applied.",
+		statusOnlyInRequestsHint: "Approving or rejecting pending requests is handled exclusively in Registration Requests.",
+		imageLoadError: "Failed to load image",
+		logoPreview: "Logo preview",
+		bannerPreview: "Banner preview"
+	},
+	restaurantMenu: {
+		title: "Restaurant Menu Management",
+		subtitle: "Manage categories, items, sizes, modifier groups, options, and item-modifier links across verified Supabase tables.",
+		accessDeniedTitle: "Menu Management Access Denied",
+		accessDeniedDesc: "Accessing restaurant menu management requires the explicit restaurants.manage permission from the server.",
+		phaseScopeNote: "Phase 3 covers menu management only using safe archiving (archived_at) instead of destructive deletes. It never alters restaurant registration status.",
+		selectRestaurantTitle: "Select Restaurant",
+		selectRestaurantHint: "Choose a restaurant to manage its categories, items, sizes, and modifiers.",
+		searchRestaurantsPlaceholder: "Search by restaurant name...",
+		noRestaurantsFound: "No restaurants matched your search.",
+		selectedRestaurantLabel: "Selected Restaurant",
+		changeRestaurant: "Change Restaurant",
+		switchRestaurantConfirmNote: "Open forms and selections were reset to prevent mixing data between restaurants.",
+		storageNotice: "No Supabase Storage bucket is configured for image uploads in the admin console yet, so item images use validated http/https URLs.",
+		tabs: {
+			categories: "Categories",
+			items: "Menu Items",
+			modifiers: "Modifier Groups & Options"
+		},
+		filters: {
+			activeOnly: "Active Only",
+			archivedOnly: "Archived Only",
+			all: "All",
+			allCategories: "All Categories",
+			searchCategories: "Search by category name...",
+			searchItems: "Search by item name or description...",
+			searchGroups: "Search by modifier group name...",
+			sortByOrder: "Sort Order",
+			sortByName: "Name",
+			sortByPrice: "Price"
+		},
+		badges: {
+			active: "Active",
+			inactive: "Inactive",
+			archived: "Archived",
+			available: "Available",
+			unavailable: "Unavailable",
+			outOfStock: "Out of Stock",
+			inStock: "In Stock",
+			required: "Required",
+			optional: "Optional"
+		},
+		common: {
+			archive: "Archive",
+			restore: "Restore",
+			sortOrder: "Sort Order",
+			price: "Price",
+			name: "Name",
+			isActive: "Active",
+			archivedAt: "Archived At",
+			updatedAt: "Last Updated",
+			noData: "No matching records found in this section.",
+			archiveHint: "Safe action: sets archived_at instead of hard-deleting to preserve related records and foreign keys.",
+			conflictHint: "This record may have changed concurrently or been denied by RLS policies. Please reload and try again.",
+			rlsHint: "Database permissions or RLS policies denied this action. No changes were applied.",
+			loadError: "Failed to load restaurant menu data.",
+			saveSuccess: "Saved and verified in the database successfully.",
+			archiveSuccess: "Record archived and verified successfully.",
+			restoreSuccess: "Record restored and verified successfully."
+		},
+		validation: {
+			required: "This field is required.",
+			too_long: "Value exceeds maximum allowed length.",
+			invalid_price: "Enter a valid non-negative price (0 or higher).",
+			invalid_integer: "Enter a valid non-negative integer (0 or higher).",
+			invalid_url: "URL must be valid and start with http:// or https://.",
+			invalid_min_max: "Maximum selections must be greater than or equal to minimum selections.",
+			required_min_at_least_one: "Required groups must have minimum selections of at least 1.",
+			invalid_json: "Invalid JSON format for available hours."
+		},
+		categories: {
+			add: "Add Category",
+			editTitle: "Edit Category",
+			createTitle: "Create New Category",
+			titleAr: "Arabic Title (title_ar)",
+			titleEn: "English Title (title_en)",
+			icon: "Icon (icon)",
+			iconPlaceholder: "e.g. utensils or emoji",
+			linkedItemsCount: "Linked Items",
+			archiveTitle: "Confirm Category Archive",
+			archiveDesc: "Sets archived_at only without changing is_active or hard-deleting the category or its items.",
+			archiveLinkedWarning: "This category has non-archived items linked to it (RESTRICT constraint prevents hard deletion). Items remain linked and you can restore the category later.",
+			restoreTitle: "Confirm Category Restore",
+			restoreDesc: "Clears archived_at only and preserves the original is_active state from before archiving.",
+			empty: "No categories exist for this restaurant yet. Add the first category to build the menu."
+		},
+		items: {
+			add: "Add Menu Item",
+			createTitle: "Create New Menu Item",
+			editTitle: "Edit Menu Item",
+			category: "Category",
+			selectCategory: "Select category...",
+			name: "Item Name",
+			description: "Description",
+			price: "Base Price",
+			imageUrl: "Image URL (image_url)",
+			imagePreview: "Image Preview",
+			noImage: "No image",
+			prepTime: "Prep Time (minutes)",
+			availableHours: "Available Hours (optional)",
+			availableHoursHint: "Plain text like 09:00-23:00 or valid JSON matching restaurant format.",
+			isAvailable: "Available on Menu (is_available)",
+			isOutOfStock: "Temporarily Out of Stock (is_out_of_stock)",
+			noIsActiveNote: "restaurant_menu_items has no is_active column; archiving uses archived_at only.",
+			sizesCount: "Sizes",
+			modifiersCount: "Linked Modifiers",
+			manageRelations: "Sizes & Modifiers",
+			archiveTitle: "Confirm Item Archive",
+			archiveDesc: "Sets archived_at without hard-deleting the item or altering is_available / is_out_of_stock.",
+			archiveLinkedWarning: "This item has linked sizes or modifier groups. Related data stays intact and you can restore the item later.",
+			restoreTitle: "Confirm Item Restore",
+			restoreDesc: "Clears archived_at and returns this item to the active list.",
+			needCategoryHint: "Create at least one active category before adding a menu item.",
+			empty: "No matching menu items for this restaurant."
+		},
+		sizes: {
+			sectionTitle: "Item Sizes",
+			optionalHint: "Sizes are optional — not every menu item needs sizes.",
+			add: "Add Size",
+			createTitle: "Create New Size",
+			editTitle: "Edit Size",
+			name: "Size Name",
+			price: "Price",
+			archiveTitle: "Confirm Size Archive",
+			archiveDesc: "Sets archived_at only while preserving the original is_active state.",
+			restoreTitle: "Confirm Size Restore",
+			restoreDesc: "Clears archived_at only and preserves the original is_active state from before archiving.",
+			empty: "No sizes configured for this item yet."
+		},
+		modifiers: {
+			addGroup: "Add Modifier Group",
+			createGroupTitle: "Create Modifier Group",
+			editGroupTitle: "Edit Modifier Group",
+			groupName: "Group Name",
+			isRequired: "Required Group (is_required)",
+			minSelections: "Minimum Selections",
+			maxSelections: "Maximum Selections (max_selections)",
+			maxSelectionsHint: "Required (NOT NULL) non-negative integer, defaults to 1, must be >= minimum selections.",
+			optionsCount: "Options",
+			linkedItemsCount: "Linked Items",
+			manageOptions: "View & Manage Options",
+			archiveGroupTitle: "Confirm Modifier Group Archive",
+			archiveGroupDesc: "Sets archived_at only while preserving the original is_active state and without hard-deleting options or RESTRICT-protected links.",
+			archiveGroupWarning: "This group has active options or linked menu items. Relations remain intact and you can restore the group anytime.",
+			restoreGroupTitle: "Confirm Modifier Group Restore",
+			restoreGroupDesc: "Clears archived_at only and preserves the original is_active state from before archiving.",
+			emptyGroups: "No modifier groups exist for this restaurant yet.",
+			optionsTitle: "Group Options",
+			addOption: "Add Option",
+			createOptionTitle: "Create New Option",
+			editOptionTitle: "Edit Option",
+			optionName: "Option Name",
+			extraPrice: "Additional Price",
+			archiveOptionTitle: "Confirm Option Archive",
+			archiveOptionDesc: "Sets archived_at only while preserving the original is_active state without hard deletion.",
+			restoreOptionTitle: "Confirm Option Restore",
+			restoreOptionDesc: "Clears archived_at only and preserves the original is_active state from before archiving.",
+			emptyOptions: "No options added to this group yet."
+		},
+		links: {
+			sectionTitle: "Linked Modifier Groups",
+			selectGroupPlaceholder: "Select a modifier group to link...",
+			linkButton: "Link Group",
+			sortOrderLabel: "Display Order",
+			updateOrder: "Update Order",
+			unlinkButton: "Unlink",
+			unlinkTitle: "Confirm Unlink Modifier Group",
+			unlinkDesc: "Deletes only the junction link row from restaurant_item_modifier_groups without deleting the group or its options.",
+			linkSuccess: "Modifier group linked and verified.",
+			unlinkSuccess: "Modifier group unlinked and verified.",
+			orderSuccess: "Linked group sort order updated.",
+			alreadyLinked: "All active modifier groups are already linked to this item.",
+			empty: "No modifier groups linked to this item yet."
+		}
+	},
+	restaurantTables: {
+		pageTitle: "Table & QR Card Management",
+		pageSubtitle: "Manage restaurant tables, active status, archiving, and create new tables via mandatory QR card scanning without touching orders or live sessions.",
+		scopeNotice: "This screen covers table configuration and QR card assignment only; it does not display or manage orders, invoices, customer sessions, or waiter calls.",
+		accessDeniedTitle: "Access Denied to Table Management",
+		accessDeniedDesc: "This screen requires the restaurants.manage permission.",
+		qrPermissionNoticeTitle: "View & Edit Tables Only (Missing Card Permission)",
+		qrPermissionNoticeDesc: "You have restaurants.manage without cards.manage. Creating a new table requires a mandatory QR scan and link, so adding tables and QR scan/link/unlink controls remain disabled without calling card RPCs.",
+		restaurantSelector: {
+			title: "Select Restaurant",
+			searchPlaceholder: "Search by restaurant name...",
+			statusAll: "All statuses",
+			refreshButton: "Refresh List",
+			empty: "No restaurants match your current search or status filter.",
+			selectPromptTitle: "Select a Restaurant to Begin",
+			selectPromptDesc: "Choose a restaurant from the list to inspect and manage its tables.",
+			missingServiceNotice: "This restaurant is not currently linked to an active restaurant service, so QR cards cannot be queried or linked for it."
+		},
+		stats: {
+			total: "Total Tables",
+			active: "Active Tables",
+			archived: "Archived Tables",
+			linked: "QR Linked",
+			unlinked: "Not Linked"
+		},
+		filters: {
+			searchPlaceholder: "Search by table number or name...",
+			archiveActive: "Active only (not archived)",
+			archiveArchived: "Archived only",
+			archiveAll: "All",
+			refreshTables: "Refresh Tables"
+		},
+		table: {
+			addTable: "Add Table",
+			number: "Table Number",
+			name: "Table Name",
+			noName: "No name",
+			sortOrder: "Order",
+			status: "Status",
+			activeBadge: "Active",
+			inactiveBadge: "Inactive",
+			archivedBadge: "Archived",
+			qrStatus: "QR Card",
+			qrLinked: "QR Linked",
+			qrUnlinked: "Not Linked",
+			actions: "Actions",
+			edit: "Edit",
+			activate: "Activate",
+			deactivate: "Deactivate",
+			archive: "Archive",
+			restore: "Restore",
+			linkQr: "Link QR",
+			changeQr: "Change QR",
+			unlinkQr: "Unlink QR",
+			empty: "No tables match your current search or archive filter.",
+			notAvailable: "N/A"
+		},
+		form: {
+			createTitle: "Add New Table",
+			editTitle: "Edit Table Details",
+			createSubtitle: "Scan and verify an available restaurant QR card before saving. The table is created and linked in a single operation.",
+			editSubtitle: "Only general table fields are updated; the linked QR card is never modified from this form.",
+			tableNumber: "Table Number",
+			tableNumberPlaceholder: "e.g., T1 or 12",
+			tableNumberHint: "1 to 32 characters after trimming whitespace.",
+			tableName: "Table Name (optional)",
+			tableNamePlaceholder: "e.g., Patio / Family Area",
+			sortOrder: "Display Order",
+			sortOrderHint: "Integer starting at 0.",
+			isActive: "Table is active",
+			saveCreate: "Create Table & Link QR",
+			saveEdit: "Save Changes",
+			saving: "Saving...",
+			qrScanRequiredNote: "Scan and verify a QR card successfully to enable saving.",
+			validation: {
+				required: "This field is required.",
+				invalid_table_number_length: "Table number must be between 1 and 32 characters.",
+				too_long: "Value exceeds maximum allowed length.",
+				invalid_integer: "Must be an integer greater than or equal to 0."
+			}
+		},
+		scanner: {
+			sectionTitle: "Scan QR Card (Mandatory)",
+			permissionHint: "Real browser camera permission is required to scan table QR cards (HTTPS and modern browsers). The scanned payload is never logged or stored.",
+			permissionStatusLabel: "Camera permission:",
+			permissionStates: {
+				not_requested: "Permission not requested yet",
+				requesting: "Requesting permission...",
+				granted: "Access granted",
+				denied: "Permission denied",
+				no_camera: "No camera found",
+				camera_busy: "Camera unavailable or in use"
+			},
+			deniedInstructions: "To enable the camera: open your browser site settings (lock icon beside the address bar) → Camera → Allow, then reload or click Start Scan again. Websites cannot force the browser to re-show the permission prompt after denial.",
+			startButton: "Start Scan",
+			stopButton: "Stop Camera",
+			starting: "Starting camera...",
+			scanningHint: "Point the camera at the table QR card to validate automatically.",
+			validating: "Validating QR card with the database...",
+			verifiedTitle: "QR Card Verified",
+			verifiedSerialLabel: "Serial Number:",
+			verifiedStatusLabel: "Status:",
+			rescanButton: "Scan Another Card",
+			errors: {
+				insecure_context: "Camera scanning requires a secure HTTPS connection. Open the admin console via https:// and try again.",
+				unsupported: "This browser or device does not support camera access for QR scanning.",
+				permission_denied: "Camera permission was denied. Enable camera access in browser site settings and try again.",
+				no_camera: "No camera was found on this device.",
+				camera_busy: "The camera is unavailable or already in use by another app or tab. Close it and try again.",
+				scan_error: "Unable to start camera QR scanning. Please try again."
+			}
+		},
+		dialogs: {
+			archiveTitle: "Confirm Table Archive",
+			archiveDesc: "Sets archived_at only while preserving the original is_active state without hard deletion.",
+			restoreTitle: "Confirm Table Restore",
+			restoreDesc: "Clears archived_at only and preserves the original is_active state from before archiving.",
+			toggleActiveTitle: "Confirm Activate Table",
+			toggleActiveDesc: "Sets is_active = true for this table.",
+			toggleInactiveTitle: "Confirm Deactivate Table",
+			toggleInactiveDesc: "Sets is_active = false without deleting the table or unlinking its QR card.",
+			unlinkQrTitle: "Confirm Unlink QR Card",
+			unlinkQrDesc: "Sets qr_card_id to null on this table only without changing the card status in the cards table.",
+			confirmLinkQrTitle: "Confirm Link QR Card to Table",
+			confirmLinkQrDesc: "Assigns the selected QR card to this table by updating qr_card_id only. No other fields are changed.",
+			confirmLinkButton: "Confirm Link",
+			confirmUnlinkButton: "Confirm Unlink"
+		},
+		qrPicker: {
+			title: "Select Available QR Card",
+			subtitle: "Shows available cards for this restaurant service only, excluding cards already linked to any table.",
+			searchPlaceholder: "Search by serial number...",
+			searchButton: "Search",
+			serialNumber: "Serial Number",
+			status: "Status",
+			selectButton: "Select & Link",
+			empty: "No matching available QR cards on this page.",
+			assignedNotice: "Cards already assigned to any other table are excluded automatically.",
+			loading: "Loading available cards...",
+			pageLabel: "Page",
+			prevPage: "Previous",
+			nextPage: "Next",
+			totalLabel: "Total:",
+			securityNote: "Secret QR tokens and activation URLs are never displayed, stored, or logged in this screen.",
+			linking: "Linking card..."
+		},
+		messages: {
+			createSuccess: "Table created, QR card linked, and verified.",
+			updateSuccess: "Table updated without modifying QR assignment.",
+			toggleSuccess: "Table active state updated.",
+			archiveSuccess: "Table archived while preserving its original is_active state.",
+			restoreSuccess: "Table restored while preserving its original is_active state.",
+			linkSuccess: "QR card linked to table and verified.",
+			unlinkSuccess: "QR card unlinked from table and verified.",
+			loadError: "Failed to load table records.",
+			actionError: "Operation failed.",
+			conflictHint: "This table was modified concurrently or the update was rejected. Reload and try again.",
+			rlsHint: "Database permissions or RLS denied this action. No changes were applied.",
+			qrPermissionHint: "Creating tables and scanning, validating, assigning, or unlinking QR cards require both restaurants.manage and cards.manage permissions.",
+			qrScanRequiredHint: "A verified QR card scan is required before creating a new table.",
+			qrFormatInvalidHint: "Invalid QR code format. Please scan an official QREZA QR card.",
+			qrNotFoundHint: "No QR card matches the scanned code.",
+			qrWrongServiceHint: "The scanned QR card does not belong to the restaurant service.",
+			qrUnavailableHint: "The scanned QR card is not currently available for assignment.",
+			qrInvalidHint: "The scanned QR card is not valid for this restaurant service or is no longer available.",
+			qrDuplicateHint: "This QR card is already linked to another table. Scan or choose another card."
+		}
+	}
+};
+// node_modules/react/cjs/react-jsx-runtime.production.js
+/**
+* @license React
+* react-jsx-runtime.production.js
+*
+* Copyright (c) Meta Platforms, Inc. and affiliates.
+*
+* This source code is licensed under the MIT license found in the
+* LICENSE file in the root directory of this source tree.
+*/
+var require_react_jsx_runtime_production = /* @__PURE__ */ __commonJSMin(((exports) => {
+	var REACT_ELEMENT_TYPE = Symbol.for("react.transitional.element");
+	var REACT_FRAGMENT_TYPE = Symbol.for("react.fragment");
+	function jsxProd(type, config, maybeKey) {
+		var key = null;
+		void 0 !== maybeKey && (key = "" + maybeKey);
+		void 0 !== config.key && (key = "" + config.key);
+		if ("key" in config) {
+			maybeKey = {};
+			for (var propName in config) "key" !== propName && (maybeKey[propName] = config[propName]);
+		} else maybeKey = config;
+		config = maybeKey.ref;
+		return {
+			$$typeof: REACT_ELEMENT_TYPE,
+			type,
+			key,
+			ref: void 0 !== config ? config : null,
+			props: maybeKey
+		};
+	}
+	exports.Fragment = REACT_FRAGMENT_TYPE;
+	exports.jsx = jsxProd;
+	exports.jsxs = jsxProd;
+}));
+// src/i18n/LanguageContext.tsx
+var import_jsx_runtime = (/* @__PURE__ */ __commonJSMin(((exports, module) => {
+	module.exports = require_react_jsx_runtime_production();
+})))();
+var LanguageContext = (0, import_react.createContext)(void 0);
+var STORAGE_KEY$1 = "qreza_admin_lang";
+function LanguageProvider({ children }) {
+	const [language, setLanguageState] = (0, import_react.useState)(() => {
+		try {
+			return localStorage.getItem(STORAGE_KEY$1) === "en" ? "en" : "ar";
+		} catch {
+			return "ar";
+		}
+	});
+	const dir = language === "ar" ? "rtl" : "ltr";
+	(0, import_react.useEffect)(() => {
+		document.documentElement.lang = language;
+		document.documentElement.dir = dir;
+		try {
+			localStorage.setItem(STORAGE_KEY$1, language);
+		} catch {}
+	}, [language, dir]);
+	const setLanguage = (lang) => setLanguageState(lang);
+	const toggleLanguage = () => setLanguageState((prev) => prev === "ar" ? "en" : "ar");
+	const value = (0, import_react.useMemo)(() => ({
+		language,
+		dir,
+		t: language === "ar" ? ar : en,
+		setLanguage,
+		toggleLanguage
+	}), [language, dir]);
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LanguageContext.Provider, {
+		value,
+		children
+	});
+}
+function useLanguage() {
+	const ctx = (0, import_react.useContext)(LanguageContext);
+	if (!ctx) throw new Error("useLanguage must be used within LanguageProvider");
+	return ctx;
+}
+// src/components/AppSplashScreen.tsx
+/**
+* Branded QREZA Admin startup splash screen and safe offline/config gate.
+* Keeps the new identity icon centered on a seamless charcoal-obsidian canvas (#12151A)
+* matching Android's native launch drawable so there is zero color flash on startup.
+*/
+function AppSplashScreen({ mode = "loading", errorMessage, onRetry, onSignOut }) {
+	const { t } = useLanguage();
+	const [retrying, setRetrying] = (0, import_react.useState)(false);
+	const handleRetry = async () => {
+		if (!onRetry || retrying) return;
+		setRetrying(true);
+		try {
+			await onRetry();
+		} finally {
+			setRetrying(false);
+		}
+	};
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("main", {
+		role: mode === "loading" ? "status" : "alert",
+		"aria-live": mode === "loading" ? "polite" : "assertive",
+		className: "relative flex min-h-screen w-full flex-col items-center justify-center overflow-hidden bg-[#12151A] px-6 py-10 text-slate-100",
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+			className: "pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_44%,rgba(212,175,55,0.12),transparent_58%)]",
+			"aria-hidden": "true"
+		}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "relative z-10 flex w-full max-w-sm flex-col items-center text-center",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "h-32 w-32 overflow-hidden rounded-[28px] border border-[#D4AF37]/45 bg-[#12151A] shadow-[0_18px_48px_rgba(0,0,0,0.65)] sm:h-36 sm:w-36",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+						src: QREZA_ADMIN_APP_ICON_SRC,
+						alt: "QREZA Admin",
+						className: "h-full w-full object-cover select-none",
+						draggable: false
+					})
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
+					dir: "ltr",
+					className: "mt-6 text-2xl font-bold tracking-tight text-[#F5E9C6] sm:text-[26px]",
+					children: t.auth.splashTitle
+				}),
+				mode === "loading" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "relative mt-6 h-[3px] w-56 overflow-hidden rounded-full bg-[#D4AF37]/18",
+					"aria-hidden": "true",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "qreza-scan-beam h-full w-24 rounded-full bg-[linear-gradient(90deg,transparent,#E2C15A,#D4AF37,transparent)]" })
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					className: "mt-4 text-sm font-medium text-[#dfd5be]/90",
+					children: t.auth.splashStatus
+				})] }),
+				mode === "error" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "mt-6 w-full space-y-4 rounded-2xl border border-[#D4AF37]/30 bg-[#181C23] p-5 text-start shadow-xl",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex items-start gap-2.5 text-amber-300",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TriangleAlert, { className: "mt-0.5 h-5 w-5 shrink-0 text-[#D4AF37]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "min-w-0 space-y-1.5",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+									className: "text-sm font-semibold text-[#F5E9C6]",
+									children: t.auth.connectionRetryTitle
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+									className: "text-xs leading-relaxed text-slate-300",
+									children: t.auth.connectionRetryDescription
+								}),
+								errorMessage && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+									dir: "ltr",
+									className: "break-words font-mono text-[11px] text-[#E2C15A]/85",
+									children: errorMessage
+								})
+							]
+						})]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex flex-col gap-2.5 sm:flex-row",
+						children: [onRetry && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							disabled: retrying,
+							onClick: () => void handleRetry(),
+							className: "inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-lg bg-[#D4AF37] px-4 py-2.5 text-xs font-semibold text-[#070709] transition-colors hover:bg-[#E2C15A] disabled:opacity-50",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: `h-4 w-4 ${retrying ? "animate-spin" : ""}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.common.retry })]
+						}), onSignOut && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							disabled: retrying,
+							onClick: () => void onSignOut(),
+							className: "inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-lg border border-[#D4AF37]/30 bg-[#12151A] px-4 py-2.5 text-xs font-medium text-slate-200 transition-colors hover:bg-[#D4AF37]/12 disabled:opacity-50",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LogOut, { className: "h-4 w-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.auth.signOut })]
+						})]
+					})]
+				}),
+				mode === "misconfigured" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "mt-6 w-full space-y-3 rounded-2xl border border-red-900/60 bg-[#1C1416] p-5 text-start shadow-xl",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-center gap-2 text-sm font-semibold text-red-200",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShieldAlert, { className: "h-5 w-5 shrink-0 text-red-400" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.auth.misconfiguredTitle })]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "text-xs leading-relaxed text-red-100/85",
+							children: t.auth.misconfiguredDescription
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							dir: "ltr",
+							className: "overflow-x-auto rounded-lg border border-[#D4AF37]/25 bg-[#0B0D10] p-2.5 font-mono text-[11px] text-[#F5E9C6]",
+							children: [
+								"VITE_SUPABASE_URL",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("br", {}),
+								"VITE_SUPABASE_ANON_KEY"
+							]
+						}),
+						errorMessage && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							dir: "ltr",
+							className: "break-words font-mono text-[11px] text-red-200/80",
+							children: errorMessage
+						})
+					]
+				})
+			]
+		})]
+	});
+}
+// node_modules/@supabase/supabase-js/dist/tracingRegistry.mjs
 var EXTRACTOR_KEY = Symbol.for("@supabase/supabase-js.traceContextExtractor");
 /**
 * The currently registered trace context extractor, if any.
@@ -25478,7 +27884,7 @@ var EXPIRY_MARGIN_MS = 3 * AUTO_REFRESH_TICK_DURATION_MS;
 */
 var REFRESH_FAILURE_COOLDOWN_MS = 2 * AUTO_REFRESH_TICK_DURATION_MS;
 var GOTRUE_URL = "http://localhost:9999";
-var STORAGE_KEY$1 = "supabase.auth.token";
+var STORAGE_KEY = "supabase.auth.token";
 var DEFAULT_HEADERS = { "X-Client-Info": `gotrue-js/${version$1}` };
 var API_VERSION_HEADER_NAME = "X-Supabase-Api-Version";
 var API_VERSIONS = { "2024-01-01": {
@@ -28601,7 +31007,7 @@ var WebAuthnApi = class {
 polyfillGlobalThis();
 var DEFAULT_OPTIONS = {
 	url: GOTRUE_URL,
-	storageKey: STORAGE_KEY$1,
+	storageKey: STORAGE_KEY,
 	autoRefreshToken: true,
 	persistSession: true,
 	detectSessionInUrl: true,
@@ -35496,83 +37902,68 @@ var currentAdminService = { async getCurrentAccess(user) {
 		};
 	}
 } };
-// node_modules/react/cjs/react-jsx-runtime.production.js
-/**
-* @license React
-* react-jsx-runtime.production.js
-*
-* Copyright (c) Meta Platforms, Inc. and affiliates.
-*
-* This source code is licensed under the MIT license found in the
-* LICENSE file in the root directory of this source tree.
-*/
-var require_react_jsx_runtime_production = /* @__PURE__ */ __commonJSMin(((exports) => {
-	var REACT_ELEMENT_TYPE = Symbol.for("react.transitional.element");
-	var REACT_FRAGMENT_TYPE = Symbol.for("react.fragment");
-	function jsxProd(type, config, maybeKey) {
-		var key = null;
-		void 0 !== maybeKey && (key = "" + maybeKey);
-		void 0 !== config.key && (key = "" + config.key);
-		if ("key" in config) {
-			maybeKey = {};
-			for (var propName in config) "key" !== propName && (maybeKey[propName] = config[propName]);
-		} else maybeKey = config;
-		config = maybeKey.ref;
-		return {
-			$$typeof: REACT_ELEMENT_TYPE,
-			type,
-			key,
-			ref: void 0 !== config ? config : null,
-			props: maybeKey
-		};
-	}
-	exports.Fragment = REACT_FRAGMENT_TYPE;
-	exports.jsx = jsxProd;
-	exports.jsxs = jsxProd;
-}));
 // src/hooks/useCurrentAdmin.tsx
-var import_jsx_runtime = (/* @__PURE__ */ __commonJSMin(((exports, module) => {
-	module.exports = require_react_jsx_runtime_production();
-})))();
 var CurrentAdminContext = (0, import_react.createContext)(void 0);
+function isNetworkErrorMessage(message) {
+	const lower = message.toLowerCase();
+	return lower.includes("failed to fetch") || lower.includes("networkerror") || lower.includes("network request failed") || lower.includes("load failed") || lower.includes("timeout") || lower.includes("econnrefused") || lower.includes("offline") || lower.includes("fetch") && lower.includes("error");
+}
+function isExplicitSessionExpiredMessage(message) {
+	const lower = message.toLowerCase();
+	return lower.includes("jwt expired") || lower.includes("invalid jwt") || lower.includes("bad_jwt") || lower.includes("invalid refresh token") || lower.includes("refresh_token_not_found") || lower.includes("session_not_found") || lower.includes("session expired");
+}
 function CurrentAdminProvider({ children }) {
 	const [authState, setAuthState] = (0, import_react.useState)(isSupabaseConfigured ? "checking" : "misconfigured");
 	const [authError, setAuthError] = (0, import_react.useState)(supabaseConfigError);
 	const [currentAdmin, setCurrentAdmin] = (0, import_react.useState)(null);
+	const [initialCheckCompleted, setInitialCheckCompleted] = (0, import_react.useState)(!isSupabaseConfigured);
 	const verificationSeqRef = (0, import_react.useRef)(0);
 	const activeUserIdRef = (0, import_react.useRef)(null);
-	const verifySessionUser = (0, import_react.useCallback)(async (user, pendingState = "authenticated") => {
-		const seq = ++verificationSeqRef.current;
+	const authStateRef = (0, import_react.useRef)(isSupabaseConfigured ? "checking" : "misconfigured");
+	const bootStartedRef = (0, import_react.useRef)(false);
+	const applyAuthState = (0, import_react.useCallback)((next) => {
+		authStateRef.current = next;
+		setAuthState(next);
+	}, []);
+	const verifySessionUser = (0, import_react.useCallback)(async (user, options = {}) => {
+		const seq = options.seq ?? ++verificationSeqRef.current;
+		const pendingState = options.pendingState ?? "authenticated";
+		const silentBackground = Boolean(options.silentBackground);
 		if (!isSupabaseConfigured || !supabase) {
 			activeUserIdRef.current = null;
 			setCurrentAdmin(null);
-			setAuthState("misconfigured");
 			setAuthError(supabaseConfigError);
+			applyAuthState("misconfigured");
+			setInitialCheckCompleted(true);
 			return;
 		}
 		if (!user) {
 			activeUserIdRef.current = null;
 			setCurrentAdmin(null);
-			setAuthState("unauthenticated");
 			setAuthError(null);
+			applyAuthState("unauthenticated");
+			setInitialCheckCompleted(true);
 			return;
 		}
+		const isSameActiveAdmin = silentBackground && activeUserIdRef.current === user.id && authStateRef.current === "active_admin";
 		if (activeUserIdRef.current !== user.id) setCurrentAdmin(null);
 		activeUserIdRef.current = user.id;
-		setAuthState(pendingState);
-		setAuthError(null);
+		if (!isSameActiveAdmin) {
+			applyAuthState(pendingState);
+			setAuthError(null);
+		}
 		const result = await currentAdminService.getCurrentAccess(user);
 		if (verificationSeqRef.current !== seq) return;
 		switch (result.status) {
 			case "active_admin":
 				setCurrentAdmin(result.admin);
 				setAuthError(null);
-				setAuthState("active_admin");
+				applyAuthState("active_admin");
 				break;
 			case "unauthorized":
 				setCurrentAdmin(null);
 				setAuthError(result.reason === "no_active_admin" || result.reason === "inactive_admin" || result.reason === "missing_role" || result.reason === "user_mismatch" ? null : result.reason);
-				setAuthState("unauthorized");
+				applyAuthState("unauthorized");
 				break;
 			case "session_expired":
 				try {
@@ -35582,55 +37973,75 @@ function CurrentAdminProvider({ children }) {
 				activeUserIdRef.current = null;
 				setCurrentAdmin(null);
 				setAuthError(result.message);
-				setAuthState("unauthenticated");
+				applyAuthState("unauthenticated");
 				break;
 			case "error":
+				if (isSameActiveAdmin) return;
 				setCurrentAdmin(null);
 				setAuthError(result.message);
-				setAuthState("error");
+				applyAuthState("error");
 		}
-	}, []);
+		setInitialCheckCompleted(true);
+	}, [applyAuthState]);
 	const refreshAdminSession = (0, import_react.useCallback)(async () => {
-		const seq = verificationSeqRef.current;
+		const seq = ++verificationSeqRef.current;
 		if (!isSupabaseConfigured || !supabase) {
 			activeUserIdRef.current = null;
 			setCurrentAdmin(null);
-			setAuthState("misconfigured");
 			setAuthError(supabaseConfigError);
+			applyAuthState("misconfigured");
+			setInitialCheckCompleted(true);
 			return;
 		}
-		setAuthState("checking");
+		applyAuthState("checking");
 		setAuthError(null);
 		try {
 			const { data, error } = await supabase.auth.getSession();
 			if (verificationSeqRef.current !== seq) return;
 			if (error) {
-				const lower = error.message.toLowerCase();
-				const isExpired = lower.includes("expired") || lower.includes("invalid") || lower.includes("refresh_token");
-				activeUserIdRef.current = null;
-				setCurrentAdmin(null);
-				setAuthError(error.message);
-				setAuthState(isExpired ? "unauthenticated" : "error");
+				const message = error.message ?? "Failed to check authentication session.";
+				if (!isNetworkErrorMessage(message) && isExplicitSessionExpiredMessage(message)) {
+					try {
+						await supabase.auth.signOut({ scope: "local" });
+					} catch {}
+					if (verificationSeqRef.current !== seq) return;
+					activeUserIdRef.current = null;
+					setCurrentAdmin(null);
+					setAuthError(message);
+					applyAuthState("unauthenticated");
+				} else {
+					setCurrentAdmin(null);
+					setAuthError(message);
+					applyAuthState("error");
+				}
+				setInitialCheckCompleted(true);
 				return;
 			}
-			await verifySessionUser(data.session?.user ?? null, "authenticated");
+			await verifySessionUser(data.session?.user ?? null, {
+				pendingState: "authenticated",
+				seq
+			});
 		} catch (err) {
 			if (verificationSeqRef.current !== seq) return;
-			activeUserIdRef.current = null;
 			setCurrentAdmin(null);
 			setAuthError(err instanceof Error ? err.message : "Failed to check authentication session.");
-			setAuthState("error");
+			applyAuthState("error");
+			setInitialCheckCompleted(true);
 		}
-	}, [verifySessionUser]);
+	}, [applyAuthState, verifySessionUser]);
 	(0, import_react.useEffect)(() => {
 		if (!isSupabaseConfigured || !supabase) {
 			activeUserIdRef.current = null;
 			setCurrentAdmin(null);
-			setAuthState("misconfigured");
 			setAuthError(supabaseConfigError);
+			applyAuthState("misconfigured");
+			setInitialCheckCompleted(true);
 			return;
 		}
-		refreshAdminSession();
+		if (!bootStartedRef.current) {
+			bootStartedRef.current = true;
+			refreshAdminSession();
+		}
 		const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
 			if (event === "INITIAL_SESSION") return;
 			if (event === "SIGNED_OUT") {
@@ -35638,15 +38049,30 @@ function CurrentAdminProvider({ children }) {
 				activeUserIdRef.current = null;
 				setCurrentAdmin(null);
 				setAuthError(null);
-				setAuthState("unauthenticated");
+				applyAuthState("unauthenticated");
+				setInitialCheckCompleted(true);
 				return;
 			}
-			if (event === "SIGNED_IN" || event === "TOKEN_REFRESHED" || event === "USER_UPDATED") verifySessionUser(session?.user ?? null, "authenticated");
+			if (event === "TOKEN_REFRESHED" || event === "USER_UPDATED") {
+				verifySessionUser(session?.user ?? null, {
+					pendingState: "authenticated",
+					silentBackground: true
+				});
+				return;
+			}
+			if (event === "SIGNED_IN") {
+				if (session?.user && activeUserIdRef.current === session.user.id && (authStateRef.current === "authenticated" || authStateRef.current === "active_admin")) return;
+				verifySessionUser(session?.user ?? null, { pendingState: "authenticated" });
+			}
 		});
 		return () => {
 			listener.subscription.unsubscribe();
 		};
-	}, [refreshAdminSession, verifySessionUser]);
+	}, [
+		applyAuthState,
+		refreshAdminSession,
+		verifySessionUser
+	]);
 	const signIn = async (email, password) => {
 		if (!supabase) throw new Error(supabaseConfigError ?? "Supabase is not configured.");
 		setAuthError(null);
@@ -35655,14 +38081,15 @@ function CurrentAdminProvider({ children }) {
 			password
 		});
 		if (error) throw new Error(error.message);
-		await verifySessionUser(data.user, "authenticated");
+		await verifySessionUser(data.user, { pendingState: "authenticated" });
 	};
 	const signOut = async () => {
 		++verificationSeqRef.current;
 		activeUserIdRef.current = null;
 		setCurrentAdmin(null);
 		setAuthError(null);
-		setAuthState("unauthenticated");
+		applyAuthState("unauthenticated");
+		setInitialCheckCompleted(true);
 		if (supabase) await supabase.auth.signOut();
 	};
 	const hasPermission = (permission) => {
@@ -35674,6 +38101,7 @@ function CurrentAdminProvider({ children }) {
 			authState,
 			authError,
 			currentAdmin,
+			initialCheckCompleted,
 			signIn,
 			signOut,
 			refreshAdminSession,
@@ -35716,2222 +38144,6 @@ function ToastProvider({ children }) {
 function useToast() {
 	const ctx = (0, import_react.useContext)(ToastContext);
 	if (!ctx) throw new Error("useToast must be used within ToastProvider");
-	return ctx;
-}
-// src/i18n/ar.ts
-var ar = {
-	brand: {
-		name: "QREZA",
-		nameAr: "كريزا",
-		tagline: "One QR. Multiple Possibilities.",
-		consoleLabel: "لوحة الإدارة المركزية"
-	},
-	auth: {
-		signInTitle: "تسجيل دخول الإدارة",
-		signInSubtitle: "أدخل بيانات حساب المدير المصرح له في Supabase Auth.",
-		password: "كلمة المرور",
-		signInButton: "دخول إلى لوحة الإدارة",
-		signingIn: "جارٍ تسجيل الدخول...",
-		verifyingAccess: "جارٍ التحقق من الجلسة وصلاحيات المدير...",
-		signInFailed: "تعذر تسجيل الدخول. تحقق من البريد وكلمة المرور.",
-		signOut: "تسجيل الخروج",
-		misconfiguredTitle: "إعدادات الاتصال بقاعدة البيانات غير مكتملة",
-		misconfiguredDescription: "يرجى ضبط متغيرات البيئة التالية في إعدادات المشروع قبل تشغيل لوحة الإدارة. لا تُعرض أي بيانات تجريبية عند غياب الاتصال.",
-		unauthorizedTitle: "غير مصرح بالوصول إلى لوحة الإدارة",
-		unauthorizedDescription: "تم تسجيل الدخول بنجاح، ولكن هذا الحساب لا يملك سجل مدير نشط (is_active = true) وفق نتيجة التحقق من الصلاحيات.",
-		verificationErrorTitle: "تعذر التحقق من صلاحيات المدير",
-		verificationErrorDescription: "حدث خطأ في الاتصال أو الخادم أثناء التحقق من الجلسة. قد يكون حسابك مديرًا بالفعل؛ يُرجى إعادة المحاولة.",
-		sessionExpiredNotice: "انتهت صلاحية الجلسة. يرجى تسجيل الدخول مجددًا."
-	},
-	nav: {
-		dashboard: "الرئيسية",
-		cards: "إدارة البطاقات",
-		users: "إدارة المستخدمين",
-		deletedAccounts: "الحسابات المحذوفة والكروت",
-		services: "إدارة الخدمات",
-		activations: "التفعيلات",
-		visitorProtection: "حماية الزوار",
-		alerts: "تنبيهات مالكي البطاقات",
-		auditLogs: "سجل العمليات",
-		adminManagement: "المديرون والصلاحيات",
-		appUpdates: "إدارة تحديثات التطبيق",
-		restaurantManagement: "إدارة المطاعم",
-		restaurantRequests: "طلبات التسجيل",
-		restaurantRecords: "سجلات المطاعم",
-		restaurantMenu: "إدارة المنيو",
-		restaurantTables: "إدارة الطاولات",
-		settings: "الإعدادات",
-		collapseSidebar: "طي القائمة",
-		expandSidebar: "توسيع القائمة"
-	},
-	topBar: {
-		globalSearchPlaceholder: "انتقل سريعًا عبر الأقسام أو ابحث في السجلات...",
-		searchNoResults: "اكتب للبحث داخل الصفحة الحالية أو اختر قسمًا من القائمة.",
-		notifications: "تنبيهات الزوار",
-		unreadCount: "غير مقروء",
-		viewAllAlerts: "عرض كل التنبيهات",
-		switchLanguage: "English",
-		toggleTheme: "تبديل المظهر",
-		adminRoleLabel: "الدور الفعلي",
-		connectedBadge: "متصل بـ Supabase"
-	},
-	common: {
-		actions: "الإجراءات",
-		details: "التفاصيل",
-		close: "إغلاق",
-		cancel: "إلغاء",
-		confirm: "تأكيد التنفيذ",
-		save: "حفظ",
-		saving: "جارٍ الحفظ...",
-		create: "إنشاء",
-		edit: "تعديل",
-		search: "بحث",
-		resetFilters: "إعادة ضبط الفلاتر",
-		all: "الكل",
-		status: "الحالة",
-		createdAt: "تاريخ الإنشاء",
-		updatedAt: "آخر تحديث",
-		activatedAt: "تاريخ التفعيل",
-		dateFrom: "من تاريخ",
-		dateTo: "إلى تاريخ",
-		retry: "إعادة المحاولة",
-		loadingText: "جارٍ تحميل البيانات من قاعدة البيانات...",
-		errorTitle: "تعذر تحميل البيانات",
-		errorDescription: "حدث خطأ أثناء الاتصال بقاعدة بيانات Supabase أو التحقق من الصلاحيات.",
-		permissionDeniedTitle: "صلاحيات غير كافية",
-		emptyTitle: "لا توجد سجلات مطابقة",
-		emptyDescription: "لا توجد بيانات مطابقة في قاعدة البيانات لمعايير البحث الحالية.",
-		backendRequiredNotice: "يتطلب دالة خادمية مخصصة",
-		savedSuccess: "تم حفظ التغيير في قاعدة البيانات بنجاح.",
-		operationFailed: "فشلت العملية في قاعدة البيانات:",
-		page: "صفحة",
-		of: "من",
-		previous: "السابق",
-		next: "التالي",
-		totalRecords: "إجمالي السجلات",
-		yes: "نعم",
-		no: "لا",
-		notes: "ملاحظات",
-		none: "لا يوجد",
-		refresh: "تحديث"
-	},
-	statuses: {
-		card: {
-			available: "متاحة",
-			reserved: "محجوزة",
-			active: "مفعّلة",
-			suspended: "موقوفة",
-			blocked: "محظورة",
-			retired: "متقاعدة"
-		},
-		user: {
-			active: "نشط",
-			suspended: "موقوف",
-			pending_verification: "بانتظار التوثيق"
-		},
-		archiveDeletion: {
-			pending: "قيد الانتظار",
-			archiving: "جارٍ الأرشفة",
-			cards_suspended: "تم إيقاف الكروت",
-			auth_deleted: "مكتمل (حُذف من Auth)",
-			auth_deletion_failed: "فشل حذف Auth"
-		},
-		activation: {
-			active: "مفعّل",
-			revoked: "ملغى التفعيل",
-			expired: "منتهي"
-		},
-		risk: {
-			low: "منخفض",
-			medium: "متوسط",
-			high: "مرتفع",
-			critical: "حرج"
-		},
-		device: {
-			trusted: "موثوق",
-			monitored: "تحت المراقبة",
-			card_blocked: "محظور عن بطاقة",
-			globally_blocked: "حظر عام"
-		},
-		report: {
-			new: "جديد",
-			under_review: "قيد المراجعة",
-			resolved: "تمت المعالجة",
-			dismissed: "مرفوض"
-		},
-		unblock: {
-			pending: "بانتظار المراجعة",
-			approved: "مقبول",
-			rejected: "مرفوض"
-		},
-		alert: {
-			unread: "غير مقروء",
-			acknowledged: "تم الاطلاع",
-			resolved: "محلول",
-			escalated: "مصعّد"
-		},
-		adminRole: {
-			super_admin: "مدير عام (Super Admin)",
-			admin: "مدير نظام (Admin)",
-			operator: "مشغل عمليات (Operator)",
-			support: "دعم ومراجعة (Support)"
-		},
-		restaurant: {
-			pending: "قيد المراجعة",
-			approved: "مقبول",
-			rejected: "مرفوض",
-			suspended: "موقوف"
-		}
-	},
-	dashboard: {
-		title: "نظرة عامة على المنصة",
-		subtitle: "إحصاءات تشغيلية مباشرة من قاعدة بيانات Supabase.",
-		totalCards: "إجمالي البطاقات",
-		availableCards: "البطاقات المتاحة",
-		activeCards: "البطاقات المفعّلة",
-		inactiveCards: "البطاقات غير المفعّلة",
-		suspendedCards: "البطاقات الموقوفة",
-		totalUsers: "إجمالي المستخدمين",
-		activeUsers: "المستخدمون النشطون",
-		activationsCount: "عمليات التفعيل",
-		newReportsCount: "البلاغات الجديدة",
-		unblockRequestsCount: "طلبات رفع الحظر",
-		activityChartTitle: "نشاط المسح والتفعيل الأسبوعي",
-		activityChartSubtitle: "حركة البطاقات والبلاغات الواردة من ملخص الخادم",
-		noActivitySeries: "لا تتوفر سلسلة زمنية مفصلة من ملخص الخادم حاليًا.",
-		scansSeries: "عمليات المسح",
-		activationsSeries: "التفعيلات",
-		reportsSeries: "البلاغات",
-		recentOperations: "أحدث العمليات الإدارية",
-		viewFullAudit: "عرض السجل الكامل",
-		serviceDistribution: "توزيع البطاقات حسب الخدمة"
-	},
-	cards: {
-		title: "إدارة بطاقات QR",
-		subtitle: "إدارة البطاقات عبر دوال admin_list_cards و admin_create_card_batch_auto و admin_update_card_status.",
-		createBatch: "إنشاء دفعة كروت (Batch)",
-		serialNumber: "الرقم التسلسلي",
-		batchCode: "كود الدفعة",
-		service: "الخدمة",
-		owner: "المالك",
-		unassigned: "غير مخصصة لمالك",
-		tokenSecurityNote: "حالة رمز QR Token",
-		tokenBackendPending: "يُصدر في الخادم فقط",
-		tokenIssuedServerOnly: "محفوظ في الخادم فقط (غير معروض)",
-		tokenWarning: "سياسة الأمان: تُولّد الأرقام التسلسلية ورموز QR داخل قاعدة البيانات فقط، وتُعرض صور QR مؤقتًا في جلسة الإنشاء دون حفظ أو عرض الرمز الخام كنص.",
-		scans: "المسحات",
-		searchPlaceholder: "ابحث بالرقم التسلسلي أو كود الدفعة أو المالك...",
-		filterService: "تصفية حسب الخدمة",
-		filterStatus: "تصفية حسب الحالة",
-		filterBatchPlaceholder: "تصفية بكود الدفعة...",
-		createdRange: "تاريخ الإنشاء",
-		activatedRange: "تاريخ التفعيل",
-		suspendCard: "إيقاف البطاقة",
-		reactivateCard: "إعادة تفعيل",
-		blockCard: "حظر البطاقة",
-		retireCard: "إحالة للتقاعد",
-		exportRawTokensDisabled: "تصدير الرموز الخام غير متاح (آمن)",
-		cardCountLabel: "عدد الكروت (1 - 5000)",
-		notesOptionalLabel: "ملاحظات (اختياري)",
-		notesPlaceholder: "ملاحظات إضافية عن الدفعة...",
-		autoBatchNote: "تُنشأ أكواد الدفعات (QREZA-BATCH-DD-MM-YYYY-0001) والأرقام التسلسلية (QREZA-DD-MM-YYYY-000001) ورموز QR وبصماتها تلقائيًا من قاعدة البيانات.",
-		noActiveServices: "لا توجد خدمات نشطة حاليًا. يرجى تفعيل خدمة أولًا قبل إنشاء الدفعة.",
-		invalidCardCount: "يجب إدخال عدد صحيح للكروت من 1 إلى 5000.",
-		initialStatusLabel: "الحالة الابتدائية",
-		batchResultTitle: "تم إنشاء دفعة الكروت بنجاح",
-		batchEphemeralWarning: "تنبيه هام: صور QR متاحة مؤقتًا في ذاكرة الجلسة الحالية فقط للمعاينة والطباعة. عند إغلاق هذه النتيجة أو مغادرة الصفحة لن يمكن استرجاع الرموز الخام مرة أخرى.",
-		createdCountLabel: "عدد الكروت المُنشأة",
-		printCards: "معاينة وطباعة الكروت",
-		filterByThisBatch: "تصفية القائمة بهذه الدفعة",
-		closeBatchResult: "إغلاق ومسح الجلسة",
-		confirmCloseBatchTitle: "تأكيد إغلاق نتيجة الدفعة",
-		confirmCloseBatchDesc: "سيؤدي الإغلاق إلى مسح رموز QR المؤقتة من الذاكرة نهائيًا، ولن يمكنك استرجاعها أو إعادة طباعتها بعد ذلك.",
-		missingQrPayloadWarning: "بعض الكروت العائدة لا تحتوي على رمز QR أو رابط عام.",
-		previewCardsHeading: "معاينة الكروت",
-		printSheetHeader: "ورقة طباعة بطاقات QREZA",
-		noRawTokenPrintedNote: "تحتوي البطاقات على صورة QR والرقم التسلسلي فقط دون عرض الرمز الخام كنص.",
-		downloadPdf: "تنزيل ملف PDF",
-		retryDownloadPdf: "إعادة محاولة تنزيل PDF",
-		generatingPdf: "جارٍ تجهيز ملف PDF...",
-		pdfProgressLabel: "جارٍ توليد رموز QR وبناء الصفحات",
-		pdfDownloadSuccess: "تم تجهيز ملف PDF وبدء طلب التنزيل في المتصفح (تحقق من مجلد التنزيلات للتأكد من الحفظ).",
-		pdfDownloadError: "تعذر إكمال تجهيز ملف PDF لهذه الدفعة. لا تزال بيانات الدفعة في الذاكرة المؤقتة لإتاحة إعادة المحاولة.",
-		pdfDownloadHandoffError: "تم تجهيز ملف PDF لكن تعذر بدء طلب التنزيل في المتصفح. لا تزال بيانات الدفعة متاحة مؤقتًا لإعادة المحاولة.",
-		pdfSessionClearedNote: "تم تجهيز ملف PDF وبدء طلب التنزيل في المتصفح، وأُزيلت بيانات QR المؤقتة من حالة الواجهة. لا يُعد ذلك تأكيدًا لحفظ الملف على جهازك أو مسحه الفوري من ذاكرة JavaScript.",
-		personalBatchCountMismatchError: "فشل التحقق من الدفعة: عدد الكروت المُرجَعة لا يطابق العدد المطلوب. لن يتم إنشاء ملف PDF غير مكتمل.",
-		personalBatchInvalidQrError: "فشل التحقق من الدفعة: بعض الكروت لا تحتوي على بيانات QR صالحة أو رقم تسلسلي. لن يتم إنشاء ملف PDF غير مكتمل.",
-		personalBatchReadyNote: "تم إنشاء الدفعة والتحقق من اكتمال بيانات QR لجميع الكروت. يمكنك تجهيز ملف PDF وبدء تنزيله بالتصميم الموحد دون عرض أي رموز خام.",
-		confirmStatusTitle: "تأكيد تغيير حالة البطاقة",
-		confirmStatusDesc: "سيتم تنفيذ هذا التعديل عبر الدالة الإدارية admin_update_card_status في قاعدة البيانات."
-	},
-	users: {
-		title: "إدارة المستخدمين",
-		subtitle: "عرض ملفات المستخدمين من public.profiles وربط البريد والبطاقات والخدمات وسجل التفعيل والملكية عبر user_id.",
-		searchPlaceholder: "ابحث بالاسم أو البريد أو رقم الهاتف أو user_id...",
-		userId: "معرف المستخدم (user_id)",
-		profileIdLabel: "معرف الملف الشخصي (profile_id)",
-		fullName: "الاسم الكامل",
-		email: "البريد الإلكتروني",
-		emailVerified: "مؤكد",
-		emailUnverified: "غير مؤكد",
-		phone: "رقم الهاتف",
-		city: "المدينة",
-		notAvailable: "غير متوفر",
-		profileSummaryTitle: "بيانات الملف الشخصي والحساب",
-		ownedCards: "البطاقات المملوكة",
-		enabledServices: "الخدمات المرتبطة",
-		ownershipHistory: "سجل ملكية البطاقة",
-		activationHistory: "سجل التفعيل والإلغاء",
-		joinedAt: "تاريخ إنشاء الحساب",
-		activatedAtLabel: "تاريخ التفعيل",
-		deactivatedAtLabel: "تاريخ الإيقاف",
-		deactivationReasonLabel: "سبب الإيقاف",
-		initiatedByLabel: "تم بواسطة",
-		initiatedByOwner: "المالك",
-		initiatedByAdmin: "الإدارة",
-		scansLabel: "عمليات المسح",
-		batchLabel: "الدفعة",
-		lastActive: "آخر نشاط",
-		suspendAccount: "إيقاف الحساب",
-		reactivateAccount: "إعادة تفعيل الحساب",
-		noPermissionHint: "حسابك الإداري لا يملك صلاحية users.manage.",
-		privacyNote: "الأمان والخصوصية: تُجلب بيانات الملف الشخصي والبطاقات والتفعيلات عبر دوال الإدارة المصرح بها، ويُستعلم عن البريد من Auth عبر Edge Function خادمي محمي بصلاحية users.manage دون كشف أي مفاتيح خدمة.",
-		authLookupNotDeployedNotice: "دالة التحقق من بريد Auth الخادمية (admin-list-auth-users) غير منشورة بعد؛ تُعرض حقول البريد المتوفرة من profiles فقط.",
-		authLookupPermissionNotice: "تعذر جلب البريد الإلكتروني من Auth لعدم توفر صلاحية users.manage في الجلسة الحالية.",
-		authLookupUnavailableNotice: "تعذر الاتصال بخدمة جلب البريد من Auth حاليًا؛ قد لا تظهر عناوين البريد غير المخزنة في profiles.",
-		cardsPermissionPartialNotice: "تعذر جلب سجل البطاقات أو التفعيلات بالكامل (تحقق من صلاحيات عرض البطاقات والتفعيلات).",
-		derivedOwnershipNotice: "ملاحظة: يتم استنتاج أحداث الملكية الحالية من ربط البطاقات (owner_id) وسجل التفعيلات لعدم وجود سجل نقل ملكية منفصل في الرد الحالي.",
-		ownershipEvents: {
-			activated: "تفعيل بطاقة",
-			transferred: "نقل ملكية",
-			deactivated: "إلغاء تفعيل",
-			assigned: "ربط ملكية"
-		},
-		confirmToggleTitle: "تأكيد تغيير حالة حساب المستخدم",
-		confirmToggleDesc: "سيتم حفظ حالة الحساب الجديدة عبر admin_set_user_status في قاعدة البيانات."
-	},
-	services: {
-		title: "إدارة الخدمات",
-		subtitle: "إدارة جدول public.services عبر admin_list_services و admin_upsert_service.",
-		addService: "إضافة خدمة جديدة",
-		editService: "تعديل الخدمة",
-		nameAr: "اسم الخدمة (بالعربية)",
-		nameEn: "اسم الخدمة (بالإنجليزية)",
-		serviceCode: "رمز الخدمة",
-		sortOrder: "الترتيب",
-		missingValue: "غير متوفر",
-		linkedCards: "البطاقات المرتبطة",
-		activeCards: "البطاقات المفعّلة",
-		enableService: "تفعيل الخدمة",
-		disableService: "تعطيل الخدمة",
-		moveUp: "رفع الترتيب",
-		moveDown: "خفض الترتيب",
-		confirmDisableTitle: "تأكيد تعطيل الخدمة",
-		confirmDisableDesc: "سيتم تحديث حالة الخدمة في جدول public.services عبر admin_upsert_service."
-	},
-	activations: {
-		title: "سجل التفعيلات",
-		subtitle: "عرض التفعيلات وإلغاؤها عبر admin_list_activations و admin_revoke_activation.",
-		searchPlaceholder: "ابحث بالرقم التسلسلي أو اسم المستخدم أو الهاتف...",
-		activationId: "رقم العملية",
-		initiatedBy: "بواسطة",
-		ownerInitiated: "المالك",
-		adminInitiated: "الإدارة",
-		deactivatedAt: "تاريخ الإلغاء",
-		deactivationReason: "سبب الإلغاء",
-		revokeActivation: "إلغاء التفعيل",
-		confirmRevokeTitle: "تأكيد إلغاء تفعيل البطاقة",
-		confirmRevokeDesc: "سيتم إلغاء التفعيل فعليًا في قاعدة البيانات عبر admin_revoke_activation."
-	},
-	visitorProtection: {
-		title: "حماية الزوار ومراجعة البلاغات",
-		subtitle: "إدارة الأجهزة والحظر العام والبلاغات وطلبات فك الحظر عبر دوال الحماية الرسمية.",
-		tabs: {
-			devices: "أجهزة الزوار",
-			bans: "سجل الحظر",
-			reports: "بلاغات الملاك",
-			unblockRequests: "طلبات رفع الحظر",
-			decisions: "قرارات الإدارة"
-		},
-		fingerprint: "بصمة الجهاز",
-		deviceInfo: "بيانات الجهاز",
-		ipMasked: "العنوان الشبكي",
-		riskLevel: "مستوى الخطورة",
-		totalScans: "إجمالي المسحات",
-		reportsCount: "عدد البلاغات",
-		lastSeen: "آخر ظهور",
-		applyGlobalBan: "حظر عام",
-		liftGlobalBan: "رفع الحظر العام",
-		cardBanUnavailable: "حظر بطاقة إداريًا (غير متوفر)",
-		cardBanUnavailableNotice: "تنبيه: حظر جهاز عن بطاقة محددة بواسطة المدير يتطلب دالة إدارية مخصصة في قاعدة البيانات. الدالة الحالية block_car_visitor_by_card_owner مخصصة لمالك البطاقة فقط ولن تُستخدم من لوحة الإدارة.",
-		banScope: "نطاق الحظر",
-		globalScope: "حظر عام على المنصة",
-		cardScope: "حظر مرتبط ببطاقة",
-		banReason: "سبب الحظر",
-		targetCardSerial: "الرقم التسلسلي للبطاقة",
-		reportCategory: "تصنيف البلاغ",
-		markResolved: "اعتماد ومعالجة",
-		dismissReport: "رفض البلاغ",
-		approveUnblock: "قبول رفع الحظر",
-		rejectUnblock: "رفض الطلب",
-		requesterNote: "ملاحظة مقدم الطلب",
-		decisionNote: "ملاحظة القرار الإداري",
-		confirmActionTitle: "تأكيد إجراء الحماية",
-		confirmActionDesc: "سيتم تنفيذ هذا الإجراء وحفظه مباشرة في قاعدة البيانات."
-	},
-	alerts: {
-		title: "تنبيهات مالكي البطاقات",
-		subtitle: "قراءة وتحديث تنبيهات qr_card_visitor_alerts عبر admin_list_alerts و admin_update_alert_status.",
-		searchPlaceholder: "ابحث برقم البطاقة أو اسم المالك أو ملخص التنبيه...",
-		alertType: "نوع التنبيه",
-		filterType: "تصفية حسب النوع",
-		filterStatus: "تصفية حسب الحالة",
-		linkedCard: "البطاقة المرتبطة",
-		cardOwner: "مالك البطاقة",
-		createdTime: "وقت التنبيه",
-		additionalDetails: "تفاصيل إضافية",
-		acknowledge: "تحديد كمطّلع عليه",
-		resolveAlert: "إغلاق التنبيه",
-		escalateAlert: "تصعيد التنبيه",
-		types: {
-			new_scan: "مسح جديد",
-			urgent_contact: "تواصل عاجل",
-			parking_notice: "تنبيه وقوف مركبة",
-			lost_found_ping: "بلاغ مفقودات",
-			suspicious_scan: "مسح مشبوه"
-		}
-	},
-	auditLogs: {
-		title: "سجل العمليات الإدارية",
-		subtitle: "عرض سجلات public.admin_audit_logs عبر admin_list_audit_logs (يُنشأ السجل من الخادم فقط).",
-		searchPlaceholder: "ابحث باسم المدير أو العنصر المتأثر أو الملخص...",
-		adminName: "اسم المدير",
-		actionType: "نوع العملية",
-		affectedEntity: "العنصر المتأثر",
-		executionTime: "وقت التنفيذ",
-		operationDetails: "تفاصيل العملية",
-		types: {
-			card_created: "إنشاء بطاقة",
-			card_batch_created: "إنشاء دفعة بطاقات",
-			card_status_changed: "تغيير حالة بطاقة",
-			user_status_changed: "تغيير حالة مستخدم",
-			service_updated: "تحديث خدمة",
-			ban_applied: "تطبيق حظر",
-			unblock_reviewed: "مراجعة طلب رفع حظر",
-			admin_updated: "تحديث صلاحيات مدير",
-			settings_updated: "تحديث الإعدادات"
-		}
-	},
-	adminManagement: {
-		title: "إدارة المديرين والصلاحيات",
-		subtitle: "عرض وتعديل صلاحيات حسابات admin_users (مقيدة بدور super_admin فقط).",
-		addAdminDisabled: "إضافة مدير جديد (يتطلب Edge Function / Auth)",
-		addAdminAuthNotice: "إنشاء حساب مدير جديد يتطلب إنشاء المستخدم في Supabase Auth عبر إجراء خادمي آمن أولًا؛ لا يُسمح بإدراج سجل في admin_users من المتصفح.",
-		role: "الدور",
-		permissions: "الصلاحيات",
-		lastLogin: "آخر تسجيل دخول",
-		activateAdmin: "تفعيل الحساب",
-		deactivateAdmin: "تعطيل الحساب",
-		changeRole: "تعديل الدور",
-		editPermissions: "تعديل الصلاحيات",
-		permissionGuardBanner: "قواعد الحماية: الإدارة مخصصة لدور super_admin فقط، ويُمنع تعطيل المدير الحالي أو خفض صلاحياته أو إزالة آخر super_admin نشط.",
-		selfEditBlocked: "لا يمكن تعديل صلاحيات أو تعطيل حسابك الإداري الحالي.",
-		lastSuperAdminBlocked: "لا يمكن تعطيل أو تخفيض دور آخر مدير super_admin نشط.",
-		superAdminOnlyHint: "تعديل المديرين والصلاحيات متاح لدور super_admin فقط.",
-		permissionLabels: {
-			"cards.manage": "إدارة البطاقات",
-			"users.manage": "إدارة المستخدمين",
-			"services.manage": "إدارة الخدمات",
-			"activations.view": "عرض التفعيلات",
-			"protection.manage": "إدارة حماية الزوار",
-			"alerts.manage": "إدارة التنبيهات",
-			"audit.view": "الاطلاع على سجل العمليات",
-			"admins.manage": "إدارة المديرين والصلاحيات",
-			"settings.manage": "تعديل إعدادات المنصة",
-			"restaurants.manage": "إدارة طلبات تسجيل المطاعم"
-		}
-	},
-	settings: {
-		title: "إعدادات المنصة",
-		subtitle: "تصنيف حقول الإعدادات وملاءمتها مع قاعدة البيانات الحالية.",
-		notPersistedBannerTitle: "الحفظ الدائم على الخادم غير متاح حاليًا",
-		notPersistedBannerDesc: "لا يوجد حتى الآن جدول إعدادات عام معتمد في قاعدة بيانات Supabase. لحماية دقة البيانات، لا يتم حفظ هذه الحقول في localStorage ولا ادعاء حفظها على الخادم.",
-		fieldKey: "الحقل",
-		suggestedColumn: "العمود المقترح مستقبلاً",
-		storageStatus: "حالة التخزين",
-		needsDbTable: "يحتاج جدول إعدادات في Supabase",
-		browserUiOnly: "تفضيل واجهة محلي في المتصفح فقط",
-		uiPreferencesTitle: "تفضيلات واجهة المتصفح المتاحة حاليًا",
-		languageLabel: "لغة العرض الحالية",
-		themeLabel: "المظهر الحالي"
-	},
-	appUpdates: {
-		title: "إدارة تحديثات تطبيق QREZA",
-		subtitle: "نشر ومتابعة إصدارات Android وWeb عبر دوال Supabase وخدمة النشر الخلفية.",
-		tabs: {
-			android: "تحديث Android",
-			web: "تحديث Web"
-		},
-		currentReleaseTitle: "الإصدار الحالي المنشور",
-		noPublishedTitle: "لا يوجد إصدار منشور حاليًا",
-		noPublishedDesc: "لم تُسجّل قاعدة البيانات أي إصدار منشور لهذه المنصة بعد.",
-		versionName: "اسم الإصدار (version_name)",
-		versionCode: "رقم الإصدار (version_code)",
-		publishedAt: "تاريخ النشر",
-		minimumSupported: "الحد الأدنى المدعوم",
-		mandatoryQuestion: "هل التحديث إلزامي؟",
-		mandatoryYes: "نعم، تحديث إلزامي",
-		mandatoryNo: "لا، تحديث اختياري",
-		downloadUrl: "رابط تنزيل الإصدار المنشور",
-		openDownload: "فتح رابط التنزيل",
-		releaseNotes: "ملاحظات الإصدار (release_notes)",
-		releaseNotesPlaceholder: "أدخل ملخص التحسينات أو الإصلاحات في هذا الإصدار...",
-		publishAndroidTitle: "نشر إصدار Android جديد (APK)",
-		publishAndroidHint: "يتم رفع ملف APK إلى خدمة النشر الخلفية (publish-app-release) لإنشاء GitHub Release وحساب SHA-256 ثم تسجيل الإصدار عبر admin_publish_app_version. لا يلزم إدخال رابط GitHub يدويًا.",
-		publishWebTitle: "تسجيل إصدار Web جديد",
-		publishWebHint: "لا يتطلب هذا القسم رفع ملف APK. يُسجّل إصدار Web في قاعدة البيانات عبر admin_publish_app_version بعد اكتمال نشر البناء على Cloudflare Pages.",
-		apkFileLabel: "ملف الحزمة (APK)",
-		apkFileSelect: "اختر ملف .apk من جهازك",
-		apkSelectedFile: "الملف المحدد",
-		apkSizeLabel: "حجم الملف",
-		isMandatoryLabel: "تحديث إلزامي للمستخدمين (is_mandatory)",
-		cloudflareConfirmedLabel: "أؤكد اكتمال نشر بناء Web الجديد بنجاح على Cloudflare Pages قبل تسجيل الإصدار في قاعدة البيانات.",
-		publishAndroidBtn: "رفع ونشر إصدار Android",
-		publishWebBtn: "تسجيل إصدار Web",
-		uploadingAndPublishing: "جارٍ الرفع إلى خدمة النشر وتثبيت الإصدار...",
-		publishingWeb: "جارٍ تسجيل إصدار Web في قاعدة البيانات...",
-		confirmAndroidTitle: "تأكيد نشر إصدار Android",
-		confirmAndroidDesc: "سيتم إرسال ملف APK إلى خدمة النشر الخلفية لإنشاء GitHub Release ثم تسجيل الإصدار عبر admin_publish_app_version.",
-		confirmWebTitle: "تأكيد تسجيل إصدار Web",
-		confirmWebDesc: "تأكد من اكتمال النشر الفعلي على Cloudflare Pages. سيتم تثبيت هذا الإصدار كأحدث إصدار Web عبر admin_publish_app_version.",
-		receiptTitle: "نتيجة النشر المؤكدة من الخادم",
-		receiptReleaseUrl: "رابط التنزيل الدائم",
-		receiptReleaseTag: "وسم GitHub Release",
-		receiptSha256: "بصمة SHA-256",
-		receiptFileSize: "حجم الملف الفعلي",
-		receiptStatus: "نتيجة التسجيل في القاعدة",
-		receiptSuccess: "تم تأكيد النشر والتسجيل بنجاح",
-		historyTitle: "سجل الإصدارات التاريخي",
-		historySubtitle: "جميع الإصدارات المسجلة للمنصة من admin_list_app_versions وربطها بحالة القناة.",
-		historyEmptyTitle: "لا توجد إصدارات مسجلة في السجل",
-		historyEmptyDesc: "لم يتم نشر أي إصدار لهذه المنصة بعد عبر admin_publish_app_version.",
-		channelGovernanceTitle: "بيانات قناة التحديث (app_update_channels)",
-		channelPlatform: "المنصة المستهدفة",
-		latestVersionId: "معرّف الإصدار النشط (latest_version_id)",
-		channelUpdatedAt: "آخر تحديث للقناة",
-		channelUpdatedBy: "حدّثت بواسطة",
-		updateRequiredSignal: "حالة الإلزام التشغيلية (update_required)",
-		updateRequiredYes: "إلزامي / يوجب التحديث",
-		updateRequiredNo: "غير محجوب / اختياري",
-		mandatorySemanticsTitle: "توضيح: ما الفرق بين is_mandatory و minimum_supported_version_code؟",
-		mandatorySemanticsDesc: "يمثل is_mandatory خاصية الإصدار نفسه (هل يظهر كتحديث إلزامي)، بينما يحدد minimum_supported_version_code في قناة التحديث أقل رقم إصدار مسموح بالاستمرار عليه، وتعيد دالة check_app_update إشارة update_required الفعلية للعميل عند مقارنة نسخته بالحد الأدنى.",
-		webStepsTitle: "سير العمل الرسمي لتحديث Web (Cloudflare Pages)",
-		webStep1: "1. نشر بناء الويب الجديد فعليًا على Cloudflare Pages والتحقق من نجاح النشر.",
-		webStep2: "2. إدخال version_name وversion_code الأعلى من آخر إصدار مسجل.",
-		webStep3: "3. تأكيد اكتمال النشر على Cloudflare Pages أدناه (دون رفع أي ملف APK).",
-		webStep4: "4. تثبيت الإصدار عبر admin_publish_app_version لتحديث القناة وإشعار العملاء.",
-		activeBadge: "الإصدار النشط بالقناة",
-		releaseTag: "وسم GitHub Release",
-		sha256: "بصمة SHA-256",
-		artifactSize: "حجم الملف",
-		publishedBy: "تم النشر بواسطة",
-		viewDetails: "التفاصيل",
-		releaseDetailsTitle: "تفاصيل الإصدار الكاملة",
-		containerCheckNote: "تنبيه أمني: تتحقق دالة النشر مبدئيًا من بنية حاوية APK/ZIP فقط ولا تتحقق تشفيريًا من توقيع الشهادة (v1–v4)؛ تأكد من توقيع APK بمفتاح الإصدار الرسمي قبل الرفع.",
-		noPermissionNotice: "حسابك الإداري لا يملك صلاحية settings.manage، لذلك تبقى عمليات النشر مخفية ومعطّلة.",
-		cannotPublishWithoutCheck: "يتعذر التحقق من آخر version_code حاليًا؛ أعد تحميل حالة المنصة قبل النشر لتفادي تعارض الإصدارات.",
-		backendNoticeTitle: "حالة خدمة GitHub Release الخلفية (publish-app-release)",
-		backendNoticeDesc: "تتطلب عملية رفع APK ونشر GitHub Release نشر Edge Function باسم publish-app-release وتزويدها بأسرار GITHUB_TOKEN وGITHUB_APP_REPO وALLOWED_ORIGIN على الخادم. إذا لم تكن منشورة أو مهيأة بعد، ستفشل العملية صراحةً ولن يُسجّل أي إصدار وهمي.",
-		validation: {
-			missing_file: "يرجى اختيار ملف APK أولًا.",
-			invalid_extension: "يجب أن ينتهي الملف المختار بامتداد .apk فقط.",
-			empty_file: "ملف APK المختار فارغ.",
-			file_too_large: "حجم ملف APK يتجاوز الحد الأقصى المسموح (200 MB).",
-			invalid_version_name: "صيغة version_name غير صالحة (مثال صحيح: 1.2.0).",
-			invalid_version_code: "يجب أن يكون version_code رقمًا صحيحًا موجبًا.",
-			version_code_not_higher: "لا يمكن نشر version_code يساوي أو يقل عن آخر إصدار منشور.",
-			cloudflare_not_confirmed: "يرجى تأكيد اكتمال النشر الفعلي على Cloudflare Pages أولًا."
-		}
-	},
-	deletedAccounts: {
-		title: "سجل الحسابات المحذوفة والكروت",
-		subtitle: "أرشفة الحسابات المحذوفة وإدارة الكروت الموقوفة وإعادة إصدار QR بنفس الرقم التسلسلي وتهيئة البيانات المؤقتة بأمان.",
-		securityNote: "الأمان والخصوصية: تُقرأ جداول الأرشيف حصريًا عبر Edge Function خادمي مصرح به دون منح صلاحية anon أو قراءة auth.users بعد الحذف، ودون تخزين أو عرض أي رمز QR خام كنص.",
-		tabAccounts: "الحسابات المحذوفة",
-		tabOperations: "سجل الحسابات والكروت",
-		tabInitialization: "تهيئة البيانات",
-		kpiDeletedAccounts: "الحسابات المحذوفة",
-		kpiArchivedCards: "إجمالي الكروت المؤرشفة",
-		kpiSuspendedCards: "الكروت الموقوفة",
-		kpiReissuedCards: "كروت أعيد إصدار QR لها",
-		kpiFailedAuth: "فشل حذف Auth (تحتاج استكمال)",
-		searchPlaceholder: "ابحث بالاسم أو البريد أو الهاتف أو معرف الحساب الأصلي...",
-		colUserName: "اسم المستخدم",
-		colEmail: "البريد الإلكتروني",
-		colPhone: "رقم الهاتف",
-		colDeletedAt: "تاريخ الحذف",
-		colCardsCount: "عدد الكروت",
-		colArchiveStatus: "حالة الحذف",
-		colReason: "سبب الحذف",
-		originalUserId: "معرف الحساب الأصلي",
-		requestedAt: "تاريخ طلب الحذف",
-		completedAt: "تاريخ اكتمال الحذف",
-		lastErrorLabel: "آخر خطأ مسجّل",
-		completeAuthBtn: "استكمال حذف Auth",
-		confirmCompleteTitle: "تأكيد استكمال حذف Auth",
-		confirmCompleteDesc: "سيتم تنفيذ حذف حساب Auth من الخادم لهذا الحساب المؤرشف مع الإبقاء على الأرشيف وجميع الكروت في حالة موقوف.",
-		completeSuccess: "تم استكمال حذف حساب Auth وتحديث حالة الأرشيف بنجاح.",
-		drawerAccountSection: "بيانات الحساب المؤرشفة",
-		drawerCardsSection: "الكروت المؤرشفة المرتبطة بالحساب",
-		drawerPrintSection: "سجل الطباعة وإعادة إصدار QR",
-		previousServiceLabel: "الخدمة السابقة",
-		previousStatusLabel: "الحالة السابقة",
-		currentStatusLabel: "الحالة الحالية",
-		activatedAtLabel: "تاريخ التفعيل",
-		deactivatedAtLabel: "تاريخ الإيقاف",
-		suspensionReasonLabel: "سبب إيقاف الكارت",
-		serviceSnapshotLabel: "بيانات الخدمة المؤرشفة وملف السيارة",
-		carDisplayFlagsLabel: "حقول إظهار بيانات المركبة",
-		ownershipHistoryLabel: "سجل الملكية والتغييرات",
-		reissueQrBtn: "إعادة إصدار وطباعة QR",
-		reissueBlockedNotDeleted: "إعادة إصدار QR متاحة فقط بعد اكتمال حذف Auth (الحالة: مكتمل).",
-		noCardsForAccount: "لا توجد كروت مرتبطة بهذا الحساب المؤرشف.",
-		reissueModalTitle: "إعادة إصدار وطباعة QR لكارت مؤرشف",
-		reissueModalSubtitle: "تُستدعى دالة admin_reissue_deleted_account_card مع بقاء الكارت موقوفًا وبنفس الرقم التسلسلي.",
-		reissueReasonLabel: "سبب إعادة الإصدار (إلزامي)",
-		reissueReasonPlaceholder: "مثال: إعادة طباعة ملصق تالف للمراجعة الإدارية أو إعادة التوثيق",
-		copiesCountLabel: "عدد نسخ الطباعة",
-		reissueSecurityRule: "تحذير أمني: يصبح رمز QR القديم غير صالح فور التنفيذ، ويظل الكارت في حالة موقوف (suspended) ولن يصبح متاحًا للزوار أو للمخزون تلقائيًا.",
-		reissueConfirmBtn: "تنفيذ إعادة الإصدار وتوليد QR",
-		reissuePreviewTitle: "معاينة QR الجديد الجاهز للطباعة (في الذاكرة فقط)",
-		reissuePreviewDesc: "يُعرض رمز QR كصورة فقط دون نص التوكن. بعد إغلاق النافذة يُمسح التوكن من الذاكرة نهائيًا مع بقاء سجل العملية في deleted_account_card_print_history.",
-		printNowBtn: "طباعة ملصق QR الآن",
-		closeAndClearBtn: "إغلاق ومسح من الذاكرة",
-		printSheetHeader: "ملصق بطاقة QREZA المعاد إصدارها (كارت مؤرشف موقوف)",
-		printActionReissue: "إعادة إصدار وطباعة",
-		printActionReprint: "إعادة طباعة",
-		resultSuccess: "ناجحة",
-		resultFailed: "فاشلة",
-		printedByLabel: "المسؤول",
-		copiesLabel: "النسخ",
-		operationsFilterAll: "جميع العمليات",
-		operationsActionArchive: "أرشفة حساب",
-		operationsActionSuspend: "إيقاف كارت",
-		operationsActionReissue: "إعادة إصدار QR",
-		operationsActionReprint: "إعادة طباعة",
-		operationsActionAuthFail: "فشل حذف Auth",
-		operationsActionAuthComplete: "استكمال حذف Auth",
-		operationsActionDataInit: "تهيئة البيانات",
-		initTitle: "تهيئة البيانات المؤقتة الآمنة",
-		initSubtitle: "تنظيف محدد للسجلات التشغيلية المؤقتة القابلة للحذف بأمان فقط، مع حماية كاملة لجداول الأرشيف والكروت والتدقيق.",
-		initNoPermission: "تتطلب تهيئة البيانات صلاحية admins.manage أو settings.manage.",
-		initCandidatesLabel: "السجلات المرشحة للحذف",
-		initDataTypeLabel: "نوع البيانات",
-		initDataTypeValue: "محاولات التفعيل الفاشلة/المنتهية الأقدم من 30 يومًا (card_activation_attempts)",
-		initEstimatedSizeLabel: "الحجم التقديري",
-		initCutoffLabel: "تاريخ القطع (أقدم من)",
-		initPreservedTitle: "البيانات التي ستظل محفوظة بشكل دائم (يُمنع حذفها)",
-		initNoCandidatesNote: "لا توجد سجلات مؤقتة أقدم من 30 يومًا مرشحة للحذف حاليًا.",
-		initAckCheckbox: "أؤكد مراجعة عدد السجلات ونوعها وأن جداول الأرشيف والكروت والتاريخ والتدقيق ستظل محفوظة.",
-		initConfirmPhraseLabel: "اكتب INITIALIZE للتأكيد الصريح",
-		initReasonLabel: "سبب التهيئة الإداري (إلزامي)",
-		initReasonPlaceholder: "مثال: تنظيف دوري لمحاولات التفعيل المنتهية أقدم من 30 يومًا",
-		initExecuteBtn: "تنفيذ تهيئة البيانات المحددة",
-		initSuccessTitle: "اكتملت تهيئة البيانات بنجاح"
-	},
-	restaurants: {
-		title: "طلبات تسجيل المطاعم",
-		subtitle: "مراجعة واعتماد أو رفض طلبات تسجيل المطاعم من جدول public.restaurants.",
-		accessDeniedTitle: "غير مصرح بالوصول إلى إدارة المطاعم",
-		accessDeniedDesc: "يتطلب الوصول إلى طلبات تسجيل المطاعم امتلاك صلاحية restaurants.manage بشكل صريح من الخادم.",
-		searchPlaceholder: "ابحث باسم المطعم...",
-		filterStatusLabel: "تصفية حسب حالة الطلب",
-		totalRequests: "إجمالي الطلبات",
-		pendingCount: "قيد المراجعة",
-		approvedCount: "مقبولة",
-		rejectedCount: "مرفوضة",
-		suspendedCount: "موقوفة",
-		restaurantName: "اسم المطعم",
-		legalName: "الاسم القانوني",
-		description: "الوصف",
-		phone: "رقم الهاتف",
-		email: "البريد الإلكتروني",
-		address: "العنوان",
-		contact: "التواصل",
-		logoLabel: "الشعار",
-		bannerLabel: "صورة الغلاف",
-		noLogo: "لا يوجد شعار",
-		noBanner: "لا توجد صورة غلاف",
-		registrationStatus: "حالة الطلب",
-		registeredAt: "تاريخ التسجيل",
-		approvedBy: "اعتمد بواسطة",
-		approvedAt: "تاريخ الموافقة",
-		adminNotes: "ملاحظات الإدارة",
-		adminNotesPlaceholder: "أضف ملاحظات إدارية داخلية لهذا الطلب...",
-		adminNotesHint: "تحديث الملاحظات يحفظ حالة التسجيل الحالية ولا يغيرها تلقائيًا.",
-		saveNotes: "حفظ الملاحظات",
-		confirmSaveNotesTitle: "تأكيد حفظ ملاحظات الإدارة",
-		confirmSaveNotesDesc: "سيتم تحديث حقل admin_notes فقط مع الحفاظ على حالة الطلب الحالية دون تغيير.",
-		notesSavedSuccess: "تم حفظ ملاحظات الإدارة والتحقق من السجل في قاعدة البيانات.",
-		notesSaveError: "تعذر حفظ ملاحظات الإدارة.",
-		approve: "موافقة",
-		reject: "رفض",
-		approveConfirmTitle: "تأكيد الموافقة على طلب المطعم",
-		approveConfirmDesc: "سيتم تحديث حالة المطعم إلى approved وتسجيل معرف حسابك الحالي في approved_by وتاريخ الموافقة في approved_at دون تعديل owner_user_id أو service_id.",
-		approveActionLabel: "تأكيد الموافقة",
-		approveSuccess: "تمت الموافقة على طلب المطعم والتحقق من تحديث الحالة إلى مقبول.",
-		approveError: "تعذر إتمام الموافقة على طلب المطعم.",
-		rejectModalTitle: "رفض طلب تسجيل المطعم",
-		rejectModalDesc: "أدخل سبب الرفض الإلزامي. سيتم تحديث الحالة إلى rejected وحفظ السبب في admin_notes مع إبقاء approved_by وapproved_at دون تغيير.",
-		rejectReasonLabel: "سبب الرفض (إلزامي)",
-		rejectReasonPlaceholder: "اكتب سبب رفض الطلب بوضوح...",
-		rejectReasonRequired: "يرجى كتابة سبب الرفض قبل إرسال الإجراء.",
-		rejectActionLabel: "تأكيد الرفض",
-		rejectSuccess: "تم رفض طلب المطعم وحفظ السبب والتحقق من البيانات بنجاح.",
-		rejectError: "تعذر رفض طلب المطعم.",
-		rlsErrorHint: "رفضت سياسة الأمان (RLS) أو صلاحيات قاعدة البيانات تنفيذ هذه العملية. لم يتم تعديل البيانات.",
-		detailsTitle: "تفاصيل طلب تسجيل المطعم",
-		notProvided: "غير متوفر",
-		currentStatusLabel: "الحالة الحالية",
-		phaseScopeNote: "تقتصر هذه المرحلة على مراجعة طلبات تسجيل المطاعم والموافقة عليها أو رفضها وإدارة ملاحظاتها فقط.",
-		noRequestsTitle: "لا توجد طلبات تسجيل مطابقة",
-		noRequestsDesc: "لم يتم العثور على مطاعم تطابق معايير البحث أو التصفية الحالية.",
-		imageLoadError: "تعذر عرض الصورة",
-		alreadyApprovedNote: "هذا الطلب مقبول حاليًا.",
-		alreadyRejectedNote: "هذا الطلب مرفوض حاليًا."
-	},
-	restaurantRecords: {
-		title: "سجلات المطاعم",
-		subtitle: "استعراض وتعديل بيانات المطاعم وإدارة الإيقاف وإعادة التفعيل من جدول public.restaurants.",
-		accessDeniedTitle: "غير مصرح بالوصول إلى سجلات المطاعم",
-		accessDeniedDesc: "يتطلب الوصول إلى سجلات المطاعم وتعديل بياناتها امتلاك صلاحية restaurants.manage بشكل صريح من الخادم.",
-		phaseScopeNote: "تقتصر هذه الصفحة على عرض سجلات المطاعم، تعديل الحقول الأساسية، وإيقاف المطاعم المقبولة أو إعادة تفعيل الموقوفة فقط. اعتماد أو رفض الطلبات الجديدة يتم من صفحة طلبات التسجيل.",
-		searchPlaceholder: "ابحث باسم المطعم...",
-		filterStatusLabel: "تصفية حسب حالة المطعم",
-		totalRecords: "إجمالي السجلات",
-		pendingCount: "قيد المراجعة",
-		approvedCount: "مقبولة",
-		rejectedCount: "مرفوضة",
-		suspendedCount: "موقوفة",
-		restaurantName: "اسم المطعم",
-		legalName: "الاسم القانوني",
-		description: "الوصف",
-		phone: "رقم الهاتف",
-		email: "البريد الإلكتروني",
-		address: "العنوان",
-		logoUrl: "رابط الشعار (logo_url)",
-		bannerUrl: "رابط الغلاف (banner_url)",
-		logoLabel: "الشعار",
-		bannerLabel: "صورة الغلاف",
-		noLogo: "لا يوجد شعار",
-		noBanner: "لا توجد صورة غلاف",
-		registrationStatus: "حالة التسجيل",
-		createdAt: "تاريخ الإنشاء",
-		updatedAt: "آخر تحديث",
-		approvedAt: "تاريخ الاعتماد",
-		adminNotes: "الملاحظات الإدارية",
-		adminNotesReadOnlyHint: "تُعرض الملاحظات الإدارية هنا للقراءة فقط ولا تتغير عند تعديل البيانات أو الإيقاف أو إعادة التفعيل.",
-		notProvided: "غير متوفر",
-		detailsTitle: "تفاصيل سجل المطعم",
-		editDetails: "تعديل البيانات",
-		editModalTitle: "تعديل بيانات المطعم",
-		editProtectedNotice: "سيتم تحديث الحقول الأساسية الثمانية فقط. تبقى الحالة والملاحظات الإدارية وowner_user_id وservice_id وapproved_by وapproved_at محمية دون تغيير.",
-		saveSuccess: "تم حفظ بيانات المطعم والتحقق من السجل في قاعدة البيانات بنجاح.",
-		saveError: "تعذر حفظ بيانات المطعم.",
-		validation: {
-			required: "هذا الحقل مطلوب.",
-			too_long: "النص أطول من الحد المسموح به.",
-			invalid_phone: "يرجى إدخال رقم هاتف صالح.",
-			invalid_email: "يرجى إدخال بريد إلكتروني صالح.",
-			invalid_url: "يجب أن يكون الرابط صالحًا ويبدأ بـ http:// أو https:// فقط."
-		},
-		suspend: "إيقاف المطعم",
-		reactivate: "إعادة التفعيل",
-		suspendConfirmTitle: "تأكيد إيقاف المطعم",
-		suspendConfirmDesc: "سيتم تغيير حالة التسجيل من approved إلى suspended فقط مع إبقاء الملاحظات الإدارية وبقية البيانات المحمية دون أي تغيير.",
-		suspendActionLabel: "تأكيد الإيقاف",
-		suspendSuccess: "تم إيقاف المطعم والتحقق من تحديث الحالة إلى suspended.",
-		suspendError: "تعذر إيقاف المطعم.",
-		reactivateConfirmTitle: "تأكيد إعادة تفعيل المطعم",
-		reactivateConfirmDesc: "سيتم تغيير حالة التسجيل من suspended إلى approved فقط مع إبقاء الملاحظات الإدارية وبقية البيانات المحمية دون أي تغيير.",
-		reactivateActionLabel: "تأكيد إعادة التفعيل",
-		reactivateSuccess: "تمت إعادة تفعيل المطعم والتحقق من تحديث الحالة إلى approved.",
-		reactivateError: "تعذر إعادة تفعيل المطعم.",
-		rlsErrorHint: "رفضت سياسة الأمان (RLS) أو صلاحيات قاعدة البيانات تنفيذ العملية. لم يتم تعديل البيانات.",
-		statusOnlyInRequestsHint: "اعتماد أو رفض الطلبات قيد المراجعة يتم حصريًا من صفحة طلبات التسجيل.",
-		imageLoadError: "تعذر عرض الصورة",
-		logoPreview: "معاينة الشعار",
-		bannerPreview: "معاينة الغلاف"
-	},
-	restaurantMenu: {
-		title: "إدارة منيو المطاعم",
-		subtitle: "إدارة التصنيفات والأصناف والأحجام ومجموعات الإضافات والخيارات وربطها بالأصناف عبر الجداول المعتمدة في Supabase.",
-		accessDeniedTitle: "غير مصرح بالوصول إلى إدارة المنيو",
-		accessDeniedDesc: "يتطلب الوصول إلى إدارة منيو المطاعم امتلاك صلاحية restaurants.manage بشكل صريح من الخادم.",
-		phaseScopeNote: "نطاق هذه المرحلة يقتصر على إدارة المنيو فقط مع استخدام الأرشفة الآمنة (archived_at) بدلًا من الحذف النهائي، ولا يغيّر حالة تسجيل المطعم تلقائيًا.",
-		selectRestaurantTitle: "اختيار المطعم",
-		selectRestaurantHint: "اختر مطعمًا لإدارة تصنيفاته وأصنافه وأحجامه وإضافاته.",
-		searchRestaurantsPlaceholder: "ابحث باسم المطعم...",
-		noRestaurantsFound: "لا توجد مطاعم مطابقة لبحثك.",
-		selectedRestaurantLabel: "المطعم المحدد",
-		changeRestaurant: "تغيير المطعم",
-		switchRestaurantConfirmNote: "تم تصفية النماذج والبيانات المفتوحة لضمان عدم اختلاط بيانات مطعم بمطعم آخر.",
-		storageNotice: "لا يوجد Storage Bucket مهيّأ لرفع الصور في لوحة الإدارة حاليًا، لذلك تُدار صور الأصناف عبر روابط صور آمنة (http/https).",
-		tabs: {
-			categories: "التصنيفات",
-			items: "الأصناف",
-			modifiers: "مجموعات الإضافات والخيارات"
-		},
-		filters: {
-			activeOnly: "النشطة فقط",
-			archivedOnly: "المؤرشفة فقط",
-			all: "الكل",
-			allCategories: "كل التصنيفات",
-			searchCategories: "ابحث باسم التصنيف...",
-			searchItems: "ابحث باسم الصنف أو الوصف...",
-			searchGroups: "ابحث باسم مجموعة الإضافات...",
-			sortByOrder: "الترتيب",
-			sortByName: "الاسم",
-			sortByPrice: "السعر"
-		},
-		badges: {
-			active: "نشط",
-			inactive: "غير نشط",
-			archived: "مؤرشف",
-			available: "متوفر",
-			unavailable: "غير متوفر",
-			outOfStock: "نفدت الكمية",
-			inStock: "متوفر بالمخزون",
-			required: "إلزامي",
-			optional: "اختياري"
-		},
-		common: {
-			archive: "أرشفة",
-			restore: "استعادة",
-			sortOrder: "ترتيب العرض",
-			price: "السعر",
-			name: "الاسم",
-			isActive: "مفعّل",
-			archivedAt: "تاريخ الأرشفة",
-			updatedAt: "آخر تحديث",
-			noData: "لا توجد سجلات مطابقة في هذا القسم.",
-			archiveHint: "عملية آمنة: يتم ضبط archived_at بدلًا من الحذف النهائي للحفاظ على العلاقات والبيانات المرتبطة.",
-			conflictHint: "قد يكون السجل قد تغيّر بالتزامن أو رُفضت العملية من سياسة RLS. يُرجى إعادة التحميل والمحاولة مجددًا.",
-			rlsHint: "رفضت سياسات RLS أو صلاحيات قاعدة البيانات تنفيذ العملية. لم تتغير البيانات.",
-			loadError: "تعذر تحميل بيانات منيو المطعم.",
-			saveSuccess: "تم الحفظ والتحقق من السجل في قاعدة البيانات بنجاح.",
-			archiveSuccess: "تمت أرشفة السجل والتحقق منه بنجاح.",
-			restoreSuccess: "تمت استعادة السجل والتحقق منه بنجاح."
-		},
-		validation: {
-			required: "هذا الحقل مطلوب.",
-			too_long: "القيمة أطول من الحد المسموح به.",
-			invalid_price: "يرجى إدخال سعر رقمي صالح (0 أو أكبر).",
-			invalid_integer: "يرجى إدخال عدد صحيح غير سالب (0 أو أكبر).",
-			invalid_url: "يجب أن يكون الرابط صالحًا ويبدأ بـ http:// أو https:// فقط.",
-			invalid_min_max: "يجب أن يكون الحد الأقصى أكبر من أو يساوي الحد الأدنى.",
-			required_min_at_least_one: "عند جعل المجموعة إلزامية يجب أن يكون الحد الأدنى 1 على الأقل.",
-			invalid_json: "صيغة JSON غير صحيحة لحقل ساعات التوفر."
-		},
-		categories: {
-			add: "إضافة تصنيف",
-			editTitle: "تعديل التصنيف",
-			createTitle: "إضافة تصنيف جديد",
-			titleAr: "الاسم بالعربية (title_ar)",
-			titleEn: "الاسم بالإنجليزية (title_en)",
-			icon: "الأيقونة (icon)",
-			iconPlaceholder: "مثال: utensils أو رمز تعبيري",
-			linkedItemsCount: "الأصناف المرتبطة",
-			archiveTitle: "تأكيد أرشفة التصنيف",
-			archiveDesc: "سيتم ضبط archived_at فقط لهذا التصنيف دون تغيير حالة is_active الأصلية ودون حذف التصنيف أو أصنافه نهائيًا.",
-			archiveLinkedWarning: "يحتوي هذا التصنيف على أصناف غير مؤرشفة مرتبطة به (قيد RESTRICT يمنع الحذف الفعلي). ستبقى الأصناف مرتبطة ويمكنك استعادة التصنيف لاحقًا.",
-			restoreTitle: "تأكيد استعادة التصنيف",
-			restoreDesc: "سيتم إزالة archived_at فقط مع الإبقاء على حالة is_active الأصلية كما كانت قبل الأرشفة.",
-			empty: "لا توجد تصنيفات لهذا المطعم بعد. أضف أول تصنيف لبدء بناء المنيو."
-		},
-		items: {
-			add: "إضافة صنف",
-			createTitle: "إضافة صنف جديد",
-			editTitle: "تعديل الصنف",
-			category: "التصنيف",
-			selectCategory: "اختر التصنيف...",
-			name: "اسم الصنف",
-			description: "الوصف",
-			price: "السعر الأساسي",
-			imageUrl: "رابط الصورة (image_url)",
-			imagePreview: "معاينة الصورة",
-			noImage: "لا توجد صورة",
-			prepTime: "وقت التحضير (دقيقة)",
-			availableHours: "ساعات التوفر (اختياري)",
-			availableHoursHint: "نص مثل 09:00-23:00 أو صيغة JSON حسب بنية المطعم.",
-			isAvailable: "متوفر في المنيو (is_available)",
-			isOutOfStock: "نفدت الكمية مؤقتًا (is_out_of_stock)",
-			noIsActiveNote: "جدول الأصناف لا يحتوي على عمود is_active؛ تُدار الأرشفة عبر archived_at فقط.",
-			sizesCount: "الأحجام",
-			modifiersCount: "الإضافات المرتبطة",
-			manageRelations: "الأحجام والإضافات",
-			archiveTitle: "تأكيد أرشفة الصنف",
-			archiveDesc: "سيتم ضبط archived_at لهذا الصنف دون حذفه نهائيًا، ودون تغيير is_available أو is_out_of_stock تلقائيًا.",
-			archiveLinkedWarning: "يرتبط بهذا الصنف أحجام أو مجموعات إضافات. ستبقى بيانات الأحجام والروابط محفوظة ويمكن استعادة الصنف لاحقًا.",
-			restoreTitle: "تأكيد استعادة الصنف",
-			restoreDesc: "سيتم إزالة archived_at وإعادة إظهار الصنف في القائمة النشطة.",
-			needCategoryHint: "يجب إضافة تصنيف نشط واحد على الأقل قبل إنشاء صنف جديد.",
-			empty: "لا توجد أصناف مطابقة لهذا المطعم."
-		},
-		sizes: {
-			sectionTitle: "أحجام الصنف",
-			optionalHint: "الأحجام اختيارية — ليس من الضروري أن يحتوي كل صنف على أحجام.",
-			add: "إضافة حجم",
-			createTitle: "إضافة حجم جديد",
-			editTitle: "تعديل الحجم",
-			name: "اسم الحجم",
-			price: "السعر",
-			archiveTitle: "تأكيد أرشفة الحجم",
-			archiveDesc: "سيتم ضبط archived_at فقط لهذا الحجم مع الإبقاء على حالة is_active الأصلية دون تغيير.",
-			restoreTitle: "تأكيد استعادة الحجم",
-			restoreDesc: "سيتم إزالة archived_at فقط مع الإبقاء على حالة is_active الأصلية كما كانت قبل الأرشفة.",
-			empty: "لا توجد أحجام مضافة لهذا الصنف."
-		},
-		modifiers: {
-			addGroup: "إضافة مجموعة إضافات",
-			createGroupTitle: "إضافة مجموعة إضافات جديدة",
-			editGroupTitle: "تعديل مجموعة الإضافات",
-			groupName: "اسم المجموعة",
-			isRequired: "مجموعة إلزامية (is_required)",
-			minSelections: "الحد الأدنى للاختيارات",
-			maxSelections: "الحد الأقصى للاختيارات (max_selections)",
-			maxSelectionsHint: "حقل إلزامي (NOT NULL) — عدد صحيح غير سالب، القيمة الافتراضية 1، ويجب أن يكون >= الحد الأدنى.",
-			optionsCount: "الخيارات",
-			linkedItemsCount: "الأصناف المرتبطة",
-			manageOptions: "عرض وإدارة الخيارات",
-			archiveGroupTitle: "تأكيد أرشفة مجموعة الإضافات",
-			archiveGroupDesc: "سيتم ضبط archived_at فقط للمجموعة مع الإبقاء على حالة is_active الأصلية ودون حذف خياراتها أو روابطها المرتبطة بقيد RESTRICT.",
-			archiveGroupWarning: "ترتبط هذه المجموعة بخيارات نشطة أو أصناف منيو. تبقى الارتباطات محفوظة ويمكن استعادة المجموعة في أي وقت.",
-			restoreGroupTitle: "تأكيد استعادة مجموعة الإضافات",
-			restoreGroupDesc: "سيتم إزالة archived_at فقط مع الإبقاء على حالة is_active الأصلية كما كانت قبل الأرشفة.",
-			emptyGroups: "لا توجد مجموعات إضافات لهذا المطعم بعد.",
-			optionsTitle: "خيارات المجموعة",
-			addOption: "إضافة خيار",
-			createOptionTitle: "إضافة خيار جديد",
-			editOptionTitle: "تعديل الخيار",
-			optionName: "اسم الخيار",
-			extraPrice: "السعر الإضافي",
-			archiveOptionTitle: "تأكيد أرشفة الخيار",
-			archiveOptionDesc: "سيتم ضبط archived_at فقط لهذا الخيار مع الإبقاء على حالة is_active الأصلية دون حذف نهائي.",
-			restoreOptionTitle: "تأكيد استعادة الخيار",
-			restoreOptionDesc: "سيتم إزالة archived_at فقط مع الإبقاء على حالة is_active الأصلية كما كانت قبل الأرشفة.",
-			emptyOptions: "لا توجد خيارات داخل هذه المجموعة بعد."
-		},
-		links: {
-			sectionTitle: "مجموعات الإضافات المرتبطة بالصنف",
-			selectGroupPlaceholder: "اختر مجموعة إضافات لربطها...",
-			linkButton: "ربط المجموعة",
-			sortOrderLabel: "ترتيب العرض",
-			updateOrder: "تحديث الترتيب",
-			unlinkButton: "فك الربط",
-			unlinkTitle: "تأكيد فك ربط مجموعة الإضافات",
-			unlinkDesc: "سيتم حذف سجل الربط فقط من جدول restaurant_item_modifier_groups لهذا الصنف دون حذف المجموعة أو خياراتها.",
-			linkSuccess: "تم ربط مجموعة الإضافات بالصنف والتحقق من الربط.",
-			unlinkSuccess: "تم فك ربط مجموعة الإضافات والتحقق من إزالة السجل.",
-			orderSuccess: "تم تحديث ترتيب المجموعة المرتبطة.",
-			alreadyLinked: "جميع مجموعات الإضافات النشطة مرتبطة بهذا الصنف بالفعل.",
-			empty: "لا توجد مجموعات إضافات مرتبطة بهذا الصنف بعد."
-		}
-	},
-	restaurantTables: {
-		pageTitle: "إدارة الطاولات وبطاقات QR",
-		pageSubtitle: "إدارة طاولات المطاعم وتفعيلها وأرشفتها وإضافة طاولات جديدة عبر مسح بطاقة QR إلزاميًا، دون التأثير على الطلبات أو الجلسات.",
-		scopeNotice: "هذه الشاشة مخصصة لتعريف الطاولات وربط بطاقات QR فقط؛ لا تعرض أو تدير الطلبات أو الفواتير أو جلسات العملاء أو نداءات النادل.",
-		accessDeniedTitle: "غير مصرح بالوصول إلى إدارة الطاولات",
-		accessDeniedDesc: "تتطلب هذه الشاشة صلاحية إدارة المطاعم (restaurants.manage).",
-		qrPermissionNoticeTitle: "عرض وتعديل بيانات الطاولات فقط (دون صلاحية البطاقات)",
-		qrPermissionNoticeDesc: "لديك صلاحية إدارة المطاعم فقط ولا تملك صلاحية إدارة البطاقات (cards.manage). إنشاء طاولة جديدة يتطلب مسح وربط بطاقة QR إلزاميًا، لذا تم تعطيل إضافة الطاولات وإخفاء أدوات مسح/ربط/فك ربط QR ولن يتم استدعاء دوال البطاقات.",
-		restaurantSelector: {
-			title: "اختيار المطعم",
-			searchPlaceholder: "ابحث باسم المطعم...",
-			statusAll: "كل الحالات",
-			refreshButton: "تحديث القائمة",
-			empty: "لا توجد مطاعم مطابقة للبحث أو الحالة المحددة.",
-			selectPromptTitle: "اختر مطعمًا للبدء",
-			selectPromptDesc: "حدد أحد المطاعم من القائمة لعرض طاولاته وإدارتها.",
-			missingServiceNotice: "هذا المطعم غير مرتبط حاليًا بخدمة مطاعم مفعلة، لذا لا يمكن جلب أو ربط بطاقات QR له."
-		},
-		stats: {
-			total: "إجمالي الطاولات",
-			active: "الطاولات النشطة",
-			archived: "الطاولات المؤرشفة",
-			linked: "المرتبطة ببطاقة QR",
-			unlinked: "غير المرتبطة ببطاقة QR"
-		},
-		filters: {
-			searchPlaceholder: "ابحث برقم الطاولة أو اسمها...",
-			archiveActive: "النشطة فقط (غير المؤرشفة)",
-			archiveArchived: "المؤرشفة فقط",
-			archiveAll: "الكل",
-			refreshTables: "تحديث الطاولات"
-		},
-		table: {
-			addTable: "إضافة طاولة",
-			number: "رقم الطاولة",
-			name: "اسم الطاولة",
-			noName: "بدون اسم",
-			sortOrder: "الترتيب",
-			status: "الحالة",
-			activeBadge: "نشطة",
-			inactiveBadge: "معطلة",
-			archivedBadge: "مؤرشفة",
-			qrStatus: "بطاقة QR",
-			qrLinked: "مرتبطة ببطاقة QR",
-			qrUnlinked: "غير مرتبطة",
-			actions: "الإجراءات",
-			edit: "تعديل",
-			activate: "تفعيل",
-			deactivate: "تعطيل",
-			archive: "أرشفة",
-			restore: "استعادة",
-			linkQr: "ربط QR",
-			changeQr: "تغيير QR",
-			unlinkQr: "فك ربط QR",
-			empty: "لا توجد طاولات مطابقة لمرشحات البحث الحالية.",
-			notAvailable: "غير متوفر"
-		},
-		form: {
-			createTitle: "إضافة طاولة جديدة",
-			editTitle: "تعديل بيانات الطاولة",
-			createSubtitle: "يجب مسح بطاقة QR متاحة لخدمة المطاعم والتحقق منها قبل حفظ الطاولة الجديدة. تُنشأ الطاولة وتُربط البطاقة في عملية واحدة.",
-			editSubtitle: "تُحفظ الحقول العامة للطاولة فقط ولا يتم تعديل بطاقة QR المرتبطة من هذا النموذج.",
-			tableNumber: "رقم الطاولة",
-			tableNumberPlaceholder: "مثال: T1 أو 12",
-			tableNumberHint: "من 1 إلى 32 حرفًا بعد إزالة المسافات.",
-			tableName: "اسم الطاولة (اختياري)",
-			tableNamePlaceholder: "مثال: الجلسة العائلية / الشرفة",
-			sortOrder: "ترتيب العرض",
-			sortOrderHint: "عدد صحيح يبدأ من 0.",
-			isActive: "الطاولة نشطة",
-			saveCreate: "إنشاء الطاولة وربط QR",
-			saveEdit: "حفظ التعديلات",
-			saving: "جارٍ الحفظ...",
-			qrScanRequiredNote: "يجب مسح بطاقة QR والتحقق منها بنجاح لتفعيل زر حفظ الطاولة.",
-			validation: {
-				required: "هذا الحقل مطلوب.",
-				invalid_table_number_length: "رقم الطاولة يجب أن يكون بين 1 و 32 حرفًا.",
-				too_long: "النص أطول من الحد المسموح به.",
-				invalid_integer: "يجب إدخال عدد صحيح لا يقل عن 0."
-			}
-		},
-		scanner: {
-			sectionTitle: "مسح بطاقة QR (إلزامي)",
-			permissionHint: "يتطلب المسح إذن الوصول إلى الكاميرا الحقيقي من المتصفح (يعمل على HTTPS والمتصفحات الحديثة). لا يتم حفظ أو تسجيل قيمة الرمز المقروءة.",
-			permissionStatusLabel: "حالة إذن الكاميرا:",
-			permissionStates: {
-				not_requested: "لم يُطلب الإذن بعد",
-				requesting: "جارٍ طلب الإذن...",
-				granted: "تم السماح بالوصول",
-				denied: "تم رفض الإذن",
-				no_camera: "الكاميرا غير موجودة",
-				camera_busy: "الكاميرا غير متاحة أو مستخدمة"
-			},
-			deniedInstructions: "لتفعيل الكاميرا: افتح إعدادات الموقع في المتصفح (أيقونة القفل بجانب العنوان) ← الكاميرا ← اختيار «سماح»، ثم أعد تحميل الصفحة أو اضغط «بدء المسح» مجددًا. لا يمكن للموقع إجبار المتصفح على إعادة إظهار نافذة الإذن بعد رفضه.",
-			startButton: "بدء المسح",
-			stopButton: "إيقاف الكاميرا",
-			starting: "جارٍ تشغيل الكاميرا...",
-			scanningHint: "وجّه الكاميرا نحو رمز QR الخاص بطاقة الطاولة ليتم التحقق تلقائيًا.",
-			validating: "جارٍ التحقق من البطاقة عبر قاعدة البيانات...",
-			verifiedTitle: "تم التحقق من البطاقة بنجاح",
-			verifiedSerialLabel: "الرقم التسلسلي:",
-			verifiedStatusLabel: "الحالة:",
-			rescanButton: "إعادة المسح ببطاقة أخرى",
-			errors: {
-				insecure_context: "تشغيل الكاميرا يتطلب اتصال HTTPS آمن. افتح لوحة الإدارة عبر رابط https:// ثم أعد المحاولة.",
-				unsupported: "المتصفح أو الجهاز الحالي لا يدعم الوصول إلى الكاميرا لمسح QR.",
-				permission_denied: "تم رفض إذن الكاميرا. فعّل الإذن من إعدادات الموقع في المتصفح ثم أعد المحاولة.",
-				no_camera: "لم يتم العثور على كاميرا متاحة على هذا الجهاز.",
-				camera_busy: "الكاميرا غير متاحة حاليًا أو مستخدمة بواسطة تطبيق أو تبويب آخر. أغلقه ثم أعد المحاولة.",
-				scan_error: "تعذر بدء مسح QR بالكاميرا. يُرجى المحاولة مجددًا."
-			}
-		},
-		dialogs: {
-			archiveTitle: "تأكيد أرشفة الطاولة",
-			archiveDesc: "سيتم ضبط archived_at فقط لهذه الطاولة مع الإبقاء على حالة is_active الأصلية كما هي دون حذف نهائي.",
-			restoreTitle: "تأكيد استعادة الطاولة",
-			restoreDesc: "سيتم إزالة archived_at فقط مع الإبقاء على حالة is_active الأصلية كما كانت قبل الأرشفة.",
-			toggleActiveTitle: "تأكيد تفعيل الطاولة",
-			toggleActiveDesc: "سيتم ضبط is_active = true لهذه الطاولة.",
-			toggleInactiveTitle: "تأكيد تعطيل الطاولة",
-			toggleInactiveDesc: "سيتم ضبط is_active = false لهذه الطاولة دون حذفها أو فك ربط QR.",
-			unlinkQrTitle: "تأكيد فك ربط بطاقة QR",
-			unlinkQrDesc: "سيتم تعيين qr_card_id إلى null لهذه الطاولة فقط دون تعديل حالة البطاقة في جدول البطاقات.",
-			confirmLinkQrTitle: "تأكيد ربط بطاقة QR بالطاولة",
-			confirmLinkQrDesc: "سيتم ربط بطاقة QR المحددة بهذه الطاولة فقط عبر تحديث qr_card_id، ولن يتم تعديل أي بيانات أخرى.",
-			confirmLinkButton: "تأكيد الربط",
-			confirmUnlinkButton: "تأكيد فك الربط"
-		},
-		qrPicker: {
-			title: "اختيار بطاقة QR متاحة",
-			subtitle: "تُعرض البطاقات المتاحة لخدمة هذا المطعم فقط وغير المرتبطة بأي طاولة أخرى.",
-			searchPlaceholder: "ابحث بالرقم التسلسلي للبطاقة...",
-			searchButton: "بحث",
-			serialNumber: "الرقم التسلسلي",
-			status: "الحالة",
-			selectButton: "اختيار وربط",
-			empty: "لا توجد بطاقات QR متاحة مطابقة في هذه الصفحة.",
-			assignedNotice: "تُستبعد البطاقات المرتبطة مسبقًا بأي طاولة أخرى تلقائيًا.",
-			loading: "جارٍ تحميل البطاقات المتاحة...",
-			pageLabel: "صفحة",
-			prevPage: "السابق",
-			nextPage: "التالي",
-			totalLabel: "الإجمالي:",
-			securityNote: "لا يتم عرض أو تخزين أو تمرير أي رمز QR سري أو رابط تفعيل داخل هذه الشاشة.",
-			linking: "جارٍ ربط البطاقة..."
-		},
-		messages: {
-			createSuccess: "تم إنشاء الطاولة وربط بطاقة QR والتحقق من الحفظ.",
-			updateSuccess: "تم حفظ تعديلات الطاولة دون تغيير بطاقة QR.",
-			toggleSuccess: "تم تحديث حالة تفعيل الطاولة.",
-			archiveSuccess: "تمت أرشفة الطاولة مع الإبقاء على حالة is_active الأصلية.",
-			restoreSuccess: "تمت استعادة الطاولة مع الإبقاء على حالة is_active الأصلية.",
-			linkSuccess: "تم ربط بطاقة QR بالطاولة والتحقق من الربط.",
-			unlinkSuccess: "تم فك ربط بطاقة QR من الطاولة والتحقق من التحديث.",
-			loadError: "تعذر تحميل بيانات الطاولات.",
-			actionError: "تعذر تنفيذ العملية.",
-			conflictHint: "تغيرت بيانات الطاولة بالتزامن أو رُفض التحديث. يُرجى إعادة التحميل والمحاولة مجددًا.",
-			rlsHint: "رفضت سياسات الصلاحيات (RLS) هذه العملية. لم تُطبّق أي تغييرات.",
-			qrPermissionHint: "إنشاء طاولة جديدة أو مسح/تحقق/ربط/فك ربط بطاقات QR يتطلب امتلاك الصلاحيتين معًا (restaurants.manage و cards.manage).",
-			qrScanRequiredHint: "يجب مسح بطاقة QR والتحقق منها بنجاح قبل حفظ الطاولة الجديدة.",
-			qrFormatInvalidHint: "صيغة رمز QR غير صالحة. يجب مسح بطاقة QR رسمية من QREZA.",
-			qrNotFoundHint: "البطاقة الممسوحة غير موجودة في قاعدة البيانات.",
-			qrWrongServiceHint: "البطاقة الممسوحة لا تخص خدمة المطاعم.",
-			qrUnavailableHint: "البطاقة الممسوحة ليست في حالة متاحة (available) ولا يمكن ربطها.",
-			qrInvalidHint: "بطاقة QR الممسوحة غير صالحة لهذه الخدمة أو حالتها لم تعد متاحة.",
-			qrDuplicateHint: "هذه البطاقة مرتبطة بالفعل بطاولة أخرى. امسح أو اختر بطاقة مختلفة."
-		}
-	}
-};
-// src/i18n/en.ts
-var en = {
-	brand: {
-		name: "QREZA",
-		nameAr: "QREZA",
-		tagline: "One QR. Multiple Possibilities.",
-		consoleLabel: "Central Admin Console"
-	},
-	auth: {
-		signInTitle: "Administrator Sign In",
-		signInSubtitle: "Sign in with an authorized Supabase Auth administrator account.",
-		password: "Password",
-		signInButton: "Sign In to Admin Console",
-		signingIn: "Signing in...",
-		verifyingAccess: "Verifying session and administrator access...",
-		signInFailed: "Sign in failed. Please check your email and password.",
-		signOut: "Sign Out",
-		misconfiguredTitle: "Supabase Connection Not Configured",
-		misconfiguredDescription: "Configure the environment variables below before running the admin console. Demo data is never displayed when connection is missing.",
-		unauthorizedTitle: "Admin Access Denied",
-		unauthorizedDescription: "You are signed in, but this account does not have active administrator access (is_active = true).",
-		verificationErrorTitle: "Unable to Verify Administrator Access",
-		verificationErrorDescription: "A temporary network or server error occurred while verifying your administrator access. Please retry.",
-		sessionExpiredNotice: "Your session has expired. Please sign in again."
-	},
-	nav: {
-		dashboard: "Dashboard",
-		cards: "QR Cards",
-		users: "Users",
-		deletedAccounts: "Deleted Accounts & Cards",
-		services: "Services",
-		activations: "Activations",
-		visitorProtection: "Visitor Protection",
-		alerts: "Visitor Alerts",
-		auditLogs: "Audit Logs",
-		adminManagement: "Admin Management",
-		appUpdates: "App Updates",
-		restaurantManagement: "Restaurant Management",
-		restaurantRequests: "Registration Requests",
-		restaurantRecords: "Restaurant Records",
-		restaurantMenu: "Menu Management",
-		restaurantTables: "Table Management",
-		settings: "Settings",
-		collapseSidebar: "Collapse",
-		expandSidebar: "Expand"
-	},
-	topBar: {
-		globalSearchPlaceholder: "Quick jump across dashboard sections...",
-		searchNoResults: "Use page filters for live queries or choose a section below.",
-		notifications: "Visitor Alerts",
-		unreadCount: "unread",
-		viewAllAlerts: "View all alerts",
-		switchLanguage: "العربية",
-		toggleTheme: "Toggle theme",
-		adminRoleLabel: "Active role",
-		connectedBadge: "Supabase Connected"
-	},
-	common: {
-		actions: "Actions",
-		details: "Details",
-		close: "Close",
-		cancel: "Cancel",
-		confirm: "Confirm Action",
-		save: "Save",
-		saving: "Saving...",
-		create: "Create",
-		edit: "Edit",
-		search: "Search",
-		resetFilters: "Reset Filters",
-		all: "All",
-		status: "Status",
-		createdAt: "Created At",
-		updatedAt: "Last Updated",
-		activatedAt: "Activated At",
-		dateFrom: "From date",
-		dateTo: "To date",
-		retry: "Retry",
-		loadingText: "Loading live records from Supabase...",
-		errorTitle: "Unable to Load Records",
-		errorDescription: "A database connection or permission error occurred while calling Supabase.",
-		permissionDeniedTitle: "Insufficient Permissions",
-		emptyTitle: "No Matching Records",
-		emptyDescription: "No database records matched your current filter criteria.",
-		backendRequiredNotice: "Requires dedicated server RPC",
-		savedSuccess: "Saved to Supabase database successfully.",
-		operationFailed: "Database operation failed:",
-		page: "Page",
-		of: "of",
-		previous: "Previous",
-		next: "Next",
-		totalRecords: "Total records",
-		yes: "Yes",
-		no: "No",
-		notes: "Notes",
-		none: "None",
-		refresh: "Refresh"
-	},
-	statuses: {
-		card: {
-			available: "Available",
-			reserved: "Reserved",
-			active: "Active",
-			suspended: "Suspended",
-			blocked: "Blocked",
-			retired: "Retired"
-		},
-		user: {
-			active: "Active",
-			suspended: "Suspended",
-			pending_verification: "Pending Verification"
-		},
-		archiveDeletion: {
-			pending: "Pending",
-			archiving: "Archiving",
-			cards_suspended: "Cards Suspended",
-			auth_deleted: "Completed (Auth Deleted)",
-			auth_deletion_failed: "Auth Deletion Failed"
-		},
-		activation: {
-			active: "Active",
-			revoked: "Revoked",
-			expired: "Expired"
-		},
-		risk: {
-			low: "Low",
-			medium: "Medium",
-			high: "High",
-			critical: "Critical"
-		},
-		device: {
-			trusted: "Trusted",
-			monitored: "Monitored",
-			card_blocked: "Card Blocked",
-			globally_blocked: "Globally Blocked"
-		},
-		report: {
-			new: "New",
-			under_review: "Under Review",
-			resolved: "Resolved",
-			dismissed: "Dismissed"
-		},
-		unblock: {
-			pending: "Pending Review",
-			approved: "Approved",
-			rejected: "Rejected"
-		},
-		alert: {
-			unread: "Unread",
-			acknowledged: "Acknowledged",
-			resolved: "Resolved",
-			escalated: "Escalated"
-		},
-		adminRole: {
-			super_admin: "Super Admin",
-			admin: "Admin",
-			operator: "Operator",
-			support: "Support"
-		},
-		restaurant: {
-			pending: "Pending",
-			approved: "Approved",
-			rejected: "Rejected",
-			suspended: "Suspended"
-		}
-	},
-	dashboard: {
-		title: "Platform Overview",
-		subtitle: "Live operational summary from the Supabase database.",
-		totalCards: "Total Cards",
-		availableCards: "Available Cards",
-		activeCards: "Activated Cards",
-		inactiveCards: "Unactivated Cards",
-		suspendedCards: "Suspended Cards",
-		totalUsers: "Total Users",
-		activeUsers: "Active Users",
-		activationsCount: "Activations",
-		newReportsCount: "New Reports",
-		unblockRequestsCount: "Unblock Requests",
-		activityChartTitle: "Weekly Scan & Activation Activity",
-		activityChartSubtitle: "Card activity series returned by backend summary",
-		noActivitySeries: "No time-series array was returned by the backend summary.",
-		scansSeries: "Scans",
-		activationsSeries: "Activations",
-		reportsSeries: "Reports",
-		recentOperations: "Recent Admin Operations",
-		viewFullAudit: "View full audit log",
-		serviceDistribution: "Cards by Service"
-	},
-	cards: {
-		title: "QR Cards Management",
-		subtitle: "Manage QR cards via admin_list_cards, admin_create_card_batch_auto, and admin_update_card_status.",
-		createBatch: "Create Card Batch",
-		serialNumber: "Serial Number",
-		batchCode: "Batch Code",
-		service: "Service",
-		owner: "Owner",
-		unassigned: "Unassigned",
-		tokenSecurityNote: "QR Token State",
-		tokenBackendPending: "Issued by server only",
-		tokenIssuedServerOnly: "Server-managed (hidden)",
-		tokenWarning: "Security Policy: Serial numbers and QR tokens are generated exclusively in Supabase. QR images render transiently in memory during creation and raw tokens are never displayed as text or persisted.",
-		scans: "Scans",
-		searchPlaceholder: "Search by serial number, batch code, or owner...",
-		filterService: "Filter by service",
-		filterStatus: "Filter by status",
-		filterBatchPlaceholder: "Filter by batch code...",
-		createdRange: "Created Date",
-		activatedRange: "Activated Date",
-		suspendCard: "Suspend Card",
-		reactivateCard: "Reactivate Card",
-		blockCard: "Block Card",
-		retireCard: "Retire Card",
-		exportRawTokensDisabled: "Export Raw Tokens (Disabled)",
-		cardCountLabel: "Card Count (1 - 5000)",
-		notesOptionalLabel: "Notes (optional)",
-		notesPlaceholder: "Optional production batch note...",
-		autoBatchNote: "Batch codes (QREZA-BATCH-DD-MM-YYYY-0001), daily serial numbers (QREZA-DD-MM-YYYY-000001), random QR tokens, and hashes are generated automatically by the database.",
-		noActiveServices: "No active services found. Activate a service before creating a batch.",
-		invalidCardCount: "Enter a whole number of cards between 1 and 5000.",
-		initialStatusLabel: "Initial Status",
-		batchResultTitle: "Card Batch Created Successfully",
-		batchEphemeralWarning: "Important: QR codes are available in memory for this session only for preview and printing. Once you close this panel or leave the page, raw tokens cannot be retrieved again.",
-		createdCountLabel: "Created Cards",
-		printCards: "Preview & Print Cards",
-		filterByThisBatch: "Filter List by Batch",
-		closeBatchResult: "Close & Clear Session",
-		confirmCloseBatchTitle: "Close Batch Result Panel?",
-		confirmCloseBatchDesc: "Temporary QR codes will be cleared from memory immediately and cannot be retrieved or printed again.",
-		missingQrPayloadWarning: "Some created cards did not include a QR token or public URL.",
-		previewCardsHeading: "Card Preview",
-		printSheetHeader: "QREZA Batch Print Sheet",
-		noRawTokenPrintedNote: "Cards display only the QR graphic and serial number — raw tokens are never printed as text.",
-		downloadPdf: "Download PDF",
-		retryDownloadPdf: "Retry PDF Download",
-		generatingPdf: "Generating PDF...",
-		pdfProgressLabel: "Generating QR codes and assembling pages",
-		pdfDownloadSuccess: "PDF prepared and browser download request initiated (check your downloads folder to confirm it was saved).",
-		pdfDownloadError: "Could not finish preparing the PDF for this batch. Batch data remains in temporary memory so you can retry.",
-		pdfDownloadHandoffError: "The PDF was prepared, but the browser download request could not be started. Batch data remains temporarily available so you can retry.",
-		pdfSessionClearedNote: "The PDF was prepared and handed off to the browser download request, and temporary QR data was cleared from UI state. This does not confirm the file was saved to your device or guarantee immediate erasure from JavaScript memory.",
-		personalBatchCountMismatchError: "Batch validation failed: the returned card count does not match the created count. No incomplete PDF will be generated.",
-		personalBatchInvalidQrError: "Batch validation failed: some cards are missing a valid serial number or QR payload. No incomplete PDF will be generated.",
-		personalBatchReadyNote: "Batch created and verified. Prepare and start downloading the print-ready PDF with the unified QREZA QR design without exposing raw tokens.",
-		confirmStatusTitle: "Confirm Card Status Change",
-		confirmStatusDesc: "This transition will be persisted via admin_update_card_status in Supabase."
-	},
-	users: {
-		title: "Users Management",
-		subtitle: "Inspect public.profiles accounts joined by user_id with Auth emails, cards, linked services, ownership, and activation history.",
-		searchPlaceholder: "Search by name, email, phone, or user_id...",
-		userId: "User ID (user_id)",
-		profileIdLabel: "Profile Row ID",
-		fullName: "Full Name",
-		email: "Email",
-		emailVerified: "Verified",
-		emailUnverified: "Unverified",
-		phone: "Phone",
-		city: "City",
-		notAvailable: "N/A",
-		profileSummaryTitle: "Profile & Account Details",
-		ownedCards: "Owned Cards",
-		enabledServices: "Linked Services",
-		ownershipHistory: "Card Ownership History",
-		activationHistory: "Activation & Revocation History",
-		joinedAt: "Account Created",
-		activatedAtLabel: "Activated At",
-		deactivatedAtLabel: "Revoked At",
-		deactivationReasonLabel: "Reason",
-		initiatedByLabel: "Initiated By",
-		initiatedByOwner: "Owner",
-		initiatedByAdmin: "Admin",
-		scansLabel: "Scans",
-		batchLabel: "Batch",
-		lastActive: "Last Active",
-		suspendAccount: "Suspend Account",
-		reactivateAccount: "Reactivate Account",
-		noPermissionHint: "Your admin account lacks users.manage permission.",
-		privacyNote: "Security & Privacy: Profiles, cards, and activations load via authorized admin RPCs, while Auth emails load server-side via a permission-checked Edge Function without exposing service keys.",
-		authLookupNotDeployedNotice: "Server Auth Edge Function (admin-list-auth-users) is not deployed yet; displaying email fields returned directly by profiles only.",
-		authLookupPermissionNotice: "Auth email lookup was denied because your current admin session lacks users.manage permission.",
-		authLookupUnavailableNotice: "Auth email lookup service is temporarily unavailable; emails stored only in Auth may appear as N/A.",
-		cardsPermissionPartialNotice: "Some card or activation relationships could not be loaded (check cards/activations view permissions).",
-		derivedOwnershipNotice: "Note: Ownership lifecycle events are derived from card ownership (owner_id) and activation records because no separate ownership transfer log was returned.",
-		ownershipEvents: {
-			activated: "Card Activated",
-			transferred: "Ownership Transferred",
-			deactivated: "Activation Revoked",
-			assigned: "Ownership Linked"
-		},
-		confirmToggleTitle: "Confirm User Account Status Change",
-		confirmToggleDesc: "This account status update will be persisted via admin_set_user_status."
-	},
-	services: {
-		title: "Services Management",
-		subtitle: "Manage public.services via admin_list_services and admin_upsert_service.",
-		addService: "Add New Service",
-		editService: "Edit Service",
-		nameAr: "Service Name (Arabic)",
-		nameEn: "Service Name (English)",
-		serviceCode: "Service Code",
-		sortOrder: "Sort Order",
-		missingValue: "Missing",
-		linkedCards: "Linked Cards",
-		activeCards: "Active Cards",
-		enableService: "Enable Service",
-		disableService: "Disable Service",
-		moveUp: "Move Up",
-		moveDown: "Move Down",
-		confirmDisableTitle: "Confirm Service Deactivation",
-		confirmDisableDesc: "This updates the service status in public.services via admin_upsert_service."
-	},
-	activations: {
-		title: "Card Activations",
-		subtitle: "View and revoke activations via admin_list_activations and admin_revoke_activation.",
-		searchPlaceholder: "Search by serial number, user name, or phone...",
-		activationId: "Activation ID",
-		initiatedBy: "Initiated By",
-		ownerInitiated: "Owner",
-		adminInitiated: "Admin",
-		deactivatedAt: "Deactivated At",
-		deactivationReason: "Revocation Reason",
-		revokeActivation: "Revoke Activation",
-		confirmRevokeTitle: "Confirm Activation Revocation",
-		confirmRevokeDesc: "This will revoke the activation in Supabase via admin_revoke_activation."
-	},
-	visitorProtection: {
-		title: "Visitor Protection & Moderation",
-		subtitle: "Manage visitor devices, global blocks, reports, and unblock requests using official admin RPCs.",
-		tabs: {
-			devices: "Visitor Devices",
-			bans: "Ban Registry",
-			reports: "Owner Reports",
-			unblockRequests: "Unblock Requests",
-			decisions: "Admin Decisions"
-		},
-		fingerprint: "Device Fingerprint",
-		deviceInfo: "Device Details",
-		ipMasked: "Masked IP",
-		riskLevel: "Risk Level",
-		totalScans: "Total Scans",
-		reportsCount: "Reports",
-		lastSeen: "Last Seen",
-		applyGlobalBan: "Global Ban",
-		liftGlobalBan: "Lift Global Block",
-		cardBanUnavailable: "Admin Card Ban (Unavailable)",
-		cardBanUnavailableNotice: "Notice: Admin card-specific blocking requires a dedicated admin RPC. block_car_visitor_by_card_owner is restricted to card owners and is intentionally not called here.",
-		banScope: "Ban Scope",
-		globalScope: "Global Platform Ban",
-		cardScope: "Card-Specific Ban",
-		banReason: "Ban Reason",
-		targetCardSerial: "Target Card Serial",
-		reportCategory: "Report Category",
-		markResolved: "Resolve Report",
-		dismissReport: "Dismiss Report",
-		approveUnblock: "Approve Unblock",
-		rejectUnblock: "Reject Request",
-		requesterNote: "Requester Note",
-		decisionNote: "Admin Decision Note",
-		confirmActionTitle: "Confirm Protection Action",
-		confirmActionDesc: "This moderation decision will be saved directly to Supabase."
-	},
-	alerts: {
-		title: "Card Owner Visitor Alerts",
-		subtitle: "Inspect and update qr_card_visitor_alerts via admin_list_alerts and admin_update_alert_status.",
-		searchPlaceholder: "Search by card serial, owner name, or alert summary...",
-		alertType: "Alert Type",
-		filterType: "Filter by type",
-		filterStatus: "Filter by status",
-		linkedCard: "Linked Card",
-		cardOwner: "Card Owner",
-		createdTime: "Created Time",
-		additionalDetails: "Additional Details",
-		acknowledge: "Acknowledge",
-		resolveAlert: "Mark Resolved",
-		escalateAlert: "Escalate",
-		types: {
-			new_scan: "New Scan",
-			urgent_contact: "Urgent Contact",
-			parking_notice: "Parking Notice",
-			lost_found_ping: "Lost & Found Ping",
-			suspicious_scan: "Suspicious Scan"
-		}
-	},
-	auditLogs: {
-		title: "Admin Audit Logs",
-		subtitle: "Read public.admin_audit_logs via admin_list_audit_logs (logs are recorded server-side only).",
-		searchPlaceholder: "Search by admin name, affected entity, or summary...",
-		adminName: "Admin Name",
-		actionType: "Action Type",
-		affectedEntity: "Affected Entity",
-		executionTime: "Execution Time",
-		operationDetails: "Operation Details",
-		types: {
-			card_created: "Card Created",
-			card_batch_created: "Batch Created",
-			card_status_changed: "Card Status Changed",
-			user_status_changed: "User Status Changed",
-			service_updated: "Service Updated",
-			ban_applied: "Ban Applied",
-			unblock_reviewed: "Unblock Reviewed",
-			admin_updated: "Admin Updated",
-			settings_updated: "Settings Updated"
-		}
-	},
-	adminManagement: {
-		title: "Admin & Permissions Management",
-		subtitle: "View and update admin_users access via admin_list_admin_users and admin_set_admin_access (super_admin only).",
-		addAdminDisabled: "Add Admin (Requires Auth Provisioning)",
-		addAdminAuthNotice: "Creating a new admin requires provisioning a Supabase Auth user via a secure server-side Edge Function; direct browser inserts into admin_users are disabled.",
-		role: "Role",
-		permissions: "Permissions",
-		lastLogin: "Last Login",
-		activateAdmin: "Activate Account",
-		deactivateAdmin: "Deactivate Account",
-		changeRole: "Change Role",
-		editPermissions: "Edit Permissions",
-		permissionGuardBanner: "Security Rules: Only super_admin can modify admin access. Deactivating yourself, downgrading yourself, or removing the last active super_admin is blocked.",
-		selfEditBlocked: "You cannot modify permissions or deactivate your own active admin account.",
-		lastSuperAdminBlocked: "Cannot deactivate or demote the last active super_admin.",
-		superAdminOnlyHint: "Admin management requires the super_admin role.",
-		permissionLabels: {
-			"cards.manage": "Manage QR Cards",
-			"users.manage": "Manage Users",
-			"services.manage": "Manage Services",
-			"activations.view": "View Activations",
-			"protection.manage": "Visitor Protection",
-			"alerts.manage": "Manage Alerts",
-			"audit.view": "View Audit Logs",
-			"admins.manage": "Manage Admins & Roles",
-			"settings.manage": "Manage Platform Settings",
-			"restaurants.manage": "Manage Restaurant Registrations"
-		}
-	},
-	settings: {
-		title: "Platform Settings",
-		subtitle: "Classification of platform settings and their current database storage readiness.",
-		notPersistedBannerTitle: "Persistent Server Settings Storage Unavailable",
-		notPersistedBannerDesc: "No approved platform settings table exists in Supabase yet. Settings are not saved to localStorage as server data.",
-		fieldKey: "Setting Field",
-		suggestedColumn: "Suggested DB Column",
-		storageStatus: "Storage Status",
-		needsDbTable: "Needs Supabase Settings Table",
-		browserUiOnly: "Browser-local UI preference only",
-		uiPreferencesTitle: "Available Browser UI Preferences",
-		languageLabel: "Display Language",
-		themeLabel: "Display Theme"
-	},
-	appUpdates: {
-		title: "QREZA App Updates Management",
-		subtitle: "Manage and publish Android and Web releases via Supabase RPCs and backend release publisher.",
-		tabs: {
-			android: "Android Update",
-			web: "Web Update"
-		},
-		currentReleaseTitle: "Current Published Release",
-		noPublishedTitle: "No Published Release Yet",
-		noPublishedDesc: "No published release was returned for this platform yet.",
-		versionName: "Version Name (version_name)",
-		versionCode: "Version Code (version_code)",
-		publishedAt: "Published At",
-		minimumSupported: "Minimum Supported Code",
-		mandatoryQuestion: "Mandatory Update?",
-		mandatoryYes: "Yes, Mandatory",
-		mandatoryNo: "No, Optional",
-		downloadUrl: "Published Download URL",
-		openDownload: "Open Download Link",
-		releaseNotes: "Release Notes (release_notes)",
-		releaseNotesPlaceholder: "Describe fixes or improvements included in this release...",
-		publishAndroidTitle: "Publish New Android Release (APK)",
-		publishAndroidHint: "Upload the .apk artifact to the backend Edge Function (publish-app-release), which creates the GitHub Release, hashes SHA-256, and calls admin_publish_app_version. Never enter a GitHub URL manually.",
-		publishWebTitle: "Record New Web Release",
-		publishWebHint: "No APK upload is needed here. Record a Web release via admin_publish_app_version only after the new Cloudflare Pages build deployment succeeds.",
-		apkFileLabel: "Android Package File (APK)",
-		apkFileSelect: "Select an .apk file from your device",
-		apkSelectedFile: "Selected file",
-		apkSizeLabel: "File Size",
-		isMandatoryLabel: "Mandatory update for users (is_mandatory)",
-		cloudflareConfirmedLabel: "I confirm the new Web build has already finished deploying successfully on Cloudflare Pages.",
-		publishAndroidBtn: "Upload & Publish Android Release",
-		publishWebBtn: "Publish Web Release",
-		uploadingAndPublishing: "Uploading APK and publishing release on server...",
-		publishingWeb: "Recording Web release in Supabase...",
-		confirmAndroidTitle: "Confirm Android Release Publish",
-		confirmAndroidDesc: "The APK will be uploaded to the backend publisher to create a GitHub Release and persist via admin_publish_app_version.",
-		confirmWebTitle: "Confirm Web Release Publish",
-		confirmWebDesc: "Ensure Cloudflare Pages deployment is live first. This will register the new Web version via admin_publish_app_version.",
-		receiptTitle: "Server-Confirmed Publish Receipt",
-		receiptReleaseUrl: "Permanent Download URL",
-		receiptReleaseTag: "GitHub Release Tag",
-		receiptSha256: "Artifact SHA-256",
-		receiptFileSize: "Artifact Size",
-		receiptStatus: "Database Publish Result",
-		receiptSuccess: "Release published and persisted successfully",
-		historyTitle: "Version Release History",
-		historySubtitle: "All registered platform releases from admin_list_app_versions linked to channel state.",
-		historyEmptyTitle: "No Release History Yet",
-		historyEmptyDesc: "No releases have been recorded for this platform via admin_publish_app_version yet.",
-		channelGovernanceTitle: "Update Channel Governance (app_update_channels)",
-		channelPlatform: "Target Platform",
-		latestVersionId: "Active Version ID (latest_version_id)",
-		channelUpdatedAt: "Channel Updated At",
-		channelUpdatedBy: "Updated By",
-		updateRequiredSignal: "Blocking Signal (update_required)",
-		updateRequiredYes: "Required / Update Forced",
-		updateRequiredNo: "Optional / Not Blocked",
-		mandatorySemanticsTitle: "Clarification: is_mandatory vs. minimum_supported_version_code",
-		mandatorySemanticsDesc: "is_mandatory describes whether the release itself is marked mandatory, while minimum_supported_version_code on the update channel defines the lowest allowed client build. check_app_update computes update_required against that floor.",
-		webStepsTitle: "Official Web Release Workflow (Cloudflare Pages)",
-		webStep1: "1. Deploy the new Web build on Cloudflare Pages and verify the rollout is live.",
-		webStep2: "2. Enter a version_name and strictly higher version_code below.",
-		webStep3: "3. Confirm the Cloudflare Pages rollout below (no APK upload required).",
-		webStep4: "4. Persist the release via admin_publish_app_version to update the channel.",
-		activeBadge: "Active Channel Version",
-		releaseTag: "GitHub Release Tag",
-		sha256: "SHA-256 Digest",
-		artifactSize: "Artifact Size",
-		publishedBy: "Published By",
-		viewDetails: "Details",
-		releaseDetailsTitle: "Full Release Details",
-		containerCheckNote: "Security Note: The backend runs a preliminary APK/ZIP container structure check only and does not cryptographically verify APK signatures (v1–v4); always sign your APK with the official release key before uploading.",
-		noPermissionNotice: "Your admin account lacks the settings.manage permission, so release publishing actions are disabled.",
-		cannotPublishWithoutCheck: "Cannot verify the current version_code right now. Retry loading platform status before publishing.",
-		backendNoticeTitle: "Backend GitHub Release Publisher (publish-app-release)",
-		backendNoticeDesc: "Android APK publishing requires deploying the publish-app-release Edge Function with server-side GITHUB_TOKEN, GITHUB_APP_REPO, and ALLOWED_ORIGIN secrets. If unavailable, publishing fails explicitly without fake persistence.",
-		validation: {
-			missing_file: "Please choose an .apk file first.",
-			invalid_extension: "Selected file must have a .apk extension.",
-			empty_file: "Selected APK file is empty.",
-			file_too_large: "APK file exceeds the 200 MB upload limit.",
-			invalid_version_name: "Invalid version_name format (example: 1.2.0).",
-			invalid_version_code: "version_code must be a positive integer.",
-			version_code_not_higher: "version_code must be strictly higher than the latest published version_code.",
-			cloudflare_not_confirmed: "Confirm that Cloudflare Pages deployment is complete before recording."
-		}
-	},
-	deletedAccounts: {
-		title: "Deleted Accounts & Cards Archive",
-		subtitle: "Manage archived user deletions, suspended cards, serial-preserving QR reissuance, and safe scoped data initialization.",
-		securityNote: "Security & Privacy: Archive tables are accessed strictly via protected server-side Edge Functions with no anon access, no post-deletion auth.users lookups, and zero raw QR token exposure.",
-		tabAccounts: "Deleted Accounts",
-		tabOperations: "Operations & Card Log",
-		tabInitialization: "Data Initialization",
-		kpiDeletedAccounts: "Deleted Accounts",
-		kpiArchivedCards: "Archived Cards",
-		kpiSuspendedCards: "Suspended Cards",
-		kpiReissuedCards: "QR Reissued Cards",
-		kpiFailedAuth: "Failed Auth (Needs Action)",
-		searchPlaceholder: "Search by name, email, phone, or original user ID...",
-		colUserName: "User Name",
-		colEmail: "Email",
-		colPhone: "Phone",
-		colDeletedAt: "Deleted At",
-		colCardsCount: "Cards",
-		colArchiveStatus: "Deletion Status",
-		colReason: "Reason",
-		originalUserId: "Original User ID",
-		requestedAt: "Deletion Requested",
-		completedAt: "Deletion Completed",
-		lastErrorLabel: "Last Recorded Error",
-		completeAuthBtn: "Complete Auth Deletion",
-		confirmCompleteTitle: "Confirm Auth Deletion Completion",
-		confirmCompleteDesc: "This completes Supabase Auth user deletion on the server while keeping the archive and all cards suspended.",
-		completeSuccess: "Auth user deletion completed and archive finalized.",
-		drawerAccountSection: "Archived Account Snapshot",
-		drawerCardsSection: "Archived Account Cards",
-		drawerPrintSection: "QR Reissue & Print History",
-		previousServiceLabel: "Previous Service",
-		previousStatusLabel: "Previous Status",
-		currentStatusLabel: "Current Status",
-		activatedAtLabel: "Activated At",
-		deactivatedAtLabel: "Suspended At",
-		suspensionReasonLabel: "Card Suspension Reason",
-		serviceSnapshotLabel: "Archived Service & Vehicle Snapshot",
-		carDisplayFlagsLabel: "Vehicle Visibility Flags",
-		ownershipHistoryLabel: "Ownership & Change History",
-		reissueQrBtn: "Reissue & Print QR",
-		reissueBlockedNotDeleted: "QR reissuance is only allowed after Auth deletion is complete (auth_deleted).",
-		noCardsForAccount: "No archived cards linked to this deleted account.",
-		reissueModalTitle: "Reissue & Print QR for Archived Card",
-		reissueModalSubtitle: "Calls admin_reissue_deleted_account_card while preserving serial_number and keeping status suspended.",
-		reissueReasonLabel: "Reissue Reason (Required)",
-		reissueReasonPlaceholder: "e.g. Reprinting damaged QR label for administrative verification",
-		copiesCountLabel: "Print Copies",
-		reissueSecurityRule: "Security Rule: The old QR token is invalidated immediately. The card strictly stays suspended and is never returned to visitor mode or available inventory.",
-		reissueConfirmBtn: "Reissue & Generate QR",
-		reissuePreviewTitle: "In-Memory Reissued QR Preview",
-		reissuePreviewDesc: "Displayed strictly as a QR graphic without exposing the raw token text. Closing wipes the token from memory while print history remains recorded.",
-		printNowBtn: "Print QR Label",
-		closeAndClearBtn: "Close & Clear Memory",
-		printSheetHeader: "QREZA Reissued Archived Card (Suspended)",
-		printActionReissue: "Reissue & Print",
-		printActionReprint: "Reprint",
-		resultSuccess: "Success",
-		resultFailed: "Failed",
-		printedByLabel: "Admin",
-		copiesLabel: "Copies",
-		operationsFilterAll: "All Operations",
-		operationsActionArchive: "Account Archived",
-		operationsActionSuspend: "Card Suspended",
-		operationsActionReissue: "QR Reissued",
-		operationsActionReprint: "Reprinted",
-		operationsActionAuthFail: "Auth Deletion Failed",
-		operationsActionAuthComplete: "Deletion Completed",
-		operationsActionDataInit: "Data Initialization",
-		initTitle: "Safe Scoped Data Initialization",
-		initSubtitle: "Removes only provably disposable temporary records while permanently protecting all archive, card, ownership, and audit tables.",
-		initNoPermission: "Data initialization requires admins.manage or settings.manage permission.",
-		initCandidatesLabel: "Candidate Records",
-		initDataTypeLabel: "Data Type",
-		initDataTypeValue: "Expired / Failed Activation Attempts > 30 days (card_activation_attempts)",
-		initEstimatedSizeLabel: "Estimated Size",
-		initCutoffLabel: "Retention Cutoff",
-		initPreservedTitle: "Permanently Preserved Tables (Never Deleted)",
-		initNoCandidatesNote: "No disposable temporary records older than 30 days are eligible for cleanup right now.",
-		initAckCheckbox: "I confirm I reviewed the candidate count and understand archive, card, ownership, and audit tables remain untouched.",
-		initConfirmPhraseLabel: "Type INITIALIZE to confirm",
-		initReasonLabel: "Administrative Reason (Required)",
-		initReasonPlaceholder: "e.g. Scheduled cleanup of expired activation attempts older than 30 days",
-		initExecuteBtn: "Execute Scoped Initialization",
-		initSuccessTitle: "Scoped data initialization completed"
-	},
-	restaurants: {
-		title: "Registration Requests",
-		subtitle: "Review, approve, or reject restaurant registration requests from public.restaurants.",
-		accessDeniedTitle: "Restaurant Management Access Denied",
-		accessDeniedDesc: "Accessing restaurant registration requests requires the explicit restaurants.manage permission from the server.",
-		searchPlaceholder: "Search by restaurant name...",
-		filterStatusLabel: "Filter by registration status",
-		totalRequests: "Total Requests",
-		pendingCount: "Pending",
-		approvedCount: "Approved",
-		rejectedCount: "Rejected",
-		suspendedCount: "Suspended",
-		restaurantName: "Restaurant Name",
-		legalName: "Legal Name",
-		description: "Description",
-		phone: "Phone",
-		email: "Email",
-		address: "Address",
-		contact: "Contact",
-		logoLabel: "Logo",
-		bannerLabel: "Banner Image",
-		noLogo: "No logo",
-		noBanner: "No banner image",
-		registrationStatus: "Status",
-		registeredAt: "Registered At",
-		approvedBy: "Approved By",
-		approvedAt: "Approved At",
-		adminNotes: "Admin Notes",
-		adminNotesPlaceholder: "Add internal administrative notes for this request...",
-		adminNotesHint: "Updating notes preserves the current registration status automatically.",
-		saveNotes: "Save Notes",
-		confirmSaveNotesTitle: "Confirm Admin Notes Update",
-		confirmSaveNotesDesc: "Only admin_notes will be updated while keeping the current registration status unchanged.",
-		notesSavedSuccess: "Admin notes saved and verified in the database.",
-		notesSaveError: "Failed to save admin notes.",
-		approve: "Approve",
-		reject: "Reject",
-		approveConfirmTitle: "Confirm Restaurant Approval",
-		approveConfirmDesc: "This sets registration_status to approved, approved_by to your authenticated user ID, and approved_at to now without modifying owner_user_id or service_id.",
-		approveActionLabel: "Confirm Approval",
-		approveSuccess: "Restaurant registration approved and verified.",
-		approveError: "Failed to approve restaurant registration.",
-		rejectModalTitle: "Reject Restaurant Registration",
-		rejectModalDesc: "Provide a required rejection reason. This sets registration_status to rejected and saves the reason in admin_notes while preserving approved_by and approved_at.",
-		rejectReasonLabel: "Rejection Reason (Required)",
-		rejectReasonPlaceholder: "Write a clear reason for rejecting this request...",
-		rejectReasonRequired: "Please enter a rejection reason before submitting.",
-		rejectActionLabel: "Confirm Rejection",
-		rejectSuccess: "Restaurant registration rejected and verified.",
-		rejectError: "Failed to reject restaurant registration.",
-		rlsErrorHint: "Database permissions or RLS denied this action. No changes were applied.",
-		detailsTitle: "Registration Request Details",
-		notProvided: "Not provided",
-		currentStatusLabel: "Current Status",
-		phaseScopeNote: "Phase 1 covers restaurant registration review, approval, rejection, and admin notes only.",
-		noRequestsTitle: "No Matching Registration Requests",
-		noRequestsDesc: "No restaurants matched your current search or status filter.",
-		imageLoadError: "Failed to load image",
-		alreadyApprovedNote: "This request is currently approved.",
-		alreadyRejectedNote: "This request is currently rejected."
-	},
-	restaurantRecords: {
-		title: "Restaurant Records",
-		subtitle: "View and edit restaurant profiles and manage suspension or reactivation from public.restaurants.",
-		accessDeniedTitle: "Restaurant Records Access Denied",
-		accessDeniedDesc: "Accessing and updating restaurant records requires the explicit restaurants.manage permission from the server.",
-		phaseScopeNote: "This screen covers viewing restaurant records, editing core profile fields, and suspending approved or reactivating suspended restaurants only. Approving or rejecting pending requests stays in Registration Requests.",
-		searchPlaceholder: "Search by restaurant name...",
-		filterStatusLabel: "Filter by registration status",
-		totalRecords: "Total Records",
-		pendingCount: "Pending",
-		approvedCount: "Approved",
-		rejectedCount: "Rejected",
-		suspendedCount: "Suspended",
-		restaurantName: "Restaurant Name",
-		legalName: "Legal Name",
-		description: "Description",
-		phone: "Phone",
-		email: "Email",
-		address: "Address",
-		logoUrl: "Logo URL (logo_url)",
-		bannerUrl: "Banner URL (banner_url)",
-		logoLabel: "Logo",
-		bannerLabel: "Banner Image",
-		noLogo: "No logo",
-		noBanner: "No banner image",
-		registrationStatus: "Registration Status",
-		createdAt: "Created At",
-		updatedAt: "Last Updated",
-		approvedAt: "Approved At",
-		adminNotes: "Admin Notes",
-		adminNotesReadOnlyHint: "Admin notes are read-only here and are never overwritten when editing details, suspending, or reactivating.",
-		notProvided: "Not provided",
-		detailsTitle: "Restaurant Record Details",
-		editDetails: "Edit Details",
-		editModalTitle: "Edit Restaurant Details",
-		editProtectedNotice: "Only the 8 core profile fields are updated. Status, admin notes, owner_user_id, service_id, approved_by, and approved_at remain untouched.",
-		saveSuccess: "Restaurant details saved and verified in the database.",
-		saveError: "Failed to save restaurant details.",
-		validation: {
-			required: "This field is required.",
-			too_long: "Value exceeds maximum allowed length.",
-			invalid_phone: "Please enter a valid phone number.",
-			invalid_email: "Please enter a valid email address.",
-			invalid_url: "URL must be valid and start with http:// or https://."
-		},
-		suspend: "Suspend Restaurant",
-		reactivate: "Reactivate Restaurant",
-		suspendConfirmTitle: "Confirm Restaurant Suspension",
-		suspendConfirmDesc: "This updates registration_status from approved to suspended only while preserving admin_notes and all protected fields.",
-		suspendActionLabel: "Confirm Suspension",
-		suspendSuccess: "Restaurant suspended and verified as suspended.",
-		suspendError: "Failed to suspend restaurant.",
-		reactivateConfirmTitle: "Confirm Restaurant Reactivation",
-		reactivateConfirmDesc: "This updates registration_status from suspended to approved only while preserving admin_notes and all protected fields.",
-		reactivateActionLabel: "Confirm Reactivation",
-		reactivateSuccess: "Restaurant reactivated and verified as approved.",
-		reactivateError: "Failed to reactivate restaurant.",
-		rlsErrorHint: "Database permissions or RLS denied this action. No changes were applied.",
-		statusOnlyInRequestsHint: "Approving or rejecting pending requests is handled exclusively in Registration Requests.",
-		imageLoadError: "Failed to load image",
-		logoPreview: "Logo preview",
-		bannerPreview: "Banner preview"
-	},
-	restaurantMenu: {
-		title: "Restaurant Menu Management",
-		subtitle: "Manage categories, items, sizes, modifier groups, options, and item-modifier links across verified Supabase tables.",
-		accessDeniedTitle: "Menu Management Access Denied",
-		accessDeniedDesc: "Accessing restaurant menu management requires the explicit restaurants.manage permission from the server.",
-		phaseScopeNote: "Phase 3 covers menu management only using safe archiving (archived_at) instead of destructive deletes. It never alters restaurant registration status.",
-		selectRestaurantTitle: "Select Restaurant",
-		selectRestaurantHint: "Choose a restaurant to manage its categories, items, sizes, and modifiers.",
-		searchRestaurantsPlaceholder: "Search by restaurant name...",
-		noRestaurantsFound: "No restaurants matched your search.",
-		selectedRestaurantLabel: "Selected Restaurant",
-		changeRestaurant: "Change Restaurant",
-		switchRestaurantConfirmNote: "Open forms and selections were reset to prevent mixing data between restaurants.",
-		storageNotice: "No Supabase Storage bucket is configured for image uploads in the admin console yet, so item images use validated http/https URLs.",
-		tabs: {
-			categories: "Categories",
-			items: "Menu Items",
-			modifiers: "Modifier Groups & Options"
-		},
-		filters: {
-			activeOnly: "Active Only",
-			archivedOnly: "Archived Only",
-			all: "All",
-			allCategories: "All Categories",
-			searchCategories: "Search by category name...",
-			searchItems: "Search by item name or description...",
-			searchGroups: "Search by modifier group name...",
-			sortByOrder: "Sort Order",
-			sortByName: "Name",
-			sortByPrice: "Price"
-		},
-		badges: {
-			active: "Active",
-			inactive: "Inactive",
-			archived: "Archived",
-			available: "Available",
-			unavailable: "Unavailable",
-			outOfStock: "Out of Stock",
-			inStock: "In Stock",
-			required: "Required",
-			optional: "Optional"
-		},
-		common: {
-			archive: "Archive",
-			restore: "Restore",
-			sortOrder: "Sort Order",
-			price: "Price",
-			name: "Name",
-			isActive: "Active",
-			archivedAt: "Archived At",
-			updatedAt: "Last Updated",
-			noData: "No matching records found in this section.",
-			archiveHint: "Safe action: sets archived_at instead of hard-deleting to preserve related records and foreign keys.",
-			conflictHint: "This record may have changed concurrently or been denied by RLS policies. Please reload and try again.",
-			rlsHint: "Database permissions or RLS policies denied this action. No changes were applied.",
-			loadError: "Failed to load restaurant menu data.",
-			saveSuccess: "Saved and verified in the database successfully.",
-			archiveSuccess: "Record archived and verified successfully.",
-			restoreSuccess: "Record restored and verified successfully."
-		},
-		validation: {
-			required: "This field is required.",
-			too_long: "Value exceeds maximum allowed length.",
-			invalid_price: "Enter a valid non-negative price (0 or higher).",
-			invalid_integer: "Enter a valid non-negative integer (0 or higher).",
-			invalid_url: "URL must be valid and start with http:// or https://.",
-			invalid_min_max: "Maximum selections must be greater than or equal to minimum selections.",
-			required_min_at_least_one: "Required groups must have minimum selections of at least 1.",
-			invalid_json: "Invalid JSON format for available hours."
-		},
-		categories: {
-			add: "Add Category",
-			editTitle: "Edit Category",
-			createTitle: "Create New Category",
-			titleAr: "Arabic Title (title_ar)",
-			titleEn: "English Title (title_en)",
-			icon: "Icon (icon)",
-			iconPlaceholder: "e.g. utensils or emoji",
-			linkedItemsCount: "Linked Items",
-			archiveTitle: "Confirm Category Archive",
-			archiveDesc: "Sets archived_at only without changing is_active or hard-deleting the category or its items.",
-			archiveLinkedWarning: "This category has non-archived items linked to it (RESTRICT constraint prevents hard deletion). Items remain linked and you can restore the category later.",
-			restoreTitle: "Confirm Category Restore",
-			restoreDesc: "Clears archived_at only and preserves the original is_active state from before archiving.",
-			empty: "No categories exist for this restaurant yet. Add the first category to build the menu."
-		},
-		items: {
-			add: "Add Menu Item",
-			createTitle: "Create New Menu Item",
-			editTitle: "Edit Menu Item",
-			category: "Category",
-			selectCategory: "Select category...",
-			name: "Item Name",
-			description: "Description",
-			price: "Base Price",
-			imageUrl: "Image URL (image_url)",
-			imagePreview: "Image Preview",
-			noImage: "No image",
-			prepTime: "Prep Time (minutes)",
-			availableHours: "Available Hours (optional)",
-			availableHoursHint: "Plain text like 09:00-23:00 or valid JSON matching restaurant format.",
-			isAvailable: "Available on Menu (is_available)",
-			isOutOfStock: "Temporarily Out of Stock (is_out_of_stock)",
-			noIsActiveNote: "restaurant_menu_items has no is_active column; archiving uses archived_at only.",
-			sizesCount: "Sizes",
-			modifiersCount: "Linked Modifiers",
-			manageRelations: "Sizes & Modifiers",
-			archiveTitle: "Confirm Item Archive",
-			archiveDesc: "Sets archived_at without hard-deleting the item or altering is_available / is_out_of_stock.",
-			archiveLinkedWarning: "This item has linked sizes or modifier groups. Related data stays intact and you can restore the item later.",
-			restoreTitle: "Confirm Item Restore",
-			restoreDesc: "Clears archived_at and returns this item to the active list.",
-			needCategoryHint: "Create at least one active category before adding a menu item.",
-			empty: "No matching menu items for this restaurant."
-		},
-		sizes: {
-			sectionTitle: "Item Sizes",
-			optionalHint: "Sizes are optional — not every menu item needs sizes.",
-			add: "Add Size",
-			createTitle: "Create New Size",
-			editTitle: "Edit Size",
-			name: "Size Name",
-			price: "Price",
-			archiveTitle: "Confirm Size Archive",
-			archiveDesc: "Sets archived_at only while preserving the original is_active state.",
-			restoreTitle: "Confirm Size Restore",
-			restoreDesc: "Clears archived_at only and preserves the original is_active state from before archiving.",
-			empty: "No sizes configured for this item yet."
-		},
-		modifiers: {
-			addGroup: "Add Modifier Group",
-			createGroupTitle: "Create Modifier Group",
-			editGroupTitle: "Edit Modifier Group",
-			groupName: "Group Name",
-			isRequired: "Required Group (is_required)",
-			minSelections: "Minimum Selections",
-			maxSelections: "Maximum Selections (max_selections)",
-			maxSelectionsHint: "Required (NOT NULL) non-negative integer, defaults to 1, must be >= minimum selections.",
-			optionsCount: "Options",
-			linkedItemsCount: "Linked Items",
-			manageOptions: "View & Manage Options",
-			archiveGroupTitle: "Confirm Modifier Group Archive",
-			archiveGroupDesc: "Sets archived_at only while preserving the original is_active state and without hard-deleting options or RESTRICT-protected links.",
-			archiveGroupWarning: "This group has active options or linked menu items. Relations remain intact and you can restore the group anytime.",
-			restoreGroupTitle: "Confirm Modifier Group Restore",
-			restoreGroupDesc: "Clears archived_at only and preserves the original is_active state from before archiving.",
-			emptyGroups: "No modifier groups exist for this restaurant yet.",
-			optionsTitle: "Group Options",
-			addOption: "Add Option",
-			createOptionTitle: "Create New Option",
-			editOptionTitle: "Edit Option",
-			optionName: "Option Name",
-			extraPrice: "Additional Price",
-			archiveOptionTitle: "Confirm Option Archive",
-			archiveOptionDesc: "Sets archived_at only while preserving the original is_active state without hard deletion.",
-			restoreOptionTitle: "Confirm Option Restore",
-			restoreOptionDesc: "Clears archived_at only and preserves the original is_active state from before archiving.",
-			emptyOptions: "No options added to this group yet."
-		},
-		links: {
-			sectionTitle: "Linked Modifier Groups",
-			selectGroupPlaceholder: "Select a modifier group to link...",
-			linkButton: "Link Group",
-			sortOrderLabel: "Display Order",
-			updateOrder: "Update Order",
-			unlinkButton: "Unlink",
-			unlinkTitle: "Confirm Unlink Modifier Group",
-			unlinkDesc: "Deletes only the junction link row from restaurant_item_modifier_groups without deleting the group or its options.",
-			linkSuccess: "Modifier group linked and verified.",
-			unlinkSuccess: "Modifier group unlinked and verified.",
-			orderSuccess: "Linked group sort order updated.",
-			alreadyLinked: "All active modifier groups are already linked to this item.",
-			empty: "No modifier groups linked to this item yet."
-		}
-	},
-	restaurantTables: {
-		pageTitle: "Table & QR Card Management",
-		pageSubtitle: "Manage restaurant tables, active status, archiving, and create new tables via mandatory QR card scanning without touching orders or live sessions.",
-		scopeNotice: "This screen covers table configuration and QR card assignment only; it does not display or manage orders, invoices, customer sessions, or waiter calls.",
-		accessDeniedTitle: "Access Denied to Table Management",
-		accessDeniedDesc: "This screen requires the restaurants.manage permission.",
-		qrPermissionNoticeTitle: "View & Edit Tables Only (Missing Card Permission)",
-		qrPermissionNoticeDesc: "You have restaurants.manage without cards.manage. Creating a new table requires a mandatory QR scan and link, so adding tables and QR scan/link/unlink controls remain disabled without calling card RPCs.",
-		restaurantSelector: {
-			title: "Select Restaurant",
-			searchPlaceholder: "Search by restaurant name...",
-			statusAll: "All statuses",
-			refreshButton: "Refresh List",
-			empty: "No restaurants match your current search or status filter.",
-			selectPromptTitle: "Select a Restaurant to Begin",
-			selectPromptDesc: "Choose a restaurant from the list to inspect and manage its tables.",
-			missingServiceNotice: "This restaurant is not currently linked to an active restaurant service, so QR cards cannot be queried or linked for it."
-		},
-		stats: {
-			total: "Total Tables",
-			active: "Active Tables",
-			archived: "Archived Tables",
-			linked: "QR Linked",
-			unlinked: "Not Linked"
-		},
-		filters: {
-			searchPlaceholder: "Search by table number or name...",
-			archiveActive: "Active only (not archived)",
-			archiveArchived: "Archived only",
-			archiveAll: "All",
-			refreshTables: "Refresh Tables"
-		},
-		table: {
-			addTable: "Add Table",
-			number: "Table Number",
-			name: "Table Name",
-			noName: "No name",
-			sortOrder: "Order",
-			status: "Status",
-			activeBadge: "Active",
-			inactiveBadge: "Inactive",
-			archivedBadge: "Archived",
-			qrStatus: "QR Card",
-			qrLinked: "QR Linked",
-			qrUnlinked: "Not Linked",
-			actions: "Actions",
-			edit: "Edit",
-			activate: "Activate",
-			deactivate: "Deactivate",
-			archive: "Archive",
-			restore: "Restore",
-			linkQr: "Link QR",
-			changeQr: "Change QR",
-			unlinkQr: "Unlink QR",
-			empty: "No tables match your current search or archive filter.",
-			notAvailable: "N/A"
-		},
-		form: {
-			createTitle: "Add New Table",
-			editTitle: "Edit Table Details",
-			createSubtitle: "Scan and verify an available restaurant QR card before saving. The table is created and linked in a single operation.",
-			editSubtitle: "Only general table fields are updated; the linked QR card is never modified from this form.",
-			tableNumber: "Table Number",
-			tableNumberPlaceholder: "e.g., T1 or 12",
-			tableNumberHint: "1 to 32 characters after trimming whitespace.",
-			tableName: "Table Name (optional)",
-			tableNamePlaceholder: "e.g., Patio / Family Area",
-			sortOrder: "Display Order",
-			sortOrderHint: "Integer starting at 0.",
-			isActive: "Table is active",
-			saveCreate: "Create Table & Link QR",
-			saveEdit: "Save Changes",
-			saving: "Saving...",
-			qrScanRequiredNote: "Scan and verify a QR card successfully to enable saving.",
-			validation: {
-				required: "This field is required.",
-				invalid_table_number_length: "Table number must be between 1 and 32 characters.",
-				too_long: "Value exceeds maximum allowed length.",
-				invalid_integer: "Must be an integer greater than or equal to 0."
-			}
-		},
-		scanner: {
-			sectionTitle: "Scan QR Card (Mandatory)",
-			permissionHint: "Real browser camera permission is required to scan table QR cards (HTTPS and modern browsers). The scanned payload is never logged or stored.",
-			permissionStatusLabel: "Camera permission:",
-			permissionStates: {
-				not_requested: "Permission not requested yet",
-				requesting: "Requesting permission...",
-				granted: "Access granted",
-				denied: "Permission denied",
-				no_camera: "No camera found",
-				camera_busy: "Camera unavailable or in use"
-			},
-			deniedInstructions: "To enable the camera: open your browser site settings (lock icon beside the address bar) → Camera → Allow, then reload or click Start Scan again. Websites cannot force the browser to re-show the permission prompt after denial.",
-			startButton: "Start Scan",
-			stopButton: "Stop Camera",
-			starting: "Starting camera...",
-			scanningHint: "Point the camera at the table QR card to validate automatically.",
-			validating: "Validating QR card with the database...",
-			verifiedTitle: "QR Card Verified",
-			verifiedSerialLabel: "Serial Number:",
-			verifiedStatusLabel: "Status:",
-			rescanButton: "Scan Another Card",
-			errors: {
-				insecure_context: "Camera scanning requires a secure HTTPS connection. Open the admin console via https:// and try again.",
-				unsupported: "This browser or device does not support camera access for QR scanning.",
-				permission_denied: "Camera permission was denied. Enable camera access in browser site settings and try again.",
-				no_camera: "No camera was found on this device.",
-				camera_busy: "The camera is unavailable or already in use by another app or tab. Close it and try again.",
-				scan_error: "Unable to start camera QR scanning. Please try again."
-			}
-		},
-		dialogs: {
-			archiveTitle: "Confirm Table Archive",
-			archiveDesc: "Sets archived_at only while preserving the original is_active state without hard deletion.",
-			restoreTitle: "Confirm Table Restore",
-			restoreDesc: "Clears archived_at only and preserves the original is_active state from before archiving.",
-			toggleActiveTitle: "Confirm Activate Table",
-			toggleActiveDesc: "Sets is_active = true for this table.",
-			toggleInactiveTitle: "Confirm Deactivate Table",
-			toggleInactiveDesc: "Sets is_active = false without deleting the table or unlinking its QR card.",
-			unlinkQrTitle: "Confirm Unlink QR Card",
-			unlinkQrDesc: "Sets qr_card_id to null on this table only without changing the card status in the cards table.",
-			confirmLinkQrTitle: "Confirm Link QR Card to Table",
-			confirmLinkQrDesc: "Assigns the selected QR card to this table by updating qr_card_id only. No other fields are changed.",
-			confirmLinkButton: "Confirm Link",
-			confirmUnlinkButton: "Confirm Unlink"
-		},
-		qrPicker: {
-			title: "Select Available QR Card",
-			subtitle: "Shows available cards for this restaurant service only, excluding cards already linked to any table.",
-			searchPlaceholder: "Search by serial number...",
-			searchButton: "Search",
-			serialNumber: "Serial Number",
-			status: "Status",
-			selectButton: "Select & Link",
-			empty: "No matching available QR cards on this page.",
-			assignedNotice: "Cards already assigned to any other table are excluded automatically.",
-			loading: "Loading available cards...",
-			pageLabel: "Page",
-			prevPage: "Previous",
-			nextPage: "Next",
-			totalLabel: "Total:",
-			securityNote: "Secret QR tokens and activation URLs are never displayed, stored, or logged in this screen.",
-			linking: "Linking card..."
-		},
-		messages: {
-			createSuccess: "Table created, QR card linked, and verified.",
-			updateSuccess: "Table updated without modifying QR assignment.",
-			toggleSuccess: "Table active state updated.",
-			archiveSuccess: "Table archived while preserving its original is_active state.",
-			restoreSuccess: "Table restored while preserving its original is_active state.",
-			linkSuccess: "QR card linked to table and verified.",
-			unlinkSuccess: "QR card unlinked from table and verified.",
-			loadError: "Failed to load table records.",
-			actionError: "Operation failed.",
-			conflictHint: "This table was modified concurrently or the update was rejected. Reload and try again.",
-			rlsHint: "Database permissions or RLS denied this action. No changes were applied.",
-			qrPermissionHint: "Creating tables and scanning, validating, assigning, or unlinking QR cards require both restaurants.manage and cards.manage permissions.",
-			qrScanRequiredHint: "A verified QR card scan is required before creating a new table.",
-			qrFormatInvalidHint: "Invalid QR code format. Please scan an official QREZA QR card.",
-			qrNotFoundHint: "No QR card matches the scanned code.",
-			qrWrongServiceHint: "The scanned QR card does not belong to the restaurant service.",
-			qrUnavailableHint: "The scanned QR card is not currently available for assignment.",
-			qrInvalidHint: "The scanned QR card is not valid for this restaurant service or is no longer available.",
-			qrDuplicateHint: "This QR card is already linked to another table. Scan or choose another card."
-		}
-	}
-};
-// src/i18n/LanguageContext.tsx
-var LanguageContext = (0, import_react.createContext)(void 0);
-var STORAGE_KEY = "qreza_admin_lang";
-function LanguageProvider({ children }) {
-	const [language, setLanguageState] = (0, import_react.useState)(() => {
-		try {
-			return localStorage.getItem(STORAGE_KEY) === "en" ? "en" : "ar";
-		} catch {
-			return "ar";
-		}
-	});
-	const dir = language === "ar" ? "rtl" : "ltr";
-	(0, import_react.useEffect)(() => {
-		document.documentElement.lang = language;
-		document.documentElement.dir = dir;
-		try {
-			localStorage.setItem(STORAGE_KEY, language);
-		} catch {}
-	}, [language, dir]);
-	const setLanguage = (lang) => setLanguageState(lang);
-	const toggleLanguage = () => setLanguageState((prev) => prev === "ar" ? "en" : "ar");
-	const value = (0, import_react.useMemo)(() => ({
-		language,
-		dir,
-		t: language === "ar" ? ar : en,
-		setLanguage,
-		toggleLanguage
-	}), [language, dir]);
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LanguageContext.Provider, {
-		value,
-		children
-	});
-}
-function useLanguage() {
-	const ctx = (0, import_react.useContext)(LanguageContext);
-	if (!ctx) throw new Error("useLanguage must be used within LanguageProvider");
 	return ctx;
 }
 // src/components/ToastContainer.tsx
@@ -38245,8 +38457,13 @@ function Sidebar({ activeSection, onSelectSection, collapsed, onToggleCollapse, 
 				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: cn("flex min-w-0 items-center gap-2.5", collapsed && "w-full justify-center"),
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#D4AF37]/60 bg-[#08080B] text-[#E2C15A] shadow-sm",
-						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(QrCode, { className: "h-5 w-5" })
+						className: "h-9 w-9 shrink-0 overflow-hidden rounded-lg border border-[#D4AF37]/50 bg-[#12151A] shadow-sm",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+							src: QREZA_ADMIN_APP_ICON_SRC,
+							alt: "QREZA Admin",
+							className: "h-full w-full object-cover select-none",
+							draggable: false
+						})
 					}), !collapsed && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "min-w-0",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -38288,8 +38505,13 @@ function Sidebar({ activeSection, onSelectSection, collapsed, onToggleCollapse, 
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "flex min-w-0 items-center gap-2.5",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#D4AF37]/60 bg-[#08080B] text-[#E2C15A]",
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(QrCode, { className: "h-5 w-5" })
+							className: "h-9 w-9 shrink-0 overflow-hidden rounded-lg border border-[#D4AF37]/50 bg-[#12151A]",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+								src: "/assets/aistudio/1798131869429_dddcaaf8.jpg",
+								alt: "QREZA Admin",
+								className: "h-full w-full object-cover select-none",
+								draggable: false
+							})
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 							className: "min-w-0",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
@@ -48610,10 +48832,10 @@ var __vitePreload = function preload(baseModule, deps, importerUrl) {
 	});
 };
 // node_modules/@capacitor/filesystem/dist/esm/index.js
-var Filesystem = registerPlugin("Filesystem", { web: () => __vitePreload(() => import("./web-C9_cp7bM.js").then((m) => new m.FilesystemWeb()), []) });
+var Filesystem = registerPlugin("Filesystem", { web: () => __vitePreload(() => import("./web-Ba_5_dlc.js").then((m) => new m.FilesystemWeb()), []) });
 f$1();
 // node_modules/@capacitor/share/dist/esm/index.js
-var Share = registerPlugin("Share", { web: () => __vitePreload(() => import("./web-DH9pEhpi.js").then((m) => new m.ShareWeb()), []) });
+var Share = registerPlugin("Share", { web: () => __vitePreload(() => import("./web-CSjpSAxX.js").then((m) => new m.ShareWeb()), []) });
 // node_modules/@babel/runtime/helpers/esm/typeof.js
 function _typeof(o) {
 	"@babel/helpers - typeof";
@@ -67950,7 +68172,7 @@ function le() {
 	}, t.allowFsRead = void 0, t.loadImageFile = t.loadFile;
 }(E.API), function(e) {
 	function r() {
-		return (i.html2canvas ? Promise.resolve(i.html2canvas) : __vitePreload(() => import("./html2canvas-CucEe7Qs.js").then((m) => /* @__PURE__ */ __toESM(m.default)), [])).catch(function(t) {
+		return (i.html2canvas ? Promise.resolve(i.html2canvas) : __vitePreload(() => import("./html2canvas-Bvt6cLDT.js").then((m) => /* @__PURE__ */ __toESM(m.default)), [])).catch(function(t) {
 			return Promise.reject(/* @__PURE__ */ new Error("Could not load html2canvas: " + t));
 		}).then(function(t) {
 			return t.default ? t.default : t;
@@ -69117,7 +69339,7 @@ function le() {
 		ignoreAnimation: !0,
 		ignoreDimensions: !0
 	}, d = this;
-	return (i.canvg ? Promise.resolve(i.canvg) : __vitePreload(() => import("./index.es-9s9onel3.js"), [])).catch(function(t) {
+	return (i.canvg ? Promise.resolve(i.canvg) : __vitePreload(() => import("./index.es-Bb_OOduf.js"), [])).catch(function(t) {
 		return Promise.reject(/* @__PURE__ */ new Error("Could not load canvg: " + t));
 	}).then(function(t) {
 		return t.default ? t.default : t;
@@ -72314,13 +72536,15 @@ E.API.PDFObject = function() {
 // src/utils/personalCardsPdf.ts
 /**
 * Typed error distinguishing validation failures, PDF generation failures,
-* and synchronous browser download handoff failures without exposing QR payloads.
+* synchronous browser download handoff failures, and native share/cache failures
+* without exposing QR payloads.
 */
 var PdfExportError = class extends Error {
 	constructor(phase, message, options) {
 		super(message, options);
 		this.name = "PdfExportError";
 		this.phase = phase;
+		this.nativeStage = options?.nativeStage;
 	}
 };
 function isPdfExportError(err) {
@@ -72598,32 +72822,83 @@ function arrayBufferToBase64(bytes) {
 	for (let i = 0; i < view.length; i += chunkSize) binary += String.fromCharCode(...view.subarray(i, i + chunkSize));
 	return btoa(binary);
 }
+function isNativePdfShareMode() {
+	try {
+		return typeof Capacitor !== "undefined" && Capacitor.isNativePlatform();
+	} catch {
+		return false;
+	}
+}
+function extractErrorMessage(err, fallback) {
+	if (err instanceof Error && err.message.trim()) return err.message.trim();
+	if (typeof err === "string" && err.trim()) return err.trim();
+	if (typeof err === "object" && err !== null && "message" in err) {
+		const msg = err.message;
+		if (typeof msg === "string" && msg.trim()) return msg.trim();
+	}
+	return fallback;
+}
+function isShareCanceledError(err) {
+	if (typeof err === "object" && err !== null && "name" in err) {
+		if (err.name === "AbortError") return true;
+	}
+	const msg = extractErrorMessage(err, "").toLowerCase();
+	if (!msg) return false;
+	return msg === "share canceled" || msg === "share cancelled" || msg === "user canceled" || msg === "user cancelled" || msg.includes("share canceled") || msg.includes("share cancelled");
+}
 /**
 * Native Android handoff via app-private Cache directory + Android Share/Save sheet.
-* Standard Android WebView does not download blob: URLs via <a download>; this avoids
-* broad storage permissions and keeps web browser behavior unchanged.
+* Uses `files: [uri]` (per Capacitor Share spec) and keeps the cached PDF intact so
+* asynchronous targets like Google Drive can finish reading the content:// URI.
+* Never falls back to browser Blob/<a download> and distinguishes user cancellation
+* from genuine cache-write or share-sheet errors.
 */
-async function triggerNativePdfShare(bytes, filename) {
+async function triggerNativePdfShare(bytes, filename, deps = {}) {
+	const writeFile = deps.writeFile ?? ((options) => Filesystem.writeFile(options));
+	const share = deps.share ?? ((options) => Share.share(options));
 	let base64Data = null;
+	let fileUri = "";
 	try {
 		base64Data = arrayBufferToBase64(bytes);
-		const writeResult = await Filesystem.writeFile({
+		const writeResult = await writeFile({
 			path: filename,
 			data: base64Data,
 			directory: Directory.Cache,
 			recursive: true
 		});
 		base64Data = null;
-		await Share.share({
-			title: filename,
-			url: writeResult.uri,
-			dialogTitle: filename
-		});
-		return { downloadInitiated: true };
+		fileUri = typeof writeResult?.uri === "string" ? writeResult.uri.trim() : "";
+		if (!fileUri || !fileUri.startsWith("file:") && !fileUri.startsWith("content:")) throw new Error("Cached PDF URI is missing or invalid.");
 	} catch (err) {
-		throw new PdfExportError("download", err instanceof Error ? err.message : "Native PDF share handoff failed.", { cause: err });
+		throw new PdfExportError("share", extractErrorMessage(err, "Failed to save PDF to app cache."), {
+			cause: err,
+			nativeStage: "cache_write"
+		});
 	} finally {
 		base64Data = null;
+	}
+	try {
+		const shareResult = await share({
+			title: filename,
+			files: [fileUri],
+			dialogTitle: filename
+		});
+		return {
+			deliveryMethod: "native_share",
+			deliveryStatus: "share_completed",
+			shareCompleted: true,
+			activityType: typeof shareResult?.activityType === "string" && shareResult.activityType.trim() ? shareResult.activityType.trim() : void 0
+		};
+	} catch (err) {
+		if (isShareCanceledError(err)) return {
+			deliveryMethod: "native_share",
+			deliveryStatus: "share_canceled",
+			shareCompleted: false
+		};
+		throw new PdfExportError("share", extractErrorMessage(err, "Native PDF share sheet failed."), {
+			cause: err,
+			nativeStage: "share_sheet"
+		});
 	}
 }
 /**
@@ -72834,10 +73109,24 @@ async function generateCardsPdf(options) {
 			payloads = null;
 		}
 	}
+	let deliveryMethod = "none";
+	let deliveryStatus = "none";
 	let downloadInitiated = false;
+	let shareCompleted = false;
+	let activityType;
 	if (download) {
-		if (Capacitor.isNativePlatform()) downloadInitiated = (await triggerNativePdfShare(bytes, filename)).downloadInitiated;
-		else downloadInitiated = triggerPdfBrowserDownload(bytes, filename).downloadInitiated;
+		if (options.platformOverride ? options.platformOverride === "native" : isNativePdfShareMode()) {
+			deliveryMethod = "native_share";
+			const handoff = await triggerNativePdfShare(bytes, filename, options.nativeShareDeps);
+			deliveryStatus = handoff.deliveryStatus;
+			shareCompleted = handoff.shareCompleted;
+			activityType = handoff.activityType;
+		} else {
+			deliveryMethod = "browser_download";
+			const handoff = triggerPdfBrowserDownload(bytes, filename);
+			downloadInitiated = handoff.downloadInitiated;
+			deliveryStatus = handoff.downloadInitiated ? "download_initiated" : "none";
+		}
 	}
 	return {
 		filename,
@@ -72845,7 +73134,11 @@ async function generateCardsPdf(options) {
 		cardCount: totalCards,
 		bytes,
 		pdfGenerated: true,
-		downloadInitiated
+		downloadInitiated,
+		shareCompleted,
+		deliveryMethod,
+		deliveryStatus,
+		activityType
 	};
 }
 // src/pages/CardsPage.tsx
@@ -72857,6 +73150,12 @@ var ALL_STATUSES$4 = [
 	"blocked",
 	"retired"
 ];
+function sanitizeShareErrorDetail(raw) {
+	const trimmed = raw.trim();
+	if (!trimmed) return null;
+	if (/https?:\/\/|file:\/\//i.test(trimmed)) return null;
+	return trimmed.length > 140 ? `${trimmed.slice(0, 140)}…` : trimmed;
+}
 function CardsPage() {
 	const { language, t } = useLanguage();
 	const { pushToast } = useToast();
@@ -72879,9 +73178,11 @@ function CardsPage() {
 	const [previewPage, setPreviewPage] = (0, import_react.useState)(1);
 	const previewPageSize = 24;
 	const [confirmCloseBatchOpen, setConfirmCloseBatchOpen] = (0, import_react.useState)(false);
+	const isNativeShare = isNativePdfShareMode();
 	const [generatingPdf, setGeneratingPdf] = (0, import_react.useState)(false);
 	const [pdfProgress, setPdfProgress] = (0, import_react.useState)(null);
 	const [pdfError, setPdfError] = (0, import_react.useState)(null);
+	const [pdfNotice, setPdfNotice] = (0, import_react.useState)(null);
 	const [pendingStatusAction, setPendingStatusAction] = (0, import_react.useState)(null);
 	(0, import_react.useEffect)(() => {
 		return () => {
@@ -72967,6 +73268,7 @@ function CardsPage() {
 			});
 			const validation = validateBatchForExport(result.data);
 			setPdfError(null);
+			setPdfNotice(null);
 			setPdfProgress(null);
 			setCreatedBatchSession({
 				result: result.data,
@@ -72975,7 +73277,8 @@ function CardsPage() {
 				serviceNameEn: selectedService?.nameEn || selectedService?.serviceCode || "—",
 				initialStatus: batchInitialStatus,
 				pdfDownloaded: false,
-				sessionCleared: false
+				sessionCleared: false,
+				deliveryMethod: "none"
 			});
 			setPreviewPage(1);
 			setBatchCardCountInput("10");
@@ -73024,6 +73327,7 @@ function CardsPage() {
 		const serviceLabel = language === "ar" ? createdBatchSession.serviceNameAr || createdBatchSession.serviceCode || "QREZA" : createdBatchSession.serviceNameEn || createdBatchSession.serviceCode || "QREZA";
 		setGeneratingPdf(true);
 		setPdfError(null);
+		setPdfNotice(null);
 		setPdfProgress({
 			processed: 0,
 			total: targetBatch.cards.length,
@@ -73038,7 +73342,47 @@ function CardsPage() {
 				onProgress: setPdfProgress,
 				download: true
 			});
-			if (!pdfResult.pdfGenerated || !pdfResult.downloadInitiated) throw new Error(t.cards.pdfDownloadHandoffError);
+			if (!pdfResult.pdfGenerated) throw new Error(t.cards.pdfDownloadError);
+			if (pdfResult.deliveryMethod === "native_share") {
+				if (pdfResult.deliveryStatus === "share_canceled") {
+					setPdfNotice(t.cards.pdfShareCanceled);
+					pushToast({
+						variant: "warning",
+						title: t.cards.pdfShareCanceled,
+						description: pdfResult.filename
+					});
+					return;
+				}
+				if (pdfResult.deliveryStatus !== "share_completed" || !pdfResult.shareCompleted) {
+					setPdfError(t.cards.pdfShareError);
+					pushToast({
+						variant: "error",
+						title: t.cards.pdfShareError,
+						description: pdfResult.filename
+					});
+					return;
+				}
+				setCreatedBatchSession((prev) => {
+					if (!prev || prev.result.batchId !== targetBatch.batchId) return prev;
+					return {
+						...prev,
+						result: {
+							...prev.result,
+							cards: []
+						},
+						pdfDownloaded: true,
+						sessionCleared: true,
+						deliveryMethod: "native_share"
+					};
+				});
+				pushToast({
+					variant: "success",
+					title: t.cards.pdfShareSuccess,
+					description: pdfResult.filename
+				});
+				return;
+			}
+			if (pdfResult.deliveryMethod !== "browser_download" || pdfResult.deliveryStatus !== "download_initiated" || !pdfResult.downloadInitiated) throw new Error(t.cards.pdfDownloadHandoffError);
 			setCreatedBatchSession((prev) => {
 				if (!prev || prev.result.batchId !== targetBatch.batchId) return prev;
 				return {
@@ -73048,7 +73392,8 @@ function CardsPage() {
 						cards: []
 					},
 					pdfDownloaded: true,
-					sessionCleared: true
+					sessionCleared: true,
+					deliveryMethod: "browser_download"
 				};
 			});
 			pushToast({
@@ -73057,11 +73402,24 @@ function CardsPage() {
 				description: pdfResult.filename
 			});
 		} catch (err) {
-			const msg = isPdfExportError(err) ? err.phase === "download" ? t.cards.pdfDownloadHandoffError : err.phase === "validation" ? t.cards.personalBatchInvalidQrError : err.message || t.cards.pdfDownloadError : err instanceof Error ? err.message : t.cards.pdfDownloadError;
+			let title = t.cards.pdfDownloadError;
+			let msg = t.cards.pdfDownloadError;
+			if (isPdfExportError(err)) {
+				if (err.phase === "share") {
+					const baseMessage = err.nativeStage === "cache_write" ? t.cards.pdfShareCacheWriteError : t.cards.pdfShareError;
+					const safeDetail = sanitizeShareErrorDetail(err.message);
+					title = baseMessage;
+					msg = safeDetail ? `${baseMessage} (${safeDetail})` : baseMessage;
+				} else if (err.phase === "download") {
+					title = t.cards.pdfDownloadHandoffError;
+					msg = t.cards.pdfDownloadHandoffError;
+				} else if (err.phase === "validation") msg = t.cards.personalBatchInvalidQrError;
+				else msg = err.message || t.cards.pdfDownloadError;
+			} else if (err instanceof Error && err.message.trim()) msg = err.message;
 			setPdfError(msg);
 			pushToast({
 				variant: "error",
-				title: isPdfExportError(err) && err.phase === "download" ? t.cards.pdfDownloadHandoffError : t.cards.pdfDownloadError,
+				title,
 				description: msg
 			});
 		} finally {
@@ -73084,6 +73442,7 @@ function CardsPage() {
 		if (createdBatchSession.sessionCleared) {
 			setCreatedBatchSession(null);
 			setPdfError(null);
+			setPdfNotice(null);
 			setPdfProgress(null);
 			return;
 		}
@@ -73161,7 +73520,7 @@ function CardsPage() {
 									onClick: handleDownloadBatchPdf,
 									disabled: generatingPdf || !batchValidation?.valid,
 									className: "inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg bg-[#D4AF37] px-3.5 py-2 text-xs font-semibold text-[#070709] transition-colors hover:bg-[#E2C15A] disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-0",
-									children: [generatingPdf ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "h-3.5 w-3.5 animate-spin" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: generatingPdf ? t.cards.generatingPdf : pdfError ? t.cards.retryDownloadPdf : t.cards.downloadPdf })]
+									children: [generatingPdf ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "h-3.5 w-3.5 animate-spin" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: generatingPdf ? t.cards.generatingPdf : pdfError || pdfNotice ? isNativeShare ? t.cards.retrySharePdf : t.cards.retryDownloadPdf : isNativeShare ? t.cards.sharePdf : t.cards.downloadPdf })]
 								}),
 								createdBatchSession.result.cards.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 									type: "button",
@@ -73252,11 +73611,15 @@ function CardsPage() {
 					}),
 					createdBatchSession.sessionCleared && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "flex items-start gap-2.5 rounded-lg border border-emerald-200 bg-emerald-50/80 px-3.5 py-2.5 text-xs text-emerald-950 dark:border-emerald-900/60 dark:bg-emerald-950/30 dark:text-emerald-100",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.cards.pdfSessionClearedNote })]
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: createdBatchSession.deliveryMethod === "native_share" ? t.cards.pdfSessionClearedShareNote : t.cards.pdfSessionClearedNote })]
 					}),
-					!createdBatchSession.sessionCleared && batchValidation?.valid && !pdfError && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					!createdBatchSession.sessionCleared && batchValidation?.valid && !pdfError && !pdfNotice && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "flex items-start gap-2.5 rounded-lg border border-[#b89024]/35 bg-[#fbf6e6] px-3.5 py-2.5 text-xs text-[#61480a] dark:border-[#D4AF37]/30 dark:bg-[#161309] dark:text-[#F5E9C6]",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "mt-0.5 h-4 w-4 shrink-0 text-[#9f7b16] dark:text-[#E2C15A]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.cards.personalBatchReadyNote })]
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "mt-0.5 h-4 w-4 shrink-0 text-[#9f7b16] dark:text-[#E2C15A]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: isNativeShare ? t.cards.pdfShareReadyNote : t.cards.personalBatchReadyNote })]
+					}),
+					pdfNotice && !pdfError && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex items-start gap-2.5 rounded-lg border border-amber-200 bg-amber-50/80 px-3.5 py-2.5 text-xs text-amber-950 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-100",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TriangleAlert, { className: "mt-0.5 h-4 w-4 shrink-0 text-amber-700 dark:text-amber-300" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: pdfNotice })]
 					}),
 					pdfError && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "flex items-start gap-2.5 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-800 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-200",
@@ -75735,8 +76098,13 @@ function LoginPage() {
 				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "flex items-center gap-3 border-b border-[#b89024]/20 pb-5 dark:border-[#D4AF37]/20",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#D4AF37]/60 bg-[#08080B] text-[#E2C15A]",
-						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(QrCode, { className: "h-6 w-6" })
+						className: "h-11 w-11 shrink-0 overflow-hidden rounded-xl border border-[#D4AF37]/50 bg-[#12151A] shadow-sm",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+							src: QREZA_ADMIN_APP_ICON_SRC,
+							alt: "QREZA Admin",
+							className: "h-full w-full object-cover select-none",
+							draggable: false
+						})
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "min-w-0",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h1", {
@@ -120908,8 +121276,17 @@ function VisitorProtectionPage() {
 */
 function AdminAppShell() {
 	const { t } = useLanguage();
-	const { authState, currentAdmin, hasPermission } = useCurrentAdmin();
+	const { authState, authError, currentAdmin, initialCheckCompleted, refreshAdminSession, signOut, hasPermission } = useCurrentAdmin();
 	const [activeSection, setActiveSection] = (0, import_react.useState)("dashboard");
+	const [minSplashElapsed, setMinSplashElapsed] = (0, import_react.useState)(false);
+	(0, import_react.useEffect)(() => {
+		const timer = window.setTimeout(() => {
+			setMinSplashElapsed(true);
+		}, QREZA_MIN_SPLASH_DURATION_MS);
+		return () => {
+			window.clearTimeout(timer);
+		};
+	}, []);
 	(0, import_react.useEffect)(() => {
 		if (authState !== "active_admin") setActiveSection("dashboard");
 	}, [authState]);
@@ -120920,9 +121297,16 @@ function AdminAppShell() {
 		}
 		setActiveSection(section);
 	};
-	if (authState === "checking" || authState === "authenticated") return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-		className: "flex min-h-screen items-center justify-center bg-slate-50 px-4 text-sm text-slate-600 dark:bg-slate-950 dark:text-slate-300",
-		children: t.auth.verifyingAccess
+	if (!minSplashElapsed || !initialCheckCompleted || authState === "checking" || authState === "authenticated") return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AppSplashScreen, { mode: "loading" });
+	if (authState === "misconfigured") return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AppSplashScreen, {
+		mode: "misconfigured",
+		errorMessage: authError
+	});
+	if (authState === "error") return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AppSplashScreen, {
+		mode: "error",
+		errorMessage: authError,
+		onRetry: refreshAdminSession,
+		onSignOut: signOut
 	});
 	if (authState !== "active_admin" || !currentAdmin?.isActive) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoginPage, {});
 	const renderSection = () => {

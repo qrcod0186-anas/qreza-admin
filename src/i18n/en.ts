@@ -13,7 +13,12 @@ export const en: TranslationDictionary = {
     password: 'Password',
     signInButton: 'Sign In to Admin Console',
     signingIn: 'Signing in...',
-    verifyingAccess: 'Verifying session and administrator access...',
+    verifyingAccess: 'Checking session and preparing admin console...',
+    splashTitle: 'QREZA Admin',
+    splashStatus: 'Checking session and preparing admin console...',
+    connectionRetryTitle: 'Unable to Reach Supabase to Verify Session',
+    connectionRetryDescription:
+      'Your stored session has been safely preserved without signing you out. Protected admin data remains hidden until access verification succeeds.',
     signInFailed: 'Sign in failed. Please check your email and password.',
     signOut: 'Sign Out',
     misconfiguredTitle: 'Supabase Connection Not Configured',
@@ -240,16 +245,30 @@ export const en: TranslationDictionary = {
     noRawTokenPrintedNote: 'Cards display only the QR graphic and serial number — raw tokens are never printed as text.',
     downloadPdf: 'Download PDF',
     retryDownloadPdf: 'Retry PDF Download',
+    sharePdf: 'Save / Share PDF',
+    retrySharePdf: 'Retry PDF Share',
     generatingPdf: 'Generating PDF...',
     pdfProgressLabel: 'Generating QR codes and assembling pages',
     pdfDownloadSuccess:
       'PDF prepared and browser download request initiated (check your downloads folder to confirm it was saved).',
+    pdfShareSuccess:
+      'PDF prepared and handed off to the Android share sheet (check the selected app to confirm saving or upload).',
+    pdfShareCanceled:
+      'The share sheet was canceled or dismissed before confirming an app. Saving is not confirmed, and batch data remains temporarily available so you can retry.',
     pdfDownloadError:
       'Could not finish preparing the PDF for this batch. Batch data remains in temporary memory so you can retry.',
     pdfDownloadHandoffError:
       'The PDF was prepared, but the browser download request could not be started. Batch data remains temporarily available so you can retry.',
+    pdfShareCacheWriteError:
+      'The PDF was prepared, but it could not be saved temporarily to app cache before sharing. Batch data remains temporarily available so you can retry.',
+    pdfShareError:
+      'The PDF was prepared, but the Android share sheet could not be completed. Batch data remains temporarily available so you can retry.',
     pdfSessionClearedNote:
       'The PDF was prepared and handed off to the browser download request, and temporary QR data was cleared from UI state. This does not confirm the file was saved to your device or guarantee immediate erasure from JavaScript memory.',
+    pdfSessionClearedShareNote:
+      'The PDF was prepared and handed off to the Android share sheet, and temporary QR data was cleared from UI state. Check the app you selected (such as Google Drive) to confirm saving or upload. This does not guarantee immediate erasure from JavaScript memory.',
+    pdfShareReadyNote:
+      'Batch created and verified. Prepare the print-ready PDF with the unified QREZA QR design and save or share it via Android apps (such as Google Drive) without exposing raw tokens.',
     personalBatchCountMismatchError:
       'Batch validation failed: the returned card count does not match the created count. No incomplete PDF will be generated.',
     personalBatchInvalidQrError:
