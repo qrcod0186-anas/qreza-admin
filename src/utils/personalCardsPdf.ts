@@ -1,3 +1,6 @@
+import { Capacitor } from '@capacitor/core';
+import { Directory, Filesystem } from '@capacitor/filesystem';
+import { Share } from '@capacitor/share';
 import { jsPDF } from 'jspdf';
 import type { AutoCreateBatchResult } from '@/src/types';
 import {
@@ -601,6 +604,51 @@ export function triggerPdfBrowserDownload(
   return { downloadInitiated: true };
 }
 
+function arrayBufferToBase64(bytes: ArrayBuffer): string {
+  const view = new Uint8Array(bytes);
+  const chunkSize = 0x8000;
+  let binary = '';
+  for (let i = 0; i < view.length; i += chunkSize) {
+    binary += String.fromCharCode(...view.subarray(i, i + chunkSize));
+  }
+  return btoa(binary);
+}
+
+/**
+ * Native Android handoff via app-private Cache directory + Android Share/Save sheet.
+ * Standard Android WebView does not download blob: URLs via <a download>; this avoids
+ * broad storage permissions and keeps web browser behavior unchanged.
+ */
+async function triggerNativePdfShare(
+  bytes: ArrayBuffer,
+  filename: string,
+): Promise<{ downloadInitiated: true }> {
+  let base64Data: string | null = null;
+  try {
+    base64Data = arrayBufferToBase64(bytes);
+    const writeResult = await Filesystem.writeFile({
+      path: filename,
+      data: base64Data,
+      directory: Directory.Cache,
+      recursive: true,
+    });
+    base64Data = null;
+
+    await Share.share({
+      title: filename,
+      url: writeResult.uri,
+      dialogTitle: filename,
+    });
+
+    return { downloadInitiated: true };
+  } catch (err) {
+    const reason = err instanceof Error ? err.message : 'Native PDF share handoff failed.';
+    throw new PdfExportError('download', reason, { cause: err });
+  } finally {
+    base64Data = null;
+  }
+}
+
 /**
  * Generates an A4 print-ready PDF containing all cards in ANY QREZA batch (3x3 = 9 cards per page,
  * supporting up to 5000 cards with non-blocking progress updates).
@@ -915,8 +963,13 @@ export async function generateCardsPdf(
 
   let downloadInitiated = false;
   if (download) {
-    const handoff = triggerPdfBrowserDownload(bytes, filename);
-    downloadInitiated = handoff.downloadInitiated;
+    if (Capacitor.isNativePlatform()) {
+      const handoff = await triggerNativePdfShare(bytes, filename);
+      downloadInitiated = handoff.downloadInitiated;
+    } else {
+      const handoff = triggerPdfBrowserDownload(bytes, filename);
+      downloadInitiated = handoff.downloadInitiated;
+    }
   }
 
   return {
