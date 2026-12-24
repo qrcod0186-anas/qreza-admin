@@ -14,12 +14,30 @@ export interface BatchExportValidationResult {
   emptyBatch: boolean;
   missingSerialCount: number;
   invalidQrCount: number;
-  /** Ephemeral validated QR payloads aligned with batch.cards indices. Never log or persist. */
-  payloads: string[];
 }
 
 /** Backwards-compatible alias retained for any existing imports. */
 export type PersonalBatchValidationResult = BatchExportValidationResult;
+
+export type PdfExportErrorPhase = 'validation' | 'generation' | 'download';
+
+/**
+ * Typed error distinguishing validation failures, PDF generation failures,
+ * and synchronous browser download handoff failures without exposing QR payloads.
+ */
+export class PdfExportError extends Error {
+  readonly phase: PdfExportErrorPhase;
+
+  constructor(phase: PdfExportErrorPhase, message: string, options?: { cause?: unknown }) {
+    super(message, options);
+    this.name = 'PdfExportError';
+    this.phase = phase;
+  }
+}
+
+export function isPdfExportError(err: unknown): err is PdfExportError {
+  return err instanceof PdfExportError;
+}
 
 export interface PdfGenerationProgress {
   processed: number;
@@ -71,10 +89,24 @@ export interface GenerateCardsPdfResult {
   pageCount: number;
   cardCount: number;
   bytes: ArrayBuffer;
+  /** True once PDF bytes have been successfully constructed in memory. */
+  pdfGenerated: true;
+  /** True only when the browser download request was synchronously initiated without error. */
+  downloadInitiated: boolean;
 }
 
 /** Backwards-compatible alias retained for any existing imports. */
 export type GeneratePersonalCardsPdfResult = GenerateCardsPdfResult;
+
+export interface BrowserDownloadDeps {
+  createBlob?: (bytes: ArrayBuffer) => Blob;
+  createObjectURL?: (blob: Blob) => string;
+  revokeObjectURL?: (url: string) => void;
+  createElement?: (tagName: 'a') => HTMLAnchorElement;
+  appendChild?: (node: Node) => void;
+  removeChild?: (node: Node) => void;
+  scheduleRevoke?: (callback: () => void, delayMs: number) => void;
+}
 
 const ARABIC_CHAR_RE = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/;
 const MM_TO_PX = 3.7795275591; // 96 DPI base; scaled up by canvasScale for crisp print output.
@@ -162,7 +194,8 @@ function isValidHttpUrl(value: string): boolean {
 
 /**
  * Validates that a card batch returned complete card data and usable QR payloads.
- * Strictly avoids leaking raw qr_token or public_url values in any returned field.
+ * Strictly returns aggregate validation flags/counts only — NEVER returns or retains
+ * qrToken, publicUrl, or any raw QR payload array.
  */
 export function validateBatchForExport(batch: AutoCreateBatchResult): BatchExportValidationResult {
   const expectedCount = Number.isInteger(batch.createdCount) ? batch.createdCount : 0;
@@ -172,7 +205,6 @@ export function validateBatchForExport(batch: AutoCreateBatchResult): BatchExpor
 
   let missingSerialCount = 0;
   let invalidQrCount = 0;
-  const payloads: string[] = [];
 
   for (let i = 0; i < batch.cards.length; i += 1) {
     const card = batch.cards[i];
@@ -185,17 +217,11 @@ export function validateBatchForExport(batch: AutoCreateBatchResult): BatchExpor
     const qrToken = (card.qrToken ?? '').trim();
 
     if (publicUrl) {
-      if (isValidHttpUrl(publicUrl)) {
-        payloads.push(publicUrl);
-      } else {
+      if (!isValidHttpUrl(publicUrl)) {
         invalidQrCount += 1;
-        payloads.push('');
       }
-    } else if (qrToken) {
-      payloads.push(qrToken);
-    } else {
+    } else if (!qrToken) {
       invalidQrCount += 1;
-      payloads.push('');
     }
   }
 
@@ -205,8 +231,35 @@ export function validateBatchForExport(batch: AutoCreateBatchResult): BatchExpor
     emptyBatch,
     missingSerialCount,
     invalidQrCount,
-    payloads,
   };
+}
+
+/**
+ * Resolves the single ephemeral QR payload array strictly for the duration of one PDF export.
+ * Not exported: callers outside this module must never hold a separate payloads array.
+ */
+function buildEphemeralPayloadsForExport(batch: AutoCreateBatchResult): string[] {
+  const payloads = new Array<string>(batch.cards.length);
+  for (let i = 0; i < batch.cards.length; i += 1) {
+    const card = batch.cards[i];
+    const publicUrl = (card.publicUrl ?? '').trim();
+    const qrToken = (card.qrToken ?? '').trim();
+    if (publicUrl) {
+      if (!isValidHttpUrl(publicUrl)) {
+        payloads.fill('');
+        payloads.length = 0;
+        throw new PdfExportError('validation', 'Batch contains invalid QR URL payloads.');
+      }
+      payloads[i] = publicUrl;
+    } else if (qrToken) {
+      payloads[i] = qrToken;
+    } else {
+      payloads.fill('');
+      payloads.length = 0;
+      throw new PdfExportError('validation', 'Batch contains missing QR payloads.');
+    }
+  }
+  return payloads;
 }
 
 /** Backwards-compatible alias retained for any existing imports. */
@@ -433,24 +486,119 @@ function drawCenteredTextLine(
   });
 }
 
-function triggerBrowserDownload(bytes: ArrayBuffer, filename: string): void {
-  if (typeof document === 'undefined' || typeof URL === 'undefined') {
-    throw new Error('Browser download API is unavailable in the current environment.');
-  }
-  const blob = new Blob([bytes], { type: 'application/pdf' });
-  const blobUrl = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = blobUrl;
-  link.download = filename;
-  link.style.display = 'none';
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
+const OBJECT_URL_REVOKE_DELAY_MS = 10_000;
 
-  // Delay revocation slightly so mobile browsers complete handing off the download.
-  window.setTimeout(() => {
-    URL.revokeObjectURL(blobUrl);
-  }, 1500);
+/**
+ * Synchronously prepares a Blob URL, attaches a temporary anchor element, and initiates a
+ * browser download request. Does NOT confirm the user saved the file to disk.
+ * Cleans up the DOM element immediately and revokes the object URL immediately on error
+ * or after a safe handoff window on success.
+ */
+export function triggerPdfBrowserDownload(
+  bytes: ArrayBuffer,
+  filename: string,
+  deps: BrowserDownloadDeps = {},
+): { downloadInitiated: true } {
+  const createBlob =
+    deps.createBlob ?? ((buf: ArrayBuffer) => new Blob([buf], { type: 'application/pdf' }));
+  const createObjectURL =
+    deps.createObjectURL ??
+    (typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function'
+      ? (blob: Blob) => URL.createObjectURL(blob)
+      : null);
+  const revokeObjectURL =
+    deps.revokeObjectURL ??
+    (typeof URL !== 'undefined' && typeof URL.revokeObjectURL === 'function'
+      ? (url: string) => URL.revokeObjectURL(url)
+      : null);
+  const createElement =
+    deps.createElement ??
+    (typeof document !== 'undefined' ? (tag: 'a') => document.createElement(tag) : null);
+  const appendChild =
+    deps.appendChild ??
+    (typeof document !== 'undefined' && document.body
+      ? (node: Node) => {
+          document.body.appendChild(node);
+        }
+      : null);
+  const removeChild =
+    deps.removeChild ??
+    (typeof document !== 'undefined' && document.body
+      ? (node: Node) => {
+          document.body.removeChild(node);
+        }
+      : null);
+  const scheduleRevoke =
+    deps.scheduleRevoke ??
+    ((cb: () => void, delayMs: number) => {
+      if (typeof window !== 'undefined' && typeof window.setTimeout === 'function') {
+        window.setTimeout(cb, delayMs);
+      } else {
+        setTimeout(cb, delayMs);
+      }
+    });
+
+  if (!createObjectURL || !revokeObjectURL || !createElement || !appendChild || !removeChild) {
+    throw new PdfExportError(
+      'download',
+      'Browser download API is unavailable in the current environment.',
+    );
+  }
+
+  let blobUrl: string | null = null;
+  let link: HTMLAnchorElement | null = null;
+  let appended = false;
+
+  try {
+    const blob = createBlob(bytes);
+    blobUrl = createObjectURL(blob);
+    link = createElement('a');
+    if (!link || typeof link.click !== 'function') {
+      throw new Error('Could not create downloadable anchor element.');
+    }
+    link.href = blobUrl;
+    link.download = filename;
+    link.rel = 'noopener';
+    if (link.style) {
+      link.style.display = 'none';
+    }
+    appendChild(link);
+    appended = true;
+    link.click();
+  } catch (err) {
+    if (blobUrl) {
+      try {
+        revokeObjectURL(blobUrl);
+      } catch {
+        // Ignore secondary revoke failures so the primary download error surfaces.
+      }
+      blobUrl = null;
+    }
+    const reason = err instanceof Error ? err.message : 'Download initiation failed.';
+    throw new PdfExportError('download', reason, { cause: err });
+  } finally {
+    if (appended && link) {
+      try {
+        removeChild(link);
+      } catch {
+        // Ignore DOM cleanup failure if node was already detached.
+      }
+    }
+  }
+
+  // Delay revocation so desktop/mobile download managers finish reading the blob URL.
+  const urlToRevoke = blobUrl;
+  if (urlToRevoke) {
+    scheduleRevoke(() => {
+      try {
+        revokeObjectURL(urlToRevoke);
+      } catch {
+        // Safe to ignore once browser handoff window has elapsed.
+      }
+    }, OBJECT_URL_REVOKE_DELAY_MS);
+  }
+
+  return { downloadInitiated: true };
 }
 
 /**
@@ -468,16 +616,20 @@ export async function generateCardsPdf(
 
   if (!validation.valid) {
     if (validation.countMismatch || validation.emptyBatch) {
-      throw new Error(
+      throw new PdfExportError(
+        'validation',
         `Batch card count mismatch: expected ${batch.createdCount}, received ${batch.cards.length}.`,
       );
     }
-    throw new Error('Batch contains missing serial numbers or invalid QR payloads.');
+    throw new PdfExportError(
+      'validation',
+      'Batch contains missing serial numbers or invalid QR payloads.',
+    );
   }
 
   const centerMarkDataUrl = options.centerMarkDataUrl ?? (await loadQrezaCenterMarkDataUrl());
   if (!centerMarkDataUrl || !centerMarkDataUrl.startsWith('data:image/png')) {
-    throw new Error('Official QREZA center logo asset is unavailable.');
+    throw new PdfExportError('generation', 'Official QREZA center logo asset is unavailable.');
   }
 
   const filename = sanitizeCardsPdfFilename(batch.batchCode, serviceCode);
@@ -639,8 +791,11 @@ export async function generateCardsPdf(
     }
   };
 
-  let payloads: string[] | null = validation.payloads;
+  let payloads: string[] | null = null;
+  let bytes: ArrayBuffer | null = null;
   try {
+    // Allocate the single ephemeral payload array ONLY right before PDF drawing begins.
+    payloads = buildEphemeralPayloadsForExport(batch);
     const yieldInterval = totalCards > 1000 ? 15 : 25;
 
     for (let index = 0; index < totalCards; index += 1) {
@@ -679,7 +834,10 @@ export async function generateCardsPdf(
       const qrBoxSize = 48;
       const qrX = cardX + (cardWidth - qrBoxSize) / 2;
       const qrY = cardY + 4.4;
-      drawUnifiedQrezaQr(doc, payloads[index], centerMarkDataUrl, qrX, qrY, qrBoxSize);
+      const cardPayload = payloads[index];
+      // Drop reference from the working array as soon as it is passed into vector encoding.
+      payloads[index] = '';
+      drawUnifiedQrezaQr(doc, cardPayload, centerMarkDataUrl, qrX, qrY, qrBoxSize);
 
       // Thin subtle divider below QR.
       doc.setDrawColor(232, 226, 208);
@@ -738,25 +896,37 @@ export async function generateCardsPdf(
       }
     }
 
-    const bytes = doc.output('arraybuffer');
-
-    if (download) {
-      triggerBrowserDownload(bytes, filename);
+    bytes = doc.output('arraybuffer');
+  } catch (err) {
+    if (isPdfExportError(err)) {
+      throw err;
     }
-
-    return {
-      filename,
-      pageCount: totalPages,
-      cardCount: totalCards,
-      bytes,
-    };
+    const reason = err instanceof Error ? err.message : 'PDF generation failed.';
+    throw new PdfExportError('generation', reason, { cause: err });
   } finally {
-    // Wipe ephemeral payload array from memory immediately after generation completes or fails.
+    // Wipe the exact original ephemeral payload array in place regardless of success or failure.
+    // Note: JS strings are immutable and V8 GC timing cannot be forced; this drops references only.
     if (payloads) {
       payloads.fill('');
+      payloads.length = 0;
       payloads = null;
     }
   }
+
+  let downloadInitiated = false;
+  if (download) {
+    const handoff = triggerPdfBrowserDownload(bytes, filename);
+    downloadInitiated = handoff.downloadInitiated;
+  }
+
+  return {
+    filename,
+    pageCount: totalPages,
+    cardCount: totalCards,
+    bytes,
+    pdfGenerated: true,
+    downloadInitiated,
+  };
 }
 
 /**

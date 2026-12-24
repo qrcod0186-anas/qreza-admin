@@ -32,6 +32,7 @@ import type { AutoCreateBatchResult, CardStatus, PlatformService, QRCard } from 
 import { formatDateOnly, formatDateTime, formatNumber } from '@/src/utils/formatters';
 import {
   generateCardsPdf,
+  isPdfExportError,
   validateBatchForExport,
   type PdfGenerationProgress,
 } from '@/src/utils/personalCardsPdf';
@@ -166,6 +167,7 @@ export function CardsPage() {
     (previewPage - 1) * previewPageSize,
     previewPage * previewPageSize,
   );
+  // Aggregate flags/counts only — never stores raw qrToken, publicUrl, or payload arrays.
   const batchValidation = useMemo(() => {
     if (!createdBatchSession || createdBatchSession.sessionCleared) {
       return null;
@@ -311,7 +313,12 @@ export function CardsPage() {
         download: true,
       });
 
-      // Immediately wipe raw QR tokens and URLs from React memory once PDF download is triggered.
+      if (!pdfResult.pdfGenerated || !pdfResult.downloadInitiated) {
+        throw new Error(t.cards.pdfDownloadHandoffError);
+      }
+
+      // Drop UI references to batch card payloads only after PDF creation AND synchronous
+      // browser download handoff complete without error. (JS GC timing cannot be forced.)
       setCreatedBatchSession((prev) => {
         if (!prev || prev.result.batchId !== targetBatch.batchId) return prev;
         return {
@@ -331,11 +338,21 @@ export function CardsPage() {
         description: pdfResult.filename,
       });
     } catch (err) {
-      const msg = err instanceof Error ? err.message : t.cards.pdfDownloadError;
+      const msg = isPdfExportError(err)
+        ? err.phase === 'download'
+          ? t.cards.pdfDownloadHandoffError
+          : err.phase === 'validation'
+            ? t.cards.personalBatchInvalidQrError
+            : err.message || t.cards.pdfDownloadError
+        : err instanceof Error
+          ? err.message
+          : t.cards.pdfDownloadError;
       setPdfError(msg);
       pushToast({
         variant: 'error',
-        title: t.cards.pdfDownloadError,
+        title: isPdfExportError(err) && err.phase === 'download'
+          ? t.cards.pdfDownloadHandoffError
+          : t.cards.pdfDownloadError,
         description: msg,
       });
     } finally {

@@ -242,16 +242,20 @@ export const en: TranslationDictionary = {
     retryDownloadPdf: 'Retry PDF Download',
     generatingPdf: 'Generating PDF...',
     pdfProgressLabel: 'Generating QR codes and assembling pages',
-    pdfDownloadSuccess: 'PDF downloaded successfully and temporary QR tokens were cleared from memory.',
-    pdfDownloadError: 'Failed to generate PDF for this batch. Ephemeral batch data remains in memory so you can retry.',
+    pdfDownloadSuccess:
+      'PDF prepared and browser download request initiated (check your downloads folder to confirm it was saved).',
+    pdfDownloadError:
+      'Could not finish preparing the PDF for this batch. Batch data remains in temporary memory so you can retry.',
+    pdfDownloadHandoffError:
+      'The PDF was prepared, but the browser download request could not be started. Batch data remains temporarily available so you can retry.',
     pdfSessionClearedNote:
-      'The PDF has been downloaded and temporary QR tokens/URLs were wiped from memory. You can still filter the table by this batch or close this panel.',
+      'The PDF was prepared and handed off to the browser download request, and temporary QR data was cleared from UI state. This does not confirm the file was saved to your device or guarantee immediate erasure from JavaScript memory.',
     personalBatchCountMismatchError:
       'Batch validation failed: the returned card count does not match the created count. No incomplete PDF will be generated.',
     personalBatchInvalidQrError:
       'Batch validation failed: some cards are missing a valid serial number or QR payload. No incomplete PDF will be generated.',
     personalBatchReadyNote:
-      'Batch created and verified. Download the complete print-ready PDF directly with the unified QREZA QR design without exposing raw tokens.',
+      'Batch created and verified. Prepare and start downloading the print-ready PDF with the unified QREZA QR design without exposing raw tokens.',
     confirmStatusTitle: 'Confirm Card Status Change',
     confirmStatusDesc: 'This transition will be persisted via admin_update_card_status in Supabase.',
   },
