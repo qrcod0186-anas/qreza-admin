@@ -224,7 +224,7 @@ export const visitorProtectionService = {
       await callAdminRpc<unknown>('review_car_visitor_unblock_request', {
         p_request_id: requestId,
         p_decision: decision,
-        p_decision_note: note?.trim() || null,
+        p_admin_response: note?.trim() || null,
       });
       return { data: undefined, isDemoData: false };
     } catch (err) {
