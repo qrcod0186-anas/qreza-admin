@@ -580,12 +580,10 @@ export const usersService = {
   async updateUserStatus(
     userId: string,
     status: UserAccountStatus,
-    reason?: string,
   ): Promise<ServiceResult<PlatformUser | null>> {
     const raw = await callAdminRpc<unknown>('admin_set_user_status', {
       p_user_id: userId,
       p_status: status,
-      p_reason: reason?.trim() || null,
     });
     const rec = asRecord(raw);
     const hasId = Boolean(pickNullableString(rec, ['user_id', 'auth_user_id', 'id', 'profile_id']));
