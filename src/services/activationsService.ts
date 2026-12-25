@@ -228,19 +228,12 @@ export const activationsService = {
     return { data: filtered, isDemoData: false };
   },
 
-  async revokeActivation(
-    activationId: string,
-    reason: string,
-  ): Promise<ServiceResult<CardActivation | null>> {
-    const raw = await callAdminRpc<unknown>('admin_revoke_activation', {
-      p_activation_id: activationId,
-      p_reason: reason.trim(),
+  async revokeActivation(cardId: string): Promise<ServiceResult<null>> {
+    // The database operation revokes the card's activation and returns the card to available.
+    await callAdminRpc<unknown>('admin_revoke_activation', {
+      p_card_id: cardId,
+      p_reason: null,
     });
-    const rec = asRecord(raw);
-    const hasId = Boolean(pickNullableString(rec, ['id', 'activation_id']));
-    return {
-      data: hasId ? mapActivationRow(rec) : null,
-      isDemoData: false,
-    };
+    return { data: null, isDemoData: false };
   },
 };
