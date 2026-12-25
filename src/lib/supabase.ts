@@ -79,9 +79,9 @@ export async function callAdminRpc<T>(
 }
 
 /**
- * Calls a read RPC with optional filter params; if PostgREST reports a parameter
- * signature mismatch (PGRST202), retries once with no arguments so client-side
- * filtering can still work over real database records.
+ * Calls a read RPC with the exact supplied parameters and surfaces signature
+ * mismatches. Never retries without filters because that can silently return
+ * incomplete or differently scoped data.
  */
 export async function callListRpc<T>(
   fnName: string,
@@ -89,31 +89,16 @@ export async function callListRpc<T>(
 ): Promise<T> {
   const client = requireSupabase();
   const hasParams = params && Object.keys(params).length > 0;
-  const firstAttempt = hasParams
+  const result = hasParams
     ? await client.rpc(fnName, params)
     : await client.rpc(fnName);
 
-  if (!firstAttempt.error) {
-    return firstAttempt.data as T;
-  }
-
-  if (
-    hasParams &&
-    (firstAttempt.error.code === 'PGRST202' ||
-      firstAttempt.error.message.includes('Could not find the function'))
-  ) {
-    const fallbackAttempt = await client.rpc(fnName);
-    if (!fallbackAttempt.error) {
-      return fallbackAttempt.data as T;
-    }
+  if (result.error) {
     throw new SupabaseIntegrationError(
-      fallbackAttempt.error.message || `RPC ${fnName} failed`,
-      fallbackAttempt.error.code,
+      result.error.message || `RPC ${fnName} failed`,
+      result.error.code,
     );
   }
 
-  throw new SupabaseIntegrationError(
-    firstAttempt.error.message || `RPC ${fnName} failed`,
-    firstAttempt.error.code,
-  );
+  return result.data as T;
 }
