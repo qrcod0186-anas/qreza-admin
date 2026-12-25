@@ -66,13 +66,19 @@ function mapAlertRow(rec: DbRecord): VisitorAlert {
 
 export const alertsService = {
   async listAlerts(filters: AlertFilterParams = {}): Promise<ServiceResult<VisitorAlert[]>> {
-    const rpcPayload: Record<string, unknown> = {};
-    if (filters.status && filters.status !== 'all') rpcPayload.p_status = filters.status;
-    if (filters.type && filters.type !== 'all') rpcPayload.p_type = filters.type;
-    if (filters.search?.trim()) rpcPayload.p_search = filters.search.trim();
-
-    const raw = await callListRpc<unknown>('admin_list_alerts', rpcPayload);
-    const mapped = asRecordArray(raw).map(mapAlertRow);
+    const pageSize = 200;
+    const records: DbRecord[] = [];
+    for (let offset = 0; ; offset += pageSize) {
+      const raw = await callListRpc<unknown>('admin_list_alerts', {
+        p_status: filters.status && filters.status !== 'all' ? filters.status : null,
+        p_limit: pageSize,
+        p_offset: offset,
+      });
+      const page = asRecordArray(raw);
+      records.push(...page);
+      if (page.length < pageSize) break;
+    }
+    const mapped = records.map(mapAlertRow);
 
     const query = filters.search?.trim().toLowerCase() ?? '';
     const filtered = mapped.filter((alert) => {
