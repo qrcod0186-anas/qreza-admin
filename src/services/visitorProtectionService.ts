@@ -209,8 +209,8 @@ export const visitorProtectionService = {
   ): Promise<ServiceResult<void>> {
     await callAdminRpc<unknown>('admin_review_car_visitor_report', {
       p_report_id: reportId,
-      p_status: status,
-      p_resolution_note: note?.trim() || null,
+      p_decision: status,
+      p_admin_response: note?.trim() || null,
     });
     return { data: undefined, isDemoData: false };
   },
