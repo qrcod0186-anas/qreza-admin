@@ -119,7 +119,7 @@ export const adminManagementService = {
     isActive: boolean;
   }): Promise<ServiceResult<AdminAccount | null>> {
     const raw = await callAdminRpc<unknown>('admin_set_admin_access', {
-      p_admin_id: params.targetAdminId,
+      p_user_id: params.targetAdminId,
       p_role: params.role,
       p_permissions: params.permissions,
       p_is_active: params.isActive,
