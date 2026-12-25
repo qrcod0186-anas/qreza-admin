@@ -194,10 +194,10 @@ export const visitorProtectionService = {
     return { data: undefined, isDemoData: false };
   },
 
-  async liftGlobalBan(blockId: string, reason?: string): Promise<ServiceResult<void>> {
+  async liftGlobalBan(blockId: string): Promise<ServiceResult<void>> {
+    // Lifting a global block is an administrative decision; the RPC accepts only the block ID.
     await callAdminRpc<unknown>('admin_lift_car_visitor_global_block', {
       p_block_id: blockId,
-      p_reason: reason?.trim() || null,
     });
     return { data: undefined, isDemoData: false };
   },
