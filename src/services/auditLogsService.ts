@@ -30,14 +30,18 @@ export const auditLogsService = {
   async listAuditLogs(
     filters: AuditLogFilterParams = {},
   ): Promise<ServiceResult<AuditLogEntry[]>> {
-    const rpcPayload: Record<string, unknown> = {};
-    if (filters.search?.trim()) rpcPayload.p_search = filters.search.trim();
-    if (filters.actionType && filters.actionType !== 'all') {
-      rpcPayload.p_action_type = filters.actionType;
+    const pageSize = 200;
+    const records: DbRecord[] = [];
+    for (let offset = 0; ; offset += pageSize) {
+      const raw = await callListRpc<unknown>('admin_list_audit_logs', {
+        p_limit: pageSize,
+        p_offset: offset,
+      });
+      const page = asRecordArray(raw);
+      records.push(...page);
+      if (page.length < pageSize) break;
     }
-
-    const raw = await callListRpc<unknown>('admin_list_audit_logs', rpcPayload);
-    const mapped = asRecordArray(raw).map(mapAuditRow);
+    const mapped = records.map(mapAuditRow);
 
     const query = filters.search?.trim().toLowerCase() ?? '';
     const filtered = mapped.filter((entry) => {
