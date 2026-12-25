@@ -53,7 +53,7 @@ export function normalizePermissions(rawList: string[], role: AdminRole): AdminP
   const filtered = rawList.filter((item): item is AdminPermission =>
     ALL_PERMISSIONS.includes(item as AdminPermission),
   );
-  return filtered.length > 0 ? filtered : ROLE_PERMISSIONS_MAP[role];
+  return filtered;
 }
 
 export function extractPermissions(rawPermissions: unknown, role: AdminRole): AdminPermission[] {
