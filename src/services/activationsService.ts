@@ -145,13 +145,18 @@ export const activationsService = {
   async listActivations(
     filters: ActivationFilterParams = {},
   ): Promise<ServiceResult<CardActivation[]>> {
-    const rpcPayload: Record<string, unknown> = {};
-    if (filters.search?.trim()) rpcPayload.p_search = filters.search.trim();
-    if (filters.serviceId && filters.serviceId !== 'all') rpcPayload.p_service_id = filters.serviceId;
-    if (filters.status && filters.status !== 'all') rpcPayload.p_status = filters.status;
-
-    const raw = await callListRpc<unknown>('admin_list_activations', rpcPayload);
-    const mapped = asRecordArray(raw).map(mapActivationRow);
+    const pageSize = 200;
+    const records: DbRecord[] = [];
+    for (let offset = 0; ; offset += pageSize) {
+      const raw = await callListRpc<unknown>('admin_list_activations', {
+        p_limit: pageSize,
+        p_offset: offset,
+      });
+      const page = asRecordArray(raw);
+      records.push(...page);
+      if (page.length < pageSize) break;
+    }
+    const mapped = records.map(mapActivationRow);
 
     const needsOwnerLookup = mapped.some((item) => !item.userName || !item.userPhone);
     const needsServiceLookup = mapped.some((item) => !item.serviceNameAr || !item.serviceNameEn);
