@@ -75,25 +75,10 @@ export function ActivationsPage() {
   const executeRevoke = async () => {
     if (!pendingRevoke) return;
     try {
-      const res = await activationsService.revokeActivation(
-        pendingRevoke.id,
-        'Revoked by administrator',
-      );
+      await activationsService.revokeActivation(pendingRevoke.cardId);
       await reload();
       if (selectedActivation?.id === pendingRevoke.id) {
-        setSelectedActivation(
-          res.data
-            ? {
-                ...res.data,
-                userId: res.data.userId || pendingRevoke.userId,
-                userName: res.data.userName || pendingRevoke.userName,
-                userPhone: res.data.userPhone || pendingRevoke.userPhone,
-                serviceId: res.data.serviceId || pendingRevoke.serviceId,
-                serviceNameAr: res.data.serviceNameAr || pendingRevoke.serviceNameAr,
-                serviceNameEn: res.data.serviceNameEn || pendingRevoke.serviceNameEn,
-              }
-            : { ...pendingRevoke, status: 'revoked' },
-        );
+        setSelectedActivation({ ...pendingRevoke, status: 'revoked' });
       }
       pushToast({
         variant: 'success',
