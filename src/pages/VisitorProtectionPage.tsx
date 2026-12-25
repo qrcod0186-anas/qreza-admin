@@ -75,7 +75,7 @@ export function VisitorProtectionPage() {
   const executeLiftGlobalBan = async () => {
     if (!confirmLiftBan) return;
     try {
-      await visitorProtectionService.liftGlobalBan(confirmLiftBan.id, 'Lifted by administrator');
+      await visitorProtectionService.liftGlobalBan(confirmLiftBan.id);
       await reload();
       pushToast({
         variant: 'success',
