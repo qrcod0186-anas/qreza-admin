@@ -47,8 +47,8 @@ function mapCardRow(rec: DbRecord): QRCard {
     serviceNameAr: pickString(rec, ['service_name_ar', 'serviceNameAr', 'service_name', 'serviceName'], ''),
     serviceNameEn: pickString(rec, ['service_name_en', 'serviceNameEn', 'service_name', 'serviceName'], ''),
     status,
-    ownerId: pickNullableString(rec, ['owner_id', 'ownerId', 'user_id', 'userId']),
-    ownerName: pickNullableString(rec, ['owner_name', 'ownerName', 'full_name', 'fullName']),
+    ownerId: pickNullableString(rec, ['owner_user_id', 'owner_id', 'ownerId', 'user_id', 'userId']),
+    ownerName: pickNullableString(rec, ['owner_display_name', 'owner_name', 'ownerName', 'full_name', 'fullName']),
     ownerPhone: pickNullableString(rec, ['owner_phone', 'ownerPhone', 'phone']),
     // Never read, cache, or expose raw QR tokens from admin_list_cards.
     tokenIssuanceStatus: activatedAt || status === 'active' ? 'issued_server_only' : 'backend_pending',

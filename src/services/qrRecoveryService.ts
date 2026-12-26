@@ -374,7 +374,7 @@ export function mapCardSearchRow(
     batchId: pickNullableString(rec, ['batch_id', 'batchId']),
     batchCode: pickNullableString(rec, ['batch_code', 'batchCode', 'batch_name', 'batchName']),
     activatedAt: pickNullableString(rec, ['activated_at', 'activatedAt']),
-    ownerName: pickNullableString(rec, ['owner_name', 'ownerName', 'full_name', 'fullName']),
+    ownerName: pickNullableString(rec, ['owner_display_name', 'owner_name', 'ownerName', 'full_name', 'fullName']),
     reservedBy: pickNullableString(rec, ['reserved_by', 'reservedBy']),
     reservedUntil: pickNullableString(rec, ['reserved_until', 'reservedUntil']),
     reservationId: pickNullableString(rec, ['reservation_id', 'reservationId']),
