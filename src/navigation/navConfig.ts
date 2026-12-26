@@ -10,6 +10,7 @@ import {
   LayoutDashboard,
   LayoutGrid,
   QrCode,
+  RefreshCw,
   Settings,
   ShieldAlert,
   Store,
@@ -22,6 +23,7 @@ import type { AdminPermission, NavSectionId } from '@/src/types';
 export type NavTranslationKey =
   | 'dashboard'
   | 'cards'
+  | 'qrRecovery'
   | 'users'
   | 'deletedAccounts'
   | 'services'
@@ -92,6 +94,13 @@ export const NAV_ITEMS: NavItemConfig[] = [
   },
   { id: 'deleted-accounts', translationKey: 'deletedAccounts', icon: ArchiveRestore, group: 'governance' },
   { id: 'services', translationKey: 'services', icon: Layers, group: 'core' },
+  {
+    id: 'qr-recovery',
+    translationKey: 'qrRecovery',
+    icon: RefreshCw,
+    group: 'operations',
+    requiredPermission: 'cards.manage',
+  },
   { id: 'activations', translationKey: 'activations', icon: Activity, group: 'operations' },
   { id: 'visitor-protection', translationKey: 'visitorProtection', icon: ShieldAlert, group: 'operations' },
   { id: 'audit-logs', translationKey: 'auditLogs', icon: FileClock, group: 'governance' },

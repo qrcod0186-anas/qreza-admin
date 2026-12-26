@@ -12973,6 +12973,26 @@ var ShieldQuestionMark = createLucideIcon("shield-question-mark", [
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var ShieldX = createLucideIcon("shield-x", [
+	["path", {
+		d: "M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z",
+		key: "oel41y"
+	}],
+	["path", {
+		d: "m14.5 9.5-5 5",
+		key: "17q4r4"
+	}],
+	["path", {
+		d: "m9.5 9.5 5 5",
+		key: "18nt4w"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var SlidersHorizontal = createLucideIcon("sliders-horizontal", [
 	["path", {
 		d: "M10 5H3",
@@ -13407,6 +13427,7 @@ var ar = {
 	nav: {
 		dashboard: "الرئيسية",
 		cards: "إدارة البطاقات",
+		qrRecovery: "استرجاع QR",
 		users: "إدارة المستخدمين",
 		deletedAccounts: "الحسابات المحذوفة والكروت",
 		services: "إدارة الخدمات",
@@ -14464,6 +14485,181 @@ var ar = {
 			qrInvalidHint: "بطاقة QR الممسوحة غير صالحة لهذه الخدمة أو حالتها لم تعد متاحة.",
 			qrDuplicateHint: "هذه البطاقة مرتبطة بالفعل بطاولة أخرى. امسح أو اختر بطاقة مختلفة."
 		}
+	},
+	qrRecovery: {
+		title: "استرجاع QR",
+		subtitle: "إعادة إصدار رموز QR للدفعات أو البطاقات الفردية والتحقق من صلاحية الرمز عبر المسح دون تغيير حالة البطاقة أو ملكيتها.",
+		accessDeniedTitle: "غير مصرح بالوصول إلى استرجاع QR",
+		accessDeniedDesc: "يتطلب الوصول إلى قسم استرجاع QR امتلاك صلاحية cards.manage بشكل صريح من الخادم.",
+		securityNotice: "سياسة الأمان: لا تُعرض الرموز الخام كنص ولا تُحفظ في المتصفح أو السجلات. يصبح الرمز القديم غير صالح فور إعادة الإصدار وتبقى حالة البطاقة ومالكها وخدمتها كما هي.",
+		tabs: {
+			batches: "دفعات الكروت",
+			singleCard: "بطاقة فردية",
+			scanner: "فحص بالكاميرا",
+			history: "سجل الاسترجاع"
+		},
+		batches: {
+			title: "دفعات البطاقات المتاحة للاسترجاع",
+			subtitle: "تعرض الأعداد الفعلية وتوزيع الحالات مباشرة من قاعدة البيانات عبر admin_list_qr_recovery_batches.",
+			batchCode: "كود الدفعة",
+			service: "الخدمة",
+			createdAt: "تاريخ الإنشاء",
+			actualCount: "العدد الفعلي",
+			recordedTotal: "العدد المسجل بالدفعة",
+			statusDistribution: "توزيع الحالات",
+			recoverButton: "استرجاع الدفعة",
+			filterHistoryButton: "سجل الدفعة",
+			empty: "لا توجد دفعات بطاقات في هذه الصفحة.",
+			loadMore: "تحميل المزيد",
+			countMismatchNote: "ملاحظة: يختلف العدد الفعلي للبطاقات عن العدد المسجل في ترويسة الدفعة؛ يتم الاعتماد على العدد الفعلي وتوزيع الحالات الحقيقي."
+		},
+		batchModal: {
+			title: "استرجاع رموز QR للدفعة",
+			subtitle: "اختر الحالات المسموح بإعادة إصدار رموز QR لها. تبقى الحالات الموقوفة أو المحظورة أو المتقاعدة معطلة ولا تتغير حالة أي بطاقة.",
+			statusColumn: "الحالة",
+			countColumn: "العدد الفعلي",
+			eligibilityLabel: "الأهلية",
+			eligibleBadge: "قابل للاسترجاع",
+			disabledBadge: "غير قابل للاسترجاع",
+			disabledExplanation: "لا يُسمح بإعادة إصدار QR للبطاقات الموقوفة أو المحظورة أو المتقاعدة.",
+			defaultSelectionHint: "الاختيار الافتراضي: المفعّلة والمحجوزة محددة، والمتاحة غير محددة.",
+			noRecoverableCards: "لا توجد بطاقات ضمن الحالات المحددة في هذه الدفعة.",
+			selectedTotalLabel: "إجمالي البطاقات المحددة لإعادة الإصدار",
+			continueToConfirm: "متابعة إلى التأكيد",
+			confirmTitle: "تأكيد إعادة إصدار رموز QR للدفعة",
+			confirmWarning: "سيتم إبطال رموز QR القديمة نهائيًا وإصدار رموز جديدة للبطاقات المحددة فقط. لن تتغير حالة البطاقات أو أرقامها التسلسلية أو ملاكها أو خدماتها أو بيانات التفعيل والحجز.",
+			noOwnersInBatchNote: "لحماية الخصوصية لا تُعرض أسماء الملاك داخل تأكيد استرجاع الدفعة.",
+			confirmExecute: "موافق على إنشاء رموز جديدة",
+			backToSelection: "عودة",
+			executing: "جارٍ إعادة إصدار الرموز...",
+			successTitle: "تمت إعادة إصدار رموز الدفعة بنجاح"
+		},
+		singleCard: {
+			title: "استرجاع رمز QR لبطاقة فردية",
+			subtitle: "ابحث بالرقم التسلسلي للتحقق من تفاصيل البطاقة قبل إعادة إصدار رمز QR جديد لها.",
+			searchPlaceholder: "مثال: QREZA-26-12-2026-000003",
+			searchButton: "بحث",
+			searching: "جارٍ البحث...",
+			noResults: "لم يتم العثور على بطاقة مطابقة لهذا الرقم التسلسلي.",
+			selectCardHint: "اختر البطاقة لمراجعة بياناتها قبل تأكيد إعادة الإصدار.",
+			serialNumber: "الرقم التسلسلي",
+			status: "الحالة",
+			service: "الخدمة",
+			batchCode: "كود الدفعة",
+			activatedAt: "تاريخ التفعيل",
+			ownerName: "اسم المالك",
+			reservedBy: "محجوزة بواسطة",
+			reservedUntil: "صلاحية الحجز حتى",
+			reservationId: "معرف الحجز",
+			noReservationDetails: "تفاصيل الحجز الإضافية غير مرفقة في استجابة البحث الحالية.",
+			notRecoverableNotice: "هذه البطاقة في حالة غير قابلة للاسترجاع (موقوفة أو محظورة أو متقاعدة). لا يمكن إعادة إصدار رمز QR لها من هذا القسم.",
+			warningText: "سيتم إبطال رمز QR القديم وإصدار رمز جديد للبطاقة نفسها. لن تتغير حالة البطاقة أو مالكها أو بيانات التفعيل أو الحجز",
+			confirmButton: "موافق على إنشاء رمز جديد",
+			backButton: "عودة",
+			executing: "جارٍ إنشاء رمز QR جديد...",
+			successTitle: "تمت إعادة إصدار رمز QR للبطاقة بنجاح"
+		},
+		scanner: {
+			title: "فحص رمز QR بالكاميرا",
+			subtitle: "افحص أي بطاقة QREZA للتحقق من كون الرمز حاليًا صالحًا أم قديمًا ملغى أم غير معروف. لا تُعرض أي رموز خام أو بصمات.",
+			validating: "جارٍ التحقق من الرمز عبر الخادم...",
+			rescanButton: "فحص بطاقة أخرى",
+			stateCurrentTitle: "رمز QR حالي وصالح",
+			stateCurrentDesc: "هذا الرمز هو الإصدار الحالي المعتمد للبطاقة في قاعدة البيانات.",
+			stateExpiredTitle: "تحذير: رمز QR قديم أو مُبطل",
+			stateExpiredDesc: "تم استبدال هذا الرمز برمز أحدث ولا يُعد صالحًا للاستخدام. يمكنك الاطلاع على بيانات البطاقة المرتبطة أدناه.",
+			stateUnknownTitle: "رمز QR غير معروف",
+			stateUnknownDesc: "لم يتم التعرف على هذا الرمز في قاعدة بيانات QREZA.",
+			cardValidFlagLabel: "صلاحية الرمز",
+			validYes: "صالح",
+			validNo: "غير صالح",
+			serialNumber: "الرقم التسلسلي",
+			status: "الحالة",
+			service: "الخدمة",
+			batchCode: "كود الدفعة",
+			tokenIssuedAt: "تاريخ إصدار الرمز",
+			activatedAt: "تاريخ التفعيل",
+			ownerName: "اسم المالك",
+			reservedBy: "محجوزة بواسطة",
+			reservedUntil: "الحجز حتى",
+			reservationId: "معرف الحجز",
+			securityNote: "يتم إيقاف الكاميرا فور القراءة ولا يُسجل النص الخام في المتصفح أو وحدة التحكم.",
+			labels: {
+				permissionHint: "يتطلب المسح إذن الوصول إلى الكاميرا الحقيقي من المتصفح أو الجهاز. لا يتم حفظ أو تسجيل قيمة الرمز المقروءة.",
+				permissionStatusLabel: "حالة إذن الكاميرا:",
+				permissionStates: {
+					not_requested: "لم يُطلب الإذن بعد",
+					requesting: "جارٍ طلب الإذن...",
+					granted: "تم السماح بالوصول",
+					denied: "تم رفض الإذن",
+					no_camera: "الكاميرا غير موجودة",
+					camera_busy: "الكاميرا غير متاحة أو مستخدمة"
+				},
+				deniedInstructions: "لتفعيل الكاميرا: افتح إعدادات الموقع أو التطبيق ← الكاميرا ← اختيار «سماح»، ثم اضغط «بدء المسح» مجددًا.",
+				startButton: "بدء المسح",
+				stopButton: "إيقاف الكاميرا",
+				starting: "جارٍ تشغيل الكاميرا...",
+				scanningHint: "وجّه الكاميرا نحو رمز QR لفحص حالته تلقائيًا.",
+				errors: {
+					insecure_context: "تشغيل الكاميرا يتطلب اتصال HTTPS آمن.",
+					unsupported: "المتصفح أو الجهاز الحالي لا يدعم الوصول إلى الكاميرا لمسح QR.",
+					permission_denied: "تم رفض إذن الكاميرا. فعّل الإذن من الإعدادات ثم أعد المحاولة.",
+					no_camera: "لم يتم العثور على كاميرا متاحة على هذا الجهاز.",
+					camera_busy: "الكاميرا غير متاحة حاليًا أو مستخدمة بواسطة تطبيق آخر.",
+					scan_error: "تعذر بدء مسح QR بالكاميرا. يُرجى المحاولة مجددًا."
+				}
+			}
+		},
+		history: {
+			title: "سجل عمليات الإنشاء والاسترجاع",
+			subtitle: "تسلسل زمني لعمليات إنشاء الدفعات الأصلية وعمليات إعادة إصدار رموز QR دون عرض أسماء الملاك أو الرموز الخام أو بصماتها.",
+			filterBatchLabel: "تصفية حسب الدفعة",
+			allBatches: "جميع الدفعات",
+			date: "التاريخ والوقت",
+			operationType: "نوع العملية",
+			batchCode: "كود الدفعة",
+			serialNumber: "الرقم التسلسلي",
+			selectedStatuses: "الحالات المحددة",
+			selectedCount: "العدد",
+			statusDistribution: "توزيع الحالات",
+			actorAdminId: "معرف المدير",
+			originalCreationLabel: "إنشاء الدفعة الأصلي",
+			batchRecoveryLabel: "استرجاع دفعة QR",
+			cardRecoveryLabel: "استرجاع بطاقة QR",
+			empty: "لا توجد عمليات مسجلة مطابقة للفلتر الحالي.",
+			loadMore: "تحميل المزيد",
+			privacyNote: "لا يعرض سجل الاسترجاع العام أسماء الملاك أو الرموز الخام أو بصمات token_hash."
+		},
+		resultPanel: {
+			title: "الرموز الجديدة جاهزة للمعاينة والتصدير (في الذاكرة المؤقتة فقط)",
+			operationId: "رقم العملية",
+			reissuedCount: "عدد البطاقات المعاد إصدارها",
+			batchCode: "كود الدفعة",
+			service: "الخدمة",
+			noRawTokenNote: "يُشفّر رابط البطاقة داخل صورة QR فقط مع الرقم التسلسلي أسفلها. لا تُعرض الرموز الخام أو بصماتها كنص.",
+			ephemeralNotice: "تبقى الرموز في ذاكرة الصفحة المؤقتة فقط لتتمكن من إعادة توليد PDF أو مشاركته دون إعادة إصدار جديد. لا تُمسح من الذاكرة إلا عند تأكيد الإغلاق أو مغادرة الصفحة.",
+			shareNotice: "تنبيه هام: فتح نافذة المشاركة في Android لا يُعد تأكيدًا لحفظ الملف. تأكد من إتمام الحفظ أو الرفع داخل التطبيق المختار قبل إغلاق هذه الشاشة ومسح الرموز.",
+			downloadPdf: "تنزيل ملف PDF",
+			retryDownloadPdf: "إعادة محاولة تنزيل PDF",
+			sharePdf: "حفظ / مشاركة ملف PDF",
+			retrySharePdf: "إعادة فتح مشاركة PDF",
+			generatingPdf: "جارٍ تجهيز ملف PDF...",
+			pdfProgressLabel: "جارٍ توليد رموز QR وبناء الصفحات",
+			pdfDownloadInitiated: "تم بدء طلب تنزيل ملف PDF في المتصفح. تحقق من مجلد التنزيلات قبل إغلاق هذه النتيجة؛ لا تزال الرموز في الذاكرة لإتاحة إعادة المحاولة.",
+			pdfShareOpened: "تم إرسال ملف PDF إلى نافذة المشاركة في Android. فتح نافذة المشاركة لا يؤكد حفظ الملف؛ تحقق من التطبيق المختار أولًا قبل الإغلاق ومسح الرموز.",
+			pdfShareCanceled: "تم إلغاء أو إغلاق نافذة المشاركة قبل تأكيد الحفظ. لا تزال الرموز متاحة في الذاكرة لإعادة المحاولة دون إعادة إصدار جديد.",
+			pdfShareCacheError: "تعذر حفظ ملف PDF مؤقتًا في ذاكرة التطبيق قبل المشاركة. لا تزال الرموز متاحة لإعادة المحاولة.",
+			pdfShareError: "تعذر إتمام فتح نافذة المشاركة على Android. لا تزال الرموز متاحة لإعادة المحاولة.",
+			pdfDownloadHandoffError: "تم تجهيز ملف PDF لكن تعذر بدء طلب التنزيل في المتصفح. لا تزال الرموز متاحة لإعادة المحاولة.",
+			pdfGenericError: "تعذر تجهيز ملف PDF. لا تزال الرموز متاحة لإعادة المحاولة دون إعادة إصدار.",
+			pdfValidationError: "بعض البطاقات المسترجعة تفتقد إلى الرقم التسلسلي أو رابط QR صالح؛ لن يتم إنشاء ملف PDF غير مكتمل.",
+			closeAndClear: "إغلاق ومسح الرموز من الذاكرة",
+			confirmCloseTitle: "تأكيد إغلاق ومسح الرموز المؤقتة",
+			confirmCloseDesc: "تأكد من حفظ ملف PDF بنجاح قبل الإغلاق. بعد المسح لن يمكن عرض هذه الرموز مجددًا إلا بإصدار رموز جديدة تُبطل الحالية.",
+			confirmCloseButton: "تأكيد المسح والإغلاق",
+			printButton: "طباعة",
+			printHeader: "ورقة طباعة رموز QR المسترجعة - QREZA"
+		}
 	}
 };
 // src/i18n/en.ts
@@ -14498,6 +14694,7 @@ var en = {
 	nav: {
 		dashboard: "Dashboard",
 		cards: "QR Cards",
+		qrRecovery: "QR Recovery",
 		users: "Users",
 		deletedAccounts: "Deleted Accounts & Cards",
 		services: "Services",
@@ -15554,6 +15751,181 @@ var en = {
 			qrUnavailableHint: "The scanned QR card is not currently available for assignment.",
 			qrInvalidHint: "The scanned QR card is not valid for this restaurant service or is no longer available.",
 			qrDuplicateHint: "This QR card is already linked to another table. Scan or choose another card."
+		}
+	},
+	qrRecovery: {
+		title: "QR Recovery",
+		subtitle: "Reissue QR tokens for batches or individual cards and verify QR validity via camera scan without altering card status or ownership.",
+		accessDeniedTitle: "QR Recovery Access Denied",
+		accessDeniedDesc: "Accessing QR Recovery requires the explicit cards.manage permission from the server.",
+		securityNotice: "Security Policy: Raw tokens are never displayed as text or stored in browser storage or logs. Old QR codes become invalid immediately upon reissue while card status, owner, and service remain unchanged.",
+		tabs: {
+			batches: "Batches",
+			singleCard: "Single Card",
+			scanner: "Camera Scan",
+			history: "Recovery History"
+		},
+		batches: {
+			title: "Card Batches Available for Recovery",
+			subtitle: "Displays actual card counts and status distribution directly from Supabase via admin_list_qr_recovery_batches.",
+			batchCode: "Batch Code",
+			service: "Service",
+			createdAt: "Created At",
+			actualCount: "Actual Count",
+			recordedTotal: "Recorded Batch Total",
+			statusDistribution: "Status Distribution",
+			recoverButton: "Recover Batch",
+			filterHistoryButton: "Batch History",
+			empty: "No card batches found on this page.",
+			loadMore: "Load More",
+			countMismatchNote: "Note: Actual card count differs from the batch header total; recovery uses the actual count and live status distribution."
+		},
+		batchModal: {
+			title: "Recover Batch QR Codes",
+			subtitle: "Choose which eligible statuses to reissue QR tokens for. Suspended, blocked, and retired cards stay disabled and no card statuses are modified.",
+			statusColumn: "Status",
+			countColumn: "Actual Count",
+			eligibilityLabel: "Eligibility",
+			eligibleBadge: "Recoverable",
+			disabledBadge: "Not Recoverable",
+			disabledExplanation: "Suspended, blocked, and retired cards cannot have QR codes reissued.",
+			defaultSelectionHint: "Default selection: Active and Reserved are checked; Available is unchecked.",
+			noRecoverableCards: "No cards match the selected statuses in this batch.",
+			selectedTotalLabel: "Total cards to reissue",
+			continueToConfirm: "Continue to Confirmation",
+			confirmTitle: "Confirm Batch QR Reissue",
+			confirmWarning: "Old QR codes will be permanently invalidated and new QR codes will be issued for the selected cards only. Card statuses, serial numbers, owners, services, activation, and reservation records will remain unchanged.",
+			noOwnersInBatchNote: "Owner names are intentionally excluded from batch recovery confirmations for privacy.",
+			confirmExecute: "Confirm & Generate New Codes",
+			backToSelection: "Back",
+			executing: "Reissuing QR codes...",
+			successTitle: "Batch QR codes reissued successfully"
+		},
+		singleCard: {
+			title: "Single Card QR Recovery",
+			subtitle: "Search by serial number to inspect card details before reissuing a new QR code.",
+			searchPlaceholder: "Example: QREZA-26-12-2026-000003",
+			searchButton: "Search",
+			searching: "Searching...",
+			noResults: "No card found matching that serial number.",
+			selectCardHint: "Select a card to review its details before confirming QR reissue.",
+			serialNumber: "Serial Number",
+			status: "Status",
+			service: "Service",
+			batchCode: "Batch Code",
+			activatedAt: "Activated At",
+			ownerName: "Owner Name",
+			reservedBy: "Reserved By",
+			reservedUntil: "Reserved Until",
+			reservationId: "Reservation ID",
+			noReservationDetails: "Additional reservation fields were not included in the search response.",
+			notRecoverableNotice: "This card is not eligible for QR recovery (suspended, blocked, or retired).",
+			warningText: "The old QR code will be invalidated and a new QR code will be issued for this same card. Card status, owner, activation, and reservation details will not change.",
+			confirmButton: "Confirm & Generate New Code",
+			backButton: "Back",
+			executing: "Generating new QR code...",
+			successTitle: "Card QR code reissued successfully"
+		},
+		scanner: {
+			title: "Camera QR Verification Scan",
+			subtitle: "Scan any QREZA card to verify whether its QR code is current and valid, old/invalidated, or unknown. Raw tokens and hashes are never shown.",
+			validating: "Verifying QR code with the server...",
+			rescanButton: "Scan Another Card",
+			stateCurrentTitle: "Current & Valid QR Code",
+			stateCurrentDesc: "This QR code matches the active token currently issued for this card.",
+			stateExpiredTitle: "Warning: Expired / Invalidated QR Code",
+			stateExpiredDesc: "This QR code has been replaced by a newer code and is no longer valid. Card details are shown below for reference.",
+			stateUnknownTitle: "Unknown QR Code",
+			stateUnknownDesc: "This QR code was not recognized in the QREZA database.",
+			cardValidFlagLabel: "QR Validity",
+			validYes: "Valid",
+			validNo: "Invalid",
+			serialNumber: "Serial Number",
+			status: "Status",
+			service: "Service",
+			batchCode: "Batch Code",
+			tokenIssuedAt: "Token Issued At",
+			activatedAt: "Activated At",
+			ownerName: "Owner Name",
+			reservedBy: "Reserved By",
+			reservedUntil: "Reserved Until",
+			reservationId: "Reservation ID",
+			securityNote: "The camera stops immediately after reading and the raw payload is never logged or stored.",
+			labels: {
+				permissionHint: "Real camera permission is required to scan QR codes. Decoded values are never stored or logged.",
+				permissionStatusLabel: "Camera permission:",
+				permissionStates: {
+					not_requested: "Permission not requested yet",
+					requesting: "Requesting permission...",
+					granted: "Access granted",
+					denied: "Permission denied",
+					no_camera: "No camera found",
+					camera_busy: "Camera unavailable or in use"
+				},
+				deniedInstructions: "To enable camera access: open browser or app settings → Camera → Allow, then tap Start Scan again.",
+				startButton: "Start Scan",
+				stopButton: "Stop Camera",
+				starting: "Starting camera...",
+				scanningHint: "Point the camera at a QR code to verify its status automatically.",
+				errors: {
+					insecure_context: "Camera scanning requires a secure HTTPS connection.",
+					unsupported: "This browser or device does not support camera access for QR scanning.",
+					permission_denied: "Camera permission was denied. Enable it in settings and try again.",
+					no_camera: "No camera was found on this device.",
+					camera_busy: "The camera is unavailable or already in use by another app.",
+					scan_error: "Unable to start camera QR scanning. Please try again."
+				}
+			}
+		},
+		history: {
+			title: "Batch Creation & Recovery History",
+			subtitle: "Chronological timeline of original batch creation records and QR reissuance operations without owner names, raw tokens, or hashes.",
+			filterBatchLabel: "Filter by Batch",
+			allBatches: "All Batches",
+			date: "Date & Time",
+			operationType: "Operation Type",
+			batchCode: "Batch Code",
+			serialNumber: "Serial Number",
+			selectedStatuses: "Selected Statuses",
+			selectedCount: "Count",
+			statusDistribution: "Status Counts",
+			actorAdminId: "Admin ID",
+			originalCreationLabel: "Original Batch Creation",
+			batchRecoveryLabel: "Batch QR Recovery",
+			cardRecoveryLabel: "Single Card QR Recovery",
+			empty: "No recovery history entries match the current filter.",
+			loadMore: "Load More",
+			privacyNote: "General recovery history never exposes owner names, raw tokens, or token_hash values."
+		},
+		resultPanel: {
+			title: "New QR Codes Ready for Preview & Export (In-Memory Only)",
+			operationId: "Operation ID",
+			reissuedCount: "Reissued Cards",
+			batchCode: "Batch Code",
+			service: "Service",
+			noRawTokenNote: "Only the QR graphic encoding the card URL and the serial number below it are displayed. Raw tokens and hashes are never printed as text.",
+			ephemeralNotice: "Recovered codes remain in temporary page memory so you can retry PDF export or sharing without triggering another reissue. Memory is cleared only when you explicitly confirm closing or leave the page.",
+			shareNotice: "Important: Opening the Android share sheet does not confirm the file was saved. Verify saving or upload inside the chosen app before closing this panel and clearing memory.",
+			downloadPdf: "Download PDF",
+			retryDownloadPdf: "Retry PDF Download",
+			sharePdf: "Save / Share PDF",
+			retrySharePdf: "Retry PDF Share",
+			generatingPdf: "Generating PDF...",
+			pdfProgressLabel: "Generating QR codes and building pages",
+			pdfDownloadInitiated: "PDF download request initiated in your browser. Verify the file in your downloads folder before closing; codes remain in memory for retry.",
+			pdfShareOpened: "PDF handed off to the Android share sheet. Opening the share sheet does not confirm saving; check your chosen app before closing and clearing codes.",
+			pdfShareCanceled: "Share sheet was canceled or dismissed before confirming save. Codes remain in memory so you can retry without reissuing.",
+			pdfShareCacheError: "Could not save the temporary PDF to app cache before sharing. Codes remain in memory for retry.",
+			pdfShareError: "Could not complete opening the Android share sheet. Codes remain in memory for retry.",
+			pdfDownloadHandoffError: "The PDF was built, but the browser download request could not be started. Codes remain in memory for retry.",
+			pdfGenericError: "Failed to prepare the PDF. Codes remain in memory so you can retry without reissuing.",
+			pdfValidationError: "Some recovered cards are missing a valid serial number or QR URL; no incomplete PDF will be generated.",
+			closeAndClear: "Close & Clear Codes from Memory",
+			confirmCloseTitle: "Clear Temporary Recovered Codes?",
+			confirmCloseDesc: "Make sure the PDF file is safely saved before closing. Once cleared, these codes cannot be shown again without issuing new tokens that invalidate the current ones.",
+			confirmCloseButton: "Confirm Clear & Close",
+			printButton: "Print",
+			printHeader: "QREZA Recovered QR Codes Print Sheet"
 		}
 	}
 };
@@ -37506,21 +37878,15 @@ async function callAdminRpc(fnName, params) {
 	return data;
 }
 /**
-* Calls a read RPC with optional filter params; if PostgREST reports a parameter
-* signature mismatch (PGRST202), retries once with no arguments so client-side
-* filtering can still work over real database records.
+* Calls a read RPC with the exact supplied parameters and surfaces signature
+* mismatches. Never retries without filters because that can silently return
+* incomplete or differently scoped data.
 */
 async function callListRpc(fnName, params) {
 	const client = requireSupabase();
-	const hasParams = params && Object.keys(params).length > 0;
-	const firstAttempt = hasParams ? await client.rpc(fnName, params) : await client.rpc(fnName);
-	if (!firstAttempt.error) return firstAttempt.data;
-	if (hasParams && (firstAttempt.error.code === "PGRST202" || firstAttempt.error.message.includes("Could not find the function"))) {
-		const fallbackAttempt = await client.rpc(fnName);
-		if (!fallbackAttempt.error) return fallbackAttempt.data;
-		throw new SupabaseIntegrationError(fallbackAttempt.error.message || `RPC ${fnName} failed`, fallbackAttempt.error.code);
-	}
-	throw new SupabaseIntegrationError(firstAttempt.error.message || `RPC ${fnName} failed`, firstAttempt.error.code);
+	const result = params && Object.keys(params).length > 0 ? await client.rpc(fnName, params) : await client.rpc(fnName);
+	if (result.error) throw new SupabaseIntegrationError(result.error.message || `RPC ${fnName} failed`, result.error.code);
+	return result.data;
 }
 // src/utils/mappers.ts
 function asRecord(value) {
@@ -37680,8 +38046,7 @@ function normalizeAdminRole(raw) {
 }
 function normalizePermissions(rawList, role) {
 	if (role === "super_admin") return [...ALL_PERMISSIONS$1];
-	const filtered = rawList.filter((item) => ALL_PERMISSIONS$1.includes(item));
-	return filtered.length > 0 ? filtered : ROLE_PERMISSIONS_MAP[role];
+	return rawList.filter((item) => ALL_PERMISSIONS$1.includes(item));
 }
 function extractPermissions(rawPermissions, role) {
 	if (role === "super_admin") return [...ALL_PERMISSIONS$1];
@@ -37740,7 +38105,7 @@ var adminManagementService = {
 	},
 	async setAdminAccess(params) {
 		const rec = asRecord(await callAdminRpc("admin_set_admin_access", {
-			p_admin_id: params.targetAdminId,
+			p_user_id: params.targetAdminId,
 			p_role: params.role,
 			p_permissions: params.permissions,
 			p_is_active: params.isActive
@@ -38258,6 +38623,13 @@ var NAV_ITEMS = [
 		translationKey: "services",
 		icon: Layers,
 		group: "core"
+	},
+	{
+		id: "qr-recovery",
+		translationKey: "qrRecovery",
+		icon: RefreshCw,
+		group: "operations",
+		requiredPermission: "cards.manage"
 	},
 	{
 		id: "activations",
@@ -39578,11 +39950,17 @@ function enrichActivationsWithLookups(rows, lookups) {
 }
 var activationsService = {
 	async listActivations(filters = {}) {
-		const rpcPayload = {};
-		if (filters.search?.trim()) rpcPayload.p_search = filters.search.trim();
-		if (filters.serviceId && filters.serviceId !== "all") rpcPayload.p_service_id = filters.serviceId;
-		if (filters.status && filters.status !== "all") rpcPayload.p_status = filters.status;
-		const mapped = asRecordArray(await callListRpc("admin_list_activations", rpcPayload)).map(mapActivationRow);
+		const pageSize = 200;
+		const records = [];
+		for (let offset = 0;; offset += pageSize) {
+			const page = asRecordArray(await callListRpc("admin_list_activations", {
+				p_limit: pageSize,
+				p_offset: offset
+			}));
+			records.push(...page);
+			if (page.length < pageSize) break;
+		}
+		const mapped = records.map(mapActivationRow);
 		const needsOwnerLookup = mapped.some((item) => !item.userName || !item.userPhone);
 		const needsServiceLookup = mapped.some((item) => !item.serviceNameAr || !item.serviceNameEn);
 		const needsCardLookup = mapped.some((item) => !item.serviceId || !item.userId || !item.userName || !item.serviceNameAr);
@@ -39626,13 +40004,13 @@ var activationsService = {
 			isDemoData: false
 		};
 	},
-	async revokeActivation(activationId, reason) {
-		const rec = asRecord(await callAdminRpc("admin_revoke_activation", {
-			p_activation_id: activationId,
-			p_reason: reason.trim()
-		}));
+	async revokeActivation(cardId) {
+		await callAdminRpc("admin_revoke_activation", {
+			p_card_id: cardId,
+			p_reason: null
+		});
 		return {
-			data: Boolean(pickNullableString(rec, ["id", "activation_id"])) ? mapActivationRow(rec) : null,
+			data: null,
 			isDemoData: false
 		};
 	}
@@ -40041,10 +40419,17 @@ function mapAuditRow$1(rec) {
 	};
 }
 var auditLogsService = { async listAuditLogs(filters = {}) {
-	const rpcPayload = {};
-	if (filters.search?.trim()) rpcPayload.p_search = filters.search.trim();
-	if (filters.actionType && filters.actionType !== "all") rpcPayload.p_action_type = filters.actionType;
-	const mapped = asRecordArray(await callListRpc("admin_list_audit_logs", rpcPayload)).map(mapAuditRow$1);
+	const pageSize = 200;
+	const records = [];
+	for (let offset = 0;; offset += pageSize) {
+		const page = asRecordArray(await callListRpc("admin_list_audit_logs", {
+			p_limit: pageSize,
+			p_offset: offset
+		}));
+		records.push(...page);
+		if (page.length < pageSize) break;
+	}
+	const mapped = records.map(mapAuditRow$1);
 	const query = filters.search?.trim().toLowerCase() ?? "";
 	return {
 		data: mapped.filter((entry) => {
@@ -40568,6 +40953,417 @@ var deletedAccountsService = {
 				cutoffAt: pickString(raw, ["cutoff_at"], ""),
 				preservedTables: preserved
 			},
+			isDemoData: false
+		};
+	}
+};
+// src/services/qrRecoveryService.ts
+var RECOVERABLE_CARD_STATUSES = [
+	"active",
+	"reserved",
+	"available"
+];
+var DEFAULT_BATCH_RECOVERY_STATUSES = ["active", "reserved"];
+var KNOWN_CARD_STATUSES$2 = [
+	"available",
+	"reserved",
+	"active",
+	"suspended",
+	"blocked",
+	"retired"
+];
+function isRecoverableCardStatus(status) {
+	return RECOVERABLE_CARD_STATUSES.includes(status);
+}
+/**
+* Normalizes and strictly validates statuses passed to admin_recover_qr_batch.
+* Rejects empty lists and any non-recoverable status such as suspended, blocked, or retired.
+*/
+function normalizeRecoverableStatuses(statuses) {
+	const unique = /* @__PURE__ */ new Set();
+	for (const raw of statuses) {
+		const normalized = raw.trim().toLowerCase();
+		if (!isRecoverableCardStatus(normalized)) throw new SupabaseIntegrationError(`Status "${raw}" is not eligible for QR recovery.`, "VALIDATION_ERROR");
+		unique.add(normalized);
+	}
+	const result = Array.from(unique);
+	if (result.length === 0) throw new SupabaseIntegrationError("Select at least one recoverable card status (active, reserved, or available).", "VALIDATION_ERROR");
+	return result;
+}
+function normalizeOptionalCardStatus(raw) {
+	if (!raw) return null;
+	const lower = raw.trim().toLowerCase();
+	if (KNOWN_CARD_STATUSES$2.includes(lower)) return lower;
+	return null;
+}
+function normalizeCardStatusStrict(raw) {
+	return normalizeOptionalCardStatus(raw) ?? "available";
+}
+function parseStatusCounts(raw) {
+	if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
+	const counts = {};
+	for (const [key, value] of Object.entries(raw)) {
+		const normalizedKey = key.trim().toLowerCase();
+		if (!normalizedKey) continue;
+		if (typeof value === "number" && Number.isFinite(value) && value >= 0) counts[normalizedKey] = Math.floor(value);
+		else if (typeof value === "string" && /^\d+$/.test(value.trim())) {
+			const parsed = Number.parseInt(value.trim(), 10);
+			if (Number.isSafeInteger(parsed) && parsed >= 0) counts[normalizedKey] = parsed;
+		}
+	}
+	return counts;
+}
+function normalizePagination(limit, offset) {
+	return {
+		p_limit: typeof limit === "number" && Number.isFinite(limit) ? Math.min(200, Math.max(1, Math.floor(limit))) : 50,
+		p_offset: typeof offset === "number" && Number.isFinite(offset) ? Math.max(0, Math.floor(offset)) : 0
+	};
+}
+function unwrapSinglePayload(raw, rpcKey) {
+	const outer = asRecord(Array.isArray(raw) ? raw[0] : raw);
+	const nestedFn = outer[rpcKey];
+	if (nestedFn && typeof nestedFn === "object" && !Array.isArray(nestedFn)) return asRecord(nestedFn);
+	const nestedData = outer.data;
+	if (nestedData && typeof nestedData === "object" && !Array.isArray(nestedData)) return asRecord(nestedData);
+	return outer;
+}
+function mapRecoveryBatchRow(rec) {
+	const statusCounts = parseStatusCounts(rec.status_counts ?? rec.statusCounts);
+	const totalFromCounts = Object.values(statusCounts).reduce((sum, count) => sum + count, 0);
+	const totalCards = pickNumber(rec, ["total_cards", "totalCards"], 0);
+	const actualCardCount = pickNumber(rec, ["actual_card_count", "actualCardCount"], totalFromCounts);
+	return {
+		batchId: pickString(rec, [
+			"batch_id",
+			"batchId",
+			"id"
+		]),
+		batchCode: pickString(rec, ["batch_code", "batchCode"]),
+		serviceId: pickString(rec, ["service_id", "serviceId"]),
+		serviceCode: pickString(rec, ["service_code", "serviceCode"]),
+		serviceNameAr: pickString(rec, ["service_name_ar", "serviceNameAr"]),
+		serviceNameEn: pickString(rec, ["service_name_en", "serviceNameEn"]),
+		totalCards,
+		actualCardCount,
+		createdAt: pickString(rec, ["created_at", "createdAt"]),
+		statusCounts
+	};
+}
+function mapRecoveredCard(rec) {
+	return {
+		cardId: pickString(rec, [
+			"card_id",
+			"cardId",
+			"id"
+		]),
+		serialNumber: pickString(rec, ["serial_number", "serialNumber"]),
+		status: normalizeCardStatusStrict(pickString(rec, ["status"], "available")),
+		qrToken: pickString(rec, ["qr_token", "qrToken"]),
+		publicUrl: pickString(rec, ["public_url", "publicUrl"])
+	};
+}
+function mapRecoveryBatchResult(raw) {
+	const payload = unwrapSinglePayload(raw, "admin_recover_qr_batch");
+	const cards = asRecordArray(payload, ["cards"]).map(mapRecoveredCard);
+	return {
+		operationId: pickString(payload, ["operation_id", "operationId"]),
+		batchId: pickString(payload, ["batch_id", "batchId"]),
+		reissuedCount: pickNumber(payload, ["reissued_count", "reissuedCount"], cards.length),
+		cards
+	};
+}
+function mapRecoveryCardResult(raw) {
+	const payload = unwrapSinglePayload(raw, "admin_recover_qr_card");
+	const card = mapRecoveredCard(payload);
+	return {
+		operationId: pickString(payload, ["operation_id", "operationId"]),
+		cardId: card.cardId,
+		serialNumber: card.serialNumber,
+		status: card.status,
+		qrToken: card.qrToken,
+		publicUrl: card.publicUrl
+	};
+}
+function normalizeScanState(raw, found, qrValid) {
+	const lower = raw.trim().toLowerCase();
+	if (lower === "current" || lower === "expired" || lower === "unknown") return lower;
+	if (!found) return "unknown";
+	return qrValid ? "current" : "expired";
+}
+/**
+* Maps admin_scan_qr_card output into a safe structure.
+* Intentionally omits qr_token and token_hash so sensitive fields can never reach the UI.
+*/
+function mapScanResult(raw) {
+	const payload = unwrapSinglePayload(raw, "admin_scan_qr_card");
+	const rawCard = payload.card;
+	const hasNestedCard = Boolean(rawCard && typeof rawCard === "object" && !Array.isArray(rawCard));
+	const cardRec = hasNestedCard ? asRecord(rawCard) : payload;
+	const serial = pickString(cardRec, ["serial_number", "serialNumber"]);
+	const found = pickBoolean(payload, ["found"], hasNestedCard || Boolean(serial));
+	const hasExplicitQrValid = payload.qr_valid !== void 0 || payload.qrValid !== void 0;
+	const qrValid = pickBoolean(payload, ["qr_valid", "qrValid"], false);
+	const qrState = normalizeScanState(pickString(payload, ["qr_state", "qrState"]), found, qrValid);
+	let card = null;
+	if (found && (hasNestedCard || serial)) card = {
+		cardId: pickNullableString(cardRec, [
+			"card_id",
+			"cardId",
+			"id"
+		]),
+		serialNumber: serial,
+		status: normalizeOptionalCardStatus(pickNullableString(cardRec, ["status"])),
+		serviceId: pickNullableString(cardRec, ["service_id", "serviceId"]),
+		serviceCode: pickString(cardRec, ["service_code", "serviceCode"]),
+		serviceNameAr: pickString(cardRec, ["service_name_ar", "serviceNameAr"]),
+		serviceNameEn: pickString(cardRec, ["service_name_en", "serviceNameEn"]),
+		batchId: pickNullableString(cardRec, ["batch_id", "batchId"]),
+		batchCode: pickNullableString(cardRec, ["batch_code", "batchCode"]),
+		tokenIssuedAt: pickNullableString(cardRec, ["token_issued_at", "tokenIssuedAt"]),
+		activatedAt: pickNullableString(cardRec, ["activated_at", "activatedAt"]),
+		ownerName: pickNullableString(cardRec, [
+			"owner_name",
+			"ownerName",
+			"full_name",
+			"fullName"
+		]),
+		reservedBy: pickNullableString(cardRec, ["reserved_by", "reservedBy"]),
+		reservedUntil: pickNullableString(cardRec, ["reserved_until", "reservedUntil"]),
+		reservationId: pickNullableString(cardRec, ["reservation_id", "reservationId"])
+	};
+	return {
+		found,
+		qrState,
+		qrValid: hasExplicitQrValid ? qrValid && qrState === "current" : qrState === "current",
+		card
+	};
+}
+/**
+* Maps admin_list_qr_recovery_history output into a safe audit record.
+* Intentionally omits owner names, raw tokens, and token hashes.
+*/
+function mapHistoryRow(rec) {
+	const statusCounts = parseStatusCounts(rec.status_counts ?? rec.statusCounts);
+	const selectedStatuses = pickStringArray(rec, ["selected_statuses", "selectedStatuses"]).map((s) => s.trim().toLowerCase());
+	const selectedCount = pickNumber(rec, [
+		"selected_count",
+		"selectedCount",
+		"reissued_count",
+		"reissuedCount"
+	], Object.values(statusCounts).reduce((sum, count) => sum + count, 0));
+	return {
+		operationId: pickString(rec, [
+			"operation_id",
+			"operationId",
+			"id"
+		]),
+		operationType: pickString(rec, ["operation_type", "operationType"], "unknown"),
+		batchId: pickNullableString(rec, ["batch_id", "batchId"]),
+		batchCode: pickNullableString(rec, ["batch_code", "batchCode"]),
+		cardId: pickNullableString(rec, ["card_id", "cardId"]),
+		serialNumber: pickNullableString(rec, ["serial_number", "serialNumber"]),
+		selectedStatuses,
+		selectedCount,
+		statusCounts,
+		actorAdminId: pickNullableString(rec, [
+			"actor_admin_id",
+			"actorAdminId",
+			"created_by"
+		]),
+		createdAt: pickString(rec, ["created_at", "createdAt"]),
+		isOriginalBatchCreation: false
+	};
+}
+/**
+* Combines recovery history operations with original batch creation records chronologically
+* without mutating backend records or exposing owner names/tokens/hashes.
+*/
+function buildUnifiedRecoveryTimeline(historyEntries, batches, filterBatchId) {
+	const normalizedFilter = filterBatchId?.trim() || null;
+	const creationBatchIdsInHistory = /* @__PURE__ */ new Set();
+	for (const entry of historyEntries) {
+		const typeLower = entry.operationType.toLowerCase();
+		if (entry.batchId && (typeLower.includes("batch_creat") || typeLower === "created" || typeLower === "original_batch")) creationBatchIdsInHistory.add(entry.batchId);
+	}
+	const syntheticCreations = [];
+	for (const batch of batches) {
+		if (normalizedFilter && batch.batchId !== normalizedFilter) continue;
+		if (creationBatchIdsInHistory.has(batch.batchId)) continue;
+		syntheticCreations.push({
+			operationId: `batch-created-${batch.batchId}`,
+			operationType: "batch_created",
+			batchId: batch.batchId,
+			batchCode: batch.batchCode || null,
+			cardId: null,
+			serialNumber: null,
+			selectedStatuses: [],
+			selectedCount: batch.actualCardCount,
+			statusCounts: batch.statusCounts,
+			actorAdminId: null,
+			createdAt: batch.createdAt,
+			isOriginalBatchCreation: true
+		});
+	}
+	const merged = [...historyEntries, ...syntheticCreations];
+	merged.sort((a, b) => {
+		const timeA = Date.parse(a.createdAt || "");
+		const timeB = Date.parse(b.createdAt || "");
+		if (Number.isNaN(timeA) && Number.isNaN(timeB)) return 0;
+		if (Number.isNaN(timeA)) return 1;
+		if (Number.isNaN(timeB)) return -1;
+		return timeB - timeA;
+	});
+	return merged;
+}
+/** Converts recovered cards into the shared AutoCreateBatchResult shape consumed by generateCardsPdf. */
+function toPdfExportBatch(params) {
+	return {
+		batchId: params.batchId,
+		batchCode: params.batchCode,
+		createdCount: params.cards.length,
+		cards: params.cards.map((card) => ({
+			id: card.cardId,
+			serialNumber: card.serialNumber,
+			qrToken: card.qrToken,
+			publicUrl: card.publicUrl
+		}))
+	};
+}
+function mapCardSearchRow(rec, serviceById) {
+	const serviceId = pickString(rec, ["service_id", "serviceId"]);
+	const service = serviceId ? serviceById?.get(serviceId) : void 0;
+	return {
+		cardId: pickString(rec, [
+			"id",
+			"card_id",
+			"cardId"
+		]),
+		serialNumber: pickString(rec, ["serial_number", "serialNumber"]),
+		status: normalizeCardStatusStrict(pickString(rec, ["status"], "available")),
+		serviceId,
+		serviceCode: pickString(rec, ["service_code", "serviceCode"]) || service?.serviceCode || "",
+		serviceNameAr: pickString(rec, [
+			"service_name_ar",
+			"serviceNameAr",
+			"service_name",
+			"serviceName"
+		]) || service?.nameAr || "",
+		serviceNameEn: pickString(rec, [
+			"service_name_en",
+			"serviceNameEn",
+			"service_name",
+			"serviceName"
+		]) || service?.nameEn || "",
+		batchId: pickNullableString(rec, ["batch_id", "batchId"]),
+		batchCode: pickNullableString(rec, [
+			"batch_code",
+			"batchCode",
+			"batch_name",
+			"batchName"
+		]),
+		activatedAt: pickNullableString(rec, ["activated_at", "activatedAt"]),
+		ownerName: pickNullableString(rec, [
+			"owner_name",
+			"ownerName",
+			"full_name",
+			"fullName"
+		]),
+		reservedBy: pickNullableString(rec, ["reserved_by", "reservedBy"]),
+		reservedUntil: pickNullableString(rec, ["reserved_until", "reservedUntil"]),
+		reservationId: pickNullableString(rec, ["reservation_id", "reservationId"])
+	};
+}
+/** Ensures error messages originating from scan never echo back the raw QR payload. */
+function redactPayloadFromError(err, rawPayload) {
+	const fallback = "Failed to verify scanned QR code.";
+	if (err instanceof SupabaseIntegrationError) return new SupabaseIntegrationError(rawPayload && err.message.includes(rawPayload) ? fallback : err.message || fallback, err.code);
+	if (err instanceof Error) return new SupabaseIntegrationError(rawPayload && err.message.includes(rawPayload) ? fallback : err.message || fallback);
+	return new SupabaseIntegrationError(fallback);
+}
+async function listRecoveryBatchesWithRpc(rpcFn, params = {}) {
+	return {
+		data: asRecordArray(await rpcFn("admin_list_qr_recovery_batches", normalizePagination(params.limit, params.offset)), ["batches"]).map(mapRecoveryBatchRow),
+		isDemoData: false
+	};
+}
+async function recoverBatchWithRpc(rpcFn, batchId, statuses) {
+	const trimmedBatchId = batchId.trim();
+	if (!trimmedBatchId) throw new SupabaseIntegrationError("Batch ID is required.", "VALIDATION_ERROR");
+	return {
+		data: mapRecoveryBatchResult(await rpcFn("admin_recover_qr_batch", {
+			p_batch_id: trimmedBatchId,
+			p_statuses: normalizeRecoverableStatuses(statuses)
+		})),
+		isDemoData: false
+	};
+}
+async function recoverCardWithRpc(rpcFn, cardId) {
+	const trimmedCardId = cardId.trim();
+	if (!trimmedCardId) throw new SupabaseIntegrationError("Card ID is required.", "VALIDATION_ERROR");
+	return {
+		data: mapRecoveryCardResult(await rpcFn("admin_recover_qr_card", { p_card_id: trimmedCardId })),
+		isDemoData: false
+	};
+}
+async function scanQrCardWithRpc(rpcFn, rawQrPayload) {
+	const payload = rawQrPayload.trim();
+	if (!payload) throw new SupabaseIntegrationError("Empty QR payload.", "VALIDATION_ERROR");
+	try {
+		return {
+			data: mapScanResult(await rpcFn("admin_scan_qr_card", { p_qr_payload: payload })),
+			isDemoData: false
+		};
+	} catch (err) {
+		throw redactPayloadFromError(err, payload);
+	}
+}
+async function listRecoveryHistoryWithRpc(rpcFn, params = {}) {
+	const pagination = normalizePagination(params.limit, params.offset);
+	return {
+		data: asRecordArray(await rpcFn("admin_list_qr_recovery_history", {
+			p_batch_id: params.batchId?.trim() || null,
+			...pagination
+		}), ["history", "operations"]).map(mapHistoryRow),
+		isDemoData: false
+	};
+}
+var qrRecoveryService = {
+	async listBatches(params = {}) {
+		return listRecoveryBatchesWithRpc((fnName, rpcParams) => callListRpc(fnName, rpcParams), params);
+	},
+	async recoverBatch(batchId, statuses) {
+		return recoverBatchWithRpc((fnName, rpcParams) => callAdminRpc(fnName, rpcParams), batchId, statuses);
+	},
+	async recoverCard(cardId) {
+		return recoverCardWithRpc((fnName, rpcParams) => callAdminRpc(fnName, rpcParams), cardId);
+	},
+	async scanQrCard(rawQrPayload) {
+		return scanQrCardWithRpc((fnName, rpcParams) => callAdminRpc(fnName, rpcParams), rawQrPayload);
+	},
+	async listHistory(params = {}) {
+		return listRecoveryHistoryWithRpc((fnName, rpcParams) => callListRpc(fnName, rpcParams), params);
+	},
+	/**
+	* Searches cards safely via the existing admin_list_cards RPC (never queries private.* or token hashes).
+	* Preserves reservation fields if returned by the RPC and enriches service names from servicesService map.
+	*/
+	async searchCardBySerial(serialNumber, serviceById) {
+		const query = serialNumber.trim();
+		if (!query) return {
+			data: [],
+			isDemoData: false
+		};
+		const rows = asRecordArray(await callAdminRpc("admin_list_cards", {
+			p_search: query,
+			p_limit: 20,
+			p_offset: 0
+		}), ["cards"]).map((rec) => mapCardSearchRow(rec, serviceById));
+		const lowered = query.toLowerCase();
+		rows.sort((a, b) => {
+			return (a.serialNumber.toLowerCase() === lowered ? 0 : 1) - (b.serialNumber.toLowerCase() === lowered ? 0 : 1);
+		});
+		return {
+			data: rows,
 			isDemoData: false
 		};
 	}
@@ -42795,11 +43591,10 @@ var usersService = {
 			isDemoData: false
 		};
 	},
-	async updateUserStatus(userId, status, reason) {
+	async updateUserStatus(userId, status) {
 		const rec = asRecord(await callAdminRpc("admin_set_user_status", {
 			p_user_id: userId,
-			p_status: status,
-			p_reason: reason?.trim() || null
+			p_status: status
 		}));
 		if (!Boolean(pickNullableString(rec, [
 			"user_id",
@@ -43064,11 +43859,8 @@ var visitorProtectionService = {
 			isDemoData: false
 		};
 	},
-	async liftGlobalBan(blockId, reason) {
-		await callAdminRpc("admin_lift_car_visitor_global_block", {
-			p_block_id: blockId,
-			p_reason: reason?.trim() || null
-		});
+	async liftGlobalBan(blockId) {
+		await callAdminRpc("admin_lift_car_visitor_global_block", { p_block_id: blockId });
 		return {
 			data: void 0,
 			isDemoData: false
@@ -43077,8 +43869,8 @@ var visitorProtectionService = {
 	async reviewReport(reportId, status, note) {
 		await callAdminRpc("admin_review_car_visitor_report", {
 			p_report_id: reportId,
-			p_status: status,
-			p_resolution_note: note?.trim() || null
+			p_decision: status,
+			p_admin_response: note?.trim() || null
 		});
 		return {
 			data: void 0,
@@ -43090,7 +43882,7 @@ var visitorProtectionService = {
 			await callAdminRpc("review_car_visitor_unblock_request", {
 				p_request_id: requestId,
 				p_decision: decision,
-				p_decision_note: note?.trim() || null
+				p_admin_response: note?.trim() || null
 			});
 			return {
 				data: void 0,
@@ -43152,17 +43944,9 @@ function ActivationsPage() {
 	const executeRevoke = async () => {
 		if (!pendingRevoke) return;
 		try {
-			const res = await activationsService.revokeActivation(pendingRevoke.id, "Revoked by administrator");
+			await activationsService.revokeActivation(pendingRevoke.cardId);
 			await reload();
-			if (selectedActivation?.id === pendingRevoke.id) setSelectedActivation(res.data ? {
-				...res.data,
-				userId: res.data.userId || pendingRevoke.userId,
-				userName: res.data.userName || pendingRevoke.userName,
-				userPhone: res.data.userPhone || pendingRevoke.userPhone,
-				serviceId: res.data.serviceId || pendingRevoke.serviceId,
-				serviceNameAr: res.data.serviceNameAr || pendingRevoke.serviceNameAr,
-				serviceNameEn: res.data.serviceNameEn || pendingRevoke.serviceNameEn
-			} : {
+			if (selectedActivation?.id === pendingRevoke.id) setSelectedActivation({
 				...pendingRevoke,
 				status: "revoked"
 			});
@@ -48754,10 +49538,10 @@ var __vitePreload = function preload(baseModule, deps, importerUrl) {
 	});
 };
 // node_modules/@capacitor/filesystem/dist/esm/index.js
-var Filesystem = registerPlugin("Filesystem", { web: () => __vitePreload(() => import("./web-D5JvD6-o.js").then((m) => new m.FilesystemWeb()), []) });
+var Filesystem = registerPlugin("Filesystem", { web: () => __vitePreload(() => import("./web-Ctj6LGqA.js").then((m) => new m.FilesystemWeb()), []) });
 f$1();
 // node_modules/@capacitor/share/dist/esm/index.js
-var Share = registerPlugin("Share", { web: () => __vitePreload(() => import("./web-BGDiQRus.js").then((m) => new m.ShareWeb()), []) });
+var Share = registerPlugin("Share", { web: () => __vitePreload(() => import("./web-D-VA_4S-.js").then((m) => new m.ShareWeb()), []) });
 // node_modules/@babel/runtime/helpers/esm/typeof.js
 function _typeof(o) {
 	"@babel/helpers - typeof";
@@ -68094,7 +68878,7 @@ function le() {
 	}, t.allowFsRead = void 0, t.loadImageFile = t.loadFile;
 }(E.API), function(e) {
 	function r() {
-		return (i.html2canvas ? Promise.resolve(i.html2canvas) : __vitePreload(() => import("./html2canvas-DZwQiJDs.js").then((m) => /* @__PURE__ */ __toESM(m.default)), [])).catch(function(t) {
+		return (i.html2canvas ? Promise.resolve(i.html2canvas) : __vitePreload(() => import("./html2canvas-DWXlZyM2.js").then((m) => /* @__PURE__ */ __toESM(m.default)), [])).catch(function(t) {
 			return Promise.reject(/* @__PURE__ */ new Error("Could not load html2canvas: " + t));
 		}).then(function(t) {
 			return t.default ? t.default : t;
@@ -69261,7 +70045,7 @@ function le() {
 		ignoreAnimation: !0,
 		ignoreDimensions: !0
 	}, d = this;
-	return (i.canvg ? Promise.resolve(i.canvg) : __vitePreload(() => import("./index.es-ZvqQUbqf.js"), [])).catch(function(t) {
+	return (i.canvg ? Promise.resolve(i.canvg) : __vitePreload(() => import("./index.es-BKU0QxFC.js"), [])).catch(function(t) {
 		return Promise.reject(/* @__PURE__ */ new Error("Could not load canvg: " + t));
 	}).then(function(t) {
 		return t.default ? t.default : t;
@@ -73072,7 +73856,7 @@ var ALL_STATUSES$4 = [
 	"blocked",
 	"retired"
 ];
-function sanitizeShareErrorDetail(raw) {
+function sanitizeShareErrorDetail$1(raw) {
 	const trimmed = raw.trim();
 	if (!trimmed) return null;
 	if (/https?:\/\/|file:\/\//i.test(trimmed)) return null;
@@ -73329,7 +74113,7 @@ function CardsPage() {
 			if (isPdfExportError(err)) {
 				if (err.phase === "share") {
 					const baseMessage = err.nativeStage === "cache_write" ? t.cards.pdfShareCacheWriteError : t.cards.pdfShareError;
-					const safeDetail = sanitizeShareErrorDetail(err.message);
+					const safeDetail = sanitizeShareErrorDetail$1(err.message);
 					title = baseMessage;
 					msg = safeDetail ? `${baseMessage} (${safeDetail})` : baseMessage;
 				} else if (err.phase === "download") {
@@ -76300,4839 +77084,6 @@ function LoginPage() {
 						]
 					})
 				]
-			})
-		]
-	});
-}
-// src/pages/restaurant-menu/utils.ts
-function formatMenuActionError(err, t, fallback) {
-	if (err instanceof SupabaseIntegrationError) {
-		if (err.code === "CONCURRENCY_CONFLICT") return `${t.restaurantMenu.common.conflictHint} (${err.message})`;
-		if (err.isPermissionError) return `${t.restaurantMenu.common.rlsHint} (${err.message})`;
-		return err.message;
-	}
-	return err instanceof Error ? err.message : fallback;
-}
-function formatCurrencyAmount(value, language) {
-	try {
-		return new Intl.NumberFormat(language === "ar" ? "ar-SA" : "en-US", {
-			minimumFractionDigits: 2,
-			maximumFractionDigits: 2
-		}).format(Number.isFinite(value) ? value : 0);
-	} catch {
-		return (Number.isFinite(value) ? value : 0).toFixed(2);
-	}
-}
-var menuInputClass = "w-full rounded-lg border border-[#b89024]/30 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#D4AF37] focus:outline-none dark:border-[#D4AF37]/25 dark:bg-slate-800 dark:text-slate-100";
-var menuPrimaryBtnClass = "inline-flex min-h-[40px] items-center justify-center gap-2 rounded-lg bg-[#D4AF37] px-4 py-2 text-sm font-semibold text-[#070709] transition-colors hover:bg-[#E2C15A] disabled:cursor-not-allowed disabled:opacity-60";
-var menuSecondaryBtnClass = "inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg border border-[#b89024]/30 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-[#D4AF37]/10 disabled:cursor-not-allowed disabled:opacity-60 dark:border-[#D4AF37]/25 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-[#D4AF37]/12";
-// src/pages/restaurant-menu/CategoriesTab.tsx
-var EMPTY_FORM$1 = {
-	titleAr: "",
-	titleEn: "",
-	icon: "",
-	sortOrder: 0,
-	isActive: true
-};
-function CategoriesTab({ restaurantId, categories, items, onReloadMenu }) {
-	const { language, t } = useLanguage();
-	const { pushToast } = useToast();
-	const [search, setSearch] = (0, import_react.useState)("");
-	const [archiveFilter, setArchiveFilter] = (0, import_react.useState)("active");
-	const [sortBy, setSortBy] = (0, import_react.useState)("order");
-	const [modalOpen, setModalOpen] = (0, import_react.useState)(false);
-	const [editing, setEditing] = (0, import_react.useState)(null);
-	const [form, setForm] = (0, import_react.useState)(EMPTY_FORM$1);
-	const [fieldErrors, setFieldErrors] = (0, import_react.useState)({});
-	const [saving, setSaving] = (0, import_react.useState)(false);
-	const [actionError, setActionError] = (0, import_react.useState)(null);
-	const [archiveTarget, setArchiveTarget] = (0, import_react.useState)(null);
-	const linkedItemCounts = (0, import_react.useMemo)(() => {
-		const map = /* @__PURE__ */ new Map();
-		for (const item of items) {
-			const prev = map.get(item.categoryId) ?? {
-				active: 0,
-				total: 0
-			};
-			prev.total += 1;
-			if (!item.archivedAt) prev.active += 1;
-			map.set(item.categoryId, prev);
-		}
-		return map;
-	}, [items]);
-	const filtered = (0, import_react.useMemo)(() => {
-		const q = search.trim().toLowerCase();
-		return [...categories.filter((cat) => {
-			if (archiveFilter === "active" && cat.archivedAt) return false;
-			if (archiveFilter === "archived" && !cat.archivedAt) return false;
-			if (q) {
-				const matchAr = cat.titleAr.toLowerCase().includes(q);
-				const matchEn = (cat.titleEn ?? "").toLowerCase().includes(q);
-				if (!matchAr && !matchEn) return false;
-			}
-			return true;
-		})].sort((a, b) => {
-			if (sortBy === "name") {
-				const nameA = language === "ar" ? a.titleAr : a.titleEn || a.titleAr;
-				const nameB = language === "ar" ? b.titleAr : b.titleEn || b.titleAr;
-				return nameA.localeCompare(nameB, language);
-			}
-			if (a.sortOrder !== b.sortOrder) return a.sortOrder - b.sortOrder;
-			return a.createdAt.localeCompare(b.createdAt);
-		});
-	}, [
-		archiveFilter,
-		categories,
-		language,
-		search,
-		sortBy
-	]);
-	const openCreate = () => {
-		setEditing(null);
-		setForm({
-			...EMPTY_FORM$1,
-			sortOrder: categories.length
-		});
-		setFieldErrors({});
-		setActionError(null);
-		setModalOpen(true);
-	};
-	const openEdit = (cat) => {
-		setEditing(cat);
-		setForm({
-			titleAr: cat.titleAr,
-			titleEn: cat.titleEn ?? "",
-			icon: cat.icon ?? "",
-			sortOrder: cat.sortOrder,
-			isActive: cat.isActive
-		});
-		setFieldErrors({});
-		setActionError(null);
-		setModalOpen(true);
-	};
-	const handleSubmit = async (e) => {
-		e.preventDefault();
-		if (saving) return;
-		const validation = validateCategoryForm(form);
-		if (!validation.valid) {
-			setFieldErrors(validation.errors);
-			return;
-		}
-		setSaving(true);
-		setActionError(null);
-		try {
-			if (editing) await restaurantMenuService.updateCategory(restaurantId, editing.id, form, editing.updatedAt);
-			else await restaurantMenuService.createCategory(restaurantId, form);
-			await onReloadMenu();
-			pushToast({
-				variant: "success",
-				title: t.restaurantMenu.common.saveSuccess
-			});
-			setModalOpen(false);
-		} catch (err) {
-			const msg = formatMenuActionError(err, t, t.common.operationFailed);
-			setActionError(msg);
-			pushToast({
-				variant: "error",
-				title: msg
-			});
-		} finally {
-			setSaving(false);
-		}
-	};
-	const handleConfirmArchive = async () => {
-		if (!archiveTarget) return;
-		try {
-			await restaurantMenuService.setCategoryArchived(restaurantId, archiveTarget.category.id, archiveTarget.archived, archiveTarget.category.updatedAt);
-			await onReloadMenu();
-			pushToast({
-				variant: "success",
-				title: archiveTarget.archived ? t.restaurantMenu.common.archiveSuccess : t.restaurantMenu.common.restoreSuccess
-			});
-		} catch (err) {
-			const msg = formatMenuActionError(err, t, t.common.operationFailed);
-			pushToast({
-				variant: "error",
-				title: msg
-			});
-		}
-	};
-	const targetCounts = archiveTarget ? linkedItemCounts.get(archiveTarget.category.id) ?? {
-		active: 0,
-		total: 0
-	} : {
-		active: 0,
-		total: 0
-	};
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "space-y-4",
-		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "flex flex-col gap-3 rounded-xl border border-[#b89024]/30 bg-white p-4 sm:flex-row sm:items-center sm:justify-between dark:border-[#D4AF37]/25 dark:bg-slate-900",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "grid flex-1 grid-cols-1 gap-2.5 sm:grid-cols-3",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "relative",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, { className: "pointer-events-none absolute top-1/2 h-4 w-4 -translate-y-1/2 text-[#9f7b16] start-3 dark:text-[#D4AF37]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-								type: "search",
-								value: search,
-								onChange: (e) => setSearch(e.target.value),
-								placeholder: t.restaurantMenu.filters.searchCategories,
-								className: `${menuInputClass} ps-9`
-							})]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
-							value: archiveFilter,
-							onChange: (e) => setArchiveFilter(e.target.value),
-							className: menuInputClass,
-							"aria-label": t.common.status,
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-									value: "active",
-									children: t.restaurantMenu.filters.activeOnly
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-									value: "archived",
-									children: t.restaurantMenu.filters.archivedOnly
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-									value: "all",
-									children: t.restaurantMenu.filters.all
-								})
-							]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
-							value: sortBy,
-							onChange: (e) => setSortBy(e.target.value),
-							className: menuInputClass,
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-								value: "order",
-								children: t.restaurantMenu.filters.sortByOrder
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-								value: "name",
-								children: t.restaurantMenu.filters.sortByName
-							})]
-						})
-					]
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-					type: "button",
-					onClick: openCreate,
-					className: menuPrimaryBtnClass,
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "h-4 w-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.restaurantMenu.categories.add })]
-				})]
-			}),
-			filtered.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "rounded-xl border border-[#b89024]/25 bg-white px-6 py-10 text-center dark:border-[#D4AF37]/20 dark:bg-slate-900",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FolderOpen, { className: "mx-auto h-9 w-9 text-[#9f7b16]/70 dark:text-[#D4AF37]/70" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-					className: "mt-2.5 text-sm text-slate-600 dark:text-slate-300",
-					children: t.restaurantMenu.categories.empty
-				})]
-			}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3",
-				children: filtered.map((cat) => {
-					const counts = linkedItemCounts.get(cat.id) ?? {
-						active: 0,
-						total: 0
-					};
-					const isArchived = Boolean(cat.archivedAt);
-					return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "flex flex-col justify-between rounded-xl border border-[#b89024]/30 bg-white p-4 dark:border-[#D4AF37]/25 dark:bg-slate-900",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "space-y-2.5",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex items-start justify-between gap-2",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "min-w-0",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "flex items-center gap-2",
-										children: [cat.icon && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-[#b89024]/25 bg-[#fbf6e6] text-xs font-medium text-[#61480a] dark:border-[#D4AF37]/25 dark:bg-[#1a1509] dark:text-[#E2C15A]",
-											children: cat.icon
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-											className: "truncate text-sm font-semibold text-slate-900 dark:text-[#F5E9C6]",
-											children: cat.titleAr
-										})]
-									}), cat.titleEn && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-										className: "mt-0.5 truncate text-xs text-slate-500 dark:text-slate-400",
-										children: cat.titleEn
-									})]
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: `shrink-0 rounded-md px-2 py-0.5 text-[11px] font-medium ${isArchived ? "bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300" : cat.isActive ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300" : "bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300"}`,
-									children: isArchived ? t.restaurantMenu.badges.archived : cat.isActive ? t.restaurantMenu.badges.active : t.restaurantMenu.badges.inactive
-								})]
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500 tabular-nums dark:text-slate-400",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
-									t.restaurantMenu.common.sortOrder,
-									": ",
-									formatNumber(cat.sortOrder, language)
-								] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
-									t.restaurantMenu.categories.linkedItemsCount,
-									":",
-									" ",
-									formatNumber(counts.active, language),
-									" / ",
-									formatNumber(counts.total, language)
-								] })]
-							})]
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "mt-4 flex flex-wrap items-center gap-2 border-t border-[#b89024]/20 pt-3 dark:border-[#D4AF37]/15",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-								type: "button",
-								onClick: () => openEdit(cat),
-								className: `${menuSecondaryBtnClass} min-h-[34px] flex-1 px-3 py-1.5 text-xs`,
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PenLine, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.common.edit })]
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-								type: "button",
-								onClick: () => setArchiveTarget({
-									category: cat,
-									archived: !isArchived
-								}),
-								className: `${menuSecondaryBtnClass} min-h-[34px] flex-1 px-3 py-1.5 text-xs ${isArchived ? "border-emerald-300/60 text-emerald-700 dark:border-emerald-800/70 dark:text-emerald-300" : "border-amber-300/70 text-amber-800 dark:border-amber-800/70 dark:text-amber-300"}`,
-								children: isArchived ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArchiveRestore, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.restaurantMenu.common.restore })] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Archive, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.restaurantMenu.common.archive })] })
-							})]
-						})]
-					}, cat.id);
-				})
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Modal, {
-				open: modalOpen,
-				onClose: () => !saving && setModalOpen(false),
-				title: editing ? t.restaurantMenu.categories.editTitle : t.restaurantMenu.categories.createTitle,
-				maxWidthClass: "max-w-lg",
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
-					onSubmit: handleSubmit,
-					className: "space-y-4",
-					children: [
-						actionError && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "rounded-lg border border-red-300/70 bg-red-50 px-3 py-2 text-xs text-red-700 dark:border-red-900/60 dark:bg-red-950/50 dark:text-red-300",
-							children: actionError
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-								className: "mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300",
-								children: [t.restaurantMenu.categories.titleAr, " *"]
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-								type: "text",
-								value: form.titleAr,
-								onChange: (e) => {
-									setForm((prev) => ({
-										...prev,
-										titleAr: e.target.value
-									}));
-									setFieldErrors((prev) => ({
-										...prev,
-										titleAr: void 0
-									}));
-								},
-								className: menuInputClass,
-								disabled: saving
-							}),
-							fieldErrors.titleAr && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-								className: "mt-1 text-xs text-red-600 dark:text-red-400",
-								children: t.restaurantMenu.validation[fieldErrors.titleAr]
-							})
-						] }),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-								className: "mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300",
-								children: t.restaurantMenu.categories.titleEn
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-								type: "text",
-								value: form.titleEn ?? "",
-								onChange: (e) => {
-									setForm((prev) => ({
-										...prev,
-										titleEn: e.target.value
-									}));
-									setFieldErrors((prev) => ({
-										...prev,
-										titleEn: void 0
-									}));
-								},
-								className: menuInputClass,
-								disabled: saving
-							}),
-							fieldErrors.titleEn && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-								className: "mt-1 text-xs text-red-600 dark:text-red-400",
-								children: t.restaurantMenu.validation[fieldErrors.titleEn]
-							})
-						] }),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "grid grid-cols-1 gap-3 sm:grid-cols-2",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-									className: "mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300",
-									children: t.restaurantMenu.categories.icon
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-									type: "text",
-									value: form.icon ?? "",
-									onChange: (e) => {
-										setForm((prev) => ({
-											...prev,
-											icon: e.target.value
-										}));
-										setFieldErrors((prev) => ({
-											...prev,
-											icon: void 0
-										}));
-									},
-									placeholder: t.restaurantMenu.categories.iconPlaceholder,
-									className: menuInputClass,
-									disabled: saving
-								}),
-								fieldErrors.icon && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									className: "mt-1 text-xs text-red-600 dark:text-red-400",
-									children: t.restaurantMenu.validation[fieldErrors.icon]
-								})
-							] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-									className: "mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300",
-									children: t.restaurantMenu.common.sortOrder
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-									type: "number",
-									min: 0,
-									step: 1,
-									value: form.sortOrder,
-									onChange: (e) => {
-										setForm((prev) => ({
-											...prev,
-											sortOrder: e.target.value
-										}));
-										setFieldErrors((prev) => ({
-											...prev,
-											sortOrder: void 0
-										}));
-									},
-									className: menuInputClass,
-									disabled: saving
-								}),
-								fieldErrors.sortOrder && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									className: "mt-1 text-xs text-red-600 dark:text-red-400",
-									children: t.restaurantMenu.validation[fieldErrors.sortOrder]
-								})
-							] })]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-							className: "flex cursor-pointer items-center gap-2.5 rounded-lg border border-[#b89024]/25 bg-slate-50 px-3 py-2.5 text-sm text-slate-800 dark:border-[#D4AF37]/20 dark:bg-slate-800/70 dark:text-slate-200",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-								type: "checkbox",
-								checked: form.isActive,
-								onChange: (e) => setForm((prev) => ({
-									...prev,
-									isActive: e.target.checked
-								})),
-								disabled: saving,
-								className: "h-4 w-4 rounded border-slate-300 text-[#D4AF37] focus:ring-[#D4AF37]"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.restaurantMenu.common.isActive })]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex flex-col-reverse gap-2 border-t border-[#b89024]/20 pt-4 sm:flex-row sm:justify-end dark:border-[#D4AF37]/15",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-								type: "button",
-								onClick: () => setModalOpen(false),
-								disabled: saving,
-								className: menuSecondaryBtnClass,
-								children: t.common.cancel
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-								type: "submit",
-								disabled: saving,
-								className: menuPrimaryBtnClass,
-								children: [saving && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "h-4 w-4 animate-spin" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: saving ? t.common.saving : t.common.save })]
-							})]
-						})
-					]
-				})
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ConfirmDialog, {
-				open: Boolean(archiveTarget),
-				onClose: () => setArchiveTarget(null),
-				onConfirm: handleConfirmArchive,
-				title: archiveTarget?.archived ? t.restaurantMenu.categories.archiveTitle : t.restaurantMenu.categories.restoreTitle,
-				description: archiveTarget?.archived ? `${t.restaurantMenu.categories.archiveDesc}${targetCounts.active > 0 ? ` ${t.restaurantMenu.categories.archiveLinkedWarning} (${formatNumber(targetCounts.active, language)})` : ""}` : t.restaurantMenu.categories.restoreDesc,
-				targetLabel: archiveTarget ? `${archiveTarget.category.titleAr}${archiveTarget.category.titleEn ? ` / ${archiveTarget.category.titleEn}` : ""}` : void 0,
-				danger: false,
-				confirmLabel: archiveTarget?.archived ? t.restaurantMenu.common.archive : t.restaurantMenu.common.restore
-			})
-		]
-	});
-}
-// src/pages/restaurant-menu/ItemRelationsDrawer.tsx
-function ItemRelationsDrawer({ restaurantId, item, sizes, modifierGroups, links, onClose, onReloadMenu }) {
-	const { language, t } = useLanguage();
-	const { pushToast } = useToast();
-	const [sizeModalOpen, setSizeModalOpen] = (0, import_react.useState)(false);
-	const [editingSize, setEditingSize] = (0, import_react.useState)(null);
-	const [sizeForm, setSizeForm] = (0, import_react.useState)({
-		itemId: "",
-		name: "",
-		price: "",
-		sortOrder: 0,
-		isActive: true
-	});
-	const [sizeErrors, setSizeErrors] = (0, import_react.useState)({});
-	const [sizeSaving, setSizeSaving] = (0, import_react.useState)(false);
-	const [sizeActionError, setSizeActionError] = (0, import_react.useState)(null);
-	const [sizeArchiveTarget, setSizeArchiveTarget] = (0, import_react.useState)(null);
-	const [selectedGroupId, setSelectedGroupId] = (0, import_react.useState)("");
-	const [linkSortOrder, setLinkSortOrder] = (0, import_react.useState)("0");
-	const [linking, setLinking] = (0, import_react.useState)(false);
-	const [linkError, setLinkError] = (0, import_react.useState)(null);
-	const [orderDrafts, setOrderDrafts] = (0, import_react.useState)({});
-	const [unlinkTarget, setUnlinkTarget] = (0, import_react.useState)(null);
-	(0, import_react.useEffect)(() => {
-		setSizeModalOpen(false);
-		setEditingSize(null);
-		setSizeActionError(null);
-		setSizeErrors({});
-		setSizeArchiveTarget(null);
-		setSelectedGroupId("");
-		setLinkSortOrder("0");
-		setLinkError(null);
-		setUnlinkTarget(null);
-		setOrderDrafts({});
-	}, [item?.id, restaurantId]);
-	const itemSizes = (0, import_react.useMemo)(() => {
-		if (!item) return [];
-		return sizes.filter((s) => s.itemId === item.id).sort((a, b) => a.sortOrder - b.sortOrder || a.createdAt.localeCompare(b.createdAt));
-	}, [item, sizes]);
-	const itemLinks = (0, import_react.useMemo)(() => {
-		if (!item) return [];
-		return links.filter((l) => l.itemId === item.id).sort((a, b) => a.sortOrder - b.sortOrder || a.createdAt.localeCompare(b.createdAt));
-	}, [item, links]);
-	const groupMap = (0, import_react.useMemo)(() => {
-		const map = /* @__PURE__ */ new Map();
-		for (const g of modifierGroups) map.set(g.id, g);
-		return map;
-	}, [modifierGroups]);
-	const availableGroupsToLink = (0, import_react.useMemo)(() => {
-		const linkedSet = new Set(itemLinks.map((l) => l.modifierGroupId));
-		return modifierGroups.filter((g) => !g.archivedAt && !linkedSet.has(g.id));
-	}, [itemLinks, modifierGroups]);
-	const openCreateSize = () => {
-		if (!item) return;
-		setEditingSize(null);
-		setSizeForm({
-			itemId: item.id,
-			name: "",
-			price: String(item.price),
-			sortOrder: itemSizes.length,
-			isActive: true
-		});
-		setSizeErrors({});
-		setSizeActionError(null);
-		setSizeModalOpen(true);
-	};
-	const openEditSize = (size) => {
-		setEditingSize(size);
-		setSizeForm({
-			itemId: size.itemId,
-			name: size.name,
-			price: String(size.price),
-			sortOrder: size.sortOrder,
-			isActive: size.isActive
-		});
-		setSizeErrors({});
-		setSizeActionError(null);
-		setSizeModalOpen(true);
-	};
-	const handleSaveSize = async (e) => {
-		e.preventDefault();
-		if (!item || sizeSaving) return;
-		const payload = {
-			...sizeForm,
-			itemId: item.id
-		};
-		const validation = validateItemSizeForm(payload);
-		if (!validation.valid) {
-			setSizeErrors(validation.errors);
-			return;
-		}
-		setSizeSaving(true);
-		setSizeActionError(null);
-		try {
-			if (editingSize) await restaurantMenuService.updateSize(restaurantId, editingSize.id, payload, editingSize.updatedAt);
-			else await restaurantMenuService.createSize(restaurantId, payload);
-			await onReloadMenu();
-			pushToast({
-				variant: "success",
-				title: t.restaurantMenu.common.saveSuccess
-			});
-			setSizeModalOpen(false);
-		} catch (err) {
-			const msg = formatMenuActionError(err, t, t.common.operationFailed);
-			setSizeActionError(msg);
-			pushToast({
-				variant: "error",
-				title: msg
-			});
-		} finally {
-			setSizeSaving(false);
-		}
-	};
-	const handleConfirmSizeArchive = async () => {
-		if (!sizeArchiveTarget) return;
-		try {
-			await restaurantMenuService.setSizeArchived(restaurantId, sizeArchiveTarget.size.id, sizeArchiveTarget.archived, sizeArchiveTarget.size.updatedAt);
-			await onReloadMenu();
-			pushToast({
-				variant: "success",
-				title: sizeArchiveTarget.archived ? t.restaurantMenu.common.archiveSuccess : t.restaurantMenu.common.restoreSuccess
-			});
-		} catch (err) {
-			const msg = formatMenuActionError(err, t, t.common.operationFailed);
-			pushToast({
-				variant: "error",
-				title: msg
-			});
-		}
-	};
-	const handleLinkGroup = async () => {
-		if (!item || !selectedGroupId || linking) return;
-		setLinking(true);
-		setLinkError(null);
-		try {
-			await restaurantMenuService.linkModifierGroupToItem(restaurantId, item.id, selectedGroupId, linkSortOrder);
-			await onReloadMenu();
-			setSelectedGroupId("");
-			setLinkSortOrder(String(itemLinks.length + 1));
-			pushToast({
-				variant: "success",
-				title: t.restaurantMenu.links.linkSuccess
-			});
-		} catch (err) {
-			const msg = formatMenuActionError(err, t, t.common.operationFailed);
-			setLinkError(msg);
-			pushToast({
-				variant: "error",
-				title: msg
-			});
-		} finally {
-			setLinking(false);
-		}
-	};
-	const handleUpdateLinkOrder = async (groupId, currentOrder) => {
-		if (!item) return;
-		const draft = orderDrafts[groupId] ?? String(currentOrder);
-		try {
-			await restaurantMenuService.updateItemModifierLinkSortOrder(restaurantId, item.id, groupId, draft, currentOrder);
-			await onReloadMenu();
-			pushToast({
-				variant: "success",
-				title: t.restaurantMenu.links.orderSuccess
-			});
-		} catch (err) {
-			const msg = formatMenuActionError(err, t, t.common.operationFailed);
-			pushToast({
-				variant: "error",
-				title: msg
-			});
-		}
-	};
-	const handleConfirmUnlink = async () => {
-		if (!item || !unlinkTarget) return;
-		try {
-			await restaurantMenuService.unlinkModifierGroupFromItem(restaurantId, item.id, unlinkTarget.groupId);
-			await onReloadMenu();
-			pushToast({
-				variant: "success",
-				title: t.restaurantMenu.links.unlinkSuccess
-			});
-		} catch (err) {
-			const msg = formatMenuActionError(err, t, t.common.operationFailed);
-			pushToast({
-				variant: "error",
-				title: msg
-			});
-		}
-	};
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SlideOverDrawer, {
-			open: Boolean(item),
-			onClose,
-			title: item?.name ?? t.restaurantMenu.items.manageRelations,
-			subtitle: item ? `${t.restaurantMenu.items.price}: ${formatCurrencyAmount(item.price, language)}` : void 0,
-			children: item && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "space-y-6",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-					className: "space-y-3",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "flex flex-wrap items-center justify-between gap-2",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h3", {
-							className: "flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-[#F5E9C6]",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Ruler, { className: "h-4 w-4 text-[#9f7b16] dark:text-[#D4AF37]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.restaurantMenu.sizes.sectionTitle })]
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-							className: "mt-0.5 text-xs text-slate-500 dark:text-slate-400",
-							children: t.restaurantMenu.sizes.optionalHint
-						})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-							type: "button",
-							onClick: openCreateSize,
-							className: `inline-flex min-h-[40px] items-center justify-center gap-2 rounded-lg bg-[#D4AF37] px-4 py-2 text-sm font-semibold text-[#070709] transition-colors hover:bg-[#E2C15A] disabled:cursor-not-allowed disabled:opacity-60 min-h-[34px] px-3 py-1.5 text-xs`,
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.restaurantMenu.sizes.add })]
-						})]
-					}), itemSizes.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-						className: "rounded-lg border border-dashed border-[#b89024]/30 px-4 py-5 text-center text-xs text-slate-500 dark:border-[#D4AF37]/25 dark:text-slate-400",
-						children: t.restaurantMenu.sizes.empty
-					}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "space-y-2",
-						children: itemSizes.map((size) => {
-							const isArchived = Boolean(size.archivedAt);
-							return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#b89024]/25 bg-slate-50/70 px-3 py-2.5 dark:border-[#D4AF37]/20 dark:bg-slate-800/50",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "min-w-0",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "flex items-center gap-2",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "truncate text-sm font-medium text-slate-900 dark:text-slate-100",
-											children: size.name
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: `rounded px-1.5 py-0.5 text-[10px] font-medium ${isArchived ? "bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-300" : size.isActive ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300" : "bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300"}`,
-											children: isArchived ? t.restaurantMenu.badges.archived : size.isActive ? t.restaurantMenu.badges.active : t.restaurantMenu.badges.inactive
-										})]
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-										className: "mt-0.5 text-xs text-slate-500 tabular-nums dark:text-slate-400",
-										children: [
-											formatCurrencyAmount(size.price, language),
-											" ·",
-											" ",
-											t.restaurantMenu.common.sortOrder,
-											":",
-											" ",
-											formatNumber(size.sortOrder, language)
-										]
-									})]
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex items-center gap-1.5",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-										type: "button",
-										onClick: () => openEditSize(size),
-										className: `inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg border border-[#b89024]/30 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-[#D4AF37]/10 disabled:cursor-not-allowed disabled:opacity-60 dark:border-[#D4AF37]/25 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-[#D4AF37]/12 min-h-[32px] px-2.5 py-1 text-xs`,
-										title: t.common.edit,
-										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PenLine, { className: "h-3.5 w-3.5" })
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-										type: "button",
-										onClick: () => setSizeArchiveTarget({
-											size,
-											archived: !isArchived
-										}),
-										className: `inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg border border-[#b89024]/30 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-[#D4AF37]/10 disabled:cursor-not-allowed disabled:opacity-60 dark:border-[#D4AF37]/25 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-[#D4AF37]/12 min-h-[32px] px-2.5 py-1 text-xs`,
-										title: isArchived ? t.restaurantMenu.common.restore : t.restaurantMenu.common.archive,
-										children: isArchived ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArchiveRestore, { className: "h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Archive, { className: "h-3.5 w-3.5 text-amber-700 dark:text-amber-400" })
-									})]
-								})]
-							}, size.id);
-						})
-					})]
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-					className: "space-y-3 border-t border-[#b89024]/25 pt-5 dark:border-[#D4AF37]/20",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h3", {
-							className: "flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-[#F5E9C6]",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Link2, { className: "h-4 w-4 text-[#9f7b16] dark:text-[#D4AF37]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.restaurantMenu.links.sectionTitle })]
-						}),
-						linkError && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "rounded-lg border border-red-300/70 bg-red-50 px-3 py-2 text-xs text-red-700 dark:border-red-900/60 dark:bg-red-950/50 dark:text-red-300",
-							children: linkError
-						}),
-						availableGroupsToLink.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex flex-col gap-2 sm:flex-row",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
-									value: selectedGroupId,
-									onChange: (e) => {
-										setSelectedGroupId(e.target.value);
-										setLinkError(null);
-									},
-									className: `w-full rounded-lg border border-[#b89024]/30 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#D4AF37] focus:outline-none dark:border-[#D4AF37]/25 dark:bg-slate-800 dark:text-slate-100 flex-1`,
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-										value: "",
-										children: t.restaurantMenu.links.selectGroupPlaceholder
-									}), availableGroupsToLink.map((g) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-										value: g.id,
-										children: g.name
-									}, g.id))]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-									type: "number",
-									min: 0,
-									step: 1,
-									value: linkSortOrder,
-									onChange: (e) => setLinkSortOrder(e.target.value),
-									placeholder: t.restaurantMenu.links.sortOrderLabel,
-									className: `w-full rounded-lg border border-[#b89024]/30 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#D4AF37] focus:outline-none dark:border-[#D4AF37]/25 dark:bg-slate-800 dark:text-slate-100 sm:w-24`
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-									type: "button",
-									disabled: !selectedGroupId || linking,
-									onClick: () => void handleLinkGroup(),
-									className: "inline-flex min-h-[40px] items-center justify-center gap-2 rounded-lg bg-[#D4AF37] px-4 py-2 text-sm font-semibold text-[#070709] transition-colors hover:bg-[#E2C15A] disabled:cursor-not-allowed disabled:opacity-60",
-									children: [linking ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "h-4 w-4 animate-spin" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Link2, { className: "h-4 w-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.restaurantMenu.links.linkButton })]
-								})
-							]
-						}) : modifierGroups.some((g) => !g.archivedAt) && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-							className: "text-xs text-slate-500 dark:text-slate-400",
-							children: t.restaurantMenu.links.alreadyLinked
-						}),
-						itemLinks.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-							className: "rounded-lg border border-dashed border-[#b89024]/30 px-4 py-5 text-center text-xs text-slate-500 dark:border-[#D4AF37]/25 dark:text-slate-400",
-							children: t.restaurantMenu.links.empty
-						}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "space-y-2",
-							children: itemLinks.map((lnk) => {
-								const group = groupMap.get(lnk.modifierGroupId);
-								const groupName = group?.name ?? lnk.modifierGroupId;
-								const orderValue = orderDrafts[lnk.modifierGroupId] ?? String(lnk.sortOrder);
-								return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#b89024]/25 bg-slate-50/70 px-3 py-2.5 dark:border-[#D4AF37]/20 dark:bg-slate-800/50",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "min-w-0 flex-1",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "flex items-center gap-2",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: "truncate text-sm font-medium text-slate-900 dark:text-slate-100",
-												children: groupName
-											}), group?.archivedAt && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: "rounded bg-slate-200 px-1.5 py-0.5 text-[10px] text-slate-700 dark:bg-slate-700 dark:text-slate-300",
-												children: t.restaurantMenu.badges.archived
-											})]
-										}), group && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-											className: "mt-0.5 text-xs text-slate-500 dark:text-slate-400",
-											children: [
-												group.isRequired ? t.restaurantMenu.badges.required : t.restaurantMenu.badges.optional,
-												" ",
-												"· min ",
-												group.minSelections,
-												" / max ",
-												group.maxSelections
-											]
-										})]
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "flex items-center gap-1.5",
-										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-												type: "number",
-												min: 0,
-												step: 1,
-												value: orderValue,
-												onChange: (e) => setOrderDrafts((prev) => ({
-													...prev,
-													[lnk.modifierGroupId]: e.target.value
-												})),
-												"aria-label": t.restaurantMenu.links.sortOrderLabel,
-												className: "w-16 rounded-md border border-[#b89024]/30 bg-white px-2 py-1 text-xs tabular-nums dark:border-[#D4AF37]/25 dark:bg-slate-900 dark:text-slate-100"
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-												type: "button",
-												onClick: () => void handleUpdateLinkOrder(lnk.modifierGroupId, lnk.sortOrder),
-												className: `inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg border border-[#b89024]/30 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-[#D4AF37]/10 disabled:cursor-not-allowed disabled:opacity-60 dark:border-[#D4AF37]/25 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-[#D4AF37]/12 min-h-[32px] px-2.5 py-1 text-xs`,
-												children: t.common.save
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-												type: "button",
-												onClick: () => setUnlinkTarget({
-													groupId: lnk.modifierGroupId,
-													groupName
-												}),
-												className: "inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-lg border border-red-300/70 bg-white px-3 py-1.5 text-xs font-medium text-red-700 transition-colors hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60 dark:border-red-900/60 dark:bg-slate-900 dark:text-red-300 dark:hover:bg-red-950/40",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Unlink, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.restaurantMenu.links.unlinkButton })]
-											})
-										]
-									})]
-								}, `${lnk.itemId}-${lnk.modifierGroupId}`);
-							})
-						})
-					]
-				})]
-			})
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Modal, {
-			open: sizeModalOpen,
-			onClose: () => !sizeSaving && setSizeModalOpen(false),
-			title: editingSize ? t.restaurantMenu.sizes.editTitle : t.restaurantMenu.sizes.createTitle,
-			maxWidthClass: "max-w-md",
-			children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
-				onSubmit: handleSaveSize,
-				className: "space-y-4",
-				children: [
-					sizeActionError && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "rounded-lg border border-red-300/70 bg-red-50 px-3 py-2 text-xs text-red-700 dark:border-red-900/60 dark:bg-red-950/50 dark:text-red-300",
-						children: sizeActionError
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-							className: "mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300",
-							children: [t.restaurantMenu.sizes.name, " *"]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-							type: "text",
-							value: sizeForm.name,
-							onChange: (e) => {
-								setSizeForm((prev) => ({
-									...prev,
-									name: e.target.value
-								}));
-								setSizeErrors((prev) => ({
-									...prev,
-									name: void 0
-								}));
-							},
-							className: menuInputClass,
-							disabled: sizeSaving
-						}),
-						sizeErrors.name && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-							className: "mt-1 text-xs text-red-600 dark:text-red-400",
-							children: t.restaurantMenu.validation[sizeErrors.name]
-						})
-					] }),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "grid grid-cols-2 gap-3",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-								className: "mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300",
-								children: [t.restaurantMenu.sizes.price, " *"]
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-								type: "number",
-								min: 0,
-								step: "0.01",
-								value: sizeForm.price,
-								onChange: (e) => {
-									setSizeForm((prev) => ({
-										...prev,
-										price: e.target.value
-									}));
-									setSizeErrors((prev) => ({
-										...prev,
-										price: void 0
-									}));
-								},
-								className: menuInputClass,
-								disabled: sizeSaving
-							}),
-							sizeErrors.price && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-								className: "mt-1 text-xs text-red-600 dark:text-red-400",
-								children: t.restaurantMenu.validation[sizeErrors.price]
-							})
-						] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-								className: "mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300",
-								children: t.restaurantMenu.common.sortOrder
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-								type: "number",
-								min: 0,
-								step: 1,
-								value: sizeForm.sortOrder,
-								onChange: (e) => {
-									setSizeForm((prev) => ({
-										...prev,
-										sortOrder: e.target.value
-									}));
-									setSizeErrors((prev) => ({
-										...prev,
-										sortOrder: void 0
-									}));
-								},
-								className: menuInputClass,
-								disabled: sizeSaving
-							}),
-							sizeErrors.sortOrder && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-								className: "mt-1 text-xs text-red-600 dark:text-red-400",
-								children: t.restaurantMenu.validation[sizeErrors.sortOrder]
-							})
-						] })]
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-						className: "flex cursor-pointer items-center gap-2.5 rounded-lg border border-[#b89024]/25 bg-slate-50 px-3 py-2.5 text-sm text-slate-800 dark:border-[#D4AF37]/20 dark:bg-slate-800/70 dark:text-slate-200",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-							type: "checkbox",
-							checked: sizeForm.isActive,
-							onChange: (e) => setSizeForm((prev) => ({
-								...prev,
-								isActive: e.target.checked
-							})),
-							disabled: sizeSaving,
-							className: "h-4 w-4 rounded border-slate-300 text-[#D4AF37] focus:ring-[#D4AF37]"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.restaurantMenu.common.isActive })]
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "flex flex-col-reverse gap-2 border-t border-[#b89024]/20 pt-4 sm:flex-row sm:justify-end dark:border-[#D4AF37]/15",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							type: "button",
-							onClick: () => setSizeModalOpen(false),
-							disabled: sizeSaving,
-							className: menuSecondaryBtnClass,
-							children: t.common.cancel
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-							type: "submit",
-							disabled: sizeSaving,
-							className: menuPrimaryBtnClass,
-							children: [sizeSaving && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "h-4 w-4 animate-spin" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: sizeSaving ? t.common.saving : t.common.save })]
-						})]
-					})
-				]
-			})
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ConfirmDialog, {
-			open: Boolean(sizeArchiveTarget),
-			onClose: () => setSizeArchiveTarget(null),
-			onConfirm: handleConfirmSizeArchive,
-			title: sizeArchiveTarget?.archived ? t.restaurantMenu.sizes.archiveTitle : t.restaurantMenu.sizes.restoreTitle,
-			description: sizeArchiveTarget?.archived ? t.restaurantMenu.sizes.archiveDesc : t.restaurantMenu.sizes.restoreDesc,
-			targetLabel: sizeArchiveTarget?.size.name,
-			danger: false,
-			confirmLabel: sizeArchiveTarget?.archived ? t.restaurantMenu.common.archive : t.restaurantMenu.common.restore
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ConfirmDialog, {
-			open: Boolean(unlinkTarget),
-			onClose: () => setUnlinkTarget(null),
-			onConfirm: handleConfirmUnlink,
-			title: t.restaurantMenu.links.unlinkTitle,
-			description: t.restaurantMenu.links.unlinkDesc,
-			targetLabel: unlinkTarget?.groupName,
-			danger: true,
-			confirmLabel: t.restaurantMenu.links.unlinkButton
-		})
-	] });
-}
-// src/pages/restaurant-menu/ItemsTab.tsx
-function SafeItemThumb({ url, alt }) {
-	const safe = getSafeImageUrl(url);
-	const [failed, setFailed] = (0, import_react.useState)(false);
-	(0, import_react.useEffect)(() => {
-		setFailed(false);
-	}, [safe]);
-	if (!safe || failed) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-		className: "flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border border-[#b89024]/25 bg-slate-100 text-slate-400 dark:border-[#D4AF37]/20 dark:bg-slate-800 dark:text-slate-500",
-		children: failed ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ImageOff, { className: "h-4 w-4" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(UtensilsCrossed, { className: "h-4 w-4" })
-	});
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-		src: safe,
-		alt,
-		loading: "lazy",
-		referrerPolicy: "no-referrer",
-		onError: () => setFailed(true),
-		className: "h-12 w-12 shrink-0 rounded-lg border border-[#b89024]/25 object-cover dark:border-[#D4AF37]/20"
-	});
-}
-function ItemsTab({ restaurantId, categories, items, sizes, links, onReloadMenu, onOpenRelations }) {
-	const { language, t } = useLanguage();
-	const { pushToast } = useToast();
-	const [search, setSearch] = (0, import_react.useState)("");
-	const [categoryFilter, setCategoryFilter] = (0, import_react.useState)("all");
-	const [archiveFilter, setArchiveFilter] = (0, import_react.useState)("active");
-	const [sortBy, setSortBy] = (0, import_react.useState)("order");
-	const [modalOpen, setModalOpen] = (0, import_react.useState)(false);
-	const [editing, setEditing] = (0, import_react.useState)(null);
-	const [form, setForm] = (0, import_react.useState)({
-		categoryId: "",
-		name: "",
-		description: "",
-		price: "",
-		imageUrl: "",
-		prepTimeMinutes: "",
-		isAvailable: true,
-		isOutOfStock: false,
-		availableHours: "",
-		sortOrder: 0
-	});
-	const [fieldErrors, setFieldErrors] = (0, import_react.useState)({});
-	const [saving, setSaving] = (0, import_react.useState)(false);
-	const [actionError, setActionError] = (0, import_react.useState)(null);
-	const [archiveTarget, setArchiveTarget] = (0, import_react.useState)(null);
-	const activeCategories = (0, import_react.useMemo)(() => categories.filter((c) => !c.archivedAt), [categories]);
-	const categoryMap = (0, import_react.useMemo)(() => {
-		const map = /* @__PURE__ */ new Map();
-		for (const c of categories) map.set(c.id, c);
-		return map;
-	}, [categories]);
-	const sizeCounts = (0, import_react.useMemo)(() => {
-		const map = /* @__PURE__ */ new Map();
-		for (const s of sizes) if (!s.archivedAt) map.set(s.itemId, (map.get(s.itemId) ?? 0) + 1);
-		return map;
-	}, [sizes]);
-	const linkCounts = (0, import_react.useMemo)(() => {
-		const map = /* @__PURE__ */ new Map();
-		for (const l of links) map.set(l.itemId, (map.get(l.itemId) ?? 0) + 1);
-		return map;
-	}, [links]);
-	const filtered = (0, import_react.useMemo)(() => {
-		const q = search.trim().toLowerCase();
-		return [...items.filter((item) => {
-			if (archiveFilter === "active" && item.archivedAt) return false;
-			if (archiveFilter === "archived" && !item.archivedAt) return false;
-			if (categoryFilter !== "all" && item.categoryId !== categoryFilter) return false;
-			if (q) {
-				const matchName = item.name.toLowerCase().includes(q);
-				const matchDesc = (item.description ?? "").toLowerCase().includes(q);
-				if (!matchName && !matchDesc) return false;
-			}
-			return true;
-		})].sort((a, b) => {
-			if (sortBy === "name") return a.name.localeCompare(b.name, language);
-			if (sortBy === "price") return a.price - b.price;
-			if (a.sortOrder !== b.sortOrder) return a.sortOrder - b.sortOrder;
-			return a.createdAt.localeCompare(b.createdAt);
-		});
-	}, [
-		archiveFilter,
-		categoryFilter,
-		items,
-		language,
-		search,
-		sortBy
-	]);
-	const openCreate = () => {
-		setEditing(null);
-		setForm({
-			categoryId: activeCategories[0]?.id ?? "",
-			name: "",
-			description: "",
-			price: "0",
-			imageUrl: "",
-			prepTimeMinutes: "",
-			isAvailable: true,
-			isOutOfStock: false,
-			availableHours: "",
-			sortOrder: items.length
-		});
-		setFieldErrors({});
-		setActionError(null);
-		setModalOpen(true);
-	};
-	const openEdit = (item) => {
-		setEditing(item);
-		setForm({
-			categoryId: item.categoryId,
-			name: item.name,
-			description: item.description ?? "",
-			price: String(item.price),
-			imageUrl: item.imageUrl ?? "",
-			prepTimeMinutes: item.prepTimeMinutes !== null ? String(item.prepTimeMinutes) : "",
-			isAvailable: item.isAvailable,
-			isOutOfStock: item.isOutOfStock,
-			availableHours: formatAvailableHoursForInput(item.availableHours),
-			sortOrder: item.sortOrder
-		});
-		setFieldErrors({});
-		setActionError(null);
-		setModalOpen(true);
-	};
-	const handleSubmit = async (e) => {
-		e.preventDefault();
-		if (saving) return;
-		const validation = validateMenuItemForm(form);
-		if (!validation.valid) {
-			setFieldErrors(validation.errors);
-			return;
-		}
-		setSaving(true);
-		setActionError(null);
-		try {
-			if (editing) await restaurantMenuService.updateItem(restaurantId, editing.id, form, editing.updatedAt);
-			else await restaurantMenuService.createItem(restaurantId, form);
-			await onReloadMenu();
-			pushToast({
-				variant: "success",
-				title: t.restaurantMenu.common.saveSuccess
-			});
-			setModalOpen(false);
-		} catch (err) {
-			const msg = formatMenuActionError(err, t, t.common.operationFailed);
-			setActionError(msg);
-			pushToast({
-				variant: "error",
-				title: msg
-			});
-		} finally {
-			setSaving(false);
-		}
-	};
-	const handleConfirmArchive = async () => {
-		if (!archiveTarget) return;
-		try {
-			await restaurantMenuService.setItemArchived(restaurantId, archiveTarget.item.id, archiveTarget.archived, archiveTarget.item.updatedAt);
-			await onReloadMenu();
-			pushToast({
-				variant: "success",
-				title: archiveTarget.archived ? t.restaurantMenu.common.archiveSuccess : t.restaurantMenu.common.restoreSuccess
-			});
-		} catch (err) {
-			const msg = formatMenuActionError(err, t, t.common.operationFailed);
-			pushToast({
-				variant: "error",
-				title: msg
-			});
-		}
-	};
-	const previewUrl = getSafeImageUrl(form.imageUrl);
-	const targetSizesCount = archiveTarget ? sizeCounts.get(archiveTarget.item.id) ?? 0 : 0;
-	const targetLinksCount = archiveTarget ? linkCounts.get(archiveTarget.item.id) ?? 0 : 0;
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "space-y-4",
-		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "flex flex-col gap-3 rounded-xl border border-[#b89024]/30 bg-white p-4 xl:flex-row xl:items-center xl:justify-between dark:border-[#D4AF37]/25 dark:bg-slate-900",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "grid flex-1 grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "relative",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, { className: "pointer-events-none absolute top-1/2 h-4 w-4 -translate-y-1/2 text-[#9f7b16] start-3 dark:text-[#D4AF37]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-								type: "search",
-								value: search,
-								onChange: (e) => setSearch(e.target.value),
-								placeholder: t.restaurantMenu.filters.searchItems,
-								className: `${menuInputClass} ps-9`
-							})]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
-							value: categoryFilter,
-							onChange: (e) => setCategoryFilter(e.target.value),
-							className: menuInputClass,
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-								value: "all",
-								children: t.restaurantMenu.filters.allCategories
-							}), categories.map((c) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("option", {
-								value: c.id,
-								children: [language === "ar" ? c.titleAr : c.titleEn || c.titleAr, c.archivedAt ? ` (${t.restaurantMenu.badges.archived})` : ""]
-							}, c.id))]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
-							value: archiveFilter,
-							onChange: (e) => setArchiveFilter(e.target.value),
-							className: menuInputClass,
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-									value: "active",
-									children: t.restaurantMenu.filters.activeOnly
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-									value: "archived",
-									children: t.restaurantMenu.filters.archivedOnly
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-									value: "all",
-									children: t.restaurantMenu.filters.all
-								})
-							]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
-							value: sortBy,
-							onChange: (e) => setSortBy(e.target.value),
-							className: menuInputClass,
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-									value: "order",
-									children: t.restaurantMenu.filters.sortByOrder
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-									value: "name",
-									children: t.restaurantMenu.filters.sortByName
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-									value: "price",
-									children: t.restaurantMenu.filters.sortByPrice
-								})
-							]
-						})
-					]
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-					type: "button",
-					onClick: openCreate,
-					disabled: activeCategories.length === 0,
-					title: activeCategories.length === 0 ? t.restaurantMenu.items.needCategoryHint : void 0,
-					className: menuPrimaryBtnClass,
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "h-4 w-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.restaurantMenu.items.add })]
-				})]
-			}),
-			activeCategories.length === 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "rounded-lg border border-amber-300/60 bg-amber-50/80 px-4 py-2.5 text-xs text-amber-800 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-200",
-				children: t.restaurantMenu.items.needCategoryHint
-			}),
-			filtered.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "rounded-xl border border-[#b89024]/25 bg-white px-6 py-10 text-center dark:border-[#D4AF37]/20 dark:bg-slate-900",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(UtensilsCrossed, { className: "mx-auto h-9 w-9 text-[#9f7b16]/70 dark:text-[#D4AF37]/70" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-					className: "mt-2.5 text-sm text-slate-600 dark:text-slate-300",
-					children: t.restaurantMenu.items.empty
-				})]
-			}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "grid grid-cols-1 gap-3 md:grid-cols-2",
-				children: filtered.map((item) => {
-					const cat = categoryMap.get(item.categoryId);
-					const catLabel = cat ? language === "ar" ? cat.titleAr : cat.titleEn || cat.titleAr : item.categoryId;
-					const isArchived = Boolean(item.archivedAt);
-					const sCount = sizeCounts.get(item.id) ?? 0;
-					const mCount = linkCounts.get(item.id) ?? 0;
-					return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "flex flex-col justify-between rounded-xl border border-[#b89024]/30 bg-white p-4 dark:border-[#D4AF37]/25 dark:bg-slate-900",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex items-start gap-3",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SafeItemThumb, {
-								url: item.imageUrl,
-								alt: item.name
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "min-w-0 flex-1 space-y-1.5",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "flex flex-wrap items-start justify-between gap-2",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "min-w-0",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-												className: "truncate text-sm font-semibold text-slate-900 dark:text-[#F5E9C6]",
-												children: item.name
-											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-												className: "text-xs text-[#9f7b16] dark:text-[#D4AF37]",
-												children: catLabel
-											})]
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "shrink-0 text-sm font-bold text-slate-900 tabular-nums dark:text-[#F5E9C6]",
-											children: formatCurrencyAmount(item.price, language)
-										})]
-									}),
-									item.description && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-										className: "line-clamp-2 text-xs text-slate-500 dark:text-slate-400",
-										children: item.description
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "flex flex-wrap items-center gap-1.5 pt-0.5 text-[11px]",
-										children: [
-											isArchived && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: "rounded bg-slate-200 px-2 py-0.5 font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300",
-												children: t.restaurantMenu.badges.archived
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: `rounded px-2 py-0.5 font-medium ${item.isAvailable ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300" : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400"}`,
-												children: item.isAvailable ? t.restaurantMenu.badges.available : t.restaurantMenu.badges.unavailable
-											}),
-											item.isOutOfStock && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: "rounded bg-red-50 px-2 py-0.5 font-medium text-red-700 dark:bg-red-950/60 dark:text-red-300",
-												children: t.restaurantMenu.badges.outOfStock
-											}),
-											item.prepTimeMinutes !== null && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-												className: "inline-flex items-center gap-1 rounded bg-slate-100 px-2 py-0.5 text-slate-600 tabular-nums dark:bg-slate-800 dark:text-slate-300",
-												children: [
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Clock, { className: "h-3 w-3" }),
-													formatNumber(item.prepTimeMinutes, language),
-													"m"
-												]
-											})
-										]
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "flex flex-wrap items-center gap-x-3 gap-y-1 pt-1 text-[11px] text-slate-500 tabular-nums dark:text-slate-400",
-										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
-												t.restaurantMenu.items.sizesCount,
-												": ",
-												formatNumber(sCount, language)
-											] }),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
-												t.restaurantMenu.items.modifiersCount,
-												": ",
-												formatNumber(mCount, language)
-											] }),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
-												t.restaurantMenu.common.sortOrder,
-												": ",
-												formatNumber(item.sortOrder, language)
-											] })
-										]
-									})
-								]
-							})]
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "mt-4 flex flex-wrap items-center gap-2 border-t border-[#b89024]/20 pt-3 dark:border-[#D4AF37]/15",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-									type: "button",
-									onClick: () => onOpenRelations(item),
-									className: `${menuSecondaryBtnClass} min-h-[34px] px-3 py-1.5 text-xs`,
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SlidersHorizontal, { className: "h-3.5 w-3.5 text-[#9f7b16] dark:text-[#D4AF37]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.restaurantMenu.items.manageRelations })]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-									type: "button",
-									onClick: () => openEdit(item),
-									className: `${menuSecondaryBtnClass} min-h-[34px] flex-1 px-3 py-1.5 text-xs`,
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PenLine, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.common.edit })]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-									type: "button",
-									onClick: () => setArchiveTarget({
-										item,
-										archived: !isArchived
-									}),
-									className: `${menuSecondaryBtnClass} min-h-[34px] px-3 py-1.5 text-xs ${isArchived ? "border-emerald-300/60 text-emerald-700 dark:border-emerald-800/70 dark:text-emerald-300" : "border-amber-300/70 text-amber-800 dark:border-amber-800/70 dark:text-amber-300"}`,
-									children: isArchived ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArchiveRestore, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.restaurantMenu.common.restore })] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Archive, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.restaurantMenu.common.archive })] })
-								})
-							]
-						})]
-					}, item.id);
-				})
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Modal, {
-				open: modalOpen,
-				onClose: () => !saving && setModalOpen(false),
-				title: editing ? t.restaurantMenu.items.editTitle : t.restaurantMenu.items.createTitle,
-				maxWidthClass: "max-w-2xl",
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
-					onSubmit: handleSubmit,
-					className: "space-y-4",
-					children: [
-						actionError && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "rounded-lg border border-red-300/70 bg-red-50 px-3 py-2 text-xs text-red-700 dark:border-red-900/60 dark:bg-red-950/50 dark:text-red-300",
-							children: actionError
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-							className: "rounded-lg border border-[#b89024]/25 bg-[#fbf6e6]/70 px-3 py-2 text-xs text-[#61480a] dark:border-[#D4AF37]/20 dark:bg-[#1a1509] dark:text-[#E2C15A]",
-							children: t.restaurantMenu.items.noIsActiveNote
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "grid grid-cols-1 gap-3 sm:grid-cols-2",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-									className: "mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300",
-									children: [t.restaurantMenu.items.name, " *"]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-									type: "text",
-									value: form.name,
-									onChange: (e) => {
-										setForm((prev) => ({
-											...prev,
-											name: e.target.value
-										}));
-										setFieldErrors((prev) => ({
-											...prev,
-											name: void 0
-										}));
-									},
-									className: menuInputClass,
-									disabled: saving
-								}),
-								fieldErrors.name && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									className: "mt-1 text-xs text-red-600 dark:text-red-400",
-									children: t.restaurantMenu.validation[fieldErrors.name]
-								})
-							] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-									className: "mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300",
-									children: [t.restaurantMenu.items.category, " *"]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
-									value: form.categoryId,
-									onChange: (e) => {
-										setForm((prev) => ({
-											...prev,
-											categoryId: e.target.value
-										}));
-										setFieldErrors((prev) => ({
-											...prev,
-											categoryId: void 0
-										}));
-									},
-									className: menuInputClass,
-									disabled: saving,
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-										value: "",
-										children: t.restaurantMenu.items.selectCategory
-									}), categories.map((c) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("option", {
-										value: c.id,
-										children: [language === "ar" ? c.titleAr : c.titleEn || c.titleAr, c.archivedAt ? ` (${t.restaurantMenu.badges.archived})` : ""]
-									}, c.id))]
-								}),
-								fieldErrors.categoryId && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									className: "mt-1 text-xs text-red-600 dark:text-red-400",
-									children: t.restaurantMenu.validation[fieldErrors.categoryId]
-								})
-							] })]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-								className: "mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300",
-								children: t.restaurantMenu.items.description
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
-								rows: 3,
-								value: form.description ?? "",
-								onChange: (e) => {
-									setForm((prev) => ({
-										...prev,
-										description: e.target.value
-									}));
-									setFieldErrors((prev) => ({
-										...prev,
-										description: void 0
-									}));
-								},
-								className: menuInputClass,
-								disabled: saving
-							}),
-							fieldErrors.description && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-								className: "mt-1 text-xs text-red-600 dark:text-red-400",
-								children: t.restaurantMenu.validation[fieldErrors.description]
-							})
-						] }),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "grid grid-cols-1 gap-3 sm:grid-cols-3",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-										className: "mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300",
-										children: [t.restaurantMenu.items.price, " *"]
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-										type: "number",
-										min: 0,
-										step: "0.01",
-										value: form.price,
-										onChange: (e) => {
-											setForm((prev) => ({
-												...prev,
-												price: e.target.value
-											}));
-											setFieldErrors((prev) => ({
-												...prev,
-												price: void 0
-											}));
-										},
-										className: menuInputClass,
-										disabled: saving
-									}),
-									fieldErrors.price && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-										className: "mt-1 text-xs text-red-600 dark:text-red-400",
-										children: t.restaurantMenu.validation[fieldErrors.price]
-									})
-								] }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-										className: "mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300",
-										children: t.restaurantMenu.items.prepTime
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-										type: "number",
-										min: 0,
-										step: 1,
-										value: form.prepTimeMinutes ?? "",
-										onChange: (e) => {
-											setForm((prev) => ({
-												...prev,
-												prepTimeMinutes: e.target.value
-											}));
-											setFieldErrors((prev) => ({
-												...prev,
-												prepTimeMinutes: void 0
-											}));
-										},
-										className: menuInputClass,
-										disabled: saving
-									}),
-									fieldErrors.prepTimeMinutes && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-										className: "mt-1 text-xs text-red-600 dark:text-red-400",
-										children: t.restaurantMenu.validation[fieldErrors.prepTimeMinutes]
-									})
-								] }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-										className: "mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300",
-										children: t.restaurantMenu.common.sortOrder
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-										type: "number",
-										min: 0,
-										step: 1,
-										value: form.sortOrder,
-										onChange: (e) => {
-											setForm((prev) => ({
-												...prev,
-												sortOrder: e.target.value
-											}));
-											setFieldErrors((prev) => ({
-												...prev,
-												sortOrder: void 0
-											}));
-										},
-										className: menuInputClass,
-										disabled: saving
-									}),
-									fieldErrors.sortOrder && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-										className: "mt-1 text-xs text-red-600 dark:text-red-400",
-										children: t.restaurantMenu.validation[fieldErrors.sortOrder]
-									})
-								] })
-							]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "space-y-2",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-									className: "mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300",
-									children: t.restaurantMenu.items.imageUrl
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex items-center gap-3",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SafeItemThumb, {
-										url: previewUrl,
-										alt: form.name || t.restaurantMenu.items.imagePreview
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-										type: "url",
-										value: form.imageUrl ?? "",
-										onChange: (e) => {
-											setForm((prev) => ({
-												...prev,
-												imageUrl: e.target.value
-											}));
-											setFieldErrors((prev) => ({
-												...prev,
-												imageUrl: void 0
-											}));
-										},
-										placeholder: "https://...",
-										className: `${menuInputClass} flex-1`,
-										disabled: saving
-									})]
-								}),
-								fieldErrors.imageUrl && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									className: "mt-1 text-xs text-red-600 dark:text-red-400",
-									children: t.restaurantMenu.validation[fieldErrors.imageUrl]
-								})
-							]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-								className: "mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300",
-								children: t.restaurantMenu.items.availableHours
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-								type: "text",
-								value: form.availableHours ?? "",
-								onChange: (e) => {
-									setForm((prev) => ({
-										...prev,
-										availableHours: e.target.value
-									}));
-									setFieldErrors((prev) => ({
-										...prev,
-										availableHours: void 0
-									}));
-								},
-								placeholder: t.restaurantMenu.items.availableHoursHint,
-								className: menuInputClass,
-								disabled: saving
-							}),
-							fieldErrors.availableHours && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-								className: "mt-1 text-xs text-red-600 dark:text-red-400",
-								children: t.restaurantMenu.validation[fieldErrors.availableHours]
-							})
-						] }),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "grid grid-cols-1 gap-2.5 sm:grid-cols-2",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-								className: "flex cursor-pointer items-center gap-2.5 rounded-lg border border-[#b89024]/25 bg-slate-50 px-3 py-2.5 text-xs font-medium text-slate-800 dark:border-[#D4AF37]/20 dark:bg-slate-800/70 dark:text-slate-200",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-									type: "checkbox",
-									checked: form.isAvailable,
-									onChange: (e) => setForm((prev) => ({
-										...prev,
-										isAvailable: e.target.checked
-									})),
-									disabled: saving,
-									className: "h-4 w-4 rounded border-slate-300 text-[#D4AF37] focus:ring-[#D4AF37]"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.restaurantMenu.items.isAvailable })]
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-								className: "flex cursor-pointer items-center gap-2.5 rounded-lg border border-[#b89024]/25 bg-slate-50 px-3 py-2.5 text-xs font-medium text-slate-800 dark:border-[#D4AF37]/20 dark:bg-slate-800/70 dark:text-slate-200",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-									type: "checkbox",
-									checked: form.isOutOfStock,
-									onChange: (e) => setForm((prev) => ({
-										...prev,
-										isOutOfStock: e.target.checked
-									})),
-									disabled: saving,
-									className: "h-4 w-4 rounded border-slate-300 text-[#D4AF37] focus:ring-[#D4AF37]"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.restaurantMenu.items.isOutOfStock })]
-							})]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex flex-col-reverse gap-2 border-t border-[#b89024]/20 pt-4 sm:flex-row sm:justify-end dark:border-[#D4AF37]/15",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-								type: "button",
-								onClick: () => setModalOpen(false),
-								disabled: saving,
-								className: menuSecondaryBtnClass,
-								children: t.common.cancel
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-								type: "submit",
-								disabled: saving,
-								className: menuPrimaryBtnClass,
-								children: [saving && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "h-4 w-4 animate-spin" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: saving ? t.common.saving : t.common.save })]
-							})]
-						})
-					]
-				})
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ConfirmDialog, {
-				open: Boolean(archiveTarget),
-				onClose: () => setArchiveTarget(null),
-				onConfirm: handleConfirmArchive,
-				title: archiveTarget?.archived ? t.restaurantMenu.items.archiveTitle : t.restaurantMenu.items.restoreTitle,
-				description: archiveTarget?.archived ? `${t.restaurantMenu.items.archiveDesc}${targetSizesCount > 0 || targetLinksCount > 0 ? ` ${t.restaurantMenu.items.archiveLinkedWarning} (${t.restaurantMenu.items.sizesCount}: ${formatNumber(targetSizesCount, language)}, ${t.restaurantMenu.items.modifiersCount}: ${formatNumber(targetLinksCount, language)})` : ""}` : t.restaurantMenu.items.restoreDesc,
-				targetLabel: archiveTarget?.item.name,
-				danger: false,
-				confirmLabel: archiveTarget?.archived ? t.restaurantMenu.common.archive : t.restaurantMenu.common.restore
-			})
-		]
-	});
-}
-// src/pages/restaurant-menu/ModifiersTab.tsx
-function ModifiersTab({ restaurantId, groups, options, links, onReloadMenu }) {
-	const { language, t } = useLanguage();
-	const { pushToast } = useToast();
-	const [search, setSearch] = (0, import_react.useState)("");
-	const [archiveFilter, setArchiveFilter] = (0, import_react.useState)("active");
-	const [expandedGroupId, setExpandedGroupId] = (0, import_react.useState)(null);
-	const [groupModalOpen, setGroupModalOpen] = (0, import_react.useState)(false);
-	const [editingGroup, setEditingGroup] = (0, import_react.useState)(null);
-	const [groupForm, setGroupForm] = (0, import_react.useState)({
-		name: "",
-		isRequired: false,
-		minSelections: 0,
-		maxSelections: 1,
-		isActive: true,
-		sortOrder: 0
-	});
-	const [groupErrors, setGroupErrors] = (0, import_react.useState)({});
-	const [groupSaving, setGroupSaving] = (0, import_react.useState)(false);
-	const [groupActionError, setGroupActionError] = (0, import_react.useState)(null);
-	const [groupArchiveTarget, setGroupArchiveTarget] = (0, import_react.useState)(null);
-	const [optionModalOpen, setOptionModalOpen] = (0, import_react.useState)(false);
-	const [optionParentGroup, setOptionParentGroup] = (0, import_react.useState)(null);
-	const [editingOption, setEditingOption] = (0, import_react.useState)(null);
-	const [optionForm, setOptionForm] = (0, import_react.useState)({
-		modifierGroupId: "",
-		name: "",
-		price: "0",
-		isActive: true,
-		sortOrder: 0
-	});
-	const [optionErrors, setOptionErrors] = (0, import_react.useState)({});
-	const [optionSaving, setOptionSaving] = (0, import_react.useState)(false);
-	const [optionActionError, setOptionActionError] = (0, import_react.useState)(null);
-	const [optionArchiveTarget, setOptionArchiveTarget] = (0, import_react.useState)(null);
-	const optionsByGroup = (0, import_react.useMemo)(() => {
-		const map = /* @__PURE__ */ new Map();
-		for (const opt of options) {
-			const list = map.get(opt.modifierGroupId) ?? [];
-			list.push(opt);
-			map.set(opt.modifierGroupId, list);
-		}
-		for (const list of map.values()) list.sort((a, b) => a.sortOrder - b.sortOrder || a.createdAt.localeCompare(b.createdAt));
-		return map;
-	}, [options]);
-	const linkedItemCounts = (0, import_react.useMemo)(() => {
-		const map = /* @__PURE__ */ new Map();
-		for (const l of links) map.set(l.modifierGroupId, (map.get(l.modifierGroupId) ?? 0) + 1);
-		return map;
-	}, [links]);
-	const filteredGroups = (0, import_react.useMemo)(() => {
-		const q = search.trim().toLowerCase();
-		return groups.filter((g) => {
-			if (archiveFilter === "active" && g.archivedAt) return false;
-			if (archiveFilter === "archived" && !g.archivedAt) return false;
-			if (q && !g.name.toLowerCase().includes(q)) return false;
-			return true;
-		}).sort((a, b) => a.sortOrder - b.sortOrder || a.createdAt.localeCompare(b.createdAt));
-	}, [
-		archiveFilter,
-		groups,
-		search
-	]);
-	const openCreateGroup = () => {
-		setEditingGroup(null);
-		setGroupForm({
-			name: "",
-			isRequired: false,
-			minSelections: 0,
-			maxSelections: 1,
-			isActive: true,
-			sortOrder: groups.length
-		});
-		setGroupErrors({});
-		setGroupActionError(null);
-		setGroupModalOpen(true);
-	};
-	const openEditGroup = (group) => {
-		setEditingGroup(group);
-		setGroupForm({
-			name: group.name,
-			isRequired: group.isRequired,
-			minSelections: group.minSelections,
-			maxSelections: String(group.maxSelections),
-			isActive: group.isActive,
-			sortOrder: group.sortOrder
-		});
-		setGroupErrors({});
-		setGroupActionError(null);
-		setGroupModalOpen(true);
-	};
-	const handleSaveGroup = async (e) => {
-		e.preventDefault();
-		if (groupSaving) return;
-		const validation = validateModifierGroupForm(groupForm);
-		if (!validation.valid) {
-			setGroupErrors(validation.errors);
-			return;
-		}
-		setGroupSaving(true);
-		setGroupActionError(null);
-		try {
-			if (editingGroup) await restaurantMenuService.updateModifierGroup(restaurantId, editingGroup.id, groupForm, editingGroup.updatedAt);
-			else {
-				const created = await restaurantMenuService.createModifierGroup(restaurantId, groupForm);
-				setExpandedGroupId(created.id);
-			}
-			await onReloadMenu();
-			pushToast({
-				variant: "success",
-				title: t.restaurantMenu.common.saveSuccess
-			});
-			setGroupModalOpen(false);
-		} catch (err) {
-			const msg = formatMenuActionError(err, t, t.common.operationFailed);
-			setGroupActionError(msg);
-			pushToast({
-				variant: "error",
-				title: msg
-			});
-		} finally {
-			setGroupSaving(false);
-		}
-	};
-	const handleConfirmGroupArchive = async () => {
-		if (!groupArchiveTarget) return;
-		try {
-			await restaurantMenuService.setModifierGroupArchived(restaurantId, groupArchiveTarget.group.id, groupArchiveTarget.archived, groupArchiveTarget.group.updatedAt);
-			await onReloadMenu();
-			pushToast({
-				variant: "success",
-				title: groupArchiveTarget.archived ? t.restaurantMenu.common.archiveSuccess : t.restaurantMenu.common.restoreSuccess
-			});
-		} catch (err) {
-			const msg = formatMenuActionError(err, t, t.common.operationFailed);
-			pushToast({
-				variant: "error",
-				title: msg
-			});
-		}
-	};
-	const openCreateOption = (group) => {
-		const existingOpts = optionsByGroup.get(group.id) ?? [];
-		setOptionParentGroup(group);
-		setEditingOption(null);
-		setOptionForm({
-			modifierGroupId: group.id,
-			name: "",
-			price: "0",
-			isActive: true,
-			sortOrder: existingOpts.length
-		});
-		setOptionErrors({});
-		setOptionActionError(null);
-		setOptionModalOpen(true);
-	};
-	const openEditOption = (group, option) => {
-		setOptionParentGroup(group);
-		setEditingOption(option);
-		setOptionForm({
-			modifierGroupId: group.id,
-			name: option.name,
-			price: String(option.price),
-			isActive: option.isActive,
-			sortOrder: option.sortOrder
-		});
-		setOptionErrors({});
-		setOptionActionError(null);
-		setOptionModalOpen(true);
-	};
-	const handleSaveOption = async (e) => {
-		e.preventDefault();
-		if (!optionParentGroup || optionSaving) return;
-		const payload = {
-			...optionForm,
-			modifierGroupId: optionParentGroup.id
-		};
-		const validation = validateModifierOptionForm(payload);
-		if (!validation.valid) {
-			setOptionErrors(validation.errors);
-			return;
-		}
-		setOptionSaving(true);
-		setOptionActionError(null);
-		try {
-			if (editingOption) await restaurantMenuService.updateModifierOption(restaurantId, editingOption.id, payload, editingOption.updatedAt);
-			else await restaurantMenuService.createModifierOption(restaurantId, payload);
-			await onReloadMenu();
-			pushToast({
-				variant: "success",
-				title: t.restaurantMenu.common.saveSuccess
-			});
-			setOptionModalOpen(false);
-		} catch (err) {
-			const msg = formatMenuActionError(err, t, t.common.operationFailed);
-			setOptionActionError(msg);
-			pushToast({
-				variant: "error",
-				title: msg
-			});
-		} finally {
-			setOptionSaving(false);
-		}
-	};
-	const handleConfirmOptionArchive = async () => {
-		if (!optionArchiveTarget) return;
-		try {
-			await restaurantMenuService.setModifierOptionArchived(restaurantId, optionArchiveTarget.option.id, optionArchiveTarget.archived, optionArchiveTarget.option.updatedAt);
-			await onReloadMenu();
-			pushToast({
-				variant: "success",
-				title: optionArchiveTarget.archived ? t.restaurantMenu.common.archiveSuccess : t.restaurantMenu.common.restoreSuccess
-			});
-		} catch (err) {
-			const msg = formatMenuActionError(err, t, t.common.operationFailed);
-			pushToast({
-				variant: "error",
-				title: msg
-			});
-		}
-	};
-	const targetActiveOpts = groupArchiveTarget ? (optionsByGroup.get(groupArchiveTarget.group.id) ?? []).filter((o) => !o.archivedAt).length : 0;
-	const targetLinks = groupArchiveTarget ? linkedItemCounts.get(groupArchiveTarget.group.id) ?? 0 : 0;
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "space-y-4",
-		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "flex flex-col gap-3 rounded-xl border border-[#b89024]/30 bg-white p-4 sm:flex-row sm:items-center sm:justify-between dark:border-[#D4AF37]/25 dark:bg-slate-900",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "grid flex-1 grid-cols-1 gap-2.5 sm:grid-cols-2",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "relative",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, { className: "pointer-events-none absolute top-1/2 h-4 w-4 -translate-y-1/2 text-[#9f7b16] start-3 dark:text-[#D4AF37]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-							type: "search",
-							value: search,
-							onChange: (e) => setSearch(e.target.value),
-							placeholder: t.restaurantMenu.filters.searchGroups,
-							className: `${menuInputClass} ps-9`
-						})]
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
-						value: archiveFilter,
-						onChange: (e) => setArchiveFilter(e.target.value),
-						className: menuInputClass,
-						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-								value: "active",
-								children: t.restaurantMenu.filters.activeOnly
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-								value: "archived",
-								children: t.restaurantMenu.filters.archivedOnly
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-								value: "all",
-								children: t.restaurantMenu.filters.all
-							})
-						]
-					})]
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-					type: "button",
-					onClick: openCreateGroup,
-					className: menuPrimaryBtnClass,
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "h-4 w-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.restaurantMenu.modifiers.addGroup })]
-				})]
-			}),
-			filteredGroups.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "rounded-xl border border-[#b89024]/25 bg-white px-6 py-10 text-center dark:border-[#D4AF37]/20 dark:bg-slate-900",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ListChecks, { className: "mx-auto h-9 w-9 text-[#9f7b16]/70 dark:text-[#D4AF37]/70" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-					className: "mt-2.5 text-sm text-slate-600 dark:text-slate-300",
-					children: t.restaurantMenu.modifiers.emptyGroups
-				})]
-			}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "space-y-3",
-				children: filteredGroups.map((group) => {
-					const isExpanded = expandedGroupId === group.id;
-					const groupOpts = optionsByGroup.get(group.id) ?? [];
-					const activeOptsCount = groupOpts.filter((o) => !o.archivedAt).length;
-					const linkedCount = linkedItemCounts.get(group.id) ?? 0;
-					const isArchived = Boolean(group.archivedAt);
-					return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "overflow-hidden rounded-xl border border-[#b89024]/30 bg-white dark:border-[#D4AF37]/25 dark:bg-slate-900",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "min-w-0 space-y-1",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex flex-wrap items-center gap-2",
-									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-											className: "text-sm font-semibold text-slate-900 dark:text-[#F5E9C6]",
-											children: group.name
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: `rounded px-2 py-0.5 text-[11px] font-medium ${group.isRequired ? "bg-[#fbf6e6] text-[#61480a] border border-[#b89024]/30 dark:bg-[#1a1509] dark:text-[#E2C15A] dark:border-[#D4AF37]/30" : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"}`,
-											children: group.isRequired ? t.restaurantMenu.badges.required : t.restaurantMenu.badges.optional
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: `rounded px-2 py-0.5 text-[11px] font-medium ${isArchived ? "bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300" : group.isActive ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300" : "bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300"}`,
-											children: isArchived ? t.restaurantMenu.badges.archived : group.isActive ? t.restaurantMenu.badges.active : t.restaurantMenu.badges.inactive
-										})
-									]
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500 tabular-nums dark:text-slate-400",
-									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
-											"min: ",
-											formatNumber(group.minSelections, language),
-											" / max:",
-											" ",
-											formatNumber(group.maxSelections, language)
-										] }),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
-											t.restaurantMenu.modifiers.optionsCount,
-											":",
-											" ",
-											formatNumber(activeOptsCount, language),
-											" /",
-											" ",
-											formatNumber(groupOpts.length, language)
-										] }),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
-											t.restaurantMenu.modifiers.linkedItemsCount,
-											":",
-											" ",
-											formatNumber(linkedCount, language)
-										] }),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
-											t.restaurantMenu.common.sortOrder,
-											":",
-											" ",
-											formatNumber(group.sortOrder, language)
-										] })
-									]
-								})]
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex flex-wrap items-center gap-2",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-										type: "button",
-										onClick: () => setExpandedGroupId(isExpanded ? null : group.id),
-										className: `${menuSecondaryBtnClass} min-h-[34px] px-3 py-1.5 text-xs`,
-										children: [isExpanded ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronUp, { className: "h-3.5 w-3.5" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronDown, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.restaurantMenu.modifiers.manageOptions })]
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-										type: "button",
-										onClick: () => openEditGroup(group),
-										className: `${menuSecondaryBtnClass} min-h-[34px] px-3 py-1.5 text-xs`,
-										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PenLine, { className: "h-3.5 w-3.5" })
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-										type: "button",
-										onClick: () => setGroupArchiveTarget({
-											group,
-											archived: !isArchived
-										}),
-										className: `${menuSecondaryBtnClass} min-h-[34px] px-3 py-1.5 text-xs`,
-										children: isArchived ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArchiveRestore, { className: "h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Archive, { className: "h-3.5 w-3.5 text-amber-700 dark:text-amber-400" })
-									})
-								]
-							})]
-						}), isExpanded && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "space-y-3 border-t border-[#b89024]/20 bg-slate-50/60 p-4 dark:border-[#D4AF37]/15 dark:bg-slate-950/40",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex flex-wrap items-center justify-between gap-2",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h4", {
-									className: "text-xs font-semibold text-slate-700 dark:text-slate-200",
-									children: [
-										t.restaurantMenu.modifiers.optionsTitle,
-										" (",
-										formatNumber(groupOpts.length, language),
-										")"
-									]
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-									type: "button",
-									onClick: () => openCreateOption(group),
-									className: `inline-flex min-h-[40px] items-center justify-center gap-2 rounded-lg bg-[#D4AF37] px-4 py-2 text-sm font-semibold text-[#070709] transition-colors hover:bg-[#E2C15A] disabled:cursor-not-allowed disabled:opacity-60 min-h-[32px] px-3 py-1 text-xs`,
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.restaurantMenu.modifiers.addOption })]
-								})]
-							}), groupOpts.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-								className: "rounded-lg border border-dashed border-[#b89024]/30 px-4 py-4 text-center text-xs text-slate-500 dark:border-[#D4AF37]/25 dark:text-slate-400",
-								children: t.restaurantMenu.modifiers.emptyOptions
-							}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: "grid grid-cols-1 gap-2 md:grid-cols-2",
-								children: groupOpts.map((opt) => {
-									const optArchived = Boolean(opt.archivedAt);
-									return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "flex items-center justify-between gap-2 rounded-lg border border-[#b89024]/25 bg-white px-3 py-2 dark:border-[#D4AF37]/20 dark:bg-slate-900",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "min-w-0",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-												className: "flex items-center gap-2",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													className: "truncate text-sm font-medium text-slate-900 dark:text-slate-100",
-													children: opt.name
-												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													className: `rounded px-1.5 py-0.5 text-[10px] font-medium ${optArchived ? "bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300" : opt.isActive ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300" : "bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300"}`,
-													children: optArchived ? t.restaurantMenu.badges.archived : opt.isActive ? t.restaurantMenu.badges.active : t.restaurantMenu.badges.inactive
-												})]
-											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-												className: "mt-0.5 text-xs text-slate-500 tabular-nums dark:text-slate-400",
-												children: [
-													"+",
-													formatCurrencyAmount(opt.price, language),
-													" ·",
-													" ",
-													t.restaurantMenu.common.sortOrder,
-													":",
-													" ",
-													formatNumber(opt.sortOrder, language)
-												]
-											})]
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "flex items-center gap-1",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-												type: "button",
-												onClick: () => openEditOption(group, opt),
-												className: `inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg border border-[#b89024]/30 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-[#D4AF37]/10 disabled:cursor-not-allowed disabled:opacity-60 dark:border-[#D4AF37]/25 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-[#D4AF37]/12 min-h-[30px] px-2 py-1 text-xs`,
-												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PenLine, { className: "h-3.5 w-3.5" })
-											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-												type: "button",
-												onClick: () => setOptionArchiveTarget({
-													option: opt,
-													archived: !optArchived
-												}),
-												className: `inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg border border-[#b89024]/30 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-[#D4AF37]/10 disabled:cursor-not-allowed disabled:opacity-60 dark:border-[#D4AF37]/25 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-[#D4AF37]/12 min-h-[30px] px-2 py-1 text-xs`,
-												children: optArchived ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArchiveRestore, { className: "h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Archive, { className: "h-3.5 w-3.5 text-amber-700 dark:text-amber-400" })
-											})]
-										})]
-									}, opt.id);
-								})
-							})]
-						})]
-					}, group.id);
-				})
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Modal, {
-				open: groupModalOpen,
-				onClose: () => !groupSaving && setGroupModalOpen(false),
-				title: editingGroup ? t.restaurantMenu.modifiers.editGroupTitle : t.restaurantMenu.modifiers.createGroupTitle,
-				maxWidthClass: "max-w-lg",
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
-					onSubmit: handleSaveGroup,
-					className: "space-y-4",
-					children: [
-						groupActionError && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "rounded-lg border border-red-300/70 bg-red-50 px-3 py-2 text-xs text-red-700 dark:border-red-900/60 dark:bg-red-950/50 dark:text-red-300",
-							children: groupActionError
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-								className: "mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300",
-								children: [t.restaurantMenu.modifiers.groupName, " *"]
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-								type: "text",
-								value: groupForm.name,
-								onChange: (e) => {
-									setGroupForm((prev) => ({
-										...prev,
-										name: e.target.value
-									}));
-									setGroupErrors((prev) => ({
-										...prev,
-										name: void 0
-									}));
-								},
-								className: menuInputClass,
-								disabled: groupSaving
-							}),
-							groupErrors.name && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-								className: "mt-1 text-xs text-red-600 dark:text-red-400",
-								children: t.restaurantMenu.validation[groupErrors.name]
-							})
-						] }),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "grid grid-cols-1 gap-3 sm:grid-cols-3",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-										className: "mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300",
-										children: t.restaurantMenu.modifiers.minSelections
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-										type: "number",
-										min: 0,
-										step: 1,
-										value: groupForm.minSelections,
-										onChange: (e) => {
-											setGroupForm((prev) => ({
-												...prev,
-												minSelections: e.target.value
-											}));
-											setGroupErrors((prev) => ({
-												...prev,
-												minSelections: void 0
-											}));
-										},
-										className: menuInputClass,
-										disabled: groupSaving
-									}),
-									groupErrors.minSelections && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-										className: "mt-1 text-xs text-red-600 dark:text-red-400",
-										children: t.restaurantMenu.validation[groupErrors.minSelections]
-									})
-								] }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-										className: "mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300",
-										children: [t.restaurantMenu.modifiers.maxSelections, " *"]
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-										type: "number",
-										min: 0,
-										step: 1,
-										required: true,
-										value: groupForm.maxSelections,
-										onChange: (e) => {
-											setGroupForm((prev) => ({
-												...prev,
-												maxSelections: e.target.value
-											}));
-											setGroupErrors((prev) => ({
-												...prev,
-												maxSelections: void 0
-											}));
-										},
-										className: menuInputClass,
-										disabled: groupSaving
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-										className: "mt-1 text-[11px] text-slate-500 dark:text-slate-400",
-										children: t.restaurantMenu.modifiers.maxSelectionsHint
-									}),
-									groupErrors.maxSelections && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-										className: "mt-1 text-xs text-red-600 dark:text-red-400",
-										children: t.restaurantMenu.validation[groupErrors.maxSelections]
-									})
-								] }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-										className: "mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300",
-										children: t.restaurantMenu.common.sortOrder
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-										type: "number",
-										min: 0,
-										step: 1,
-										value: groupForm.sortOrder,
-										onChange: (e) => {
-											setGroupForm((prev) => ({
-												...prev,
-												sortOrder: e.target.value
-											}));
-											setGroupErrors((prev) => ({
-												...prev,
-												sortOrder: void 0
-											}));
-										},
-										className: menuInputClass,
-										disabled: groupSaving
-									}),
-									groupErrors.sortOrder && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-										className: "mt-1 text-xs text-red-600 dark:text-red-400",
-										children: t.restaurantMenu.validation[groupErrors.sortOrder]
-									})
-								] })
-							]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "grid grid-cols-1 gap-2.5 sm:grid-cols-2",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-								className: "flex cursor-pointer items-center gap-2.5 rounded-lg border border-[#b89024]/25 bg-slate-50 px-3 py-2.5 text-xs font-medium text-slate-800 dark:border-[#D4AF37]/20 dark:bg-slate-800/70 dark:text-slate-200",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-									type: "checkbox",
-									checked: groupForm.isRequired,
-									onChange: (e) => {
-										const checked = e.target.checked;
-										setGroupForm((prev) => ({
-											...prev,
-											isRequired: checked,
-											minSelections: checked && Number(prev.minSelections) < 1 ? 1 : prev.minSelections
-										}));
-										setGroupErrors((prev) => ({
-											...prev,
-											minSelections: void 0
-										}));
-									},
-									disabled: groupSaving,
-									className: "h-4 w-4 rounded border-slate-300 text-[#D4AF37] focus:ring-[#D4AF37]"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.restaurantMenu.modifiers.isRequired })]
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-								className: "flex cursor-pointer items-center gap-2.5 rounded-lg border border-[#b89024]/25 bg-slate-50 px-3 py-2.5 text-xs font-medium text-slate-800 dark:border-[#D4AF37]/20 dark:bg-slate-800/70 dark:text-slate-200",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-									type: "checkbox",
-									checked: groupForm.isActive,
-									onChange: (e) => setGroupForm((prev) => ({
-										...prev,
-										isActive: e.target.checked
-									})),
-									disabled: groupSaving,
-									className: "h-4 w-4 rounded border-slate-300 text-[#D4AF37] focus:ring-[#D4AF37]"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.restaurantMenu.common.isActive })]
-							})]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex flex-col-reverse gap-2 border-t border-[#b89024]/20 pt-4 sm:flex-row sm:justify-end dark:border-[#D4AF37]/15",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-								type: "button",
-								onClick: () => setGroupModalOpen(false),
-								disabled: groupSaving,
-								className: menuSecondaryBtnClass,
-								children: t.common.cancel
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-								type: "submit",
-								disabled: groupSaving,
-								className: menuPrimaryBtnClass,
-								children: [groupSaving && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "h-4 w-4 animate-spin" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: groupSaving ? t.common.saving : t.common.save })]
-							})]
-						})
-					]
-				})
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Modal, {
-				open: optionModalOpen,
-				onClose: () => !optionSaving && setOptionModalOpen(false),
-				title: editingOption ? t.restaurantMenu.modifiers.editOptionTitle : t.restaurantMenu.modifiers.createOptionTitle,
-				subtitle: optionParentGroup?.name,
-				maxWidthClass: "max-w-md",
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
-					onSubmit: handleSaveOption,
-					className: "space-y-4",
-					children: [
-						optionActionError && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "rounded-lg border border-red-300/70 bg-red-50 px-3 py-2 text-xs text-red-700 dark:border-red-900/60 dark:bg-red-950/50 dark:text-red-300",
-							children: optionActionError
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-								className: "mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300",
-								children: [t.restaurantMenu.modifiers.optionName, " *"]
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-								type: "text",
-								value: optionForm.name,
-								onChange: (e) => {
-									setOptionForm((prev) => ({
-										...prev,
-										name: e.target.value
-									}));
-									setOptionErrors((prev) => ({
-										...prev,
-										name: void 0
-									}));
-								},
-								className: menuInputClass,
-								disabled: optionSaving
-							}),
-							optionErrors.name && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-								className: "mt-1 text-xs text-red-600 dark:text-red-400",
-								children: t.restaurantMenu.validation[optionErrors.name]
-							})
-						] }),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "grid grid-cols-2 gap-3",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-									className: "mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300",
-									children: t.restaurantMenu.modifiers.extraPrice
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-									type: "number",
-									min: 0,
-									step: "0.01",
-									value: optionForm.price,
-									onChange: (e) => {
-										setOptionForm((prev) => ({
-											...prev,
-											price: e.target.value
-										}));
-										setOptionErrors((prev) => ({
-											...prev,
-											price: void 0
-										}));
-									},
-									className: menuInputClass,
-									disabled: optionSaving
-								}),
-								optionErrors.price && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									className: "mt-1 text-xs text-red-600 dark:text-red-400",
-									children: t.restaurantMenu.validation[optionErrors.price]
-								})
-							] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-									className: "mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300",
-									children: t.restaurantMenu.common.sortOrder
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-									type: "number",
-									min: 0,
-									step: 1,
-									value: optionForm.sortOrder,
-									onChange: (e) => {
-										setOptionForm((prev) => ({
-											...prev,
-											sortOrder: e.target.value
-										}));
-										setOptionErrors((prev) => ({
-											...prev,
-											sortOrder: void 0
-										}));
-									},
-									className: menuInputClass,
-									disabled: optionSaving
-								}),
-								optionErrors.sortOrder && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									className: "mt-1 text-xs text-red-600 dark:text-red-400",
-									children: t.restaurantMenu.validation[optionErrors.sortOrder]
-								})
-							] })]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-							className: "flex cursor-pointer items-center gap-2.5 rounded-lg border border-[#b89024]/25 bg-slate-50 px-3 py-2.5 text-sm text-slate-800 dark:border-[#D4AF37]/20 dark:bg-slate-800/70 dark:text-slate-200",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-								type: "checkbox",
-								checked: optionForm.isActive,
-								onChange: (e) => setOptionForm((prev) => ({
-									...prev,
-									isActive: e.target.checked
-								})),
-								disabled: optionSaving,
-								className: "h-4 w-4 rounded border-slate-300 text-[#D4AF37] focus:ring-[#D4AF37]"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.restaurantMenu.common.isActive })]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex flex-col-reverse gap-2 border-t border-[#b89024]/20 pt-4 sm:flex-row sm:justify-end dark:border-[#D4AF37]/15",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-								type: "button",
-								onClick: () => setOptionModalOpen(false),
-								disabled: optionSaving,
-								className: menuSecondaryBtnClass,
-								children: t.common.cancel
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-								type: "submit",
-								disabled: optionSaving,
-								className: menuPrimaryBtnClass,
-								children: [optionSaving && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "h-4 w-4 animate-spin" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: optionSaving ? t.common.saving : t.common.save })]
-							})]
-						})
-					]
-				})
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ConfirmDialog, {
-				open: Boolean(groupArchiveTarget),
-				onClose: () => setGroupArchiveTarget(null),
-				onConfirm: handleConfirmGroupArchive,
-				title: groupArchiveTarget?.archived ? t.restaurantMenu.modifiers.archiveGroupTitle : t.restaurantMenu.modifiers.restoreGroupTitle,
-				description: groupArchiveTarget?.archived ? `${t.restaurantMenu.modifiers.archiveGroupDesc}${targetActiveOpts > 0 || targetLinks > 0 ? ` ${t.restaurantMenu.modifiers.archiveGroupWarning} (${t.restaurantMenu.modifiers.optionsCount}: ${formatNumber(targetActiveOpts, language)}, ${t.restaurantMenu.modifiers.linkedItemsCount}: ${formatNumber(targetLinks, language)})` : ""}` : t.restaurantMenu.modifiers.restoreGroupDesc,
-				targetLabel: groupArchiveTarget?.group.name,
-				danger: false,
-				confirmLabel: groupArchiveTarget?.archived ? t.restaurantMenu.common.archive : t.restaurantMenu.common.restore
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ConfirmDialog, {
-				open: Boolean(optionArchiveTarget),
-				onClose: () => setOptionArchiveTarget(null),
-				onConfirm: handleConfirmOptionArchive,
-				title: optionArchiveTarget?.archived ? t.restaurantMenu.modifiers.archiveOptionTitle : t.restaurantMenu.modifiers.restoreOptionTitle,
-				description: optionArchiveTarget?.archived ? t.restaurantMenu.modifiers.archiveOptionDesc : t.restaurantMenu.modifiers.restoreOptionDesc,
-				targetLabel: optionArchiveTarget?.option.name,
-				danger: false,
-				confirmLabel: optionArchiveTarget?.archived ? t.restaurantMenu.common.archive : t.restaurantMenu.common.restore
-			})
-		]
-	});
-}
-// src/pages/RestaurantMenuPage.tsx
-var ALL_STATUSES$3 = [
-	"pending",
-	"approved",
-	"rejected",
-	"suspended"
-];
-function RestaurantMenuPage() {
-	const { language, t } = useLanguage();
-	const { hasPermission } = useCurrentAdmin();
-	const canManageRestaurants = hasPermission("restaurants.manage");
-	const [restaurants, setRestaurants] = (0, import_react.useState)([]);
-	const [restaurantsLoading, setRestaurantsLoading] = (0, import_react.useState)(canManageRestaurants);
-	const [restaurantsError, setRestaurantsError] = (0, import_react.useState)(null);
-	const [restaurantsPermError, setRestaurantsPermError] = (0, import_react.useState)(false);
-	const [restaurantSearch, setRestaurantSearch] = (0, import_react.useState)("");
-	const [statusFilter, setStatusFilter] = (0, import_react.useState)("all");
-	const [selectedRestaurantId, setSelectedRestaurantId] = (0, import_react.useState)(null);
-	const [menuSnapshot, setMenuSnapshot] = (0, import_react.useState)(null);
-	const [menuLoading, setMenuLoading] = (0, import_react.useState)(false);
-	const [menuError, setMenuError] = (0, import_react.useState)(null);
-	const [menuPermError, setMenuPermError] = (0, import_react.useState)(false);
-	const [activeTab, setActiveTab] = (0, import_react.useState)("categories");
-	const [relationsItemId, setRelationsItemId] = (0, import_react.useState)(null);
-	const loadSeqRef = (0, import_react.useRef)(0);
-	const loadRestaurants = (0, import_react.useCallback)(async () => {
-		if (!canManageRestaurants) {
-			setRestaurants([]);
-			setRestaurantsLoading(false);
-			return;
-		}
-		setRestaurantsLoading(true);
-		setRestaurantsError(null);
-		setRestaurantsPermError(false);
-		try {
-			const res = await restaurantMenuService.listRestaurants();
-			setRestaurants(res.data);
-		} catch (err) {
-			setRestaurantsError(err instanceof Error ? err.message : t.common.errorDescription);
-			setRestaurantsPermError(err instanceof SupabaseIntegrationError ? err.isPermissionError : false);
-		} finally {
-			setRestaurantsLoading(false);
-		}
-	}, [canManageRestaurants, t.common.errorDescription]);
-	(0, import_react.useEffect)(() => {
-		loadRestaurants();
-	}, [loadRestaurants]);
-	const loadMenuForRestaurant = (0, import_react.useCallback)(async (restaurantId) => {
-		const seq = ++loadSeqRef.current;
-		setMenuLoading(true);
-		setMenuError(null);
-		setMenuPermError(false);
-		try {
-			const res = await restaurantMenuService.loadMenuSnapshot(restaurantId);
-			if (seq !== loadSeqRef.current) return;
-			setMenuSnapshot(res.data);
-		} catch (err) {
-			if (seq !== loadSeqRef.current) return;
-			setMenuError(err instanceof Error ? err.message : t.restaurantMenu.common.loadError);
-			setMenuPermError(err instanceof SupabaseIntegrationError ? err.isPermissionError : false);
-		} finally {
-			if (seq === loadSeqRef.current) setMenuLoading(false);
-		}
-	}, [t.restaurantMenu.common.loadError]);
-	const handleSelectRestaurant = (restaurantId) => {
-		if (restaurantId === selectedRestaurantId) return;
-		loadSeqRef.current += 1;
-		setSelectedRestaurantId(restaurantId);
-		setMenuSnapshot(null);
-		setMenuError(null);
-		setMenuPermError(false);
-		setRelationsItemId(null);
-		setActiveTab("categories");
-		loadMenuForRestaurant(restaurantId);
-	};
-	const handleClearRestaurant = () => {
-		loadSeqRef.current += 1;
-		setSelectedRestaurantId(null);
-		setMenuSnapshot(null);
-		setMenuError(null);
-		setMenuPermError(false);
-		setRelationsItemId(null);
-	};
-	const reloadCurrentMenu = (0, import_react.useCallback)(async () => {
-		if (!selectedRestaurantId) return;
-		await loadMenuForRestaurant(selectedRestaurantId);
-	}, [loadMenuForRestaurant, selectedRestaurantId]);
-	const filteredRestaurants = (0, import_react.useMemo)(() => {
-		const q = restaurantSearch.trim().toLowerCase();
-		return restaurants.filter((r) => {
-			if (statusFilter !== "all" && r.registrationStatus !== statusFilter) return false;
-			if (q && !r.restaurantName.toLowerCase().includes(q)) return false;
-			return true;
-		});
-	}, [
-		restaurantSearch,
-		restaurants,
-		statusFilter
-	]);
-	const selectedRestaurant = (0, import_react.useMemo)(() => restaurants.find((r) => r.id === selectedRestaurantId) ?? null, [restaurants, selectedRestaurantId]);
-	const activeSnapshot = menuSnapshot && menuSnapshot.restaurantId === selectedRestaurantId ? menuSnapshot : null;
-	const relationsItem = (0, import_react.useMemo)(() => {
-		if (!activeSnapshot || !relationsItemId) return null;
-		return activeSnapshot.items.find((i) => i.id === relationsItemId) ?? null;
-	}, [activeSnapshot, relationsItemId]);
-	if (!canManageRestaurants) return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "mx-auto max-w-2xl rounded-xl border border-red-300/60 bg-white px-6 py-12 text-center dark:border-red-900/60 dark:bg-slate-900",
-		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-red-600 dark:bg-red-950/60 dark:text-red-400",
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Lock, { className: "h-6 w-6" })
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-				className: "mt-4 text-lg font-bold text-slate-900 dark:text-[#F5E9C6]",
-				children: t.restaurantMenu.accessDeniedTitle
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-				className: "mt-2 text-sm text-slate-500 dark:text-slate-400",
-				children: t.restaurantMenu.accessDeniedDesc
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-				className: "mt-3 inline-block rounded-md bg-slate-100 px-3 py-1 font-mono text-xs text-slate-600 dark:bg-slate-800 dark:text-slate-300",
-				children: "restaurants.manage"
-			})
-		]
-	});
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "space-y-5",
-		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "space-y-1",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-						className: "text-xl font-bold text-slate-900 dark:text-[#F5E9C6]",
-						children: t.restaurantMenu.title
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-						className: "max-w-3xl text-sm text-slate-500 dark:text-slate-400",
-						children: t.restaurantMenu.subtitle
-					})]
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-					type: "button",
-					onClick: () => {
-						loadRestaurants();
-						if (selectedRestaurantId) reloadCurrentMenu();
-					},
-					className: menuSecondaryBtnClass,
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: `h-4 w-4 ${restaurantsLoading || menuLoading ? "animate-spin" : ""}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.common.refresh })]
-				})]
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "grid grid-cols-1 gap-2.5 lg:grid-cols-2",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "flex items-start gap-2.5 rounded-xl border border-[#b89024]/30 bg-[#fbf6e6]/70 px-4 py-3 text-xs text-[#61480a] dark:border-[#D4AF37]/25 dark:bg-[#1a1509] dark:text-[#E2C15A]",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Info, { className: "mt-0.5 h-4 w-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.restaurantMenu.phaseScopeNote })]
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "flex items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-600 dark:border-slate-800 dark:bg-slate-900/80 dark:text-slate-300",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Image, { className: "mt-0.5 h-4 w-4 shrink-0 text-[#9f7b16] dark:text-[#D4AF37]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.restaurantMenu.storageNotice })]
-				})]
-			}),
-			!selectedRestaurant ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-				className: "space-y-4",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "rounded-xl border border-[#b89024]/30 bg-white p-4 dark:border-[#D4AF37]/25 dark:bg-slate-900",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "mb-3 flex flex-wrap items-center justify-between gap-2",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-							className: "text-sm font-semibold text-slate-900 dark:text-[#F5E9C6]",
-							children: t.restaurantMenu.selectRestaurantTitle
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-							className: "text-xs text-slate-500 dark:text-slate-400",
-							children: t.restaurantMenu.selectRestaurantHint
-						})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-							className: "rounded-md bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600 tabular-nums dark:bg-slate-800 dark:text-slate-300",
-							children: formatNumber(filteredRestaurants.length, language)
-						})]
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "grid grid-cols-1 gap-2.5 sm:grid-cols-2",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "relative",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, { className: "pointer-events-none absolute top-1/2 h-4 w-4 -translate-y-1/2 text-[#9f7b16] start-3 dark:text-[#D4AF37]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-								type: "search",
-								value: restaurantSearch,
-								onChange: (e) => setRestaurantSearch(e.target.value),
-								placeholder: t.restaurantMenu.searchRestaurantsPlaceholder,
-								className: `${menuInputClass} ps-9`
-							})]
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
-							value: statusFilter,
-							onChange: (e) => setStatusFilter(e.target.value),
-							className: menuInputClass,
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-								value: "all",
-								children: t.common.all
-							}), ALL_STATUSES$3.map((st) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-								value: st,
-								children: t.statuses.restaurant[st]
-							}, st))]
-						})]
-					})]
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DataStateWrapper, {
-					loading: restaurantsLoading,
-					error: restaurantsError,
-					isPermissionError: restaurantsPermError,
-					isEmpty: filteredRestaurants.length === 0,
-					onRetry: () => void loadRestaurants(),
-					onResetFilters: () => {
-						setRestaurantSearch("");
-						setStatusFilter("all");
-					},
-					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3",
-						children: filteredRestaurants.map((rest) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							type: "button",
-							onClick: () => handleSelectRestaurant(rest.id),
-							className: "flex flex-col items-start gap-2.5 rounded-xl border border-[#b89024]/30 bg-white p-4 text-start transition-colors hover:border-[#D4AF37] hover:bg-[#fbf6e6]/50 dark:border-[#D4AF37]/25 dark:bg-slate-900 dark:hover:border-[#D4AF37]/70 dark:hover:bg-[#1a1509]/50",
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex w-full items-start justify-between gap-2",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex min-w-0 items-center gap-2.5",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#b89024]/25 bg-[#08080B] text-[#E2C15A]",
-										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Store, { className: "h-5 w-5" })
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "min-w-0",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h4", {
-											className: "truncate text-sm font-semibold text-slate-900 dark:text-[#F5E9C6]",
-											children: rest.restaurantName
-										}), rest.legalName && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-											className: "truncate text-xs text-slate-500 dark:text-slate-400",
-											children: rest.legalName
-										})]
-									})]
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusTag, {
-									label: t.statuses.restaurant[rest.registrationStatus],
-									tone: getRestaurantStatusTone(rest.registrationStatus)
-								})]
-							})
-						}, rest.id))
-					})
-				})]
-			}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-				className: "space-y-4",
-				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "flex flex-col gap-3 rounded-xl border border-[#D4AF37]/45 bg-white p-4 sm:flex-row sm:items-center sm:justify-between dark:border-[#D4AF37]/35 dark:bg-slate-900",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex min-w-0 items-center gap-3",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: "flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-[#D4AF37]/60 bg-[#08080B] text-[#E2C15A]",
-								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Store, { className: "h-5 w-5" })
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "min-w-0",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									className: "text-[11px] font-medium text-[#9f7b16] dark:text-[#D4AF37]",
-									children: t.restaurantMenu.selectedRestaurantLabel
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex flex-wrap items-center gap-2",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-										className: "truncate text-base font-bold text-slate-900 dark:text-[#F5E9C6]",
-										children: selectedRestaurant.restaurantName
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusTag, {
-										label: t.statuses.restaurant[selectedRestaurant.registrationStatus],
-										tone: getRestaurantStatusTone(selectedRestaurant.registrationStatus)
-									})]
-								})]
-							})]
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							type: "button",
-							onClick: handleClearRestaurant,
-							className: menuSecondaryBtnClass,
-							children: t.restaurantMenu.changeRestaurant
-						})]
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "flex flex-wrap items-center gap-2 border-b border-[#b89024]/25 pb-3 dark:border-[#D4AF37]/20",
-						children: [
-							{
-								id: "categories",
-								icon: FolderOpen,
-								label: t.restaurantMenu.tabs.categories,
-								count: activeSnapshot?.categories.filter((c) => !c.archivedAt).length ?? 0
-							},
-							{
-								id: "items",
-								icon: UtensilsCrossed,
-								label: t.restaurantMenu.tabs.items,
-								count: activeSnapshot?.items.filter((i) => !i.archivedAt).length ?? 0
-							},
-							{
-								id: "modifiers",
-								icon: ListChecks,
-								label: t.restaurantMenu.tabs.modifiers,
-								count: activeSnapshot?.modifierGroups.filter((g) => !g.archivedAt).length ?? 0
-							}
-						].map((tab) => {
-							const Icon = tab.icon;
-							const isActive = activeTab === tab.id;
-							return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-								type: "button",
-								onClick: () => setActiveTab(tab.id),
-								className: `inline-flex min-h-[40px] items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors ${isActive ? "bg-[#D4AF37] font-semibold text-[#070709] shadow-sm" : "border border-[#b89024]/30 bg-white text-slate-700 hover:bg-[#D4AF37]/10 dark:border-[#D4AF37]/25 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-[#D4AF37]/12"}`,
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { className: "h-4 w-4 shrink-0" }),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: tab.label }),
-									activeSnapshot && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: `rounded px-1.5 py-0.5 text-[11px] font-semibold tabular-nums ${isActive ? "bg-[#070709]/15 text-[#070709]" : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"}`,
-										children: formatNumber(tab.count, language)
-									})
-								]
-							}, tab.id);
-						})
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(DataStateWrapper, {
-						loading: menuLoading && !activeSnapshot,
-						error: menuError,
-						isPermissionError: menuPermError,
-						isEmpty: false,
-						onRetry: () => void reloadCurrentMenu(),
-						children: activeSnapshot && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-							activeTab === "categories" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CategoriesTab, {
-								restaurantId: selectedRestaurant.id,
-								categories: activeSnapshot.categories,
-								items: activeSnapshot.items,
-								onReloadMenu: reloadCurrentMenu
-							}, `cat-${selectedRestaurant.id}`),
-							activeTab === "items" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ItemsTab, {
-								restaurantId: selectedRestaurant.id,
-								categories: activeSnapshot.categories,
-								items: activeSnapshot.items,
-								sizes: activeSnapshot.sizes,
-								links: activeSnapshot.itemModifierLinks,
-								onReloadMenu: reloadCurrentMenu,
-								onOpenRelations: (item) => setRelationsItemId(item.id)
-							}, `items-${selectedRestaurant.id}`),
-							activeTab === "modifiers" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ModifiersTab, {
-								restaurantId: selectedRestaurant.id,
-								groups: activeSnapshot.modifierGroups,
-								options: activeSnapshot.modifierOptions,
-								links: activeSnapshot.itemModifierLinks,
-								onReloadMenu: reloadCurrentMenu
-							}, `mod-${selectedRestaurant.id}`)
-						] })
-					}),
-					activeSnapshot && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ItemRelationsDrawer, {
-						restaurantId: selectedRestaurant.id,
-						item: relationsItem,
-						sizes: activeSnapshot.sizes,
-						modifierGroups: activeSnapshot.modifierGroups,
-						links: activeSnapshot.itemModifierLinks,
-						onClose: () => setRelationsItemId(null),
-						onReloadMenu: reloadCurrentMenu
-					})
-				]
-			})
-		]
-	});
-}
-// src/pages/RestaurantRecordsPage.tsx
-var ALL_STATUSES$2 = [
-	"pending",
-	"approved",
-	"rejected",
-	"suspended"
-];
-function SafeRecordImage({ url, alt, fallbackLabel, className, iconClassName = "h-5 w-5", variant = "logo" }) {
-	const safeUrl = getSafeImageUrl(url);
-	const [failed, setFailed] = (0, import_react.useState)(false);
-	(0, import_react.useEffect)(() => {
-		setFailed(false);
-	}, [safeUrl]);
-	if (!safeUrl || failed) return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: `flex flex-col items-center justify-center gap-1 border border-[#b89024]/25 bg-slate-100/80 text-slate-400 dark:border-[#D4AF37]/20 dark:bg-slate-800/70 dark:text-slate-500 ${className}`,
-		"aria-label": fallbackLabel,
-		children: [failed ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ImageOff, { className: iconClassName }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Store, { className: iconClassName }), variant === "banner" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-			className: "text-xs",
-			children: failed ? alt : fallbackLabel
-		})]
-	});
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-		src: safeUrl,
-		alt,
-		loading: "lazy",
-		referrerPolicy: "no-referrer",
-		onError: () => setFailed(true),
-		className: `border border-[#b89024]/25 object-cover dark:border-[#D4AF37]/20 ${className}`
-	});
-}
-function toFormState(record) {
-	return {
-		restaurantName: record.restaurantName,
-		legalName: record.legalName ?? "",
-		description: record.description ?? "",
-		phone: record.phone ?? "",
-		email: record.email ?? "",
-		address: record.address ?? "",
-		logoUrl: record.logoUrl ?? "",
-		bannerUrl: record.bannerUrl ?? ""
-	};
-}
-function RestaurantRecordsPage() {
-	const { language, t } = useLanguage();
-	const { hasPermission } = useCurrentAdmin();
-	const { pushToast } = useToast();
-	const canManageRestaurants = hasPermission("restaurants.manage");
-	const [records, setRecords] = (0, import_react.useState)([]);
-	const [loading, setLoading] = (0, import_react.useState)(canManageRestaurants);
-	const [error, setError] = (0, import_react.useState)(null);
-	const [isPermissionError, setIsPermissionError] = (0, import_react.useState)(false);
-	const [search, setSearch] = (0, import_react.useState)("");
-	const [statusFilter, setStatusFilter] = (0, import_react.useState)("all");
-	const [page, setPage] = (0, import_react.useState)(1);
-	const pageSize = 10;
-	const [selectedRecord, setSelectedRecord] = (0, import_react.useState)(null);
-	const [editingRecord, setEditingRecord] = (0, import_react.useState)(null);
-	const [formState, setFormState] = (0, import_react.useState)({
-		restaurantName: "",
-		legalName: "",
-		description: "",
-		phone: "",
-		email: "",
-		address: "",
-		logoUrl: "",
-		bannerUrl: ""
-	});
-	const [fieldErrors, setFieldErrors] = (0, import_react.useState)({});
-	const [statusTransitionTarget, setStatusTransitionTarget] = (0, import_react.useState)(null);
-	const [actionLoading, setActionLoading] = (0, import_react.useState)(false);
-	const [actionError, setActionError] = (0, import_react.useState)(null);
-	const loadRecords = (0, import_react.useCallback)(async () => {
-		if (!canManageRestaurants) {
-			setRecords([]);
-			setLoading(false);
-			setError(null);
-			setIsPermissionError(false);
-			return null;
-		}
-		setLoading(true);
-		setError(null);
-		setIsPermissionError(false);
-		try {
-			const result = await restaurantRecordsService.listRestaurantRecords();
-			setRecords(result.data);
-			return result.data;
-		} catch (err) {
-			const message = err instanceof Error ? err.message : t.common.errorDescription;
-			setError(message);
-			setIsPermissionError(err instanceof SupabaseIntegrationError ? err.isPermissionError : false);
-			return null;
-		} finally {
-			setLoading(false);
-		}
-	}, [canManageRestaurants, t.common.errorDescription]);
-	(0, import_react.useEffect)(() => {
-		loadRecords();
-	}, [loadRecords]);
-	const statusCounts = (0, import_react.useMemo)(() => {
-		const counts = {
-			pending: 0,
-			approved: 0,
-			rejected: 0,
-			suspended: 0
-		};
-		for (const row of records) counts[row.registrationStatus] += 1;
-		return counts;
-	}, [records]);
-	const filteredRows = (0, import_react.useMemo)(() => filterRestaurantRecordsLocally(records, {
-		search,
-		status: statusFilter
-	}), [
-		records,
-		search,
-		statusFilter
-	]);
-	const totalPages = Math.max(1, Math.ceil(filteredRows.length / pageSize));
-	const paginatedRows = filteredRows.slice((page - 1) * pageSize, page * pageSize);
-	const handleResetFilters = () => {
-		setSearch("");
-		setStatusFilter("all");
-		setPage(1);
-	};
-	const syncSelectedAfterReload = (refreshed, fallback) => {
-		const matched = refreshed?.find((r) => r.id === fallback.id) ?? fallback;
-		if (selectedRecord?.id === fallback.id) setSelectedRecord(matched);
-	};
-	const formatActionError = (err, fallback) => {
-		if (err instanceof SupabaseIntegrationError) {
-			if (err.isPermissionError) return `${t.restaurantRecords.rlsErrorHint} (${err.message})`;
-			return err.message;
-		}
-		return err instanceof Error ? err.message : fallback;
-	};
-	const openEditModal = (record) => {
-		if (!canManageRestaurants) return;
-		setEditingRecord(record);
-		setFormState(toFormState(record));
-		setFieldErrors({});
-		setActionError(null);
-	};
-	const handleFieldChange = (field, value) => {
-		setFormState((prev) => ({
-			...prev,
-			[field]: value
-		}));
-		if (fieldErrors[field]) setFieldErrors((prev) => {
-			const next = { ...prev };
-			delete next[field];
-			return next;
-		});
-		setActionError(null);
-	};
-	const handleSaveEdit = async (e) => {
-		e.preventDefault();
-		if (!editingRecord || !canManageRestaurants || actionLoading) return;
-		const validation = validateAndBuildRestaurantProfileUpdate(formState);
-		if (!validation.valid) {
-			setFieldErrors(validation.errors);
-			return;
-		}
-		setActionLoading(true);
-		setActionError(null);
-		setFieldErrors({});
-		try {
-			const verified = await restaurantRecordsService.updateRestaurantDetails(editingRecord.id, formState, editingRecord.registrationStatus);
-			const refreshed = await loadRecords();
-			syncSelectedAfterReload(refreshed, verified);
-			setEditingRecord(null);
-			pushToast({
-				variant: "success",
-				title: t.restaurantRecords.saveSuccess,
-				description: verified.restaurantName
-			});
-		} catch (err) {
-			const message = formatActionError(err, t.restaurantRecords.saveError);
-			setActionError(message);
-			pushToast({
-				variant: "error",
-				title: t.restaurantRecords.saveError,
-				description: message
-			});
-		} finally {
-			setActionLoading(false);
-		}
-	};
-	const openStatusTransition = (record, nextStatus) => {
-		if (!canManageRestaurants) return;
-		if (!canTransitionRestaurantRecordStatus(record.registrationStatus, nextStatus)) return;
-		setActionError(null);
-		setStatusTransitionTarget({
-			record,
-			nextStatus
-		});
-	};
-	const handleConfirmStatusTransition = async () => {
-		if (!statusTransitionTarget || !canManageRestaurants || actionLoading) return;
-		const { record, nextStatus } = statusTransitionTarget;
-		if (!canTransitionRestaurantRecordStatus(record.registrationStatus, nextStatus)) return;
-		setActionLoading(true);
-		setActionError(null);
-		try {
-			const verified = nextStatus === "suspended" ? await restaurantRecordsService.suspendRestaurant(record.id, record.registrationStatus) : await restaurantRecordsService.reactivateRestaurant(record.id, record.registrationStatus);
-			const refreshed = await loadRecords();
-			syncSelectedAfterReload(refreshed, verified);
-			setStatusTransitionTarget(null);
-			pushToast({
-				variant: "success",
-				title: nextStatus === "suspended" ? t.restaurantRecords.suspendSuccess : t.restaurantRecords.reactivateSuccess,
-				description: verified.restaurantName
-			});
-		} catch (err) {
-			const fallback = nextStatus === "suspended" ? t.restaurantRecords.suspendError : t.restaurantRecords.reactivateError;
-			const message = formatActionError(err, fallback);
-			setActionError(message);
-			pushToast({
-				variant: "error",
-				title: fallback,
-				description: message
-			});
-		} finally {
-			setActionLoading(false);
-		}
-	};
-	if (!canManageRestaurants) return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "mx-auto max-w-2xl rounded-xl border border-red-300/60 bg-white px-6 py-12 text-center dark:border-red-900/60 dark:bg-slate-900",
-		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-red-600 dark:bg-red-950/60 dark:text-red-400",
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Lock, { className: "h-6 w-6" })
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-				className: "mt-4 text-lg font-bold text-slate-900 dark:text-[#F5E9C6]",
-				children: t.restaurantRecords.accessDeniedTitle
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-				className: "mt-2 text-sm text-slate-500 dark:text-slate-400",
-				children: t.restaurantRecords.accessDeniedDesc
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "mt-4 inline-flex items-center rounded-lg border border-[#b89024]/30 bg-slate-50 px-3 py-1.5 font-mono text-xs text-slate-700 dark:border-[#D4AF37]/25 dark:bg-slate-800 dark:text-[#E2C15A]",
-				children: "restaurants.manage"
-			})
-		]
-	});
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "space-y-5",
-		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-					className: "text-xl font-bold text-slate-900 dark:text-[#F5E9C6]",
-					children: t.restaurantRecords.title
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-					className: "mt-1 text-sm text-slate-500 dark:text-slate-400",
-					children: t.restaurantRecords.subtitle
-				})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-					type: "button",
-					onClick: () => void loadRecords(),
-					disabled: loading,
-					className: "inline-flex min-h-[44px] w-full shrink-0 items-center justify-center gap-2 rounded-lg border border-[#b89024]/35 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 transition-colors hover:border-[#D4AF37]/60 hover:bg-[#D4AF37]/10 disabled:opacity-50 sm:min-h-0 sm:w-auto dark:border-[#D4AF37]/30 dark:bg-slate-900 dark:text-[#F5E9C6] dark:hover:bg-[#D4AF37]/12",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: `h-3.5 w-3.5 ${loading ? "animate-spin" : ""}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.common.refresh })]
-				})]
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "flex items-start gap-2.5 rounded-xl border border-[#b89024]/30 bg-white px-4 py-3 text-xs text-slate-600 dark:border-[#D4AF37]/24 dark:bg-slate-900 dark:text-slate-300",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Building2, { className: "mt-0.5 h-4 w-4 shrink-0 text-[#9f7b16] dark:text-[#E2C15A]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.restaurantRecords.phaseScopeNote })]
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-					type: "button",
-					onClick: () => {
-						setStatusFilter("all");
-						setPage(1);
-					},
-					className: `rounded-xl border p-3 text-start transition-colors ${statusFilter === "all" ? "border-[#D4AF37] bg-[#fbf6e6] dark:bg-[#1c1608]" : "border-[#b89024]/30 bg-white hover:bg-[#D4AF37]/5 dark:border-[#D4AF37]/22 dark:bg-slate-900 dark:hover:bg-[#D4AF37]/8"}`,
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "text-[11px] font-medium text-slate-500 dark:text-slate-400",
-						children: t.restaurantRecords.totalRecords
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "mt-1 font-mono text-lg font-bold tabular-nums text-slate-900 dark:text-[#F5E9C6]",
-						children: formatNumber(records.length, language)
-					})]
-				}), ALL_STATUSES$2.map((st) => {
-					const isSelected = statusFilter === st;
-					const label = st === "pending" ? t.restaurantRecords.pendingCount : st === "approved" ? t.restaurantRecords.approvedCount : st === "rejected" ? t.restaurantRecords.rejectedCount : t.restaurantRecords.suspendedCount;
-					return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-						type: "button",
-						onClick: () => {
-							setStatusFilter(st);
-							setPage(1);
-						},
-						className: `rounded-xl border p-3 text-start transition-colors ${isSelected ? "border-[#D4AF37] bg-[#fbf6e6] dark:bg-[#1c1608]" : "border-[#b89024]/30 bg-white hover:bg-[#D4AF37]/5 dark:border-[#D4AF37]/22 dark:bg-slate-900 dark:hover:bg-[#D4AF37]/8"}`,
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "text-[11px] font-medium text-slate-500 dark:text-slate-400",
-							children: label
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "mt-1 font-mono text-lg font-bold tabular-nums text-slate-900 dark:text-[#F5E9C6]",
-							children: formatNumber(statusCounts[st], language)
-						})]
-					}, st);
-				})]
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "grid grid-cols-1 gap-3 rounded-xl border border-[#b89024]/30 bg-white p-3.5 sm:grid-cols-3 sm:p-4 dark:border-[#D4AF37]/24 dark:bg-slate-900",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "relative sm:col-span-2",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, { className: "pointer-events-none absolute top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 start-3" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-						type: "search",
-						value: search,
-						onChange: (e) => {
-							setSearch(e.target.value);
-							setPage(1);
-						},
-						placeholder: t.restaurantRecords.searchPlaceholder,
-						className: "min-h-[44px] w-full rounded-lg border border-[#b89024]/30 bg-slate-50 py-2 ps-9 pe-3 text-xs text-slate-900 focus:border-[#D4AF37] focus:bg-white focus:outline-none sm:min-h-0 dark:border-[#D4AF37]/28 dark:bg-slate-800 dark:text-slate-100"
-					})]
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "flex flex-col gap-2 sm:flex-row sm:items-center",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
-						value: statusFilter,
-						onChange: (e) => {
-							setStatusFilter(e.target.value);
-							setPage(1);
-						},
-						"aria-label": t.restaurantRecords.filterStatusLabel,
-						className: "min-h-[44px] w-full rounded-lg border border-[#b89024]/30 bg-slate-50 px-3 py-2 text-xs text-slate-800 focus:border-[#D4AF37] focus:outline-none sm:min-h-0 dark:border-[#D4AF37]/28 dark:bg-slate-800 dark:text-slate-100",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("option", {
-							value: "all",
-							children: [
-								t.restaurantRecords.registrationStatus,
-								": ",
-								t.common.all
-							]
-						}), ALL_STATUSES$2.map((st) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-							value: st,
-							children: t.statuses.restaurant[st]
-						}, st))]
-					}), (search || statusFilter !== "all") && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-						type: "button",
-						onClick: handleResetFilters,
-						className: "min-h-[44px] whitespace-nowrap rounded-lg border border-[#b89024]/30 px-3 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50 sm:min-h-0 dark:border-[#D4AF37]/28 dark:text-slate-300 dark:hover:bg-slate-800",
-						children: t.common.resetFilters
-					})]
-				})]
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(DataStateWrapper, {
-				loading,
-				error,
-				isPermissionError,
-				isEmpty: filteredRows.length === 0,
-				onRetry: () => void loadRecords(),
-				onResetFilters: search || statusFilter !== "all" ? handleResetFilters : void 0,
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "overflow-hidden rounded-xl border border-[#b89024]/30 bg-white dark:border-[#D4AF37]/24 dark:bg-slate-900",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "hidden overflow-x-auto md:block",
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("table", {
-								className: "w-full text-start text-xs",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("thead", {
-									className: "border-b border-[#b89024]/30 bg-slate-50/80 text-slate-500 dark:border-[#D4AF37]/24 dark:bg-slate-800/60 dark:text-slate-400",
-									children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", { children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-											className: "px-4 py-3 text-start font-medium",
-											children: t.restaurantRecords.restaurantName
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-											className: "px-4 py-3 text-start font-medium",
-											children: t.restaurantRecords.phone
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-											className: "px-4 py-3 text-start font-medium",
-											children: t.restaurantRecords.email
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-											className: "px-4 py-3 text-start font-medium",
-											children: t.restaurantRecords.address
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-											className: "px-4 py-3 text-start font-medium",
-											children: t.restaurantRecords.registrationStatus
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-											className: "px-4 py-3 text-start font-medium",
-											children: t.restaurantRecords.createdAt
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-											className: "px-4 py-3 text-end font-medium",
-											children: t.common.actions
-										})
-									] })
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tbody", {
-									className: "divide-y divide-[#b89024]/18 dark:divide-[#D4AF37]/18",
-									children: paginatedRows.map((row) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", {
-										className: "transition-colors hover:bg-slate-50/70 dark:hover:bg-slate-800/40",
-										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-												className: "px-4 py-3",
-												children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-													className: "flex items-center gap-3",
-													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SafeRecordImage, {
-														url: row.logoUrl,
-														alt: row.restaurantName || t.restaurantRecords.logoLabel,
-														fallbackLabel: t.restaurantRecords.noLogo,
-														className: "h-10 w-10 shrink-0 rounded-lg",
-														iconClassName: "h-4 w-4"
-													}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-														className: "min-w-0",
-														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-															className: "truncate font-semibold text-slate-900 dark:text-slate-100",
-															children: row.restaurantName || "—"
-														}), row.legalName && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-															className: "truncate text-[11px] text-slate-500 dark:text-slate-400",
-															children: row.legalName
-														})]
-													})]
-												})
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-												className: "px-4 py-3 text-slate-600 dark:text-slate-300",
-												children: row.phone ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													dir: "ltr",
-													className: "font-mono text-[11px] tabular-nums",
-													children: row.phone
-												}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													className: "text-[11px] text-slate-400",
-													children: t.restaurantRecords.notProvided
-												})
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-												className: "px-4 py-3 text-slate-600 dark:text-slate-300",
-												children: row.email ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													dir: "ltr",
-													className: "block max-w-[180px] truncate text-[11px]",
-													children: row.email
-												}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													className: "text-[11px] text-slate-400",
-													children: t.restaurantRecords.notProvided
-												})
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-												className: "px-4 py-3 text-slate-600 dark:text-slate-300",
-												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													className: "block max-w-[180px] truncate text-[11px]",
-													children: row.address || t.restaurantRecords.notProvided
-												})
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-												className: "px-4 py-3",
-												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusTag, {
-													label: t.statuses.restaurant[row.registrationStatus],
-													tone: getRestaurantStatusTone(row.registrationStatus)
-												})
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-												className: "px-4 py-3 tabular-nums text-slate-500 dark:text-slate-400",
-												children: row.createdAt ? formatDateOnly(row.createdAt, language) : "—"
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-												className: "px-4 py-3",
-												children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-													className: "flex items-center justify-end gap-1.5",
-													children: [
-														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-															type: "button",
-															onClick: () => setSelectedRecord(row),
-															className: "inline-flex items-center gap-1 rounded-md border border-[#b89024]/30 px-2.5 py-1.5 text-[11px] font-medium text-slate-700 hover:bg-[#D4AF37]/10 dark:border-[#D4AF37]/25 dark:text-slate-200 dark:hover:bg-[#D4AF37]/12",
-															children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Eye, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.common.details })]
-														}),
-														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-															type: "button",
-															onClick: () => openEditModal(row),
-															className: "inline-flex items-center gap-1 rounded-md border border-[#b89024]/35 bg-[#fbf6e6] px-2.5 py-1.5 text-[11px] font-medium text-[#61480a] hover:bg-[#D4AF37]/25 dark:border-[#D4AF37]/30 dark:bg-[#1a1509] dark:text-[#F5E9C6] dark:hover:bg-[#D4AF37]/20",
-															children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PenLine, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.common.edit })]
-														}),
-														row.registrationStatus === "approved" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-															type: "button",
-															onClick: () => openStatusTransition(row, "suspended"),
-															className: "inline-flex items-center gap-1 rounded-md border border-amber-300/70 bg-amber-50/70 px-2.5 py-1.5 text-[11px] font-medium text-amber-800 hover:bg-amber-100 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-300 dark:hover:bg-amber-950/70",
-															children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CirclePause, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.restaurantRecords.suspend })]
-														}),
-														row.registrationStatus === "suspended" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-															type: "button",
-															onClick: () => openStatusTransition(row, "approved"),
-															className: "inline-flex items-center gap-1 rounded-md border border-emerald-300/70 bg-emerald-50/70 px-2.5 py-1.5 text-[11px] font-medium text-emerald-800 hover:bg-emerald-100 dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-300 dark:hover:bg-emerald-950/70",
-															children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CirclePlay, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.restaurantRecords.reactivate })]
-														})
-													]
-												})
-											})
-										]
-									}, row.id))
-								})]
-							})
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "divide-y divide-[#b89024]/25 md:hidden dark:divide-[#D4AF37]/18",
-							children: paginatedRows.map((row) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "space-y-3 p-4",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "flex items-start justify-between gap-2.5",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "flex min-w-0 items-center gap-2.5",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SafeRecordImage, {
-												url: row.logoUrl,
-												alt: row.restaurantName || t.restaurantRecords.logoLabel,
-												fallbackLabel: t.restaurantRecords.noLogo,
-												className: "h-11 w-11 shrink-0 rounded-lg"
-											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-												className: "min-w-0",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-													className: "truncate text-sm font-semibold text-slate-900 dark:text-slate-100",
-													children: row.restaurantName || "—"
-												}), row.legalName && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-													className: "truncate text-xs text-slate-500 dark:text-slate-400",
-													children: row.legalName
-												})]
-											})]
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusTag, {
-											label: t.statuses.restaurant[row.registrationStatus],
-											tone: getRestaurantStatusTone(row.registrationStatus)
-										})]
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "space-y-1 text-xs text-slate-500 dark:text-slate-400",
-										children: [
-											row.phone && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-												dir: "ltr",
-												className: "font-mono",
-												children: row.phone
-											}),
-											row.email && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-												dir: "ltr",
-												className: "truncate",
-												children: row.email
-											}),
-											row.address && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-												className: "truncate",
-												children: row.address
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-												className: "tabular-nums",
-												children: row.createdAt ? formatDateOnly(row.createdAt, language) : "—"
-											})
-										]
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "flex flex-wrap items-center gap-2 pt-1",
-										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-												type: "button",
-												onClick: () => setSelectedRecord(row),
-												className: "inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-lg border border-[#b89024]/30 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-[#D4AF37]/28 dark:text-slate-200",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Eye, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.common.details })]
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-												type: "button",
-												onClick: () => openEditModal(row),
-												className: "inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-lg border border-[#b89024]/35 bg-[#fbf6e6] px-3 py-2 text-xs font-medium text-[#61480a] dark:border-[#D4AF37]/30 dark:bg-[#1a1509] dark:text-[#F5E9C6]",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PenLine, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.common.edit })]
-											}),
-											row.registrationStatus === "approved" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-												type: "button",
-												onClick: () => openStatusTransition(row, "suspended"),
-												className: "inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-lg border border-amber-300/70 bg-amber-50/70 px-3 py-2 text-xs font-medium text-amber-800 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-300",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CirclePause, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.restaurantRecords.suspend })]
-											}),
-											row.registrationStatus === "suspended" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-												type: "button",
-												onClick: () => openStatusTransition(row, "approved"),
-												className: "inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-lg border border-emerald-300/70 bg-emerald-50/70 px-3 py-2 text-xs font-medium text-emerald-800 dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-300",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CirclePlay, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.restaurantRecords.reactivate })]
-											})
-										]
-									})
-								]
-							}, row.id))
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Pagination, {
-							page,
-							totalPages,
-							totalItems: filteredRows.length,
-							onPageChange: setPage
-						})
-					]
-				})
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SlideOverDrawer, {
-				open: Boolean(selectedRecord),
-				onClose: () => {
-					if (actionLoading) return;
-					setSelectedRecord(null);
-				},
-				title: selectedRecord?.restaurantName || t.restaurantRecords.detailsTitle,
-				subtitle: selectedRecord?.legalName ?? t.restaurantRecords.detailsTitle,
-				children: selectedRecord && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "space-y-5 text-sm",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "space-y-3",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SafeRecordImage, {
-								url: selectedRecord.bannerUrl,
-								alt: t.restaurantRecords.imageLoadError,
-								fallbackLabel: t.restaurantRecords.noBanner,
-								className: "h-36 w-full rounded-xl",
-								iconClassName: "h-6 w-6",
-								variant: "banner"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex items-center justify-between gap-3",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex min-w-0 items-center gap-3",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SafeRecordImage, {
-										url: selectedRecord.logoUrl,
-										alt: selectedRecord.restaurantName || t.restaurantRecords.logoLabel,
-										fallbackLabel: t.restaurantRecords.noLogo,
-										className: "h-14 w-14 shrink-0 rounded-xl",
-										iconClassName: "h-6 w-6"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "min-w-0",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-											className: "truncate text-base font-bold text-slate-900 dark:text-[#F5E9C6]",
-											children: selectedRecord.restaurantName || "—"
-										}), selectedRecord.legalName && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-											className: "truncate text-xs text-slate-500 dark:text-slate-400",
-											children: selectedRecord.legalName
-										})]
-									})]
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusTag, {
-									label: t.statuses.restaurant[selectedRecord.registrationStatus],
-									tone: getRestaurantStatusTone(selectedRecord.registrationStatus)
-								})]
-							})]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "rounded-xl border border-[#b89024]/30 bg-slate-50/70 p-4 text-xs dark:border-[#D4AF37]/24 dark:bg-slate-800/40",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: "font-semibold text-slate-800 dark:text-slate-200",
-								children: t.restaurantRecords.description
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-								className: "mt-1.5 whitespace-pre-wrap leading-relaxed text-slate-600 dark:text-slate-300",
-								children: selectedRecord.description || t.restaurantRecords.notProvided
-							})]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "grid grid-cols-1 gap-3 rounded-xl border border-[#b89024]/30 p-4 text-xs sm:grid-cols-2 dark:border-[#D4AF37]/24",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex items-start gap-2",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Phone, { className: "mt-0.5 h-3.5 w-3.5 shrink-0 text-[#9f7b16] dark:text-[#D4AF37]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "min-w-0",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "text-slate-500 dark:text-slate-400",
-											children: t.restaurantRecords.phone
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											dir: "ltr",
-											className: "mt-0.5 font-mono font-medium text-slate-900 dark:text-slate-100",
-											children: selectedRecord.phone || t.restaurantRecords.notProvided
-										})]
-									})]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex items-start gap-2",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Mail, { className: "mt-0.5 h-3.5 w-3.5 shrink-0 text-[#9f7b16] dark:text-[#D4AF37]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "min-w-0",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "text-slate-500 dark:text-slate-400",
-											children: t.restaurantRecords.email
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											dir: "ltr",
-											className: "mt-0.5 break-all font-medium text-slate-900 dark:text-slate-100",
-											children: selectedRecord.email || t.restaurantRecords.notProvided
-										})]
-									})]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex items-start gap-2 sm:col-span-2",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MapPin, { className: "mt-0.5 h-3.5 w-3.5 shrink-0 text-[#9f7b16] dark:text-[#D4AF37]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "min-w-0",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "text-slate-500 dark:text-slate-400",
-											children: t.restaurantRecords.address
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "mt-0.5 text-slate-900 dark:text-slate-100",
-											children: selectedRecord.address || t.restaurantRecords.notProvided
-										})]
-									})]
-								})
-							]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "grid grid-cols-1 gap-3 rounded-xl border border-[#b89024]/30 bg-slate-50/70 p-4 text-xs sm:grid-cols-2 dark:border-[#D4AF37]/24 dark:bg-slate-800/40",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "text-slate-500 dark:text-slate-400",
-									children: t.restaurantRecords.createdAt
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "mt-1 tabular-nums text-slate-900 dark:text-slate-100",
-									children: selectedRecord.createdAt ? formatDateTime(selectedRecord.createdAt, language) : "—"
-								})] }),
-								selectedRecord.approvedAt && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "text-slate-500 dark:text-slate-400",
-									children: t.restaurantRecords.approvedAt
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "mt-1 tabular-nums text-slate-900 dark:text-slate-100",
-									children: formatDateTime(selectedRecord.approvedAt, language)
-								})] }),
-								selectedRecord.updatedAt && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "text-slate-500 dark:text-slate-400",
-									children: t.restaurantRecords.updatedAt
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "mt-1 tabular-nums text-slate-900 dark:text-slate-100",
-									children: formatDateTime(selectedRecord.updatedAt, language)
-								})] })
-							]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "space-y-1.5 rounded-xl border border-[#b89024]/30 p-4 text-xs dark:border-[#D4AF37]/24",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "font-semibold text-slate-900 dark:text-slate-100",
-									children: t.restaurantRecords.adminNotes
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									className: "text-[11px] text-slate-500 dark:text-slate-400",
-									children: t.restaurantRecords.adminNotesReadOnlyHint
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "rounded-lg bg-slate-50 px-3 py-2 whitespace-pre-wrap text-slate-700 dark:bg-slate-800/60 dark:text-slate-200",
-									children: selectedRecord.adminNotes || t.restaurantRecords.notProvided
-								})
-							]
-						}),
-						(selectedRecord.registrationStatus === "pending" || selectedRecord.registrationStatus === "rejected") && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "rounded-lg border border-[#b89024]/30 bg-[#fbf6e6] px-3.5 py-2.5 text-xs text-[#61480a] dark:border-[#D4AF37]/28 dark:bg-[#1a1509] dark:text-[#F5E9C6]",
-							children: t.restaurantRecords.statusOnlyInRequestsHint
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex flex-wrap items-center gap-2.5 border-t border-[#b89024]/30 pt-4 dark:border-[#D4AF37]/24",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-									type: "button",
-									disabled: actionLoading,
-									onClick: () => openEditModal(selectedRecord),
-									className: "inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#D4AF37] px-4 py-2 text-xs font-semibold text-[#070709] transition-colors hover:bg-[#E2C15A] disabled:opacity-50 sm:min-h-0",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PenLine, { className: "h-4 w-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.restaurantRecords.editDetails })]
-								}),
-								selectedRecord.registrationStatus === "approved" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-									type: "button",
-									disabled: actionLoading,
-									onClick: () => openStatusTransition(selectedRecord, "suspended"),
-									className: "inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-lg border border-amber-300 bg-amber-600 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-amber-700 disabled:opacity-50 sm:min-h-0",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CirclePause, { className: "h-4 w-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.restaurantRecords.suspend })]
-								}),
-								selectedRecord.registrationStatus === "suspended" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-									type: "button",
-									disabled: actionLoading,
-									onClick: () => openStatusTransition(selectedRecord, "approved"),
-									className: "inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-emerald-700 disabled:opacity-50 sm:min-h-0",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CirclePlay, { className: "h-4 w-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.restaurantRecords.reactivate })]
-								})
-							]
-						})
-					]
-				})
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Modal, {
-				open: Boolean(editingRecord),
-				onClose: () => {
-					if (actionLoading) return;
-					setEditingRecord(null);
-					setFieldErrors({});
-					setActionError(null);
-				},
-				title: t.restaurantRecords.editModalTitle,
-				subtitle: editingRecord?.restaurantName,
-				maxWidthClass: "max-w-xl",
-				children: editingRecord && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
-					onSubmit: (e) => void handleSaveEdit(e),
-					className: "space-y-4 text-xs",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "rounded-lg border border-[#b89024]/30 bg-[#fbf6e6] px-3 py-2 text-[11px] text-[#61480a] dark:border-[#D4AF37]/25 dark:bg-[#1a1509] dark:text-[#F5E9C6]",
-							children: t.restaurantRecords.editProtectedNotice
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "grid grid-cols-1 gap-3 sm:grid-cols-2",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-										className: "mb-1 block font-medium text-slate-700 dark:text-slate-300",
-										children: [t.restaurantRecords.restaurantName, " *"]
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-										type: "text",
-										required: true,
-										disabled: actionLoading,
-										value: formState.restaurantName,
-										onChange: (e) => handleFieldChange("restaurantName", e.target.value),
-										className: "min-h-[44px] w-full rounded-lg border border-[#b89024]/30 bg-white px-3 py-2 text-slate-900 focus:border-[#D4AF37] focus:outline-none sm:min-h-0 dark:border-[#D4AF37]/28 dark:bg-slate-800 dark:text-slate-100"
-									}),
-									fieldErrors.restaurantName && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-										className: "mt-1 text-[11px] text-red-600 dark:text-red-400",
-										children: t.restaurantRecords.validation[fieldErrors.restaurantName]
-									})
-								] }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-										className: "mb-1 block font-medium text-slate-700 dark:text-slate-300",
-										children: t.restaurantRecords.legalName
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-										type: "text",
-										disabled: actionLoading,
-										value: formState.legalName ?? "",
-										onChange: (e) => handleFieldChange("legalName", e.target.value),
-										className: "min-h-[44px] w-full rounded-lg border border-[#b89024]/30 bg-white px-3 py-2 text-slate-900 focus:border-[#D4AF37] focus:outline-none sm:min-h-0 dark:border-[#D4AF37]/28 dark:bg-slate-800 dark:text-slate-100"
-									}),
-									fieldErrors.legalName && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-										className: "mt-1 text-[11px] text-red-600 dark:text-red-400",
-										children: t.restaurantRecords.validation[fieldErrors.legalName]
-									})
-								] }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-										className: "mb-1 block font-medium text-slate-700 dark:text-slate-300",
-										children: t.restaurantRecords.phone
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-										type: "tel",
-										dir: "ltr",
-										disabled: actionLoading,
-										value: formState.phone ?? "",
-										onChange: (e) => handleFieldChange("phone", e.target.value),
-										className: "min-h-[44px] w-full rounded-lg border border-[#b89024]/30 bg-white px-3 py-2 font-mono text-slate-900 focus:border-[#D4AF37] focus:outline-none sm:min-h-0 dark:border-[#D4AF37]/28 dark:bg-slate-800 dark:text-slate-100"
-									}),
-									fieldErrors.phone && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-										className: "mt-1 text-[11px] text-red-600 dark:text-red-400",
-										children: t.restaurantRecords.validation[fieldErrors.phone]
-									})
-								] }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-										className: "mb-1 block font-medium text-slate-700 dark:text-slate-300",
-										children: t.restaurantRecords.email
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-										type: "email",
-										dir: "ltr",
-										disabled: actionLoading,
-										value: formState.email ?? "",
-										onChange: (e) => handleFieldChange("email", e.target.value),
-										className: "min-h-[44px] w-full rounded-lg border border-[#b89024]/30 bg-white px-3 py-2 text-slate-900 focus:border-[#D4AF37] focus:outline-none sm:min-h-0 dark:border-[#D4AF37]/28 dark:bg-slate-800 dark:text-slate-100"
-									}),
-									fieldErrors.email && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-										className: "mt-1 text-[11px] text-red-600 dark:text-red-400",
-										children: t.restaurantRecords.validation[fieldErrors.email]
-									})
-								] })
-							]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-								className: "mb-1 block font-medium text-slate-700 dark:text-slate-300",
-								children: t.restaurantRecords.address
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-								type: "text",
-								disabled: actionLoading,
-								value: formState.address ?? "",
-								onChange: (e) => handleFieldChange("address", e.target.value),
-								className: "min-h-[44px] w-full rounded-lg border border-[#b89024]/30 bg-white px-3 py-2 text-slate-900 focus:border-[#D4AF37] focus:outline-none sm:min-h-0 dark:border-[#D4AF37]/28 dark:bg-slate-800 dark:text-slate-100"
-							}),
-							fieldErrors.address && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-								className: "mt-1 text-[11px] text-red-600 dark:text-red-400",
-								children: t.restaurantRecords.validation[fieldErrors.address]
-							})
-						] }),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-								className: "mb-1 block font-medium text-slate-700 dark:text-slate-300",
-								children: t.restaurantRecords.description
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
-								rows: 3,
-								disabled: actionLoading,
-								value: formState.description ?? "",
-								onChange: (e) => handleFieldChange("description", e.target.value),
-								className: "w-full rounded-lg border border-[#b89024]/30 bg-white px-3 py-2 text-slate-900 focus:border-[#D4AF37] focus:outline-none dark:border-[#D4AF37]/28 dark:bg-slate-800 dark:text-slate-100"
-							}),
-							fieldErrors.description && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-								className: "mt-1 text-[11px] text-red-600 dark:text-red-400",
-								children: t.restaurantRecords.validation[fieldErrors.description]
-							})
-						] }),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "grid grid-cols-1 gap-3 sm:grid-cols-2",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "space-y-1.5",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-										className: "block font-medium text-slate-700 dark:text-slate-300",
-										children: t.restaurantRecords.logoUrl
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-										type: "url",
-										dir: "ltr",
-										disabled: actionLoading,
-										placeholder: "https://...",
-										value: formState.logoUrl ?? "",
-										onChange: (e) => handleFieldChange("logoUrl", e.target.value),
-										className: "min-h-[44px] w-full rounded-lg border border-[#b89024]/30 bg-white px-3 py-2 font-mono text-[11px] text-slate-900 focus:border-[#D4AF37] focus:outline-none sm:min-h-0 dark:border-[#D4AF37]/28 dark:bg-slate-800 dark:text-slate-100"
-									}),
-									fieldErrors.logoUrl && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-										className: "text-[11px] text-red-600 dark:text-red-400",
-										children: t.restaurantRecords.validation[fieldErrors.logoUrl]
-									}),
-									formState.logoUrl?.trim() && getSafeImageUrl(formState.logoUrl) && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SafeRecordImage, {
-										url: formState.logoUrl,
-										alt: t.restaurantRecords.logoPreview,
-										fallbackLabel: t.restaurantRecords.noLogo,
-										className: "h-14 w-14 rounded-lg"
-									})
-								]
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "space-y-1.5",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-										className: "block font-medium text-slate-700 dark:text-slate-300",
-										children: t.restaurantRecords.bannerUrl
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-										type: "url",
-										dir: "ltr",
-										disabled: actionLoading,
-										placeholder: "https://...",
-										value: formState.bannerUrl ?? "",
-										onChange: (e) => handleFieldChange("bannerUrl", e.target.value),
-										className: "min-h-[44px] w-full rounded-lg border border-[#b89024]/30 bg-white px-3 py-2 font-mono text-[11px] text-slate-900 focus:border-[#D4AF37] focus:outline-none sm:min-h-0 dark:border-[#D4AF37]/28 dark:bg-slate-800 dark:text-slate-100"
-									}),
-									fieldErrors.bannerUrl && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-										className: "text-[11px] text-red-600 dark:text-red-400",
-										children: t.restaurantRecords.validation[fieldErrors.bannerUrl]
-									}),
-									formState.bannerUrl?.trim() && getSafeImageUrl(formState.bannerUrl) && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SafeRecordImage, {
-										url: formState.bannerUrl,
-										alt: t.restaurantRecords.bannerPreview,
-										fallbackLabel: t.restaurantRecords.noBanner,
-										className: "h-14 w-full rounded-lg",
-										variant: "banner"
-									})
-								]
-							})]
-						}),
-						actionError && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-red-800 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-200",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleAlert, { className: "mt-0.5 h-4 w-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "break-words",
-								children: actionError
-							})]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex flex-col-reverse gap-2.5 border-t border-[#b89024]/25 pt-3 sm:flex-row sm:justify-end sm:gap-2 dark:border-[#D4AF37]/20",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-								type: "button",
-								disabled: actionLoading,
-								onClick: () => {
-									setEditingRecord(null);
-									setFieldErrors({});
-									setActionError(null);
-								},
-								className: "min-h-[44px] w-full rounded-lg border border-[#b89024]/30 px-4 py-2 font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50 sm:min-h-0 sm:w-auto dark:border-[#D4AF37]/28 dark:text-slate-200 dark:hover:bg-slate-800",
-								children: t.common.cancel
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-								type: "submit",
-								disabled: actionLoading,
-								className: "inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-lg bg-[#D4AF37] px-4 py-2 font-semibold text-[#070709] hover:bg-[#E2C15A] disabled:opacity-50 sm:min-h-0 sm:w-auto",
-								children: [actionLoading && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "h-3.5 w-3.5 animate-spin" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.common.save })]
-							})]
-						})
-					]
-				})
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Modal, {
-				open: Boolean(statusTransitionTarget),
-				onClose: () => {
-					if (actionLoading) return;
-					setStatusTransitionTarget(null);
-					setActionError(null);
-				},
-				title: statusTransitionTarget?.nextStatus === "suspended" ? t.restaurantRecords.suspendConfirmTitle : t.restaurantRecords.reactivateConfirmTitle,
-				maxWidthClass: "max-w-md",
-				children: statusTransitionTarget && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "space-y-4 text-xs",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-							className: "leading-relaxed text-slate-600 dark:text-slate-300",
-							children: statusTransitionTarget.nextStatus === "suspended" ? t.restaurantRecords.suspendConfirmDesc : t.restaurantRecords.reactivateConfirmDesc
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex items-center justify-between gap-2 rounded-lg border border-[#b89024]/25 bg-slate-50 p-3 dark:border-[#D4AF37]/20 dark:bg-slate-800/50",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "truncate font-semibold text-slate-900 dark:text-[#F5E9C6]",
-								children: statusTransitionTarget.record.restaurantName
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-								className: "shrink-0 font-mono text-[11px] text-slate-500 dark:text-slate-400",
-								children: [
-									statusTransitionTarget.record.registrationStatus,
-									" →",
-									" ",
-									statusTransitionTarget.nextStatus
-								]
-							})]
-						}),
-						actionError && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-red-800 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-200",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleAlert, { className: "mt-0.5 h-4 w-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "break-words",
-								children: actionError
-							})]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex flex-col-reverse gap-2.5 border-t border-[#b89024]/25 pt-3 sm:flex-row sm:justify-end sm:gap-2 dark:border-[#D4AF37]/20",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-								type: "button",
-								disabled: actionLoading,
-								onClick: () => {
-									setStatusTransitionTarget(null);
-									setActionError(null);
-								},
-								className: "min-h-[44px] w-full rounded-lg border border-[#b89024]/30 px-4 py-2 font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50 sm:min-h-0 sm:w-auto dark:border-[#D4AF37]/28 dark:text-slate-200 dark:hover:bg-slate-800",
-								children: t.common.cancel
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-								type: "button",
-								disabled: actionLoading,
-								onClick: () => void handleConfirmStatusTransition(),
-								className: `inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-lg px-4 py-2 font-semibold text-white disabled:opacity-50 sm:min-h-0 sm:w-auto ${statusTransitionTarget.nextStatus === "suspended" ? "bg-amber-600 hover:bg-amber-700" : "bg-emerald-600 hover:bg-emerald-700"}`,
-								children: [actionLoading && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "h-3.5 w-3.5 animate-spin" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: statusTransitionTarget.nextStatus === "suspended" ? t.restaurantRecords.suspendActionLabel : t.restaurantRecords.reactivateActionLabel })]
-							})]
-						})
-					]
-				})
-			})
-		]
-	});
-}
-// src/pages/RestaurantRequestsPage.tsx
-var ALL_STATUSES$1 = [
-	"pending",
-	"approved",
-	"rejected",
-	"suspended"
-];
-function SafeRestaurantImage({ url, alt, fallbackLabel, className, iconClassName = "h-5 w-5", variant = "logo" }) {
-	const safeUrl = getSafeImageUrl(url);
-	const [failed, setFailed] = (0, import_react.useState)(false);
-	(0, import_react.useEffect)(() => {
-		setFailed(false);
-	}, [safeUrl]);
-	if (!safeUrl || failed) return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: `flex flex-col items-center justify-center gap-1 border border-[#b89024]/25 bg-slate-100/80 text-slate-400 dark:border-[#D4AF37]/20 dark:bg-slate-800/70 dark:text-slate-500 ${className}`,
-		"aria-label": fallbackLabel,
-		children: [failed ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ImageOff, { className: iconClassName }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Store, { className: iconClassName }), variant === "banner" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-			className: "text-xs",
-			children: failed ? alt : fallbackLabel
-		})]
-	});
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-		src: safeUrl,
-		alt,
-		loading: "lazy",
-		referrerPolicy: "no-referrer",
-		onError: () => setFailed(true),
-		className: `border border-[#b89024]/25 object-cover dark:border-[#D4AF37]/20 ${className}`
-	});
-}
-function RestaurantRequestsPage() {
-	const { language, t } = useLanguage();
-	const { currentAdmin, hasPermission } = useCurrentAdmin();
-	const { pushToast } = useToast();
-	const canManageRestaurants = hasPermission("restaurants.manage");
-	const [requests, setRequests] = (0, import_react.useState)([]);
-	const [loading, setLoading] = (0, import_react.useState)(canManageRestaurants);
-	const [error, setError] = (0, import_react.useState)(null);
-	const [isPermissionError, setIsPermissionError] = (0, import_react.useState)(false);
-	const [search, setSearch] = (0, import_react.useState)("");
-	const [statusFilter, setStatusFilter] = (0, import_react.useState)("all");
-	const [page, setPage] = (0, import_react.useState)(1);
-	const pageSize = 10;
-	const [selectedRequest, setSelectedRequest] = (0, import_react.useState)(null);
-	const [draftNotes, setDraftNotes] = (0, import_react.useState)("");
-	const [approveTarget, setApproveTarget] = (0, import_react.useState)(null);
-	const [rejectTarget, setRejectTarget] = (0, import_react.useState)(null);
-	const [rejectReason, setRejectReason] = (0, import_react.useState)("");
-	const [notesConfirmOpen, setNotesConfirmOpen] = (0, import_react.useState)(false);
-	const [actionLoading, setActionLoading] = (0, import_react.useState)(false);
-	const [actionError, setActionError] = (0, import_react.useState)(null);
-	const loadRequests = (0, import_react.useCallback)(async () => {
-		if (!canManageRestaurants) {
-			setRequests([]);
-			setLoading(false);
-			setError(null);
-			setIsPermissionError(false);
-			return null;
-		}
-		setLoading(true);
-		setError(null);
-		setIsPermissionError(false);
-		try {
-			const result = await restaurantsService.listRegistrationRequests();
-			setRequests(result.data);
-			return result.data;
-		} catch (err) {
-			const message = err instanceof Error ? err.message : t.common.errorDescription;
-			setError(message);
-			setIsPermissionError(err instanceof SupabaseIntegrationError ? err.isPermissionError : false);
-			return null;
-		} finally {
-			setLoading(false);
-		}
-	}, [canManageRestaurants, t.common.errorDescription]);
-	(0, import_react.useEffect)(() => {
-		loadRequests();
-	}, [loadRequests]);
-	const openDetails = (row) => {
-		setSelectedRequest(row);
-		setDraftNotes(row.adminNotes ?? "");
-		setActionError(null);
-	};
-	const syncSelectedAfterReload = (refreshedList, fallback) => {
-		const matched = refreshedList?.find((r) => r.id === fallback.id) ?? fallback;
-		if (selectedRequest?.id === fallback.id) {
-			setSelectedRequest(matched);
-			setDraftNotes(matched.adminNotes ?? "");
-		}
-	};
-	const statusCounts = (0, import_react.useMemo)(() => {
-		const counts = {
-			pending: 0,
-			approved: 0,
-			rejected: 0,
-			suspended: 0
-		};
-		for (const row of requests) counts[row.registrationStatus] += 1;
-		return counts;
-	}, [requests]);
-	const filteredRows = (0, import_react.useMemo)(() => filterRestaurantsLocally(requests, {
-		search,
-		status: statusFilter
-	}), [
-		requests,
-		search,
-		statusFilter
-	]);
-	const totalPages = Math.max(1, Math.ceil(filteredRows.length / pageSize));
-	const paginatedRows = filteredRows.slice((page - 1) * pageSize, page * pageSize);
-	const handleResetFilters = () => {
-		setSearch("");
-		setStatusFilter("all");
-		setPage(1);
-	};
-	const formatActionError = (err, fallback) => {
-		if (err instanceof SupabaseIntegrationError) {
-			if (err.isPermissionError) return `${t.restaurants.rlsErrorHint} (${err.message})`;
-			return err.message;
-		}
-		return err instanceof Error ? err.message : fallback;
-	};
-	const handleConfirmApprove = async () => {
-		if (!approveTarget || actionLoading) return;
-		setActionLoading(true);
-		setActionError(null);
-		try {
-			const verified = await restaurantsService.approveRequest(approveTarget.id);
-			const refreshedList = await loadRequests();
-			syncSelectedAfterReload(refreshedList, verified);
-			setApproveTarget(null);
-			pushToast({
-				variant: "success",
-				title: t.restaurants.approveSuccess,
-				description: verified.restaurantName
-			});
-		} catch (err) {
-			const message = formatActionError(err, t.restaurants.approveError);
-			setActionError(message);
-			pushToast({
-				variant: "error",
-				title: t.restaurants.approveError,
-				description: message
-			});
-		} finally {
-			setActionLoading(false);
-		}
-	};
-	const handleConfirmReject = async (e) => {
-		e.preventDefault();
-		if (!rejectTarget || actionLoading) return;
-		const trimmed = rejectReason.trim();
-		if (!trimmed) {
-			setActionError(t.restaurants.rejectReasonRequired);
-			return;
-		}
-		setActionLoading(true);
-		setActionError(null);
-		try {
-			const verified = await restaurantsService.rejectRequest(rejectTarget.id, trimmed);
-			const refreshedList = await loadRequests();
-			syncSelectedAfterReload(refreshedList, verified);
-			setRejectTarget(null);
-			setRejectReason("");
-			pushToast({
-				variant: "success",
-				title: t.restaurants.rejectSuccess,
-				description: verified.restaurantName
-			});
-		} catch (err) {
-			const message = formatActionError(err, t.restaurants.rejectError);
-			setActionError(message);
-			pushToast({
-				variant: "error",
-				title: t.restaurants.rejectError,
-				description: message
-			});
-		} finally {
-			setActionLoading(false);
-		}
-	};
-	const handleConfirmSaveNotes = async () => {
-		if (!selectedRequest || actionLoading) return;
-		setActionLoading(true);
-		setActionError(null);
-		try {
-			const verified = await restaurantsService.updateAdminNotes(selectedRequest.id, draftNotes, selectedRequest.registrationStatus);
-			const refreshedList = await loadRequests();
-			syncSelectedAfterReload(refreshedList, verified);
-			setNotesConfirmOpen(false);
-			pushToast({
-				variant: "success",
-				title: t.restaurants.notesSavedSuccess,
-				description: verified.restaurantName
-			});
-		} catch (err) {
-			const message = formatActionError(err, t.restaurants.notesSaveError);
-			setActionError(message);
-			pushToast({
-				variant: "error",
-				title: t.restaurants.notesSaveError,
-				description: message
-			});
-		} finally {
-			setActionLoading(false);
-		}
-	};
-	if (!canManageRestaurants) return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "mx-auto max-w-2xl rounded-xl border border-red-300/60 bg-white px-6 py-12 text-center dark:border-red-900/60 dark:bg-slate-900",
-		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-red-600 dark:bg-red-950/60 dark:text-red-400",
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Lock, { className: "h-6 w-6" })
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-				className: "mt-4 text-lg font-bold text-slate-900 dark:text-[#F5E9C6]",
-				children: t.restaurants.accessDeniedTitle
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-				className: "mt-2 text-sm text-slate-500 dark:text-slate-400",
-				children: t.restaurants.accessDeniedDesc
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "mt-4 inline-flex items-center rounded-lg border border-[#b89024]/30 bg-slate-50 px-3 py-1.5 font-mono text-xs text-slate-700 dark:border-[#D4AF37]/25 dark:bg-slate-800 dark:text-[#E2C15A]",
-				children: "restaurants.manage"
-			})
-		]
-	});
-	const notesDirty = selectedRequest !== null && draftNotes.trim() !== (selectedRequest.adminNotes ?? "").trim();
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "space-y-5",
-		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-					className: "text-xl font-bold text-slate-900 dark:text-[#F5E9C6]",
-					children: t.restaurants.title
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-					className: "mt-1 text-sm text-slate-500 dark:text-slate-400",
-					children: t.restaurants.subtitle
-				})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-					type: "button",
-					onClick: () => void loadRequests(),
-					disabled: loading,
-					className: "inline-flex min-h-[44px] w-full shrink-0 items-center justify-center gap-2 rounded-lg border border-[#b89024]/35 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 transition-colors hover:border-[#D4AF37]/60 hover:bg-[#D4AF37]/10 disabled:opacity-50 sm:min-h-0 sm:w-auto dark:border-[#D4AF37]/30 dark:bg-slate-900 dark:text-[#F5E9C6] dark:hover:bg-[#D4AF37]/12",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: `h-3.5 w-3.5 ${loading ? "animate-spin" : ""}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.common.refresh })]
-				})]
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "flex items-start gap-2.5 rounded-xl border border-[#b89024]/30 bg-white px-4 py-3 text-xs text-slate-600 dark:border-[#D4AF37]/24 dark:bg-slate-900 dark:text-slate-300",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Store, { className: "mt-0.5 h-4 w-4 shrink-0 text-[#9f7b16] dark:text-[#E2C15A]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.restaurants.phaseScopeNote })]
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-					type: "button",
-					onClick: () => {
-						setStatusFilter("all");
-						setPage(1);
-					},
-					className: `rounded-xl border p-3 text-start transition-colors ${statusFilter === "all" ? "border-[#D4AF37] bg-[#fbf6e6] dark:bg-[#1c1608]" : "border-[#b89024]/30 bg-white hover:bg-[#D4AF37]/5 dark:border-[#D4AF37]/22 dark:bg-slate-900 dark:hover:bg-[#D4AF37]/8"}`,
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "text-[11px] font-medium text-slate-500 dark:text-slate-400",
-						children: t.restaurants.totalRequests
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "mt-1 font-mono text-lg font-bold tabular-nums text-slate-900 dark:text-[#F5E9C6]",
-						children: formatNumber(requests.length, language)
-					})]
-				}), ALL_STATUSES$1.map((st) => {
-					const isSelected = statusFilter === st;
-					const label = st === "pending" ? t.restaurants.pendingCount : st === "approved" ? t.restaurants.approvedCount : st === "rejected" ? t.restaurants.rejectedCount : t.restaurants.suspendedCount;
-					return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-						type: "button",
-						onClick: () => {
-							setStatusFilter(st);
-							setPage(1);
-						},
-						className: `rounded-xl border p-3 text-start transition-colors ${isSelected ? "border-[#D4AF37] bg-[#fbf6e6] dark:bg-[#1c1608]" : "border-[#b89024]/30 bg-white hover:bg-[#D4AF37]/5 dark:border-[#D4AF37]/22 dark:bg-slate-900 dark:hover:bg-[#D4AF37]/8"}`,
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "text-[11px] font-medium text-slate-500 dark:text-slate-400",
-							children: label
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "mt-1 font-mono text-lg font-bold tabular-nums text-slate-900 dark:text-[#F5E9C6]",
-							children: formatNumber(statusCounts[st], language)
-						})]
-					}, st);
-				})]
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "grid grid-cols-1 gap-3 rounded-xl border border-[#b89024]/30 bg-white p-3.5 sm:grid-cols-3 sm:p-4 dark:border-[#D4AF37]/24 dark:bg-slate-900",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "relative sm:col-span-2",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, { className: "pointer-events-none absolute top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 start-3" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-						type: "search",
-						value: search,
-						onChange: (e) => {
-							setSearch(e.target.value);
-							setPage(1);
-						},
-						placeholder: t.restaurants.searchPlaceholder,
-						className: "min-h-[44px] w-full rounded-lg border border-[#b89024]/30 bg-slate-50 py-2 ps-9 pe-3 text-xs text-slate-900 focus:border-[#D4AF37] focus:bg-white focus:outline-none sm:min-h-0 dark:border-[#D4AF37]/28 dark:bg-slate-800 dark:text-slate-100"
-					})]
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "flex flex-col gap-2 sm:flex-row sm:items-center",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
-						value: statusFilter,
-						onChange: (e) => {
-							setStatusFilter(e.target.value);
-							setPage(1);
-						},
-						"aria-label": t.restaurants.filterStatusLabel,
-						className: "min-h-[44px] w-full rounded-lg border border-[#b89024]/30 bg-slate-50 px-3 py-2 text-xs text-slate-800 focus:border-[#D4AF37] focus:outline-none sm:min-h-0 dark:border-[#D4AF37]/28 dark:bg-slate-800 dark:text-slate-100",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("option", {
-							value: "all",
-							children: [
-								t.restaurants.registrationStatus,
-								": ",
-								t.common.all
-							]
-						}), ALL_STATUSES$1.map((st) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-							value: st,
-							children: t.statuses.restaurant[st]
-						}, st))]
-					}), (search || statusFilter !== "all") && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-						type: "button",
-						onClick: handleResetFilters,
-						className: "min-h-[44px] whitespace-nowrap rounded-lg border border-[#b89024]/30 px-3 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50 sm:min-h-0 dark:border-[#D4AF37]/28 dark:text-slate-300 dark:hover:bg-slate-800",
-						children: t.common.resetFilters
-					})]
-				})]
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(DataStateWrapper, {
-				loading,
-				error,
-				isPermissionError,
-				isEmpty: filteredRows.length === 0,
-				onRetry: () => void loadRequests(),
-				onResetFilters: search || statusFilter !== "all" ? handleResetFilters : void 0,
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "overflow-hidden rounded-xl border border-[#b89024]/30 bg-white dark:border-[#D4AF37]/24 dark:bg-slate-900",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "hidden overflow-x-auto md:block",
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("table", {
-								className: "w-full text-start text-xs",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("thead", {
-									className: "border-b border-[#b89024]/30 bg-slate-50/80 text-slate-500 dark:border-[#D4AF37]/24 dark:bg-slate-800/60 dark:text-slate-400",
-									children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", { children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-											className: "px-4 py-3 text-start font-medium",
-											children: t.restaurants.restaurantName
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-											className: "px-4 py-3 text-start font-medium",
-											children: t.restaurants.contact
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-											className: "px-4 py-3 text-start font-medium",
-											children: t.restaurants.registrationStatus
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-											className: "px-4 py-3 text-start font-medium",
-											children: t.restaurants.registeredAt
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-											className: "px-4 py-3 text-end font-medium",
-											children: t.common.actions
-										})
-									] })
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tbody", {
-									className: "divide-y divide-[#b89024]/18 dark:divide-[#D4AF37]/18",
-									children: paginatedRows.map((row) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", {
-										className: "transition-colors hover:bg-slate-50/70 dark:hover:bg-slate-800/40",
-										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-												className: "px-4 py-3",
-												children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-													className: "flex items-center gap-3",
-													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SafeRestaurantImage, {
-														url: row.logoUrl,
-														alt: row.restaurantName || t.restaurants.logoLabel,
-														fallbackLabel: t.restaurants.noLogo,
-														className: "h-10 w-10 shrink-0 rounded-lg",
-														iconClassName: "h-4 w-4"
-													}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-														className: "min-w-0",
-														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-															className: "truncate font-semibold text-slate-900 dark:text-slate-100",
-															children: row.restaurantName || "—"
-														}), row.legalName && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-															className: "truncate text-[11px] text-slate-500 dark:text-slate-400",
-															children: row.legalName
-														})]
-													})]
-												})
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-												className: "px-4 py-3 text-slate-600 dark:text-slate-300",
-												children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-													className: "space-y-0.5",
-													children: [row.phone ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-														dir: "ltr",
-														className: "font-mono text-[11px] tabular-nums",
-														children: row.phone
-													}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-														className: "text-[11px] text-slate-400",
-														children: t.restaurants.notProvided
-													}), row.email && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-														dir: "ltr",
-														className: "truncate text-[11px] text-slate-500 dark:text-slate-400",
-														children: row.email
-													})]
-												})
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-												className: "px-4 py-3",
-												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusTag, {
-													label: t.statuses.restaurant[row.registrationStatus],
-													tone: getRestaurantStatusTone(row.registrationStatus)
-												})
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-												className: "px-4 py-3 tabular-nums text-slate-500 dark:text-slate-400",
-												children: row.createdAt ? formatDateOnly(row.createdAt, language) : "—"
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-												className: "px-4 py-3",
-												children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-													className: "flex items-center justify-end gap-1.5",
-													children: [
-														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-															type: "button",
-															onClick: () => openDetails(row),
-															className: "inline-flex items-center gap-1 rounded-md border border-[#b89024]/30 px-2.5 py-1.5 text-[11px] font-medium text-slate-700 hover:bg-[#D4AF37]/10 dark:border-[#D4AF37]/25 dark:text-slate-200 dark:hover:bg-[#D4AF37]/12",
-															children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Eye, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.common.details })]
-														}),
-														row.registrationStatus !== "approved" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-															type: "button",
-															onClick: () => {
-																setActionError(null);
-																setApproveTarget(row);
-															},
-															title: t.restaurants.approve,
-															className: "inline-flex items-center gap-1 rounded-md border border-emerald-300/70 bg-emerald-50/70 px-2.5 py-1.5 text-[11px] font-medium text-emerald-800 hover:bg-emerald-100 dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-300 dark:hover:bg-emerald-950/70",
-															children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.restaurants.approve })]
-														}),
-														row.registrationStatus !== "rejected" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-															type: "button",
-															onClick: () => {
-																setActionError(null);
-																setRejectReason("");
-																setRejectTarget(row);
-															},
-															title: t.restaurants.reject,
-															className: "inline-flex items-center gap-1 rounded-md border border-red-300/70 bg-red-50/70 px-2.5 py-1.5 text-[11px] font-medium text-red-700 hover:bg-red-100 dark:border-red-800/60 dark:bg-red-950/40 dark:text-red-300 dark:hover:bg-red-950/70",
-															children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleX, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.restaurants.reject })]
-														})
-													]
-												})
-											})
-										]
-									}, row.id))
-								})]
-							})
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "divide-y divide-[#b89024]/25 md:hidden dark:divide-[#D4AF37]/18",
-							children: paginatedRows.map((row) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "space-y-3 p-4",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "flex items-start justify-between gap-2.5",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "flex min-w-0 items-center gap-2.5",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SafeRestaurantImage, {
-												url: row.logoUrl,
-												alt: row.restaurantName || t.restaurants.logoLabel,
-												fallbackLabel: t.restaurants.noLogo,
-												className: "h-11 w-11 shrink-0 rounded-lg"
-											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-												className: "min-w-0",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-													className: "truncate text-sm font-semibold text-slate-900 dark:text-slate-100",
-													children: row.restaurantName || "—"
-												}), row.legalName && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-													className: "truncate text-xs text-slate-500 dark:text-slate-400",
-													children: row.legalName
-												})]
-											})]
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusTag, {
-											label: t.statuses.restaurant[row.registrationStatus],
-											tone: getRestaurantStatusTone(row.registrationStatus)
-										})]
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500 dark:text-slate-400",
-										children: [
-											row.phone && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												dir: "ltr",
-												className: "font-mono",
-												children: row.phone
-											}),
-											row.email && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												dir: "ltr",
-												className: "truncate",
-												children: row.email
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: "tabular-nums",
-												children: row.createdAt ? formatDateOnly(row.createdAt, language) : "—"
-											})
-										]
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "flex flex-wrap items-center gap-2 pt-1",
-										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-												type: "button",
-												onClick: () => openDetails(row),
-												className: "inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-lg border border-[#b89024]/30 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-[#D4AF37]/28 dark:text-slate-200",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Eye, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.common.details })]
-											}),
-											row.registrationStatus !== "approved" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-												type: "button",
-												onClick: () => {
-													setActionError(null);
-													setApproveTarget(row);
-												},
-												className: "inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-emerald-300/70 bg-emerald-50/70 px-3 py-2 text-xs font-medium text-emerald-800 dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-300",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.restaurants.approve })]
-											}),
-											row.registrationStatus !== "rejected" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-												type: "button",
-												onClick: () => {
-													setActionError(null);
-													setRejectReason("");
-													setRejectTarget(row);
-												},
-												className: "inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-red-300/70 bg-red-50/70 px-3 py-2 text-xs font-medium text-red-700 dark:border-red-800/60 dark:bg-red-950/40 dark:text-red-300",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleX, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.restaurants.reject })]
-											})
-										]
-									})
-								]
-							}, row.id))
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Pagination, {
-							page,
-							totalPages,
-							totalItems: filteredRows.length,
-							onPageChange: setPage
-						})
-					]
-				})
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SlideOverDrawer, {
-				open: Boolean(selectedRequest),
-				onClose: () => {
-					if (actionLoading) return;
-					setSelectedRequest(null);
-					setActionError(null);
-				},
-				title: selectedRequest?.restaurantName || t.restaurants.detailsTitle,
-				subtitle: selectedRequest?.legalName ?? t.restaurants.detailsTitle,
-				children: selectedRequest && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "space-y-5 text-sm",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "space-y-3",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SafeRestaurantImage, {
-								url: selectedRequest.bannerUrl,
-								alt: t.restaurants.imageLoadError,
-								fallbackLabel: t.restaurants.noBanner,
-								className: "h-36 w-full rounded-xl",
-								iconClassName: "h-6 w-6",
-								variant: "banner"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex items-center justify-between gap-3",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex min-w-0 items-center gap-3",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SafeRestaurantImage, {
-										url: selectedRequest.logoUrl,
-										alt: selectedRequest.restaurantName || t.restaurants.logoLabel,
-										fallbackLabel: t.restaurants.noLogo,
-										className: "h-14 w-14 shrink-0 rounded-xl",
-										iconClassName: "h-6 w-6"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "min-w-0",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-											className: "truncate text-base font-bold text-slate-900 dark:text-[#F5E9C6]",
-											children: selectedRequest.restaurantName || "—"
-										}), selectedRequest.legalName && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-											className: "truncate text-xs text-slate-500 dark:text-slate-400",
-											children: selectedRequest.legalName
-										})]
-									})]
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusTag, {
-									label: t.statuses.restaurant[selectedRequest.registrationStatus],
-									tone: getRestaurantStatusTone(selectedRequest.registrationStatus)
-								})]
-							})]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "rounded-xl border border-[#b89024]/30 bg-slate-50/70 p-4 text-xs dark:border-[#D4AF37]/24 dark:bg-slate-800/40",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: "font-semibold text-slate-800 dark:text-slate-200",
-								children: t.restaurants.description
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-								className: "mt-1.5 whitespace-pre-wrap leading-relaxed text-slate-600 dark:text-slate-300",
-								children: selectedRequest.description || t.restaurants.notProvided
-							})]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "grid grid-cols-1 gap-3 rounded-xl border border-[#b89024]/30 p-4 text-xs sm:grid-cols-2 dark:border-[#D4AF37]/24",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex items-start gap-2",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Phone, { className: "mt-0.5 h-3.5 w-3.5 shrink-0 text-[#9f7b16] dark:text-[#D4AF37]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "min-w-0",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "text-slate-500 dark:text-slate-400",
-											children: t.restaurants.phone
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											dir: "ltr",
-											className: "mt-0.5 font-mono font-medium text-slate-900 dark:text-slate-100",
-											children: selectedRequest.phone || t.restaurants.notProvided
-										})]
-									})]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex items-start gap-2",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Mail, { className: "mt-0.5 h-3.5 w-3.5 shrink-0 text-[#9f7b16] dark:text-[#D4AF37]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "min-w-0",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "text-slate-500 dark:text-slate-400",
-											children: t.restaurants.email
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											dir: "ltr",
-											className: "mt-0.5 break-all font-medium text-slate-900 dark:text-slate-100",
-											children: selectedRequest.email || t.restaurants.notProvided
-										})]
-									})]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex items-start gap-2 sm:col-span-2",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MapPin, { className: "mt-0.5 h-3.5 w-3.5 shrink-0 text-[#9f7b16] dark:text-[#D4AF37]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "min-w-0",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "text-slate-500 dark:text-slate-400",
-											children: t.restaurants.address
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "mt-0.5 text-slate-900 dark:text-slate-100",
-											children: selectedRequest.address || t.restaurants.notProvided
-										})]
-									})]
-								})
-							]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "grid grid-cols-1 gap-3 rounded-xl border border-[#b89024]/30 bg-slate-50/70 p-4 text-xs sm:grid-cols-2 dark:border-[#D4AF37]/24 dark:bg-slate-800/40",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "text-slate-500 dark:text-slate-400",
-									children: t.restaurants.registeredAt
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "mt-1 tabular-nums text-slate-900 dark:text-slate-100",
-									children: selectedRequest.createdAt ? formatDateTime(selectedRequest.createdAt, language) : "—"
-								})] }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "text-slate-500 dark:text-slate-400",
-									children: t.restaurants.currentStatusLabel
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "mt-1 font-medium text-slate-900 dark:text-slate-100",
-									children: t.statuses.restaurant[selectedRequest.registrationStatus]
-								})] }),
-								selectedRequest.approvedBy && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "sm:col-span-2",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "text-slate-500 dark:text-slate-400",
-										children: t.restaurants.approvedBy
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										dir: "ltr",
-										className: "mt-1 break-all font-mono text-[11px] text-slate-800 dark:text-slate-200",
-										children: selectedRequest.approvedBy
-									})]
-								}),
-								selectedRequest.approvedAt && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "sm:col-span-2",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "text-slate-500 dark:text-slate-400",
-										children: t.restaurants.approvedAt
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "mt-1 tabular-nums text-slate-800 dark:text-slate-200",
-										children: formatDateTime(selectedRequest.approvedAt, language)
-									})]
-								})
-							]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "space-y-2.5 rounded-xl border border-[#b89024]/30 p-4 text-xs dark:border-[#D4AF37]/24",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "flex items-center justify-between gap-2",
-									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-										htmlFor: "restaurant-admin-notes",
-										className: "font-semibold text-slate-900 dark:text-slate-100",
-										children: t.restaurants.adminNotes
-									})
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									className: "text-[11px] text-slate-500 dark:text-slate-400",
-									children: t.restaurants.adminNotesHint
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
-									id: "restaurant-admin-notes",
-									rows: 4,
-									disabled: actionLoading,
-									value: draftNotes,
-									onChange: (e) => {
-										setDraftNotes(e.target.value);
-										setActionError(null);
-									},
-									placeholder: t.restaurants.adminNotesPlaceholder,
-									className: "w-full rounded-lg border border-[#b89024]/30 bg-white px-3 py-2 text-xs text-slate-900 focus:border-[#D4AF37] focus:outline-none disabled:opacity-60 dark:border-[#D4AF37]/28 dark:bg-slate-800 dark:text-slate-100"
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "flex justify-end",
-									children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-										type: "button",
-										disabled: !notesDirty || actionLoading,
-										onClick: () => {
-											setActionError(null);
-											setNotesConfirmOpen(true);
-										},
-										className: "inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg border border-[#b89024]/40 bg-[#fbf6e6] px-3.5 py-2 text-xs font-semibold text-[#61480a] transition-colors hover:bg-[#D4AF37]/25 disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-0 dark:border-[#D4AF37]/35 dark:bg-[#1a1509] dark:text-[#F5E9C6] dark:hover:bg-[#D4AF37]/20",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Save, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.restaurants.saveNotes })]
-									})
-								})
-							]
-						}),
-						actionError && !approveTarget && !rejectTarget && !notesConfirmOpen && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-xs text-red-800 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-200",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleAlert, { className: "mt-0.5 h-4 w-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "break-words",
-								children: actionError
-							})]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex flex-wrap items-center gap-2.5 border-t border-[#b89024]/30 pt-4 dark:border-[#D4AF37]/24",
-							children: [selectedRequest.registrationStatus !== "approved" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-								type: "button",
-								disabled: actionLoading,
-								onClick: () => {
-									setActionError(null);
-									setApproveTarget(selectedRequest);
-								},
-								className: "inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#D4AF37] px-4 py-2 text-xs font-semibold text-[#070709] transition-colors hover:bg-[#E2C15A] disabled:opacity-50 sm:min-h-0",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "h-4 w-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.restaurants.approve })]
-							}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex flex-1 items-center gap-1.5 text-xs text-emerald-700 dark:text-emerald-400",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "h-4 w-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.restaurants.alreadyApprovedNote })]
-							}), selectedRequest.registrationStatus !== "rejected" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-								type: "button",
-								disabled: actionLoading,
-								onClick: () => {
-									setActionError(null);
-									setRejectReason("");
-									setRejectTarget(selectedRequest);
-								},
-								className: "inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-lg border border-red-300 bg-red-600 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-red-700 disabled:opacity-50 sm:min-h-0",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Ban, { className: "h-4 w-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.restaurants.reject })]
-							}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex flex-1 items-center gap-1.5 text-xs text-red-700 dark:text-red-400",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleX, { className: "h-4 w-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.restaurants.alreadyRejectedNote })]
-							})]
-						})
-					]
-				})
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Modal, {
-				open: Boolean(approveTarget),
-				onClose: () => {
-					if (actionLoading) return;
-					setApproveTarget(null);
-					setActionError(null);
-				},
-				title: t.restaurants.approveConfirmTitle,
-				maxWidthClass: "max-w-md",
-				children: approveTarget && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "space-y-4 text-xs",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-							className: "leading-relaxed text-slate-600 dark:text-slate-300",
-							children: t.restaurants.approveConfirmDesc
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "space-y-1.5 rounded-lg border border-[#b89024]/25 bg-slate-50 p-3 dark:border-[#D4AF37]/20 dark:bg-slate-800/50",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: "font-semibold text-slate-900 dark:text-[#F5E9C6]",
-								children: approveTarget.restaurantName
-							}), currentAdmin?.userId && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								dir: "ltr",
-								className: "break-all font-mono text-[11px] text-slate-500 dark:text-slate-400",
-								children: ["approved_by: ", currentAdmin.userId]
-							})]
-						}),
-						actionError && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-red-800 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-200",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleAlert, { className: "mt-0.5 h-4 w-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "break-words",
-								children: actionError
-							})]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex flex-col-reverse gap-2.5 border-t border-[#b89024]/25 pt-3 sm:flex-row sm:justify-end sm:gap-2 dark:border-[#D4AF37]/20",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-								type: "button",
-								disabled: actionLoading,
-								onClick: () => {
-									setApproveTarget(null);
-									setActionError(null);
-								},
-								className: "min-h-[44px] w-full rounded-lg border border-[#b89024]/30 px-4 py-2 font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50 sm:min-h-0 sm:w-auto dark:border-[#D4AF37]/28 dark:text-slate-200 dark:hover:bg-slate-800",
-								children: t.common.cancel
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-								type: "button",
-								disabled: actionLoading,
-								onClick: () => void handleConfirmApprove(),
-								className: "inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-lg bg-[#D4AF37] px-4 py-2 font-semibold text-[#070709] hover:bg-[#E2C15A] disabled:opacity-50 sm:min-h-0 sm:w-auto",
-								children: [actionLoading && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "h-3.5 w-3.5 animate-spin" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.restaurants.approveActionLabel })]
-							})]
-						})
-					]
-				})
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Modal, {
-				open: Boolean(rejectTarget),
-				onClose: () => {
-					if (actionLoading) return;
-					setRejectTarget(null);
-					setRejectReason("");
-					setActionError(null);
-				},
-				title: t.restaurants.rejectModalTitle,
-				maxWidthClass: "max-w-md",
-				children: rejectTarget && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
-					onSubmit: (e) => void handleConfirmReject(e),
-					className: "space-y-4 text-xs",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-							className: "leading-relaxed text-slate-600 dark:text-slate-300",
-							children: t.restaurants.rejectModalDesc
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "rounded-lg border border-[#b89024]/25 bg-slate-50 px-3 py-2 font-semibold text-slate-900 dark:border-[#D4AF37]/20 dark:bg-slate-800/50 dark:text-[#F5E9C6]",
-							children: rejectTarget.restaurantName
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-							htmlFor: "restaurant-reject-reason",
-							className: "mb-1.5 block font-medium text-slate-700 dark:text-slate-300",
-							children: t.restaurants.rejectReasonLabel
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
-							id: "restaurant-reject-reason",
-							rows: 4,
-							required: true,
-							disabled: actionLoading,
-							value: rejectReason,
-							onChange: (e) => {
-								setRejectReason(e.target.value);
-								setActionError(null);
-							},
-							placeholder: t.restaurants.rejectReasonPlaceholder,
-							className: "w-full rounded-lg border border-[#b89024]/30 bg-white px-3 py-2 text-xs text-slate-900 focus:border-red-500 focus:outline-none disabled:opacity-60 dark:border-[#D4AF37]/28 dark:bg-slate-800 dark:text-slate-100"
-						})] }),
-						actionError && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-red-800 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-200",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleAlert, { className: "mt-0.5 h-4 w-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "break-words",
-								children: actionError
-							})]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex flex-col-reverse gap-2.5 border-t border-[#b89024]/25 pt-3 sm:flex-row sm:justify-end sm:gap-2 dark:border-[#D4AF37]/20",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-								type: "button",
-								disabled: actionLoading,
-								onClick: () => {
-									setRejectTarget(null);
-									setRejectReason("");
-									setActionError(null);
-								},
-								className: "min-h-[44px] w-full rounded-lg border border-[#b89024]/30 px-4 py-2 font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50 sm:min-h-0 sm:w-auto dark:border-[#D4AF37]/28 dark:text-slate-200 dark:hover:bg-slate-800",
-								children: t.common.cancel
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-								type: "submit",
-								disabled: actionLoading || rejectReason.trim().length === 0,
-								className: "inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-lg bg-red-600 px-4 py-2 font-semibold text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-0 sm:w-auto",
-								children: [actionLoading && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "h-3.5 w-3.5 animate-spin" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.restaurants.rejectActionLabel })]
-							})]
-						})
-					]
-				})
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Modal, {
-				open: notesConfirmOpen && Boolean(selectedRequest),
-				onClose: () => {
-					if (actionLoading) return;
-					setNotesConfirmOpen(false);
-					setActionError(null);
-				},
-				title: t.restaurants.confirmSaveNotesTitle,
-				maxWidthClass: "max-w-md",
-				children: selectedRequest && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "space-y-4 text-xs",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-							className: "leading-relaxed text-slate-600 dark:text-slate-300",
-							children: t.restaurants.confirmSaveNotesDesc
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "space-y-1.5 rounded-lg border border-[#b89024]/25 bg-slate-50 p-3 dark:border-[#D4AF37]/20 dark:bg-slate-800/50",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex items-center justify-between gap-2",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "font-semibold text-slate-900 dark:text-[#F5E9C6]",
-									children: selectedRequest.restaurantName
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusTag, {
-									label: t.statuses.restaurant[selectedRequest.registrationStatus],
-									tone: getRestaurantStatusTone(selectedRequest.registrationStatus)
-								})]
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-								className: "max-h-24 overflow-y-auto whitespace-pre-wrap text-[11px] text-slate-600 dark:text-slate-300",
-								children: draftNotes.trim() || t.common.none
-							})]
-						}),
-						actionError && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-red-800 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-200",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleAlert, { className: "mt-0.5 h-4 w-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "break-words",
-								children: actionError
-							})]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex flex-col-reverse gap-2.5 border-t border-[#b89024]/25 pt-3 sm:flex-row sm:justify-end sm:gap-2 dark:border-[#D4AF37]/20",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-								type: "button",
-								disabled: actionLoading,
-								onClick: () => {
-									setNotesConfirmOpen(false);
-									setActionError(null);
-								},
-								className: "min-h-[44px] w-full rounded-lg border border-[#b89024]/30 px-4 py-2 font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50 sm:min-h-0 sm:w-auto dark:border-[#D4AF37]/28 dark:text-slate-200 dark:hover:bg-slate-800",
-								children: t.common.cancel
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-								type: "button",
-								disabled: actionLoading,
-								onClick: () => void handleConfirmSaveNotes(),
-								className: "inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-lg bg-[#D4AF37] px-4 py-2 font-semibold text-[#070709] hover:bg-[#E2C15A] disabled:opacity-50 sm:min-h-0 sm:w-auto",
-								children: [actionLoading && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "h-3.5 w-3.5 animate-spin" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.common.confirm })]
-							})]
-						})
-					]
-				})
 			})
 		]
 	});
@@ -117696,6 +113647,6625 @@ function QrCameraScanner({ disabled = false, onDecoded, labels }) {
 		]
 	});
 }
+// src/pages/QrRecoveryPage.tsx
+var BATCH_PAGE_SIZE = 50;
+var HISTORY_PAGE_SIZE = 50;
+var PREVIEW_PAGE_SIZE = 24;
+function sanitizeShareErrorDetail(raw) {
+	const trimmed = raw.trim();
+	if (!trimmed) return null;
+	if (/https?:\/\/|file:\/\//i.test(trimmed)) return null;
+	return trimmed.length > 140 ? `${trimmed.slice(0, 140)}…` : trimmed;
+}
+function isKnownCardStatus(status) {
+	return KNOWN_CARD_STATUSES$2.includes(status);
+}
+function QrRecoveryPage() {
+	const { language, t } = useLanguage();
+	const { hasPermission } = useCurrentAdmin();
+	const { pushToast } = useToast();
+	const canManageCards = hasPermission("cards.manage");
+	const [activeTab, setActiveTab] = (0, import_react.useState)("batches");
+	const [servicesList, setServicesList] = (0, import_react.useState)([]);
+	const serviceById = (0, import_react.useMemo)(() => {
+		const map = /* @__PURE__ */ new Map();
+		for (const srv of servicesList) map.set(srv.id, srv);
+		return map;
+	}, [servicesList]);
+	(0, import_react.useEffect)(() => {
+		if (!canManageCards) return;
+		let active = true;
+		servicesService.listServices().then((res) => {
+			if (active) setServicesList(res.data);
+		}).catch(() => {});
+		return () => {
+			active = false;
+		};
+	}, [canManageCards]);
+	const [recoverySession, setRecoverySession] = (0, import_react.useState)(null);
+	const [previewPage, setPreviewPage] = (0, import_react.useState)(1);
+	const [confirmCloseSessionOpen, setConfirmCloseSessionOpen] = (0, import_react.useState)(false);
+	const isNativeShare = isNativePdfShareMode();
+	const [generatingPdf, setGeneratingPdf] = (0, import_react.useState)(false);
+	const [pdfProgress, setPdfProgress] = (0, import_react.useState)(null);
+	const [pdfError, setPdfError] = (0, import_react.useState)(null);
+	const [pdfNotice, setPdfNotice] = (0, import_react.useState)(null);
+	(0, import_react.useEffect)(() => {
+		return () => {
+			setRecoverySession(null);
+		};
+	}, []);
+	const [batches, setBatches] = (0, import_react.useState)([]);
+	const [batchesLoading, setBatchesLoading] = (0, import_react.useState)(false);
+	const [batchesLoadingMore, setBatchesLoadingMore] = (0, import_react.useState)(false);
+	const [batchesError, setBatchesError] = (0, import_react.useState)(null);
+	const [batchesPermissionError, setBatchesPermissionError] = (0, import_react.useState)(false);
+	const [batchesHasMore, setBatchesHasMore] = (0, import_react.useState)(false);
+	const [selectedBatch, setSelectedBatch] = (0, import_react.useState)(null);
+	const [selectedStatuses, setSelectedStatuses] = (0, import_react.useState)([...DEFAULT_BATCH_RECOVERY_STATUSES]);
+	const [batchModalStep, setBatchModalStep] = (0, import_react.useState)("select");
+	const [recoveringBatch, setRecoveringBatch] = (0, import_react.useState)(false);
+	const [batchModalError, setBatchModalError] = (0, import_react.useState)(null);
+	const [cardSearchQuery, setCardSearchQuery] = (0, import_react.useState)("");
+	const [cardSearching, setCardSearching] = (0, import_react.useState)(false);
+	const [cardSearchError, setCardSearchError] = (0, import_react.useState)(null);
+	const [cardSearchExecuted, setCardSearchExecuted] = (0, import_react.useState)(false);
+	const [cardSearchResults, setCardSearchResults] = (0, import_react.useState)([]);
+	const [selectedSingleCard, setSelectedSingleCard] = (0, import_react.useState)(null);
+	const [recoveringSingleCard, setRecoveringSingleCard] = (0, import_react.useState)(false);
+	const [singleCardError, setSingleCardError] = (0, import_react.useState)(null);
+	const [scanValidating, setScanValidating] = (0, import_react.useState)(false);
+	const [scanError, setScanError] = (0, import_react.useState)(null);
+	const [scanResult, setScanResult] = (0, import_react.useState)(null);
+	const [scannerResetKey, setScannerResetKey] = (0, import_react.useState)(0);
+	const [historyFilterBatchId, setHistoryFilterBatchId] = (0, import_react.useState)("all");
+	const [historyEntries, setHistoryEntries] = (0, import_react.useState)([]);
+	const [historyLoading, setHistoryLoading] = (0, import_react.useState)(false);
+	const [historyLoadingMore, setHistoryLoadingMore] = (0, import_react.useState)(false);
+	const [historyError, setHistoryError] = (0, import_react.useState)(null);
+	const [historyPermissionError, setHistoryPermissionError] = (0, import_react.useState)(false);
+	const [historyHasMore, setHistoryHasMore] = (0, import_react.useState)(false);
+	const loadBatches = (0, import_react.useCallback)(async (offset = 0, append = false) => {
+		if (!canManageCards) return;
+		if (append) setBatchesLoadingMore(true);
+		else {
+			setBatchesLoading(true);
+			setBatchesError(null);
+			setBatchesPermissionError(false);
+		}
+		try {
+			const res = await qrRecoveryService.listBatches({
+				limit: BATCH_PAGE_SIZE,
+				offset
+			});
+			setBatches((prev) => {
+				if (!append) return res.data;
+				const seen = new Set(prev.map((item) => item.batchId));
+				const merged = [...prev];
+				for (const item of res.data) if (!seen.has(item.batchId)) merged.push(item);
+				return merged;
+			});
+			setBatchesHasMore(res.data.length === BATCH_PAGE_SIZE);
+		} catch (err) {
+			const message = err instanceof Error ? err.message : t.common.errorDescription;
+			setBatchesError(message);
+			const maybePerm = err && typeof err === "object" && "isPermissionError" in err ? Boolean(err.isPermissionError) : false;
+			setBatchesPermissionError(maybePerm);
+		} finally {
+			setBatchesLoading(false);
+			setBatchesLoadingMore(false);
+		}
+	}, [canManageCards, t.common.errorDescription]);
+	const loadHistory = (0, import_react.useCallback)(async (batchIdFilter, offset = 0, append = false) => {
+		if (!canManageCards) return;
+		if (append) setHistoryLoadingMore(true);
+		else {
+			setHistoryLoading(true);
+			setHistoryError(null);
+			setHistoryPermissionError(false);
+		}
+		try {
+			const res = await qrRecoveryService.listHistory({
+				batchId: batchIdFilter === "all" ? null : batchIdFilter,
+				limit: HISTORY_PAGE_SIZE,
+				offset
+			});
+			setHistoryEntries((prev) => {
+				if (!append) return res.data;
+				const seen = new Set(prev.map((item) => item.operationId));
+				const merged = [...prev];
+				for (const item of res.data) if (!seen.has(item.operationId)) merged.push(item);
+				return merged;
+			});
+			setHistoryHasMore(res.data.length === HISTORY_PAGE_SIZE);
+		} catch (err) {
+			const message = err instanceof Error ? err.message : t.common.errorDescription;
+			setHistoryError(message);
+			const maybePerm = err && typeof err === "object" && "isPermissionError" in err ? Boolean(err.isPermissionError) : false;
+			setHistoryPermissionError(maybePerm);
+		} finally {
+			setHistoryLoading(false);
+			setHistoryLoadingMore(false);
+		}
+	}, [canManageCards, t.common.errorDescription]);
+	(0, import_react.useEffect)(() => {
+		if (!canManageCards) return;
+		loadBatches(0, false);
+	}, [canManageCards, loadBatches]);
+	(0, import_react.useEffect)(() => {
+		if (!canManageCards || activeTab !== "history") return;
+		loadHistory(historyFilterBatchId, 0, false);
+	}, [
+		activeTab,
+		canManageCards,
+		historyFilterBatchId,
+		loadHistory
+	]);
+	const getServiceLabel = (0, import_react.useCallback)((item) => {
+		const fallback = item.serviceId ? serviceById.get(item.serviceId) : void 0;
+		if (language === "ar") return item.serviceNameAr || item.serviceNameEn || fallback?.nameAr || fallback?.nameEn || item.serviceCode || fallback?.serviceCode || "—";
+		return item.serviceNameEn || item.serviceNameAr || fallback?.nameEn || fallback?.nameAr || item.serviceCode || fallback?.serviceCode || "—";
+	}, [language, serviceById]);
+	const getStatusLabel = (0, import_react.useCallback)((status) => {
+		const normalized = status.trim().toLowerCase();
+		if (isKnownCardStatus(normalized)) return t.statuses.card[normalized];
+		return status;
+	}, [t.statuses.card]);
+	const batchModalStatusRows = (0, import_react.useMemo)(() => {
+		if (!selectedBatch) return [];
+		const seen = /* @__PURE__ */ new Set();
+		const rows = [];
+		for (const status of RECOVERABLE_CARD_STATUSES) {
+			seen.add(status);
+			rows.push({
+				status,
+				count: selectedBatch.statusCounts[status] ?? 0,
+				recoverable: true
+			});
+		}
+		for (const status of KNOWN_CARD_STATUSES$2) {
+			if (seen.has(status)) continue;
+			seen.add(status);
+			rows.push({
+				status,
+				count: selectedBatch.statusCounts[status] ?? 0,
+				recoverable: isRecoverableCardStatus(status)
+			});
+		}
+		for (const [status, count] of Object.entries(selectedBatch.statusCounts)) {
+			if (seen.has(status)) continue;
+			seen.add(status);
+			rows.push({
+				status,
+				count,
+				recoverable: isRecoverableCardStatus(status)
+			});
+		}
+		return rows;
+	}, [selectedBatch]);
+	const selectedBatchCardTotal = (0, import_react.useMemo)(() => {
+		if (!selectedBatch) return 0;
+		return selectedStatuses.reduce((sum, status) => sum + (selectedBatch.statusCounts[status] ?? 0), 0);
+	}, [selectedBatch, selectedStatuses]);
+	const openBatchRecoveryModal = (batch) => {
+		setSelectedBatch(batch);
+		setSelectedStatuses([...DEFAULT_BATCH_RECOVERY_STATUSES]);
+		setBatchModalStep("select");
+		setBatchModalError(null);
+	};
+	const closeBatchRecoveryModal = () => {
+		if (recoveringBatch) return;
+		setSelectedBatch(null);
+		setBatchModalError(null);
+		setBatchModalStep("select");
+	};
+	const toggleBatchStatus = (status) => {
+		setSelectedStatuses((prev) => prev.includes(status) ? prev.filter((item) => item !== status) : [...prev, status]);
+		setBatchModalError(null);
+	};
+	const handleConfirmBatchRecovery = async () => {
+		if (!selectedBatch || recoveringBatch || selectedStatuses.length === 0) return;
+		setRecoveringBatch(true);
+		setBatchModalError(null);
+		try {
+			const res = await qrRecoveryService.recoverBatch(selectedBatch.batchId, selectedStatuses);
+			const fallbackService = selectedBatch.serviceId ? serviceById.get(selectedBatch.serviceId) : void 0;
+			setPdfError(null);
+			setPdfNotice(null);
+			setPdfProgress(null);
+			setPreviewPage(1);
+			setRecoverySession({
+				mode: "batch",
+				operationId: res.data.operationId,
+				batchId: res.data.batchId || selectedBatch.batchId,
+				batchCode: selectedBatch.batchCode,
+				serviceCode: selectedBatch.serviceCode || fallbackService?.serviceCode || "",
+				serviceNameAr: selectedBatch.serviceNameAr || fallbackService?.nameAr || selectedBatch.serviceCode || "QREZA",
+				serviceNameEn: selectedBatch.serviceNameEn || fallbackService?.nameEn || selectedBatch.serviceCode || "QREZA",
+				reissuedCount: res.data.reissuedCount,
+				cards: res.data.cards
+			});
+			setSelectedBatch(null);
+			setBatchModalStep("select");
+			pushToast({
+				variant: "success",
+				title: t.qrRecovery.batchModal.successTitle,
+				description: `${selectedBatch.batchCode} (${formatNumber(res.data.reissuedCount, language)})`
+			});
+			await loadBatches(0, false);
+			if (activeTab === "history") await loadHistory(historyFilterBatchId, 0, false);
+		} catch (err) {
+			const msg = err instanceof Error ? err.message : t.common.operationFailed;
+			setBatchModalError(msg);
+			pushToast({
+				variant: "error",
+				title: t.common.operationFailed,
+				description: msg
+			});
+		} finally {
+			setRecoveringBatch(false);
+		}
+	};
+	const handleSearchSingleCard = async (e) => {
+		e.preventDefault();
+		const query = cardSearchQuery.trim();
+		if (!query || cardSearching) return;
+		setCardSearching(true);
+		setCardSearchError(null);
+		setSingleCardError(null);
+		setCardSearchExecuted(true);
+		setSelectedSingleCard(null);
+		try {
+			const res = await qrRecoveryService.searchCardBySerial(query, serviceById);
+			setCardSearchResults(res.data);
+			const exactMatch = res.data.find((item) => item.serialNumber.toLowerCase() === query.toLowerCase());
+			if (exactMatch) setSelectedSingleCard(exactMatch);
+			else if (res.data.length === 1) setSelectedSingleCard(res.data[0]);
+		} catch (err) {
+			const msg = err instanceof Error ? err.message : t.common.errorDescription;
+			setCardSearchError(msg);
+			setCardSearchResults([]);
+		} finally {
+			setCardSearching(false);
+		}
+	};
+	const handleConfirmSingleCardRecovery = async () => {
+		if (!selectedSingleCard || recoveringSingleCard) return;
+		if (!isRecoverableCardStatus(selectedSingleCard.status)) return;
+		setRecoveringSingleCard(true);
+		setSingleCardError(null);
+		try {
+			const res = await qrRecoveryService.recoverCard(selectedSingleCard.cardId);
+			const fallbackService = selectedSingleCard.serviceId ? serviceById.get(selectedSingleCard.serviceId) : void 0;
+			const recoveredCard = {
+				cardId: res.data.cardId || selectedSingleCard.cardId,
+				serialNumber: res.data.serialNumber || selectedSingleCard.serialNumber,
+				status: res.data.status || selectedSingleCard.status,
+				qrToken: res.data.qrToken,
+				publicUrl: res.data.publicUrl
+			};
+			setPdfError(null);
+			setPdfNotice(null);
+			setPdfProgress(null);
+			setPreviewPage(1);
+			setRecoverySession({
+				mode: "single",
+				operationId: res.data.operationId,
+				batchId: selectedSingleCard.batchId ?? "",
+				batchCode: selectedSingleCard.batchCode || recoveredCard.serialNumber,
+				serviceCode: selectedSingleCard.serviceCode || fallbackService?.serviceCode || "",
+				serviceNameAr: selectedSingleCard.serviceNameAr || fallbackService?.nameAr || selectedSingleCard.serviceCode || "QREZA",
+				serviceNameEn: selectedSingleCard.serviceNameEn || fallbackService?.nameEn || selectedSingleCard.serviceCode || "QREZA",
+				reissuedCount: 1,
+				cards: [recoveredCard]
+			});
+			setSelectedSingleCard(null);
+			pushToast({
+				variant: "success",
+				title: t.qrRecovery.singleCard.successTitle,
+				description: recoveredCard.serialNumber
+			});
+			if (activeTab === "history") await loadHistory(historyFilterBatchId, 0, false);
+		} catch (err) {
+			const msg = err instanceof Error ? err.message : t.common.operationFailed;
+			setSingleCardError(msg);
+			pushToast({
+				variant: "error",
+				title: t.common.operationFailed,
+				description: msg
+			});
+		} finally {
+			setRecoveringSingleCard(false);
+		}
+	};
+	const handleQrDecoded = (0, import_react.useCallback)(async (rawQrPayload) => {
+		setScanValidating(true);
+		setScanError(null);
+		setScanResult(null);
+		try {
+			const res = await qrRecoveryService.scanQrCard(rawQrPayload);
+			setScanResult(res.data);
+		} catch (err) {
+			const msg = err instanceof Error ? err.message : t.common.errorDescription;
+			setScanError(msg);
+		} finally {
+			setScanValidating(false);
+		}
+	}, [t.common.errorDescription]);
+	const handleResetScanner = () => {
+		setScanResult(null);
+		setScanError(null);
+		setScannerResetKey((prev) => prev + 1);
+	};
+	const pdfExportBatch = (0, import_react.useMemo)(() => {
+		if (!recoverySession || recoverySession.cards.length === 0) return null;
+		return toPdfExportBatch({
+			batchId: recoverySession.batchId || recoverySession.operationId,
+			batchCode: recoverySession.batchCode || recoverySession.cards[0].serialNumber,
+			cards: recoverySession.cards
+		});
+	}, [recoverySession]);
+	const pdfValidation = (0, import_react.useMemo)(() => {
+		if (!pdfExportBatch) return null;
+		return validateBatchForExport(pdfExportBatch);
+	}, [pdfExportBatch]);
+	const handleExportRecoveredPdf = async () => {
+		if (!recoverySession || !pdfExportBatch || generatingPdf) return;
+		if (!validateBatchForExport(pdfExportBatch).valid) {
+			setPdfError(t.qrRecovery.resultPanel.pdfValidationError);
+			pushToast({
+				variant: "error",
+				title: t.qrRecovery.resultPanel.pdfGenericError,
+				description: t.qrRecovery.resultPanel.pdfValidationError
+			});
+			return;
+		}
+		const serviceLabel = language === "ar" ? recoverySession.serviceNameAr || recoverySession.serviceCode || "QREZA" : recoverySession.serviceNameEn || recoverySession.serviceCode || "QREZA";
+		setGeneratingPdf(true);
+		setPdfError(null);
+		setPdfNotice(null);
+		setPdfProgress({
+			processed: 0,
+			total: pdfExportBatch.cards.length,
+			percent: 0
+		});
+		try {
+			const result = await generateCardsPdf({
+				batch: pdfExportBatch,
+				serviceCode: recoverySession.serviceCode,
+				serviceName: serviceLabel,
+				language,
+				onProgress: setPdfProgress,
+				download: true
+			});
+			if (!result.pdfGenerated) throw new Error(t.qrRecovery.resultPanel.pdfGenericError);
+			if (result.deliveryMethod === "native_share") {
+				if (result.deliveryStatus === "share_canceled") {
+					setPdfNotice(t.qrRecovery.resultPanel.pdfShareCanceled);
+					pushToast({
+						variant: "warning",
+						title: t.qrRecovery.resultPanel.pdfShareCanceled,
+						description: result.filename
+					});
+					return;
+				}
+				if (result.deliveryStatus !== "share_completed" || !result.shareCompleted) {
+					setPdfError(t.qrRecovery.resultPanel.pdfShareError);
+					pushToast({
+						variant: "error",
+						title: t.qrRecovery.resultPanel.pdfShareError,
+						description: result.filename
+					});
+					return;
+				}
+				setPdfNotice(t.qrRecovery.resultPanel.pdfShareOpened);
+				pushToast({
+					variant: "info",
+					title: t.qrRecovery.resultPanel.pdfShareOpened,
+					description: result.filename
+				});
+				return;
+			}
+			if (result.deliveryMethod !== "browser_download" || result.deliveryStatus !== "download_initiated" || !result.downloadInitiated) throw new Error(t.qrRecovery.resultPanel.pdfDownloadHandoffError);
+			setPdfNotice(t.qrRecovery.resultPanel.pdfDownloadInitiated);
+			pushToast({
+				variant: "info",
+				title: t.qrRecovery.resultPanel.pdfDownloadInitiated,
+				description: result.filename
+			});
+		} catch (err) {
+			let msg = t.qrRecovery.resultPanel.pdfGenericError;
+			if (isPdfExportError(err)) {
+				if (err.phase === "share") {
+					const base = err.nativeStage === "cache_write" ? t.qrRecovery.resultPanel.pdfShareCacheError : t.qrRecovery.resultPanel.pdfShareError;
+					const detail = sanitizeShareErrorDetail(err.message);
+					msg = detail ? `${base} (${detail})` : base;
+				} else if (err.phase === "download") msg = t.qrRecovery.resultPanel.pdfDownloadHandoffError;
+				else if (err.phase === "validation") msg = t.qrRecovery.resultPanel.pdfValidationError;
+				else if (err.message.trim()) msg = err.message;
+			} else if (err instanceof Error && err.message.trim()) msg = err.message;
+			setPdfError(msg);
+			pushToast({
+				variant: "error",
+				title: t.qrRecovery.resultPanel.pdfGenericError,
+				description: msg
+			});
+		} finally {
+			setGeneratingPdf(false);
+			setPdfProgress(null);
+		}
+	};
+	const handlePrintSession = () => {
+		if (!recoverySession || recoverySession.cards.length === 0) return;
+		window.print();
+	};
+	const handleClearRecoverySession = () => {
+		setRecoverySession(null);
+		setPreviewPage(1);
+		setPdfError(null);
+		setPdfNotice(null);
+		setPdfProgress(null);
+		setConfirmCloseSessionOpen(false);
+	};
+	const unifiedHistory = (0, import_react.useMemo)(() => buildUnifiedRecoveryTimeline(historyEntries, batches, historyFilterBatchId === "all" ? null : historyFilterBatchId), [
+		batches,
+		historyEntries,
+		historyFilterBatchId
+	]);
+	const getOperationTypeLabel = (entry) => {
+		if (entry.isOriginalBatchCreation) return t.qrRecovery.history.originalCreationLabel;
+		const lower = entry.operationType.toLowerCase();
+		if (lower.includes("batch_creat") || lower === "created" || lower === "original_batch") return t.qrRecovery.history.originalCreationLabel;
+		if (lower.includes("batch")) return t.qrRecovery.history.batchRecoveryLabel;
+		if (lower.includes("card") || lower.includes("single")) return t.qrRecovery.history.cardRecoveryLabel;
+		return entry.operationType;
+	};
+	const previewCards = recoverySession?.cards ?? [];
+	const previewTotalPages = Math.max(1, Math.ceil(previewCards.length / PREVIEW_PAGE_SIZE));
+	const paginatedPreviewCards = previewCards.slice((previewPage - 1) * PREVIEW_PAGE_SIZE, previewPage * PREVIEW_PAGE_SIZE);
+	if (!canManageCards) return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "mx-auto max-w-2xl rounded-xl border border-red-300/60 bg-white px-6 py-12 text-center dark:border-red-900/60 dark:bg-slate-900",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-red-600 dark:bg-red-950/60 dark:text-red-400",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Lock, { className: "h-6 w-6" })
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+				className: "mt-4 text-lg font-bold text-slate-900 dark:text-[#F5E9C6]",
+				children: t.qrRecovery.accessDeniedTitle
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				className: "mt-2 text-sm text-slate-500 dark:text-slate-400",
+				children: t.qrRecovery.accessDeniedDesc
+			})
+		]
+	});
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: recoverySession ? "space-y-5 print:hidden" : "space-y-5",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+					className: "text-xl font-bold text-slate-900 dark:text-[#F5E9C6]",
+					children: t.qrRecovery.title
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					className: "mt-1 text-sm text-slate-500 dark:text-slate-400",
+					children: t.qrRecovery.subtitle
+				})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+					type: "button",
+					onClick: () => {
+						if (activeTab === "batches") loadBatches(0, false);
+						if (activeTab === "history") {
+							loadBatches(0, false);
+							loadHistory(historyFilterBatchId, 0, false);
+						}
+					},
+					disabled: activeTab === "singleCard" || activeTab === "scanner" || batchesLoading || historyLoading,
+					className: "inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-lg border border-[#b89024]/30 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-0 dark:border-[#D4AF37]/28 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: `h-3.5 w-3.5 ${batchesLoading || historyLoading ? "animate-spin" : ""}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.common.refresh })]
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "flex items-start gap-2.5 rounded-xl border border-[#b89024]/30 bg-white px-4 py-3 text-xs text-slate-600 dark:border-[#D4AF37]/24 dark:bg-slate-900 dark:text-slate-300",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Lock, { className: "mt-0.5 h-4 w-4 shrink-0 text-[#9f7b16] dark:text-[#E2C15A]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.qrRecovery.securityNotice })]
+			}),
+			recoverySession && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+				className: "space-y-4 rounded-xl border border-emerald-300/70 bg-white p-4 shadow-sm sm:p-5 dark:border-emerald-800/70 dark:bg-slate-900",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex flex-col gap-3 border-b border-[#b89024]/30 pb-4 sm:flex-row sm:items-start sm:justify-between dark:border-[#D4AF37]/24",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-start gap-2.5",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "mt-0.5 h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "min-w-0",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+									className: "text-base font-bold text-slate-900 dark:text-[#F5E9C6]",
+									children: t.qrRecovery.resultPanel.title
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+									dir: "ltr",
+									className: "mt-0.5 break-all font-mono text-xs text-slate-500 dark:text-slate-400",
+									children: recoverySession.batchCode || recoverySession.operationId
+								})]
+							})]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									onClick: () => void handleExportRecoveredPdf(),
+									disabled: generatingPdf || !pdfValidation?.valid,
+									className: "inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg bg-[#D4AF37] px-3.5 py-2 text-xs font-semibold text-[#070709] transition-colors hover:bg-[#E2C15A] disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-0",
+									children: [generatingPdf ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "h-3.5 w-3.5 animate-spin" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: generatingPdf ? t.qrRecovery.resultPanel.generatingPdf : pdfError || pdfNotice ? isNativeShare ? t.qrRecovery.resultPanel.retrySharePdf : t.qrRecovery.resultPanel.retryDownloadPdf : isNativeShare ? t.qrRecovery.resultPanel.sharePdf : t.qrRecovery.resultPanel.downloadPdf })]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									onClick: handlePrintSession,
+									disabled: generatingPdf || previewCards.length === 0,
+									className: "inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-[#b89024]/30 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50 sm:min-h-0 dark:border-[#D4AF37]/28 dark:text-slate-200 dark:hover:bg-slate-800",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Printer, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.qrRecovery.resultPanel.printButton })]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									disabled: generatingPdf,
+									onClick: () => setConfirmCloseSessionOpen(true),
+									className: "inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-red-300/70 bg-red-50/70 px-3 py-2 text-xs font-medium text-red-700 hover:bg-red-100/80 disabled:opacity-50 sm:min-h-0 dark:border-red-900/60 dark:bg-red-950/35 dark:text-red-300",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(X$1, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.qrRecovery.resultPanel.closeAndClear })]
+								})
+							]
+						})]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "grid grid-cols-1 gap-3 rounded-xl border border-[#b89024]/30 bg-slate-50/70 p-3.5 text-xs sm:grid-cols-2 lg:grid-cols-4 dark:border-[#D4AF37]/24 dark:bg-slate-800/40",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "text-slate-500 dark:text-slate-400",
+								children: t.qrRecovery.resultPanel.operationId
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								dir: "ltr",
+								className: "mt-1 break-all font-mono font-semibold text-slate-900 dark:text-slate-100",
+								children: recoverySession.operationId || "—"
+							})] }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "text-slate-500 dark:text-slate-400",
+								children: t.qrRecovery.resultPanel.batchCode
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								dir: "ltr",
+								className: "mt-1 break-all font-mono font-semibold text-slate-900 dark:text-slate-100",
+								children: recoverySession.batchCode || "—"
+							})] }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "text-slate-500 dark:text-slate-400",
+								children: t.qrRecovery.resultPanel.service
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "mt-1 font-semibold text-slate-900 dark:text-slate-100",
+								children: language === "ar" ? recoverySession.serviceNameAr : recoverySession.serviceNameEn
+							})] }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "text-slate-500 dark:text-slate-400",
+								children: t.qrRecovery.resultPanel.reissuedCount
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "mt-1 font-mono text-sm font-semibold tabular-nums text-slate-900 dark:text-slate-100",
+								children: formatNumber(recoverySession.reissuedCount, language)
+							})] })
+						]
+					}),
+					generatingPdf && pdfProgress && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "space-y-2 rounded-lg border border-[#b89024]/35 bg-[#fbf6e6] px-3.5 py-3 text-xs dark:border-[#D4AF37]/30 dark:bg-[#161309]",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-center justify-between gap-2 font-medium text-[#61480a] dark:text-[#F5E9C6]",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+								className: "flex items-center gap-2",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "h-3.5 w-3.5 animate-spin" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.qrRecovery.resultPanel.pdfProgressLabel })]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+								className: "font-mono tabular-nums",
+								children: [
+									formatNumber(pdfProgress.processed, language),
+									" /",
+									" ",
+									formatNumber(pdfProgress.total, language),
+									" (",
+									pdfProgress.percent,
+									"%)"
+								]
+							})]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "h-2 w-full overflow-hidden rounded-full bg-[#b89024]/20 dark:bg-[#D4AF37]/18",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "h-full rounded-full bg-[#D4AF37] transition-all duration-150",
+								style: { width: `${pdfProgress.percent}%` }
+							})
+						})]
+					}),
+					pdfNotice && !pdfError && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex items-start gap-2.5 rounded-lg border border-amber-200 bg-amber-50/80 px-3.5 py-2.5 text-xs text-amber-950 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-100",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TriangleAlert, { className: "mt-0.5 h-4 w-4 shrink-0 text-amber-700 dark:text-amber-300" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: pdfNotice })]
+					}),
+					pdfError && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex items-start gap-2.5 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-800 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-200",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleAlert, { className: "mt-0.5 h-4 w-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: pdfError })]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "space-y-2 rounded-lg border border-amber-200 bg-amber-50/60 px-3.5 py-2.5 text-xs text-amber-950 dark:border-amber-900/50 dark:bg-amber-950/25 dark:text-amber-100",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-start gap-2",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TriangleAlert, { className: "mt-0.5 h-4 w-4 shrink-0 text-amber-700 dark:text-amber-300" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.qrRecovery.resultPanel.ephemeralNotice })]
+						}), isNativeShare && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-start gap-2 border-t border-amber-300/40 pt-2 dark:border-amber-800/40",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShieldAlert, { className: "mt-0.5 h-4 w-4 shrink-0 text-amber-700 dark:text-amber-300" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.qrRecovery.resultPanel.shareNotice })]
+						})]
+					}),
+					previewCards.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "space-y-3",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex flex-wrap items-center justify-between gap-2 text-xs",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-center gap-1.5 font-semibold text-slate-800 dark:text-slate-200",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(QrCode, { className: "h-4 w-4 text-[#9f7b16] dark:text-[#E2C15A]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: formatNumber(previewCards.length, language) })]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "text-[11px] text-slate-500 dark:text-slate-400",
+									children: t.qrRecovery.resultPanel.noRawTokenNote
+								})]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6",
+								children: paginatedPreviewCards.map((item) => {
+									const qrPayload = item.publicUrl.trim() || item.qrToken.trim();
+									return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex flex-col items-center rounded-xl border border-[#b89024]/30 bg-slate-50/50 p-3 text-center dark:border-[#D4AF37]/24 dark:bg-slate-800/30",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												className: "rounded-lg border border-[#b89024]/30 bg-white p-2 dark:border-[#D4AF37]/28",
+												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(QrCodeGraphic, {
+													payload: qrPayload,
+													serialNumber: item.serialNumber,
+													size: 120
+												})
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												dir: "ltr",
+												className: "mt-2.5 break-all font-mono text-[11px] font-semibold text-slate-900 tabular-nums dark:text-slate-100",
+												children: item.serialNumber
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												className: "mt-1.5",
+												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusTag, {
+													label: getStatusLabel(item.status),
+													tone: getCardStatusTone(item.status)
+												})
+											})
+										]
+									}, item.cardId || item.serialNumber);
+								})
+							}),
+							previewTotalPages > 1 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Pagination, {
+								page: previewPage,
+								totalPages: previewTotalPages,
+								totalItems: previewCards.length,
+								onPageChange: setPreviewPage
+							})
+						]
+					})
+				]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "flex flex-wrap gap-2 rounded-xl border border-[#b89024]/30 bg-white p-2 dark:border-[#D4AF37]/24 dark:bg-slate-900",
+				children: [
+					{
+						id: "batches",
+						label: t.qrRecovery.tabs.batches,
+						icon: Layers
+					},
+					{
+						id: "singleCard",
+						label: t.qrRecovery.tabs.singleCard,
+						icon: QrCode
+					},
+					{
+						id: "scanner",
+						label: t.qrRecovery.tabs.scanner,
+						icon: Camera
+					},
+					{
+						id: "history",
+						label: t.qrRecovery.tabs.history,
+						icon: History
+					}
+				].map((tab) => {
+					const Icon = tab.icon;
+					const active = activeTab === tab.id;
+					return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						type: "button",
+						onClick: () => setActiveTab(tab.id),
+						className: `inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition-colors sm:min-h-0 sm:flex-none ${active ? "bg-[#D4AF37] text-[#070709]" : "text-slate-600 hover:bg-[#D4AF37]/10 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-[#D4AF37]/12 dark:hover:text-[#F5E9C6]"}`,
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { className: "h-3.5 w-3.5 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: tab.label })]
+					}, tab.id);
+				})
+			}),
+			activeTab === "batches" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "space-y-4",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex flex-col gap-1",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+						className: "text-base font-bold text-slate-900 dark:text-[#F5E9C6]",
+						children: t.qrRecovery.batches.title
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						className: "text-xs text-slate-500 dark:text-slate-400",
+						children: t.qrRecovery.batches.subtitle
+					})]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DataStateWrapper, {
+					loading: batchesLoading,
+					error: batchesError,
+					isPermissionError: batchesPermissionError,
+					isEmpty: batches.length === 0,
+					onRetry: () => void loadBatches(0, false),
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "overflow-hidden rounded-xl border border-[#b89024]/30 bg-white dark:border-[#D4AF37]/24 dark:bg-slate-900",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "hidden overflow-x-auto md:block",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("table", {
+									className: "w-full text-start text-xs",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("thead", {
+										className: "border-b border-[#b89024]/30 bg-slate-50/80 text-slate-500 dark:border-[#D4AF37]/24 dark:bg-slate-800/60 dark:text-slate-400",
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", { children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+												className: "px-4 py-3 text-start font-medium",
+												children: t.qrRecovery.batches.createdAt
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+												className: "px-4 py-3 text-start font-medium",
+												children: t.qrRecovery.batches.batchCode
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+												className: "px-4 py-3 text-start font-medium",
+												children: t.qrRecovery.batches.service
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+												className: "px-4 py-3 text-start font-medium",
+												children: t.qrRecovery.batches.actualCount
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+												className: "px-4 py-3 text-start font-medium",
+												children: t.qrRecovery.batches.statusDistribution
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+												className: "px-4 py-3 text-end font-medium",
+												children: t.common.actions
+											})
+										] })
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tbody", {
+										className: "divide-y divide-[#b89024]/18 dark:divide-[#D4AF37]/18",
+										children: batches.map((batch) => {
+											const statusEntries = Object.entries(batch.statusCounts).filter(([, count]) => count > 0);
+											const hasMismatch = batch.actualCardCount !== batch.totalCards;
+											return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", {
+												className: "transition-colors hover:bg-slate-50/70 dark:hover:bg-slate-800/40",
+												children: [
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+														className: "px-4 py-3 whitespace-nowrap text-slate-600 tabular-nums dark:text-slate-300",
+														children: formatDateTime(batch.createdAt, language)
+													}),
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+														className: "px-4 py-3",
+														children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+															dir: "ltr",
+															className: "font-mono font-semibold text-slate-900 dark:text-slate-100",
+															children: batch.batchCode || batch.batchId
+														})
+													}),
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+														className: "px-4 py-3 text-slate-700 dark:text-slate-300",
+														children: getServiceLabel(batch)
+													}),
+													/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
+														className: "px-4 py-3",
+														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+															className: "font-mono text-sm font-semibold tabular-nums text-slate-900 dark:text-slate-100",
+															children: formatNumber(batch.actualCardCount, language)
+														}), hasMismatch && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+															className: "mt-0.5 text-[10px] text-amber-700 dark:text-amber-300",
+															title: t.qrRecovery.batches.countMismatchNote,
+															children: [
+																t.qrRecovery.batches.recordedTotal,
+																":",
+																" ",
+																formatNumber(batch.totalCards, language)
+															]
+														})]
+													}),
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+														className: "px-4 py-3",
+														children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+															className: "flex flex-wrap gap-1.5",
+															children: statusEntries.length > 0 ? statusEntries.map(([status, count]) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusTag, {
+																label: `${getStatusLabel(status)}: ${formatNumber(count, language)}`,
+																tone: isKnownCardStatus(status) ? getCardStatusTone(status) : "neutral"
+															}, status)) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+																className: "text-slate-400",
+																children: "—"
+															})
+														})
+													}),
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+														className: "px-4 py-3",
+														children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+															className: "flex items-center justify-end gap-2",
+															children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+																type: "button",
+																onClick: () => {
+																	setHistoryFilterBatchId(batch.batchId);
+																	setActiveTab("history");
+																},
+																className: "inline-flex items-center gap-1 rounded-lg border border-[#b89024]/30 px-2.5 py-1.5 text-[11px] font-medium text-slate-700 hover:bg-slate-50 dark:border-[#D4AF37]/28 dark:text-slate-200 dark:hover:bg-slate-800",
+																children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(History, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.qrRecovery.batches.filterHistoryButton })]
+															}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+																type: "button",
+																onClick: () => openBatchRecoveryModal(batch),
+																className: "inline-flex items-center gap-1.5 rounded-lg bg-[#D4AF37] px-3 py-1.5 text-[11px] font-semibold text-[#070709] hover:bg-[#E2C15A]",
+																children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.qrRecovery.batches.recoverButton })]
+															})]
+														})
+													})
+												]
+											}, batch.batchId);
+										})
+									})]
+								})
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "divide-y divide-[#b89024]/25 md:hidden dark:divide-[#D4AF37]/18",
+								children: batches.map((batch) => {
+									const statusEntries = Object.entries(batch.statusCounts).filter(([, count]) => count > 0);
+									const hasMismatch = batch.actualCardCount !== batch.totalCards;
+									return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "space-y-3 p-4",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "flex items-start justify-between gap-2",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+													className: "min-w-0",
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+														dir: "ltr",
+														className: "break-all font-mono text-sm font-semibold text-slate-900 dark:text-slate-100",
+														children: batch.batchCode || batch.batchId
+													}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+														className: "mt-0.5 text-xs text-slate-500 dark:text-slate-400",
+														children: [
+															getServiceLabel(batch),
+															" · ",
+															formatDateTime(batch.createdAt, language)
+														]
+													})]
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+													className: "shrink-0 text-end",
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+														className: "font-mono text-sm font-bold tabular-nums text-slate-900 dark:text-[#F5E9C6]",
+														children: formatNumber(batch.actualCardCount, language)
+													}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+														className: "text-[10px] text-slate-500 dark:text-slate-400",
+														children: t.qrRecovery.batches.actualCount
+													})]
+												})]
+											}),
+											hasMismatch && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "text-[11px] text-amber-700 dark:text-amber-300",
+												children: [
+													t.qrRecovery.batches.countMismatchNote,
+													" (",
+													t.qrRecovery.batches.recordedTotal,
+													":",
+													" ",
+													formatNumber(batch.totalCards, language),
+													")"
+												]
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												className: "flex flex-wrap gap-1.5",
+												children: statusEntries.map(([status, count]) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusTag, {
+													label: `${getStatusLabel(status)}: ${formatNumber(count, language)}`,
+													tone: isKnownCardStatus(status) ? getCardStatusTone(status) : "neutral"
+												}, status))
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "flex flex-wrap gap-2 pt-1",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+													type: "button",
+													onClick: () => openBatchRecoveryModal(batch),
+													className: "inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#D4AF37] px-3 py-2 text-xs font-semibold text-[#070709] hover:bg-[#E2C15A]",
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.qrRecovery.batches.recoverButton })]
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+													type: "button",
+													onClick: () => {
+														setHistoryFilterBatchId(batch.batchId);
+														setActiveTab("history");
+													},
+													className: "inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-[#b89024]/30 px-3 py-2 text-xs font-medium text-slate-700 dark:border-[#D4AF37]/28 dark:text-slate-200",
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(History, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.qrRecovery.batches.filterHistoryButton })]
+												})]
+											})
+										]
+									}, batch.batchId);
+								})
+							}),
+							batchesHasMore && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "border-t border-[#b89024]/25 p-3 text-center dark:border-[#D4AF37]/20",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									disabled: batchesLoadingMore,
+									onClick: () => void loadBatches(batches.length, true),
+									className: "inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg border border-[#b89024]/30 px-4 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50 dark:border-[#D4AF37]/28 dark:text-slate-200 dark:hover:bg-slate-800",
+									children: [batchesLoadingMore && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "h-3.5 w-3.5 animate-spin" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.qrRecovery.batches.loadMore })]
+								})
+							})
+						]
+					})
+				})]
+			}),
+			activeTab === "singleCard" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "space-y-4",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "rounded-xl border border-[#b89024]/30 bg-white p-4 sm:p-5 dark:border-[#D4AF37]/24 dark:bg-slate-900",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+							className: "text-base font-bold text-slate-900 dark:text-[#F5E9C6]",
+							children: t.qrRecovery.singleCard.title
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "mt-1 text-xs text-slate-500 dark:text-slate-400",
+							children: t.qrRecovery.singleCard.subtitle
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+							onSubmit: (e) => void handleSearchSingleCard(e),
+							className: "mt-4 flex flex-col gap-2 sm:flex-row",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "relative flex-1",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, { className: "pointer-events-none absolute top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 start-3" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									type: "search",
+									dir: "ltr",
+									value: cardSearchQuery,
+									onChange: (e) => setCardSearchQuery(e.target.value),
+									placeholder: t.qrRecovery.singleCard.searchPlaceholder,
+									className: "min-h-[44px] w-full rounded-lg border border-[#b89024]/30 bg-slate-50 py-2 ps-9 pe-3 font-mono text-xs text-slate-900 focus:border-[#D4AF37] focus:bg-white focus:outline-none sm:min-h-0 dark:border-[#D4AF37]/28 dark:bg-slate-800 dark:text-slate-100"
+								})]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "submit",
+								disabled: cardSearching || !cardSearchQuery.trim(),
+								className: "inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg bg-[#D4AF37] px-4 py-2 text-xs font-semibold text-[#070709] hover:bg-[#E2C15A] disabled:opacity-50 sm:min-h-0",
+								children: [cardSearching ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "h-3.5 w-3.5 animate-spin" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: cardSearching ? t.qrRecovery.singleCard.searching : t.qrRecovery.singleCard.searchButton })]
+							})]
+						}),
+						cardSearchError && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "mt-3 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-xs text-red-800 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-200",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleAlert, { className: "mt-0.5 h-4 w-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: cardSearchError })]
+						}),
+						cardSearchExecuted && !cardSearching && !cardSearchError && cardSearchResults.length === 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "mt-4 rounded-lg border border-[#b89024]/25 bg-slate-50 px-4 py-6 text-center text-xs text-slate-500 dark:border-[#D4AF37]/20 dark:bg-slate-800/40 dark:text-slate-400",
+							children: t.qrRecovery.singleCard.noResults
+						}),
+						cardSearchResults.length > 0 && !selectedSingleCard && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "mt-4 space-y-2",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "text-xs font-medium text-slate-600 dark:text-slate-300",
+								children: t.qrRecovery.singleCard.selectCardHint
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "divide-y divide-[#b89024]/20 overflow-hidden rounded-lg border border-[#b89024]/30 dark:divide-[#D4AF37]/18 dark:border-[#D4AF37]/24",
+								children: cardSearchResults.map((item) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									onClick: () => {
+										setSelectedSingleCard(item);
+										setSingleCardError(null);
+									},
+									className: "flex w-full items-center justify-between gap-3 bg-white px-4 py-3 text-start text-xs transition-colors hover:bg-[#D4AF37]/8 dark:bg-slate-900 dark:hover:bg-[#D4AF37]/10",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "min-w-0",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											dir: "ltr",
+											className: "font-mono font-semibold text-slate-900 dark:text-slate-100",
+											children: item.serialNumber
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "mt-0.5 text-slate-500 dark:text-slate-400",
+											children: [getServiceLabel(item), item.batchCode ? ` · ${item.batchCode}` : ""]
+										})]
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusTag, {
+										label: getStatusLabel(item.status),
+										tone: getCardStatusTone(item.status)
+									})]
+								}, item.cardId))
+							})]
+						}),
+						selectedSingleCard && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "mt-4 space-y-4 rounded-xl border border-[#b89024]/35 bg-slate-50/70 p-4 dark:border-[#D4AF37]/30 dark:bg-slate-800/40",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex flex-wrap items-center justify-between gap-2 border-b border-[#b89024]/25 pb-3 dark:border-[#D4AF37]/20",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "text-[11px] text-slate-500 dark:text-slate-400",
+										children: t.qrRecovery.singleCard.serialNumber
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										dir: "ltr",
+										className: "mt-0.5 font-mono text-base font-bold text-slate-900 dark:text-[#F5E9C6]",
+										children: selectedSingleCard.serialNumber
+									})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusTag, {
+										label: getStatusLabel(selectedSingleCard.status),
+										tone: getCardStatusTone(selectedSingleCard.status)
+									})]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "grid grid-cols-1 gap-3 text-xs sm:grid-cols-2 lg:grid-cols-3",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "text-slate-500 dark:text-slate-400",
+											children: t.qrRecovery.singleCard.service
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "mt-0.5 font-semibold text-slate-900 dark:text-slate-100",
+											children: getServiceLabel(selectedSingleCard)
+										})] }),
+										selectedSingleCard.batchCode && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "text-slate-500 dark:text-slate-400",
+											children: t.qrRecovery.singleCard.batchCode
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											dir: "ltr",
+											className: "mt-0.5 font-mono font-medium text-slate-800 dark:text-slate-200",
+											children: selectedSingleCard.batchCode
+										})] }),
+										selectedSingleCard.status === "active" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "text-slate-500 dark:text-slate-400",
+											children: t.qrRecovery.singleCard.activatedAt
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "mt-0.5 font-medium text-slate-900 tabular-nums dark:text-slate-100",
+											children: formatDateTime(selectedSingleCard.activatedAt, language)
+										})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "text-slate-500 dark:text-slate-400",
+											children: t.qrRecovery.singleCard.ownerName
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "mt-0.5 font-semibold text-slate-900 dark:text-slate-100",
+											children: selectedSingleCard.ownerName || "—"
+										})] })] }),
+										selectedSingleCard.status === "reserved" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												className: "text-slate-500 dark:text-slate-400",
+												children: t.qrRecovery.singleCard.reservedBy
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												className: "mt-0.5 break-all font-mono font-medium text-slate-900 dark:text-slate-100",
+												children: selectedSingleCard.reservedBy || "—"
+											})] }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												className: "text-slate-500 dark:text-slate-400",
+												children: t.qrRecovery.singleCard.reservedUntil
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												className: "mt-0.5 font-medium text-slate-900 tabular-nums dark:text-slate-100",
+												children: formatDateTime(selectedSingleCard.reservedUntil, language)
+											})] }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												className: "text-slate-500 dark:text-slate-400",
+												children: t.qrRecovery.singleCard.reservationId
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												className: "mt-0.5 break-all font-mono font-medium text-slate-900 dark:text-slate-100",
+												children: selectedSingleCard.reservationId || "—"
+											})] }),
+											!selectedSingleCard.reservedBy && !selectedSingleCard.reservedUntil && !selectedSingleCard.reservationId && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												className: "text-slate-500 sm:col-span-2 lg:col-span-3 dark:text-slate-400",
+												children: t.qrRecovery.singleCard.noReservationDetails
+											})
+										] })
+									]
+								}),
+								isRecoverableCardStatus(selectedSingleCard.status) ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-start gap-2.5 rounded-lg border border-amber-300/70 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-950 dark:border-amber-700/60 dark:bg-amber-950/35 dark:text-amber-100",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TriangleAlert, { className: "mt-0.5 h-4 w-4 shrink-0 text-amber-700 dark:text-amber-300" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.qrRecovery.singleCard.warningText })]
+								}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-start gap-2.5 rounded-lg border border-red-300/70 bg-red-50 px-3.5 py-2.5 text-xs text-red-800 dark:border-red-900/60 dark:bg-red-950/35 dark:text-red-200",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShieldX, { className: "mt-0.5 h-4 w-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.qrRecovery.singleCard.notRecoverableNotice })]
+								}),
+								singleCardError && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-800 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-200",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleAlert, { className: "mt-0.5 h-4 w-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: singleCardError })]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex flex-col-reverse gap-2 sm:flex-row sm:justify-end",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										disabled: recoveringSingleCard,
+										onClick: () => {
+											setSelectedSingleCard(null);
+											setSingleCardError(null);
+										},
+										className: "min-h-[44px] rounded-lg border border-[#b89024]/30 bg-white px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50 sm:min-h-0 dark:border-[#D4AF37]/28 dark:bg-slate-900 dark:text-slate-200",
+										children: t.qrRecovery.singleCard.backButton
+									}), isRecoverableCardStatus(selectedSingleCard.status) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										disabled: recoveringSingleCard,
+										onClick: () => void handleConfirmSingleCardRecovery(),
+										className: "inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg bg-[#D4AF37] px-4 py-2 text-xs font-semibold text-[#070709] hover:bg-[#E2C15A] disabled:opacity-50 sm:min-h-0",
+										children: [recoveringSingleCard ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "h-3.5 w-3.5 animate-spin" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: recoveringSingleCard ? t.qrRecovery.singleCard.executing : t.qrRecovery.singleCard.confirmButton })]
+									})]
+								})
+							]
+						})
+					]
+				})
+			}),
+			activeTab === "scanner" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "grid grid-cols-1 gap-4 lg:grid-cols-2",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "space-y-3 rounded-xl border border-[#b89024]/30 bg-white p-4 sm:p-5 dark:border-[#D4AF37]/24 dark:bg-slate-900",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+							className: "text-base font-bold text-slate-900 dark:text-[#F5E9C6]",
+							children: t.qrRecovery.scanner.title
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "mt-1 text-xs text-slate-500 dark:text-slate-400",
+							children: t.qrRecovery.scanner.subtitle
+						})] }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(QrCameraScanner, {
+							disabled: scanValidating,
+							onDecoded: handleQrDecoded,
+							labels: t.qrRecovery.scanner.labels
+						}, scannerResetKey),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "text-[11px] text-slate-500 dark:text-slate-400",
+							children: t.qrRecovery.scanner.securityNote
+						})
+					]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "space-y-4 rounded-xl border border-[#b89024]/30 bg-white p-4 sm:p-5 dark:border-[#D4AF37]/24 dark:bg-slate-900",
+					children: [
+						scanValidating && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex flex-col items-center justify-center gap-2 py-12 text-xs text-slate-600 dark:text-slate-300",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "h-6 w-6 animate-spin text-[#D4AF37]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.qrRecovery.scanner.validating })]
+						}),
+						scanError && !scanValidating && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "space-y-3",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex items-start gap-2.5 rounded-lg border border-red-200 bg-red-50 px-3.5 py-3 text-xs text-red-800 dark:border-red-900/60 dark:bg-red-950/35 dark:text-red-200",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleAlert, { className: "mt-0.5 h-4 w-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: scanError })]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								onClick: handleResetScanner,
+								className: "inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg border border-[#b89024]/30 px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-[#D4AF37]/28 dark:text-slate-200",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Camera, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.qrRecovery.scanner.rescanButton })]
+							})]
+						}),
+						!scanValidating && !scanError && !scanResult && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex flex-col items-center justify-center gap-2 py-12 text-center text-xs text-slate-500 dark:text-slate-400",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(QrCode, { className: "h-10 w-10 text-[#D4AF37]/60" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.qrRecovery.scanner.labels.scanningHint })]
+						}),
+						scanResult && !scanValidating && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "space-y-4",
+							children: [
+								scanResult.qrState === "current" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-start gap-2.5 rounded-xl border border-emerald-300/70 bg-emerald-50 p-3.5 text-emerald-950 dark:border-emerald-800/70 dark:bg-emerald-950/40 dark:text-emerald-100",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShieldCheck, { className: "mt-0.5 h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "text-sm font-bold",
+										children: t.qrRecovery.scanner.stateCurrentTitle
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										className: "mt-0.5 text-xs opacity-90",
+										children: t.qrRecovery.scanner.stateCurrentDesc
+									})] })]
+								}) : scanResult.qrState === "expired" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-start gap-2.5 rounded-xl border border-amber-300/80 bg-amber-50 p-3.5 text-amber-950 dark:border-amber-700/70 dark:bg-amber-950/40 dark:text-amber-100",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShieldAlert, { className: "mt-0.5 h-5 w-5 shrink-0 text-amber-700 dark:text-amber-300" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "text-sm font-bold",
+										children: t.qrRecovery.scanner.stateExpiredTitle
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										className: "mt-0.5 text-xs opacity-90",
+										children: t.qrRecovery.scanner.stateExpiredDesc
+									})] })]
+								}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-start gap-2.5 rounded-xl border border-red-300/70 bg-red-50 p-3.5 text-red-900 dark:border-red-900/70 dark:bg-red-950/40 dark:text-red-100",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShieldX, { className: "mt-0.5 h-5 w-5 shrink-0 text-red-600 dark:text-red-400" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "text-sm font-bold",
+										children: t.qrRecovery.scanner.stateUnknownTitle
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										className: "mt-0.5 text-xs opacity-90",
+										children: t.qrRecovery.scanner.stateUnknownDesc
+									})] })]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-center justify-between rounded-lg border border-[#b89024]/25 bg-slate-50/70 px-3.5 py-2.5 text-xs dark:border-[#D4AF37]/20 dark:bg-slate-800/40",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "text-slate-500 dark:text-slate-400",
+										children: t.qrRecovery.scanner.cardValidFlagLabel
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusTag, {
+										label: scanResult.qrValid ? t.qrRecovery.scanner.validYes : t.qrRecovery.scanner.validNo,
+										tone: scanResult.qrValid ? "success" : "danger"
+									})]
+								}),
+								scanResult.card && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "grid grid-cols-1 gap-3 rounded-xl border border-[#b89024]/25 bg-slate-50/70 p-3.5 text-xs sm:grid-cols-2 dark:border-[#D4AF37]/20 dark:bg-slate-800/40",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "text-slate-500 dark:text-slate-400",
+											children: t.qrRecovery.scanner.serialNumber
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											dir: "ltr",
+											className: "mt-0.5 font-mono font-semibold text-slate-900 dark:text-slate-100",
+											children: scanResult.card.serialNumber || "—"
+										})] }),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "text-slate-500 dark:text-slate-400",
+											children: t.qrRecovery.scanner.status
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "mt-1",
+											children: scanResult.card.status ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusTag, {
+												label: getStatusLabel(scanResult.card.status),
+												tone: getCardStatusTone(scanResult.card.status)
+											}) : "—"
+										})] }),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "text-slate-500 dark:text-slate-400",
+											children: t.qrRecovery.scanner.service
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "mt-0.5 font-medium text-slate-900 dark:text-slate-100",
+											children: getServiceLabel(scanResult.card)
+										})] }),
+										scanResult.card.batchCode && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "text-slate-500 dark:text-slate-400",
+											children: t.qrRecovery.scanner.batchCode
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											dir: "ltr",
+											className: "mt-0.5 font-mono font-medium text-slate-800 dark:text-slate-200",
+											children: scanResult.card.batchCode
+										})] }),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "text-slate-500 dark:text-slate-400",
+											children: t.qrRecovery.scanner.tokenIssuedAt
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "mt-0.5 font-medium text-slate-900 tabular-nums dark:text-slate-100",
+											children: formatDateTime(scanResult.card.tokenIssuedAt, language)
+										})] }),
+										scanResult.card.activatedAt && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "text-slate-500 dark:text-slate-400",
+											children: t.qrRecovery.scanner.activatedAt
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "mt-0.5 font-medium text-slate-900 tabular-nums dark:text-slate-100",
+											children: formatDateTime(scanResult.card.activatedAt, language)
+										})] }),
+										scanResult.card.status === "active" && scanResult.card.ownerName && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "sm:col-span-2",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												className: "text-slate-500 dark:text-slate-400",
+												children: t.qrRecovery.scanner.ownerName
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												className: "mt-0.5 font-semibold text-slate-900 dark:text-slate-100",
+												children: scanResult.card.ownerName
+											})]
+										}),
+										scanResult.card.status === "reserved" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+											scanResult.card.reservedBy && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												className: "text-slate-500 dark:text-slate-400",
+												children: t.qrRecovery.scanner.reservedBy
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												className: "mt-0.5 break-all font-mono font-medium text-slate-900 dark:text-slate-100",
+												children: scanResult.card.reservedBy
+											})] }),
+											scanResult.card.reservedUntil && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												className: "text-slate-500 dark:text-slate-400",
+												children: t.qrRecovery.scanner.reservedUntil
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												className: "mt-0.5 font-medium text-slate-900 tabular-nums dark:text-slate-100",
+												children: formatDateTime(scanResult.card.reservedUntil, language)
+											})] }),
+											scanResult.card.reservationId && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "sm:col-span-2",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+													className: "text-slate-500 dark:text-slate-400",
+													children: t.qrRecovery.scanner.reservationId
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+													className: "mt-0.5 break-all font-mono font-medium text-slate-900 dark:text-slate-100",
+													children: scanResult.card.reservationId
+												})]
+											})
+										] })
+									]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									onClick: handleResetScanner,
+									className: "inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-lg bg-[#D4AF37] px-4 py-2 text-xs font-semibold text-[#070709] hover:bg-[#E2C15A] sm:min-h-0",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Camera, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.qrRecovery.scanner.rescanButton })]
+								})
+							]
+						})
+					]
+				})]
+			}),
+			activeTab === "history" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "space-y-4",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+							className: "text-base font-bold text-slate-900 dark:text-[#F5E9C6]",
+							children: t.qrRecovery.history.title
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "mt-1 text-xs text-slate-500 dark:text-slate-400",
+							children: t.qrRecovery.history.subtitle
+						})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "w-full sm:w-72",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+								className: "mb-1 block text-[11px] font-medium text-slate-600 dark:text-slate-300",
+								children: t.qrRecovery.history.filterBatchLabel
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+								value: historyFilterBatchId,
+								onChange: (e) => setHistoryFilterBatchId(e.target.value),
+								className: "min-h-[44px] w-full rounded-lg border border-[#b89024]/30 bg-white px-3 py-2 text-xs text-slate-800 focus:border-[#D4AF37] focus:outline-none sm:min-h-0 dark:border-[#D4AF37]/28 dark:bg-slate-900 dark:text-slate-100",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+									value: "all",
+									children: t.qrRecovery.history.allBatches
+								}), batches.map((batch) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+									value: batch.batchId,
+									children: batch.batchCode || batch.batchId
+								}, batch.batchId))]
+							})]
+						})]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex items-start gap-2 rounded-lg border border-[#b89024]/25 bg-slate-50 px-3.5 py-2.5 text-[11px] text-slate-600 dark:border-[#D4AF37]/20 dark:bg-slate-900/70 dark:text-slate-300",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Lock, { className: "mt-0.5 h-3.5 w-3.5 shrink-0 text-[#9f7b16] dark:text-[#E2C15A]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.qrRecovery.history.privacyNote })]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(DataStateWrapper, {
+						loading: historyLoading,
+						error: historyError,
+						isPermissionError: historyPermissionError,
+						isEmpty: unifiedHistory.length === 0,
+						onRetry: () => void loadHistory(historyFilterBatchId, 0, false),
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "overflow-hidden rounded-xl border border-[#b89024]/30 bg-white dark:border-[#D4AF37]/24 dark:bg-slate-900",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "hidden overflow-x-auto md:block",
+									children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("table", {
+										className: "w-full text-start text-xs",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("thead", {
+											className: "border-b border-[#b89024]/30 bg-slate-50/80 text-slate-500 dark:border-[#D4AF37]/24 dark:bg-slate-800/60 dark:text-slate-400",
+											children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", { children: [
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+													className: "px-4 py-3 text-start font-medium",
+													children: t.qrRecovery.history.date
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+													className: "px-4 py-3 text-start font-medium",
+													children: t.qrRecovery.history.operationType
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+													className: "px-4 py-3 text-start font-medium",
+													children: t.qrRecovery.history.batchCode
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+													className: "px-4 py-3 text-start font-medium",
+													children: t.qrRecovery.history.serialNumber
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+													className: "px-4 py-3 text-start font-medium",
+													children: t.qrRecovery.history.selectedStatuses
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+													className: "px-4 py-3 text-start font-medium",
+													children: t.qrRecovery.history.selectedCount
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+													className: "px-4 py-3 text-start font-medium",
+													children: t.qrRecovery.history.statusDistribution
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+													className: "px-4 py-3 text-start font-medium",
+													children: t.qrRecovery.history.actorAdminId
+												})
+											] })
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tbody", {
+											className: "divide-y divide-[#b89024]/18 dark:divide-[#D4AF37]/18",
+											children: unifiedHistory.map((entry) => {
+												const counts = Object.entries(entry.statusCounts).filter(([, count]) => count > 0);
+												return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", {
+													className: "hover:bg-slate-50/70 dark:hover:bg-slate-800/40",
+													children: [
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+															className: "px-4 py-3 whitespace-nowrap text-slate-600 tabular-nums dark:text-slate-300",
+															children: formatDateTime(entry.createdAt, language)
+														}),
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+															className: "px-4 py-3",
+															children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusTag, {
+																label: getOperationTypeLabel(entry),
+																tone: entry.isOriginalBatchCreation ? "info" : "warning"
+															})
+														}),
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+															className: "px-4 py-3",
+															children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+																dir: "ltr",
+																className: "font-mono text-slate-800 dark:text-slate-200",
+																children: entry.batchCode || "—"
+															})
+														}),
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+															className: "px-4 py-3",
+															children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+																dir: "ltr",
+																className: "font-mono text-slate-800 dark:text-slate-200",
+																children: entry.serialNumber || "—"
+															})
+														}),
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+															className: "px-4 py-3",
+															children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+																className: "flex flex-wrap gap-1",
+																children: entry.selectedStatuses.length > 0 ? entry.selectedStatuses.map((status) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusTag, {
+																	label: getStatusLabel(status),
+																	tone: isKnownCardStatus(status) ? getCardStatusTone(status) : "neutral"
+																}, status)) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+																	className: "text-slate-400",
+																	children: "—"
+																})
+															})
+														}),
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+															className: "px-4 py-3 font-mono font-semibold tabular-nums text-slate-900 dark:text-slate-100",
+															children: formatNumber(entry.selectedCount, language)
+														}),
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+															className: "px-4 py-3",
+															children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+																className: "flex flex-wrap gap-1",
+																children: counts.length > 0 ? counts.map(([status, count]) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+																	className: "rounded border border-[#b89024]/25 bg-slate-50 px-1.5 py-0.5 text-[10px] font-medium text-slate-700 tabular-nums dark:border-[#D4AF37]/20 dark:bg-slate-800 dark:text-slate-200",
+																	children: [
+																		getStatusLabel(status),
+																		": ",
+																		formatNumber(count, language)
+																	]
+																}, status)) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+																	className: "text-slate-400",
+																	children: "—"
+																})
+															})
+														}),
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+															className: "px-4 py-3",
+															children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+																dir: "ltr",
+																className: "break-all font-mono text-[11px] text-slate-500 dark:text-slate-400",
+																children: entry.actorAdminId || "—"
+															})
+														})
+													]
+												}, entry.operationId);
+											})
+										})]
+									})
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "divide-y divide-[#b89024]/25 md:hidden dark:divide-[#D4AF37]/18",
+									children: unifiedHistory.map((entry) => {
+										const counts = Object.entries(entry.statusCounts).filter(([, count]) => count > 0);
+										return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "space-y-2 p-4 text-xs",
+											children: [
+												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+													className: "flex items-start justify-between gap-2",
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusTag, {
+														label: getOperationTypeLabel(entry),
+														tone: entry.isOriginalBatchCreation ? "info" : "warning"
+													}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														className: "text-[11px] text-slate-500 tabular-nums dark:text-slate-400",
+														children: formatDateTime(entry.createdAt, language)
+													})]
+												}),
+												entry.batchCode && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+													dir: "ltr",
+													className: "font-mono font-semibold text-slate-900 dark:text-slate-100",
+													children: entry.batchCode
+												}),
+												entry.serialNumber && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+													dir: "ltr",
+													className: "font-mono text-slate-700 dark:text-slate-200",
+													children: entry.serialNumber
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+													className: "flex flex-wrap items-center gap-2 text-slate-600 dark:text-slate-300",
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+														t.qrRecovery.history.selectedCount,
+														":",
+														" ",
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+															className: "font-mono tabular-nums",
+															children: formatNumber(entry.selectedCount, language)
+														})
+													] }), entry.selectedStatuses.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+														className: "flex flex-wrap gap-1",
+														children: entry.selectedStatuses.map((status) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusTag, {
+															label: getStatusLabel(status),
+															tone: isKnownCardStatus(status) ? getCardStatusTone(status) : "neutral"
+														}, status))
+													})]
+												}),
+												counts.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+													className: "flex flex-wrap gap-1",
+													children: counts.map(([status, count]) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+														className: "rounded border border-[#b89024]/25 bg-slate-50 px-1.5 py-0.5 text-[10px] font-medium text-slate-700 tabular-nums dark:border-[#D4AF37]/20 dark:bg-slate-800 dark:text-slate-200",
+														children: [
+															getStatusLabel(status),
+															": ",
+															formatNumber(count, language)
+														]
+													}, status))
+												}),
+												entry.actorAdminId && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+													dir: "ltr",
+													className: "break-all font-mono text-[10px] text-slate-500 dark:text-slate-400",
+													children: [
+														t.qrRecovery.history.actorAdminId,
+														": ",
+														entry.actorAdminId
+													]
+												})
+											]
+										}, entry.operationId);
+									})
+								}),
+								historyHasMore && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "border-t border-[#b89024]/25 p-3 text-center dark:border-[#D4AF37]/20",
+									children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										disabled: historyLoadingMore,
+										onClick: () => void loadHistory(historyFilterBatchId, historyEntries.length, true),
+										className: "inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg border border-[#b89024]/30 px-4 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50 dark:border-[#D4AF37]/28 dark:text-slate-200 dark:hover:bg-slate-800",
+										children: [historyLoadingMore && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "h-3.5 w-3.5 animate-spin" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.qrRecovery.history.loadMore })]
+									})
+								})
+							]
+						})
+					})
+				]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Modal, {
+				open: Boolean(selectedBatch),
+				onClose: closeBatchRecoveryModal,
+				title: batchModalStep === "select" ? t.qrRecovery.batchModal.title : t.qrRecovery.batchModal.confirmTitle,
+				subtitle: selectedBatch ? `${selectedBatch.batchCode || selectedBatch.batchId} · ${getServiceLabel(selectedBatch)}` : void 0,
+				maxWidthClass: "max-w-xl",
+				children: [selectedBatch && batchModalStep === "select" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "space-y-4 text-xs",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "text-slate-600 dark:text-slate-300",
+							children: t.qrRecovery.batchModal.subtitle
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "rounded-lg border border-[#b89024]/25 bg-[#fbf6e6] px-3 py-2 text-[#61480a] dark:border-[#D4AF37]/25 dark:bg-[#161309] dark:text-[#F5E9C6]",
+							children: t.qrRecovery.batchModal.defaultSelectionHint
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "divide-y divide-[#b89024]/20 overflow-hidden rounded-lg border border-[#b89024]/30 dark:divide-[#D4AF37]/18 dark:border-[#D4AF37]/24",
+							children: batchModalStatusRows.map((row) => {
+								const checked = row.recoverable && selectedStatuses.includes(row.status);
+								return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+									className: `flex items-center justify-between gap-3 px-3.5 py-2.5 ${row.recoverable ? "cursor-pointer bg-white hover:bg-[#D4AF37]/8 dark:bg-slate-900 dark:hover:bg-[#D4AF37]/10" : "cursor-not-allowed bg-slate-50 opacity-75 dark:bg-slate-800/50"}`,
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex items-center gap-2.5",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+												type: "checkbox",
+												disabled: !row.recoverable,
+												checked,
+												onChange: () => {
+													if (row.recoverable) toggleBatchStatus(row.status);
+												},
+												className: "h-4 w-4 rounded border-[#b89024]/50 accent-[#D4AF37]"
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusTag, {
+												label: getStatusLabel(row.status),
+												tone: isKnownCardStatus(row.status) ? getCardStatusTone(row.status) : "neutral"
+											}),
+											!row.recoverable && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-[11px] text-slate-500 dark:text-slate-400",
+												children: t.qrRecovery.batchModal.disabledBadge
+											})
+										]
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "font-mono text-sm font-semibold tabular-nums text-slate-900 dark:text-slate-100",
+										children: formatNumber(row.count, language)
+									})]
+								}, row.status);
+							})
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "text-[11px] text-slate-500 dark:text-slate-400",
+							children: t.qrRecovery.batchModal.disabledExplanation
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-center justify-between rounded-lg border border-[#b89024]/30 bg-slate-50 px-3.5 py-2.5 dark:border-[#D4AF37]/24 dark:bg-slate-800/40",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "font-medium text-slate-700 dark:text-slate-200",
+								children: t.qrRecovery.batchModal.selectedTotalLabel
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "font-mono text-base font-bold tabular-nums text-slate-900 dark:text-[#F5E9C6]",
+								children: formatNumber(selectedBatchCardTotal, language)
+							})]
+						}),
+						selectedStatuses.length === 0 || selectedBatchCardTotal === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-amber-950 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-100",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TriangleAlert, { className: "mt-0.5 h-4 w-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.qrRecovery.batchModal.noRecoverableCards })]
+						}) : null,
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex flex-col-reverse gap-2 border-t border-[#b89024]/25 pt-3 sm:flex-row sm:justify-end dark:border-[#D4AF37]/20",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: closeBatchRecoveryModal,
+								className: "min-h-[44px] rounded-lg border border-[#b89024]/30 px-4 py-2 font-medium text-slate-700 sm:min-h-0 dark:border-[#D4AF37]/28 dark:text-slate-200",
+								children: t.common.cancel
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								disabled: selectedStatuses.length === 0 || selectedBatchCardTotal === 0,
+								onClick: () => setBatchModalStep("confirm"),
+								className: "min-h-[44px] rounded-lg bg-[#D4AF37] px-4 py-2 font-semibold text-[#070709] hover:bg-[#E2C15A] disabled:opacity-50 sm:min-h-0",
+								children: t.qrRecovery.batchModal.continueToConfirm
+							})]
+						})
+					]
+				}), selectedBatch && batchModalStep === "confirm" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "space-y-4 text-xs",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "rounded-lg border border-[#b89024]/30 bg-slate-50/70 p-3.5 dark:border-[#D4AF37]/24 dark:bg-slate-800/40",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "text-[11px] text-slate-500 dark:text-slate-400",
+									children: t.qrRecovery.batches.batchCode
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									dir: "ltr",
+									className: "mt-0.5 font-mono text-sm font-bold text-slate-900 dark:text-[#F5E9C6]",
+									children: selectedBatch.batchCode || selectedBatch.batchId
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "mt-3 space-y-1.5 border-t border-[#b89024]/20 pt-2.5 dark:border-[#D4AF37]/18",
+									children: [selectedStatuses.map((status) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex items-center justify-between",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusTag, {
+											label: getStatusLabel(status),
+											tone: getCardStatusTone(status)
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "font-mono font-semibold tabular-nums text-slate-900 dark:text-slate-100",
+											children: formatNumber(selectedBatch.statusCounts[status] ?? 0, language)
+										})]
+									}, status)), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex items-center justify-between border-t border-[#b89024]/20 pt-2 font-bold text-slate-900 dark:border-[#D4AF37]/18 dark:text-[#F5E9C6]",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.qrRecovery.batchModal.selectedTotalLabel }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "font-mono text-sm tabular-nums",
+											children: formatNumber(selectedBatchCardTotal, language)
+										})]
+									})]
+								})
+							]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-start gap-2.5 rounded-lg border border-amber-300/80 bg-amber-50 px-3.5 py-2.5 text-amber-950 dark:border-amber-700/60 dark:bg-amber-950/35 dark:text-amber-100",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TriangleAlert, { className: "mt-0.5 h-4 w-4 shrink-0 text-amber-700 dark:text-amber-300" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.qrRecovery.batchModal.confirmWarning })]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "text-[11px] text-slate-500 dark:text-slate-400",
+							children: t.qrRecovery.batchModal.noOwnersInBatchNote
+						}),
+						batchModalError && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-red-800 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-200",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleAlert, { className: "mt-0.5 h-4 w-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: batchModalError })]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex flex-col-reverse gap-2 border-t border-[#b89024]/25 pt-3 sm:flex-row sm:justify-end dark:border-[#D4AF37]/20",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								disabled: recoveringBatch,
+								onClick: () => setBatchModalStep("select"),
+								className: "min-h-[44px] rounded-lg border border-[#b89024]/30 px-4 py-2 font-medium text-slate-700 disabled:opacity-50 sm:min-h-0 dark:border-[#D4AF37]/28 dark:text-slate-200",
+								children: t.qrRecovery.batchModal.backToSelection
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								disabled: recoveringBatch,
+								onClick: () => void handleConfirmBatchRecovery(),
+								className: "inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg bg-[#D4AF37] px-4 py-2 font-semibold text-[#070709] hover:bg-[#E2C15A] disabled:opacity-50 sm:min-h-0",
+								children: [recoveringBatch ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "h-3.5 w-3.5 animate-spin" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: recoveringBatch ? t.qrRecovery.batchModal.executing : t.qrRecovery.batchModal.confirmExecute })]
+							})]
+						})
+					]
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ConfirmDialog, {
+				open: confirmCloseSessionOpen,
+				onClose: () => setConfirmCloseSessionOpen(false),
+				onConfirm: handleClearRecoverySession,
+				title: t.qrRecovery.resultPanel.confirmCloseTitle,
+				description: t.qrRecovery.resultPanel.confirmCloseDesc,
+				targetLabel: recoverySession?.batchCode || recoverySession?.operationId,
+				confirmLabel: t.qrRecovery.resultPanel.confirmCloseButton,
+				danger: true
+			})
+		]
+	}), recoverySession && recoverySession.cards.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+		className: "hidden bg-white text-slate-900 print:block",
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "mb-4 flex items-center justify-between border-b border-slate-300 pb-2 text-xs",
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "text-sm font-bold",
+				children: t.qrRecovery.resultPanel.printHeader
+			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+				language === "ar" ? recoverySession.serviceNameAr : recoverySession.serviceNameEn,
+				" ",
+				"· ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					className: "font-mono",
+					children: recoverySession.batchCode
+				})
+			] })] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "font-mono tabular-nums",
+				children: [
+					t.qrRecovery.resultPanel.reissuedCount,
+					": ",
+					recoverySession.reissuedCount
+				]
+			})]
+		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+			className: "grid grid-cols-3 gap-3",
+			children: recoverySession.cards.map((item) => {
+				const qrPayload = item.publicUrl.trim() || item.qrToken.trim();
+				return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex break-inside-avoid flex-col items-center rounded-lg border border-slate-300 bg-white p-3 text-center",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "mb-1 text-[10px] font-bold tracking-wide text-slate-700",
+							children: "QREZA"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(QrCodeGraphic, {
+							payload: qrPayload,
+							serialNumber: item.serialNumber,
+							size: 124
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							dir: "ltr",
+							className: "mt-2 break-all font-mono text-[11px] font-bold text-slate-900",
+							children: item.serialNumber
+						})
+					]
+				}, item.cardId || item.serialNumber);
+			})
+		})]
+	})] });
+}
+// src/pages/restaurant-menu/utils.ts
+function formatMenuActionError(err, t, fallback) {
+	if (err instanceof SupabaseIntegrationError) {
+		if (err.code === "CONCURRENCY_CONFLICT") return `${t.restaurantMenu.common.conflictHint} (${err.message})`;
+		if (err.isPermissionError) return `${t.restaurantMenu.common.rlsHint} (${err.message})`;
+		return err.message;
+	}
+	return err instanceof Error ? err.message : fallback;
+}
+function formatCurrencyAmount(value, language) {
+	try {
+		return new Intl.NumberFormat(language === "ar" ? "ar-SA" : "en-US", {
+			minimumFractionDigits: 2,
+			maximumFractionDigits: 2
+		}).format(Number.isFinite(value) ? value : 0);
+	} catch {
+		return (Number.isFinite(value) ? value : 0).toFixed(2);
+	}
+}
+var menuInputClass = "w-full rounded-lg border border-[#b89024]/30 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#D4AF37] focus:outline-none dark:border-[#D4AF37]/25 dark:bg-slate-800 dark:text-slate-100";
+var menuPrimaryBtnClass = "inline-flex min-h-[40px] items-center justify-center gap-2 rounded-lg bg-[#D4AF37] px-4 py-2 text-sm font-semibold text-[#070709] transition-colors hover:bg-[#E2C15A] disabled:cursor-not-allowed disabled:opacity-60";
+var menuSecondaryBtnClass = "inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg border border-[#b89024]/30 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-[#D4AF37]/10 disabled:cursor-not-allowed disabled:opacity-60 dark:border-[#D4AF37]/25 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-[#D4AF37]/12";
+// src/pages/restaurant-menu/CategoriesTab.tsx
+var EMPTY_FORM$1 = {
+	titleAr: "",
+	titleEn: "",
+	icon: "",
+	sortOrder: 0,
+	isActive: true
+};
+function CategoriesTab({ restaurantId, categories, items, onReloadMenu }) {
+	const { language, t } = useLanguage();
+	const { pushToast } = useToast();
+	const [search, setSearch] = (0, import_react.useState)("");
+	const [archiveFilter, setArchiveFilter] = (0, import_react.useState)("active");
+	const [sortBy, setSortBy] = (0, import_react.useState)("order");
+	const [modalOpen, setModalOpen] = (0, import_react.useState)(false);
+	const [editing, setEditing] = (0, import_react.useState)(null);
+	const [form, setForm] = (0, import_react.useState)(EMPTY_FORM$1);
+	const [fieldErrors, setFieldErrors] = (0, import_react.useState)({});
+	const [saving, setSaving] = (0, import_react.useState)(false);
+	const [actionError, setActionError] = (0, import_react.useState)(null);
+	const [archiveTarget, setArchiveTarget] = (0, import_react.useState)(null);
+	const linkedItemCounts = (0, import_react.useMemo)(() => {
+		const map = /* @__PURE__ */ new Map();
+		for (const item of items) {
+			const prev = map.get(item.categoryId) ?? {
+				active: 0,
+				total: 0
+			};
+			prev.total += 1;
+			if (!item.archivedAt) prev.active += 1;
+			map.set(item.categoryId, prev);
+		}
+		return map;
+	}, [items]);
+	const filtered = (0, import_react.useMemo)(() => {
+		const q = search.trim().toLowerCase();
+		return [...categories.filter((cat) => {
+			if (archiveFilter === "active" && cat.archivedAt) return false;
+			if (archiveFilter === "archived" && !cat.archivedAt) return false;
+			if (q) {
+				const matchAr = cat.titleAr.toLowerCase().includes(q);
+				const matchEn = (cat.titleEn ?? "").toLowerCase().includes(q);
+				if (!matchAr && !matchEn) return false;
+			}
+			return true;
+		})].sort((a, b) => {
+			if (sortBy === "name") {
+				const nameA = language === "ar" ? a.titleAr : a.titleEn || a.titleAr;
+				const nameB = language === "ar" ? b.titleAr : b.titleEn || b.titleAr;
+				return nameA.localeCompare(nameB, language);
+			}
+			if (a.sortOrder !== b.sortOrder) return a.sortOrder - b.sortOrder;
+			return a.createdAt.localeCompare(b.createdAt);
+		});
+	}, [
+		archiveFilter,
+		categories,
+		language,
+		search,
+		sortBy
+	]);
+	const openCreate = () => {
+		setEditing(null);
+		setForm({
+			...EMPTY_FORM$1,
+			sortOrder: categories.length
+		});
+		setFieldErrors({});
+		setActionError(null);
+		setModalOpen(true);
+	};
+	const openEdit = (cat) => {
+		setEditing(cat);
+		setForm({
+			titleAr: cat.titleAr,
+			titleEn: cat.titleEn ?? "",
+			icon: cat.icon ?? "",
+			sortOrder: cat.sortOrder,
+			isActive: cat.isActive
+		});
+		setFieldErrors({});
+		setActionError(null);
+		setModalOpen(true);
+	};
+	const handleSubmit = async (e) => {
+		e.preventDefault();
+		if (saving) return;
+		const validation = validateCategoryForm(form);
+		if (!validation.valid) {
+			setFieldErrors(validation.errors);
+			return;
+		}
+		setSaving(true);
+		setActionError(null);
+		try {
+			if (editing) await restaurantMenuService.updateCategory(restaurantId, editing.id, form, editing.updatedAt);
+			else await restaurantMenuService.createCategory(restaurantId, form);
+			await onReloadMenu();
+			pushToast({
+				variant: "success",
+				title: t.restaurantMenu.common.saveSuccess
+			});
+			setModalOpen(false);
+		} catch (err) {
+			const msg = formatMenuActionError(err, t, t.common.operationFailed);
+			setActionError(msg);
+			pushToast({
+				variant: "error",
+				title: msg
+			});
+		} finally {
+			setSaving(false);
+		}
+	};
+	const handleConfirmArchive = async () => {
+		if (!archiveTarget) return;
+		try {
+			await restaurantMenuService.setCategoryArchived(restaurantId, archiveTarget.category.id, archiveTarget.archived, archiveTarget.category.updatedAt);
+			await onReloadMenu();
+			pushToast({
+				variant: "success",
+				title: archiveTarget.archived ? t.restaurantMenu.common.archiveSuccess : t.restaurantMenu.common.restoreSuccess
+			});
+		} catch (err) {
+			const msg = formatMenuActionError(err, t, t.common.operationFailed);
+			pushToast({
+				variant: "error",
+				title: msg
+			});
+		}
+	};
+	const targetCounts = archiveTarget ? linkedItemCounts.get(archiveTarget.category.id) ?? {
+		active: 0,
+		total: 0
+	} : {
+		active: 0,
+		total: 0
+	};
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "space-y-4",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "flex flex-col gap-3 rounded-xl border border-[#b89024]/30 bg-white p-4 sm:flex-row sm:items-center sm:justify-between dark:border-[#D4AF37]/25 dark:bg-slate-900",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "grid flex-1 grid-cols-1 gap-2.5 sm:grid-cols-3",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "relative",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, { className: "pointer-events-none absolute top-1/2 h-4 w-4 -translate-y-1/2 text-[#9f7b16] start-3 dark:text-[#D4AF37]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								type: "search",
+								value: search,
+								onChange: (e) => setSearch(e.target.value),
+								placeholder: t.restaurantMenu.filters.searchCategories,
+								className: `${menuInputClass} ps-9`
+							})]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+							value: archiveFilter,
+							onChange: (e) => setArchiveFilter(e.target.value),
+							className: menuInputClass,
+							"aria-label": t.common.status,
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+									value: "active",
+									children: t.restaurantMenu.filters.activeOnly
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+									value: "archived",
+									children: t.restaurantMenu.filters.archivedOnly
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+									value: "all",
+									children: t.restaurantMenu.filters.all
+								})
+							]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+							value: sortBy,
+							onChange: (e) => setSortBy(e.target.value),
+							className: menuInputClass,
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+								value: "order",
+								children: t.restaurantMenu.filters.sortByOrder
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+								value: "name",
+								children: t.restaurantMenu.filters.sortByName
+							})]
+						})
+					]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+					type: "button",
+					onClick: openCreate,
+					className: menuPrimaryBtnClass,
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "h-4 w-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.restaurantMenu.categories.add })]
+				})]
+			}),
+			filtered.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "rounded-xl border border-[#b89024]/25 bg-white px-6 py-10 text-center dark:border-[#D4AF37]/20 dark:bg-slate-900",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FolderOpen, { className: "mx-auto h-9 w-9 text-[#9f7b16]/70 dark:text-[#D4AF37]/70" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					className: "mt-2.5 text-sm text-slate-600 dark:text-slate-300",
+					children: t.restaurantMenu.categories.empty
+				})]
+			}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3",
+				children: filtered.map((cat) => {
+					const counts = linkedItemCounts.get(cat.id) ?? {
+						active: 0,
+						total: 0
+					};
+					const isArchived = Boolean(cat.archivedAt);
+					return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex flex-col justify-between rounded-xl border border-[#b89024]/30 bg-white p-4 dark:border-[#D4AF37]/25 dark:bg-slate-900",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "space-y-2.5",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex items-start justify-between gap-2",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "min-w-0",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex items-center gap-2",
+										children: [cat.icon && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-[#b89024]/25 bg-[#fbf6e6] text-xs font-medium text-[#61480a] dark:border-[#D4AF37]/25 dark:bg-[#1a1509] dark:text-[#E2C15A]",
+											children: cat.icon
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+											className: "truncate text-sm font-semibold text-slate-900 dark:text-[#F5E9C6]",
+											children: cat.titleAr
+										})]
+									}), cat.titleEn && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										className: "mt-0.5 truncate text-xs text-slate-500 dark:text-slate-400",
+										children: cat.titleEn
+									})]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: `shrink-0 rounded-md px-2 py-0.5 text-[11px] font-medium ${isArchived ? "bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300" : cat.isActive ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300" : "bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300"}`,
+									children: isArchived ? t.restaurantMenu.badges.archived : cat.isActive ? t.restaurantMenu.badges.active : t.restaurantMenu.badges.inactive
+								})]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500 tabular-nums dark:text-slate-400",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+									t.restaurantMenu.common.sortOrder,
+									": ",
+									formatNumber(cat.sortOrder, language)
+								] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+									t.restaurantMenu.categories.linkedItemsCount,
+									":",
+									" ",
+									formatNumber(counts.active, language),
+									" / ",
+									formatNumber(counts.total, language)
+								] })]
+							})]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "mt-4 flex flex-wrap items-center gap-2 border-t border-[#b89024]/20 pt-3 dark:border-[#D4AF37]/15",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								onClick: () => openEdit(cat),
+								className: `${menuSecondaryBtnClass} min-h-[34px] flex-1 px-3 py-1.5 text-xs`,
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PenLine, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.common.edit })]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: () => setArchiveTarget({
+									category: cat,
+									archived: !isArchived
+								}),
+								className: `${menuSecondaryBtnClass} min-h-[34px] flex-1 px-3 py-1.5 text-xs ${isArchived ? "border-emerald-300/60 text-emerald-700 dark:border-emerald-800/70 dark:text-emerald-300" : "border-amber-300/70 text-amber-800 dark:border-amber-800/70 dark:text-amber-300"}`,
+								children: isArchived ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArchiveRestore, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.restaurantMenu.common.restore })] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Archive, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.restaurantMenu.common.archive })] })
+							})]
+						})]
+					}, cat.id);
+				})
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Modal, {
+				open: modalOpen,
+				onClose: () => !saving && setModalOpen(false),
+				title: editing ? t.restaurantMenu.categories.editTitle : t.restaurantMenu.categories.createTitle,
+				maxWidthClass: "max-w-lg",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+					onSubmit: handleSubmit,
+					className: "space-y-4",
+					children: [
+						actionError && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "rounded-lg border border-red-300/70 bg-red-50 px-3 py-2 text-xs text-red-700 dark:border-red-900/60 dark:bg-red-950/50 dark:text-red-300",
+							children: actionError
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+								className: "mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300",
+								children: [t.restaurantMenu.categories.titleAr, " *"]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								type: "text",
+								value: form.titleAr,
+								onChange: (e) => {
+									setForm((prev) => ({
+										...prev,
+										titleAr: e.target.value
+									}));
+									setFieldErrors((prev) => ({
+										...prev,
+										titleAr: void 0
+									}));
+								},
+								className: menuInputClass,
+								disabled: saving
+							}),
+							fieldErrors.titleAr && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "mt-1 text-xs text-red-600 dark:text-red-400",
+								children: t.restaurantMenu.validation[fieldErrors.titleAr]
+							})
+						] }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+								className: "mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300",
+								children: t.restaurantMenu.categories.titleEn
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								type: "text",
+								value: form.titleEn ?? "",
+								onChange: (e) => {
+									setForm((prev) => ({
+										...prev,
+										titleEn: e.target.value
+									}));
+									setFieldErrors((prev) => ({
+										...prev,
+										titleEn: void 0
+									}));
+								},
+								className: menuInputClass,
+								disabled: saving
+							}),
+							fieldErrors.titleEn && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "mt-1 text-xs text-red-600 dark:text-red-400",
+								children: t.restaurantMenu.validation[fieldErrors.titleEn]
+							})
+						] }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "grid grid-cols-1 gap-3 sm:grid-cols-2",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+									className: "mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300",
+									children: t.restaurantMenu.categories.icon
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									type: "text",
+									value: form.icon ?? "",
+									onChange: (e) => {
+										setForm((prev) => ({
+											...prev,
+											icon: e.target.value
+										}));
+										setFieldErrors((prev) => ({
+											...prev,
+											icon: void 0
+										}));
+									},
+									placeholder: t.restaurantMenu.categories.iconPlaceholder,
+									className: menuInputClass,
+									disabled: saving
+								}),
+								fieldErrors.icon && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+									className: "mt-1 text-xs text-red-600 dark:text-red-400",
+									children: t.restaurantMenu.validation[fieldErrors.icon]
+								})
+							] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+									className: "mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300",
+									children: t.restaurantMenu.common.sortOrder
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									type: "number",
+									min: 0,
+									step: 1,
+									value: form.sortOrder,
+									onChange: (e) => {
+										setForm((prev) => ({
+											...prev,
+											sortOrder: e.target.value
+										}));
+										setFieldErrors((prev) => ({
+											...prev,
+											sortOrder: void 0
+										}));
+									},
+									className: menuInputClass,
+									disabled: saving
+								}),
+								fieldErrors.sortOrder && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+									className: "mt-1 text-xs text-red-600 dark:text-red-400",
+									children: t.restaurantMenu.validation[fieldErrors.sortOrder]
+								})
+							] })]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+							className: "flex cursor-pointer items-center gap-2.5 rounded-lg border border-[#b89024]/25 bg-slate-50 px-3 py-2.5 text-sm text-slate-800 dark:border-[#D4AF37]/20 dark:bg-slate-800/70 dark:text-slate-200",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								type: "checkbox",
+								checked: form.isActive,
+								onChange: (e) => setForm((prev) => ({
+									...prev,
+									isActive: e.target.checked
+								})),
+								disabled: saving,
+								className: "h-4 w-4 rounded border-slate-300 text-[#D4AF37] focus:ring-[#D4AF37]"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.restaurantMenu.common.isActive })]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex flex-col-reverse gap-2 border-t border-[#b89024]/20 pt-4 sm:flex-row sm:justify-end dark:border-[#D4AF37]/15",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: () => setModalOpen(false),
+								disabled: saving,
+								className: menuSecondaryBtnClass,
+								children: t.common.cancel
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "submit",
+								disabled: saving,
+								className: menuPrimaryBtnClass,
+								children: [saving && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "h-4 w-4 animate-spin" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: saving ? t.common.saving : t.common.save })]
+							})]
+						})
+					]
+				})
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ConfirmDialog, {
+				open: Boolean(archiveTarget),
+				onClose: () => setArchiveTarget(null),
+				onConfirm: handleConfirmArchive,
+				title: archiveTarget?.archived ? t.restaurantMenu.categories.archiveTitle : t.restaurantMenu.categories.restoreTitle,
+				description: archiveTarget?.archived ? `${t.restaurantMenu.categories.archiveDesc}${targetCounts.active > 0 ? ` ${t.restaurantMenu.categories.archiveLinkedWarning} (${formatNumber(targetCounts.active, language)})` : ""}` : t.restaurantMenu.categories.restoreDesc,
+				targetLabel: archiveTarget ? `${archiveTarget.category.titleAr}${archiveTarget.category.titleEn ? ` / ${archiveTarget.category.titleEn}` : ""}` : void 0,
+				danger: false,
+				confirmLabel: archiveTarget?.archived ? t.restaurantMenu.common.archive : t.restaurantMenu.common.restore
+			})
+		]
+	});
+}
+// src/pages/restaurant-menu/ItemRelationsDrawer.tsx
+function ItemRelationsDrawer({ restaurantId, item, sizes, modifierGroups, links, onClose, onReloadMenu }) {
+	const { language, t } = useLanguage();
+	const { pushToast } = useToast();
+	const [sizeModalOpen, setSizeModalOpen] = (0, import_react.useState)(false);
+	const [editingSize, setEditingSize] = (0, import_react.useState)(null);
+	const [sizeForm, setSizeForm] = (0, import_react.useState)({
+		itemId: "",
+		name: "",
+		price: "",
+		sortOrder: 0,
+		isActive: true
+	});
+	const [sizeErrors, setSizeErrors] = (0, import_react.useState)({});
+	const [sizeSaving, setSizeSaving] = (0, import_react.useState)(false);
+	const [sizeActionError, setSizeActionError] = (0, import_react.useState)(null);
+	const [sizeArchiveTarget, setSizeArchiveTarget] = (0, import_react.useState)(null);
+	const [selectedGroupId, setSelectedGroupId] = (0, import_react.useState)("");
+	const [linkSortOrder, setLinkSortOrder] = (0, import_react.useState)("0");
+	const [linking, setLinking] = (0, import_react.useState)(false);
+	const [linkError, setLinkError] = (0, import_react.useState)(null);
+	const [orderDrafts, setOrderDrafts] = (0, import_react.useState)({});
+	const [unlinkTarget, setUnlinkTarget] = (0, import_react.useState)(null);
+	(0, import_react.useEffect)(() => {
+		setSizeModalOpen(false);
+		setEditingSize(null);
+		setSizeActionError(null);
+		setSizeErrors({});
+		setSizeArchiveTarget(null);
+		setSelectedGroupId("");
+		setLinkSortOrder("0");
+		setLinkError(null);
+		setUnlinkTarget(null);
+		setOrderDrafts({});
+	}, [item?.id, restaurantId]);
+	const itemSizes = (0, import_react.useMemo)(() => {
+		if (!item) return [];
+		return sizes.filter((s) => s.itemId === item.id).sort((a, b) => a.sortOrder - b.sortOrder || a.createdAt.localeCompare(b.createdAt));
+	}, [item, sizes]);
+	const itemLinks = (0, import_react.useMemo)(() => {
+		if (!item) return [];
+		return links.filter((l) => l.itemId === item.id).sort((a, b) => a.sortOrder - b.sortOrder || a.createdAt.localeCompare(b.createdAt));
+	}, [item, links]);
+	const groupMap = (0, import_react.useMemo)(() => {
+		const map = /* @__PURE__ */ new Map();
+		for (const g of modifierGroups) map.set(g.id, g);
+		return map;
+	}, [modifierGroups]);
+	const availableGroupsToLink = (0, import_react.useMemo)(() => {
+		const linkedSet = new Set(itemLinks.map((l) => l.modifierGroupId));
+		return modifierGroups.filter((g) => !g.archivedAt && !linkedSet.has(g.id));
+	}, [itemLinks, modifierGroups]);
+	const openCreateSize = () => {
+		if (!item) return;
+		setEditingSize(null);
+		setSizeForm({
+			itemId: item.id,
+			name: "",
+			price: String(item.price),
+			sortOrder: itemSizes.length,
+			isActive: true
+		});
+		setSizeErrors({});
+		setSizeActionError(null);
+		setSizeModalOpen(true);
+	};
+	const openEditSize = (size) => {
+		setEditingSize(size);
+		setSizeForm({
+			itemId: size.itemId,
+			name: size.name,
+			price: String(size.price),
+			sortOrder: size.sortOrder,
+			isActive: size.isActive
+		});
+		setSizeErrors({});
+		setSizeActionError(null);
+		setSizeModalOpen(true);
+	};
+	const handleSaveSize = async (e) => {
+		e.preventDefault();
+		if (!item || sizeSaving) return;
+		const payload = {
+			...sizeForm,
+			itemId: item.id
+		};
+		const validation = validateItemSizeForm(payload);
+		if (!validation.valid) {
+			setSizeErrors(validation.errors);
+			return;
+		}
+		setSizeSaving(true);
+		setSizeActionError(null);
+		try {
+			if (editingSize) await restaurantMenuService.updateSize(restaurantId, editingSize.id, payload, editingSize.updatedAt);
+			else await restaurantMenuService.createSize(restaurantId, payload);
+			await onReloadMenu();
+			pushToast({
+				variant: "success",
+				title: t.restaurantMenu.common.saveSuccess
+			});
+			setSizeModalOpen(false);
+		} catch (err) {
+			const msg = formatMenuActionError(err, t, t.common.operationFailed);
+			setSizeActionError(msg);
+			pushToast({
+				variant: "error",
+				title: msg
+			});
+		} finally {
+			setSizeSaving(false);
+		}
+	};
+	const handleConfirmSizeArchive = async () => {
+		if (!sizeArchiveTarget) return;
+		try {
+			await restaurantMenuService.setSizeArchived(restaurantId, sizeArchiveTarget.size.id, sizeArchiveTarget.archived, sizeArchiveTarget.size.updatedAt);
+			await onReloadMenu();
+			pushToast({
+				variant: "success",
+				title: sizeArchiveTarget.archived ? t.restaurantMenu.common.archiveSuccess : t.restaurantMenu.common.restoreSuccess
+			});
+		} catch (err) {
+			const msg = formatMenuActionError(err, t, t.common.operationFailed);
+			pushToast({
+				variant: "error",
+				title: msg
+			});
+		}
+	};
+	const handleLinkGroup = async () => {
+		if (!item || !selectedGroupId || linking) return;
+		setLinking(true);
+		setLinkError(null);
+		try {
+			await restaurantMenuService.linkModifierGroupToItem(restaurantId, item.id, selectedGroupId, linkSortOrder);
+			await onReloadMenu();
+			setSelectedGroupId("");
+			setLinkSortOrder(String(itemLinks.length + 1));
+			pushToast({
+				variant: "success",
+				title: t.restaurantMenu.links.linkSuccess
+			});
+		} catch (err) {
+			const msg = formatMenuActionError(err, t, t.common.operationFailed);
+			setLinkError(msg);
+			pushToast({
+				variant: "error",
+				title: msg
+			});
+		} finally {
+			setLinking(false);
+		}
+	};
+	const handleUpdateLinkOrder = async (groupId, currentOrder) => {
+		if (!item) return;
+		const draft = orderDrafts[groupId] ?? String(currentOrder);
+		try {
+			await restaurantMenuService.updateItemModifierLinkSortOrder(restaurantId, item.id, groupId, draft, currentOrder);
+			await onReloadMenu();
+			pushToast({
+				variant: "success",
+				title: t.restaurantMenu.links.orderSuccess
+			});
+		} catch (err) {
+			const msg = formatMenuActionError(err, t, t.common.operationFailed);
+			pushToast({
+				variant: "error",
+				title: msg
+			});
+		}
+	};
+	const handleConfirmUnlink = async () => {
+		if (!item || !unlinkTarget) return;
+		try {
+			await restaurantMenuService.unlinkModifierGroupFromItem(restaurantId, item.id, unlinkTarget.groupId);
+			await onReloadMenu();
+			pushToast({
+				variant: "success",
+				title: t.restaurantMenu.links.unlinkSuccess
+			});
+		} catch (err) {
+			const msg = formatMenuActionError(err, t, t.common.operationFailed);
+			pushToast({
+				variant: "error",
+				title: msg
+			});
+		}
+	};
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SlideOverDrawer, {
+			open: Boolean(item),
+			onClose,
+			title: item?.name ?? t.restaurantMenu.items.manageRelations,
+			subtitle: item ? `${t.restaurantMenu.items.price}: ${formatCurrencyAmount(item.price, language)}` : void 0,
+			children: item && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "space-y-6",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+					className: "space-y-3",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex flex-wrap items-center justify-between gap-2",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h3", {
+							className: "flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-[#F5E9C6]",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Ruler, { className: "h-4 w-4 text-[#9f7b16] dark:text-[#D4AF37]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.restaurantMenu.sizes.sectionTitle })]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "mt-0.5 text-xs text-slate-500 dark:text-slate-400",
+							children: t.restaurantMenu.sizes.optionalHint
+						})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							onClick: openCreateSize,
+							className: `inline-flex min-h-[40px] items-center justify-center gap-2 rounded-lg bg-[#D4AF37] px-4 py-2 text-sm font-semibold text-[#070709] transition-colors hover:bg-[#E2C15A] disabled:cursor-not-allowed disabled:opacity-60 min-h-[34px] px-3 py-1.5 text-xs`,
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.restaurantMenu.sizes.add })]
+						})]
+					}), itemSizes.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						className: "rounded-lg border border-dashed border-[#b89024]/30 px-4 py-5 text-center text-xs text-slate-500 dark:border-[#D4AF37]/25 dark:text-slate-400",
+						children: t.restaurantMenu.sizes.empty
+					}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "space-y-2",
+						children: itemSizes.map((size) => {
+							const isArchived = Boolean(size.archivedAt);
+							return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#b89024]/25 bg-slate-50/70 px-3 py-2.5 dark:border-[#D4AF37]/20 dark:bg-slate-800/50",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "min-w-0",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex items-center gap-2",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "truncate text-sm font-medium text-slate-900 dark:text-slate-100",
+											children: size.name
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: `rounded px-1.5 py-0.5 text-[10px] font-medium ${isArchived ? "bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-300" : size.isActive ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300" : "bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300"}`,
+											children: isArchived ? t.restaurantMenu.badges.archived : size.isActive ? t.restaurantMenu.badges.active : t.restaurantMenu.badges.inactive
+										})]
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+										className: "mt-0.5 text-xs text-slate-500 tabular-nums dark:text-slate-400",
+										children: [
+											formatCurrencyAmount(size.price, language),
+											" ·",
+											" ",
+											t.restaurantMenu.common.sortOrder,
+											":",
+											" ",
+											formatNumber(size.sortOrder, language)
+										]
+									})]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-center gap-1.5",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										onClick: () => openEditSize(size),
+										className: `inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg border border-[#b89024]/30 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-[#D4AF37]/10 disabled:cursor-not-allowed disabled:opacity-60 dark:border-[#D4AF37]/25 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-[#D4AF37]/12 min-h-[32px] px-2.5 py-1 text-xs`,
+										title: t.common.edit,
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PenLine, { className: "h-3.5 w-3.5" })
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										onClick: () => setSizeArchiveTarget({
+											size,
+											archived: !isArchived
+										}),
+										className: `inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg border border-[#b89024]/30 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-[#D4AF37]/10 disabled:cursor-not-allowed disabled:opacity-60 dark:border-[#D4AF37]/25 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-[#D4AF37]/12 min-h-[32px] px-2.5 py-1 text-xs`,
+										title: isArchived ? t.restaurantMenu.common.restore : t.restaurantMenu.common.archive,
+										children: isArchived ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArchiveRestore, { className: "h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Archive, { className: "h-3.5 w-3.5 text-amber-700 dark:text-amber-400" })
+									})]
+								})]
+							}, size.id);
+						})
+					})]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+					className: "space-y-3 border-t border-[#b89024]/25 pt-5 dark:border-[#D4AF37]/20",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h3", {
+							className: "flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-[#F5E9C6]",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Link2, { className: "h-4 w-4 text-[#9f7b16] dark:text-[#D4AF37]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.restaurantMenu.links.sectionTitle })]
+						}),
+						linkError && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "rounded-lg border border-red-300/70 bg-red-50 px-3 py-2 text-xs text-red-700 dark:border-red-900/60 dark:bg-red-950/50 dark:text-red-300",
+							children: linkError
+						}),
+						availableGroupsToLink.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex flex-col gap-2 sm:flex-row",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+									value: selectedGroupId,
+									onChange: (e) => {
+										setSelectedGroupId(e.target.value);
+										setLinkError(null);
+									},
+									className: `w-full rounded-lg border border-[#b89024]/30 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#D4AF37] focus:outline-none dark:border-[#D4AF37]/25 dark:bg-slate-800 dark:text-slate-100 flex-1`,
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+										value: "",
+										children: t.restaurantMenu.links.selectGroupPlaceholder
+									}), availableGroupsToLink.map((g) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+										value: g.id,
+										children: g.name
+									}, g.id))]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									type: "number",
+									min: 0,
+									step: 1,
+									value: linkSortOrder,
+									onChange: (e) => setLinkSortOrder(e.target.value),
+									placeholder: t.restaurantMenu.links.sortOrderLabel,
+									className: `w-full rounded-lg border border-[#b89024]/30 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#D4AF37] focus:outline-none dark:border-[#D4AF37]/25 dark:bg-slate-800 dark:text-slate-100 sm:w-24`
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									disabled: !selectedGroupId || linking,
+									onClick: () => void handleLinkGroup(),
+									className: "inline-flex min-h-[40px] items-center justify-center gap-2 rounded-lg bg-[#D4AF37] px-4 py-2 text-sm font-semibold text-[#070709] transition-colors hover:bg-[#E2C15A] disabled:cursor-not-allowed disabled:opacity-60",
+									children: [linking ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "h-4 w-4 animate-spin" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Link2, { className: "h-4 w-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.restaurantMenu.links.linkButton })]
+								})
+							]
+						}) : modifierGroups.some((g) => !g.archivedAt) && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "text-xs text-slate-500 dark:text-slate-400",
+							children: t.restaurantMenu.links.alreadyLinked
+						}),
+						itemLinks.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "rounded-lg border border-dashed border-[#b89024]/30 px-4 py-5 text-center text-xs text-slate-500 dark:border-[#D4AF37]/25 dark:text-slate-400",
+							children: t.restaurantMenu.links.empty
+						}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "space-y-2",
+							children: itemLinks.map((lnk) => {
+								const group = groupMap.get(lnk.modifierGroupId);
+								const groupName = group?.name ?? lnk.modifierGroupId;
+								const orderValue = orderDrafts[lnk.modifierGroupId] ?? String(lnk.sortOrder);
+								return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#b89024]/25 bg-slate-50/70 px-3 py-2.5 dark:border-[#D4AF37]/20 dark:bg-slate-800/50",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "min-w-0 flex-1",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex items-center gap-2",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "truncate text-sm font-medium text-slate-900 dark:text-slate-100",
+												children: groupName
+											}), group?.archivedAt && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "rounded bg-slate-200 px-1.5 py-0.5 text-[10px] text-slate-700 dark:bg-slate-700 dark:text-slate-300",
+												children: t.restaurantMenu.badges.archived
+											})]
+										}), group && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+											className: "mt-0.5 text-xs text-slate-500 dark:text-slate-400",
+											children: [
+												group.isRequired ? t.restaurantMenu.badges.required : t.restaurantMenu.badges.optional,
+												" ",
+												"· min ",
+												group.minSelections,
+												" / max ",
+												group.maxSelections
+											]
+										})]
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex items-center gap-1.5",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+												type: "number",
+												min: 0,
+												step: 1,
+												value: orderValue,
+												onChange: (e) => setOrderDrafts((prev) => ({
+													...prev,
+													[lnk.modifierGroupId]: e.target.value
+												})),
+												"aria-label": t.restaurantMenu.links.sortOrderLabel,
+												className: "w-16 rounded-md border border-[#b89024]/30 bg-white px-2 py-1 text-xs tabular-nums dark:border-[#D4AF37]/25 dark:bg-slate-900 dark:text-slate-100"
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+												type: "button",
+												onClick: () => void handleUpdateLinkOrder(lnk.modifierGroupId, lnk.sortOrder),
+												className: `inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg border border-[#b89024]/30 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-[#D4AF37]/10 disabled:cursor-not-allowed disabled:opacity-60 dark:border-[#D4AF37]/25 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-[#D4AF37]/12 min-h-[32px] px-2.5 py-1 text-xs`,
+												children: t.common.save
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+												type: "button",
+												onClick: () => setUnlinkTarget({
+													groupId: lnk.modifierGroupId,
+													groupName
+												}),
+												className: "inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-lg border border-red-300/70 bg-white px-3 py-1.5 text-xs font-medium text-red-700 transition-colors hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60 dark:border-red-900/60 dark:bg-slate-900 dark:text-red-300 dark:hover:bg-red-950/40",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Unlink, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.restaurantMenu.links.unlinkButton })]
+											})
+										]
+									})]
+								}, `${lnk.itemId}-${lnk.modifierGroupId}`);
+							})
+						})
+					]
+				})]
+			})
+		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Modal, {
+			open: sizeModalOpen,
+			onClose: () => !sizeSaving && setSizeModalOpen(false),
+			title: editingSize ? t.restaurantMenu.sizes.editTitle : t.restaurantMenu.sizes.createTitle,
+			maxWidthClass: "max-w-md",
+			children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+				onSubmit: handleSaveSize,
+				className: "space-y-4",
+				children: [
+					sizeActionError && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "rounded-lg border border-red-300/70 bg-red-50 px-3 py-2 text-xs text-red-700 dark:border-red-900/60 dark:bg-red-950/50 dark:text-red-300",
+						children: sizeActionError
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+							className: "mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300",
+							children: [t.restaurantMenu.sizes.name, " *"]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+							type: "text",
+							value: sizeForm.name,
+							onChange: (e) => {
+								setSizeForm((prev) => ({
+									...prev,
+									name: e.target.value
+								}));
+								setSizeErrors((prev) => ({
+									...prev,
+									name: void 0
+								}));
+							},
+							className: menuInputClass,
+							disabled: sizeSaving
+						}),
+						sizeErrors.name && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "mt-1 text-xs text-red-600 dark:text-red-400",
+							children: t.restaurantMenu.validation[sizeErrors.name]
+						})
+					] }),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "grid grid-cols-2 gap-3",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+								className: "mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300",
+								children: [t.restaurantMenu.sizes.price, " *"]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								type: "number",
+								min: 0,
+								step: "0.01",
+								value: sizeForm.price,
+								onChange: (e) => {
+									setSizeForm((prev) => ({
+										...prev,
+										price: e.target.value
+									}));
+									setSizeErrors((prev) => ({
+										...prev,
+										price: void 0
+									}));
+								},
+								className: menuInputClass,
+								disabled: sizeSaving
+							}),
+							sizeErrors.price && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "mt-1 text-xs text-red-600 dark:text-red-400",
+								children: t.restaurantMenu.validation[sizeErrors.price]
+							})
+						] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+								className: "mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300",
+								children: t.restaurantMenu.common.sortOrder
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								type: "number",
+								min: 0,
+								step: 1,
+								value: sizeForm.sortOrder,
+								onChange: (e) => {
+									setSizeForm((prev) => ({
+										...prev,
+										sortOrder: e.target.value
+									}));
+									setSizeErrors((prev) => ({
+										...prev,
+										sortOrder: void 0
+									}));
+								},
+								className: menuInputClass,
+								disabled: sizeSaving
+							}),
+							sizeErrors.sortOrder && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "mt-1 text-xs text-red-600 dark:text-red-400",
+								children: t.restaurantMenu.validation[sizeErrors.sortOrder]
+							})
+						] })]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+						className: "flex cursor-pointer items-center gap-2.5 rounded-lg border border-[#b89024]/25 bg-slate-50 px-3 py-2.5 text-sm text-slate-800 dark:border-[#D4AF37]/20 dark:bg-slate-800/70 dark:text-slate-200",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+							type: "checkbox",
+							checked: sizeForm.isActive,
+							onChange: (e) => setSizeForm((prev) => ({
+								...prev,
+								isActive: e.target.checked
+							})),
+							disabled: sizeSaving,
+							className: "h-4 w-4 rounded border-slate-300 text-[#D4AF37] focus:ring-[#D4AF37]"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.restaurantMenu.common.isActive })]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex flex-col-reverse gap-2 border-t border-[#b89024]/20 pt-4 sm:flex-row sm:justify-end dark:border-[#D4AF37]/15",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							type: "button",
+							onClick: () => setSizeModalOpen(false),
+							disabled: sizeSaving,
+							className: menuSecondaryBtnClass,
+							children: t.common.cancel
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "submit",
+							disabled: sizeSaving,
+							className: menuPrimaryBtnClass,
+							children: [sizeSaving && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "h-4 w-4 animate-spin" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: sizeSaving ? t.common.saving : t.common.save })]
+						})]
+					})
+				]
+			})
+		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ConfirmDialog, {
+			open: Boolean(sizeArchiveTarget),
+			onClose: () => setSizeArchiveTarget(null),
+			onConfirm: handleConfirmSizeArchive,
+			title: sizeArchiveTarget?.archived ? t.restaurantMenu.sizes.archiveTitle : t.restaurantMenu.sizes.restoreTitle,
+			description: sizeArchiveTarget?.archived ? t.restaurantMenu.sizes.archiveDesc : t.restaurantMenu.sizes.restoreDesc,
+			targetLabel: sizeArchiveTarget?.size.name,
+			danger: false,
+			confirmLabel: sizeArchiveTarget?.archived ? t.restaurantMenu.common.archive : t.restaurantMenu.common.restore
+		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ConfirmDialog, {
+			open: Boolean(unlinkTarget),
+			onClose: () => setUnlinkTarget(null),
+			onConfirm: handleConfirmUnlink,
+			title: t.restaurantMenu.links.unlinkTitle,
+			description: t.restaurantMenu.links.unlinkDesc,
+			targetLabel: unlinkTarget?.groupName,
+			danger: true,
+			confirmLabel: t.restaurantMenu.links.unlinkButton
+		})
+	] });
+}
+// src/pages/restaurant-menu/ItemsTab.tsx
+function SafeItemThumb({ url, alt }) {
+	const safe = getSafeImageUrl(url);
+	const [failed, setFailed] = (0, import_react.useState)(false);
+	(0, import_react.useEffect)(() => {
+		setFailed(false);
+	}, [safe]);
+	if (!safe || failed) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+		className: "flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border border-[#b89024]/25 bg-slate-100 text-slate-400 dark:border-[#D4AF37]/20 dark:bg-slate-800 dark:text-slate-500",
+		children: failed ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ImageOff, { className: "h-4 w-4" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(UtensilsCrossed, { className: "h-4 w-4" })
+	});
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+		src: safe,
+		alt,
+		loading: "lazy",
+		referrerPolicy: "no-referrer",
+		onError: () => setFailed(true),
+		className: "h-12 w-12 shrink-0 rounded-lg border border-[#b89024]/25 object-cover dark:border-[#D4AF37]/20"
+	});
+}
+function ItemsTab({ restaurantId, categories, items, sizes, links, onReloadMenu, onOpenRelations }) {
+	const { language, t } = useLanguage();
+	const { pushToast } = useToast();
+	const [search, setSearch] = (0, import_react.useState)("");
+	const [categoryFilter, setCategoryFilter] = (0, import_react.useState)("all");
+	const [archiveFilter, setArchiveFilter] = (0, import_react.useState)("active");
+	const [sortBy, setSortBy] = (0, import_react.useState)("order");
+	const [modalOpen, setModalOpen] = (0, import_react.useState)(false);
+	const [editing, setEditing] = (0, import_react.useState)(null);
+	const [form, setForm] = (0, import_react.useState)({
+		categoryId: "",
+		name: "",
+		description: "",
+		price: "",
+		imageUrl: "",
+		prepTimeMinutes: "",
+		isAvailable: true,
+		isOutOfStock: false,
+		availableHours: "",
+		sortOrder: 0
+	});
+	const [fieldErrors, setFieldErrors] = (0, import_react.useState)({});
+	const [saving, setSaving] = (0, import_react.useState)(false);
+	const [actionError, setActionError] = (0, import_react.useState)(null);
+	const [archiveTarget, setArchiveTarget] = (0, import_react.useState)(null);
+	const activeCategories = (0, import_react.useMemo)(() => categories.filter((c) => !c.archivedAt), [categories]);
+	const categoryMap = (0, import_react.useMemo)(() => {
+		const map = /* @__PURE__ */ new Map();
+		for (const c of categories) map.set(c.id, c);
+		return map;
+	}, [categories]);
+	const sizeCounts = (0, import_react.useMemo)(() => {
+		const map = /* @__PURE__ */ new Map();
+		for (const s of sizes) if (!s.archivedAt) map.set(s.itemId, (map.get(s.itemId) ?? 0) + 1);
+		return map;
+	}, [sizes]);
+	const linkCounts = (0, import_react.useMemo)(() => {
+		const map = /* @__PURE__ */ new Map();
+		for (const l of links) map.set(l.itemId, (map.get(l.itemId) ?? 0) + 1);
+		return map;
+	}, [links]);
+	const filtered = (0, import_react.useMemo)(() => {
+		const q = search.trim().toLowerCase();
+		return [...items.filter((item) => {
+			if (archiveFilter === "active" && item.archivedAt) return false;
+			if (archiveFilter === "archived" && !item.archivedAt) return false;
+			if (categoryFilter !== "all" && item.categoryId !== categoryFilter) return false;
+			if (q) {
+				const matchName = item.name.toLowerCase().includes(q);
+				const matchDesc = (item.description ?? "").toLowerCase().includes(q);
+				if (!matchName && !matchDesc) return false;
+			}
+			return true;
+		})].sort((a, b) => {
+			if (sortBy === "name") return a.name.localeCompare(b.name, language);
+			if (sortBy === "price") return a.price - b.price;
+			if (a.sortOrder !== b.sortOrder) return a.sortOrder - b.sortOrder;
+			return a.createdAt.localeCompare(b.createdAt);
+		});
+	}, [
+		archiveFilter,
+		categoryFilter,
+		items,
+		language,
+		search,
+		sortBy
+	]);
+	const openCreate = () => {
+		setEditing(null);
+		setForm({
+			categoryId: activeCategories[0]?.id ?? "",
+			name: "",
+			description: "",
+			price: "0",
+			imageUrl: "",
+			prepTimeMinutes: "",
+			isAvailable: true,
+			isOutOfStock: false,
+			availableHours: "",
+			sortOrder: items.length
+		});
+		setFieldErrors({});
+		setActionError(null);
+		setModalOpen(true);
+	};
+	const openEdit = (item) => {
+		setEditing(item);
+		setForm({
+			categoryId: item.categoryId,
+			name: item.name,
+			description: item.description ?? "",
+			price: String(item.price),
+			imageUrl: item.imageUrl ?? "",
+			prepTimeMinutes: item.prepTimeMinutes !== null ? String(item.prepTimeMinutes) : "",
+			isAvailable: item.isAvailable,
+			isOutOfStock: item.isOutOfStock,
+			availableHours: formatAvailableHoursForInput(item.availableHours),
+			sortOrder: item.sortOrder
+		});
+		setFieldErrors({});
+		setActionError(null);
+		setModalOpen(true);
+	};
+	const handleSubmit = async (e) => {
+		e.preventDefault();
+		if (saving) return;
+		const validation = validateMenuItemForm(form);
+		if (!validation.valid) {
+			setFieldErrors(validation.errors);
+			return;
+		}
+		setSaving(true);
+		setActionError(null);
+		try {
+			if (editing) await restaurantMenuService.updateItem(restaurantId, editing.id, form, editing.updatedAt);
+			else await restaurantMenuService.createItem(restaurantId, form);
+			await onReloadMenu();
+			pushToast({
+				variant: "success",
+				title: t.restaurantMenu.common.saveSuccess
+			});
+			setModalOpen(false);
+		} catch (err) {
+			const msg = formatMenuActionError(err, t, t.common.operationFailed);
+			setActionError(msg);
+			pushToast({
+				variant: "error",
+				title: msg
+			});
+		} finally {
+			setSaving(false);
+		}
+	};
+	const handleConfirmArchive = async () => {
+		if (!archiveTarget) return;
+		try {
+			await restaurantMenuService.setItemArchived(restaurantId, archiveTarget.item.id, archiveTarget.archived, archiveTarget.item.updatedAt);
+			await onReloadMenu();
+			pushToast({
+				variant: "success",
+				title: archiveTarget.archived ? t.restaurantMenu.common.archiveSuccess : t.restaurantMenu.common.restoreSuccess
+			});
+		} catch (err) {
+			const msg = formatMenuActionError(err, t, t.common.operationFailed);
+			pushToast({
+				variant: "error",
+				title: msg
+			});
+		}
+	};
+	const previewUrl = getSafeImageUrl(form.imageUrl);
+	const targetSizesCount = archiveTarget ? sizeCounts.get(archiveTarget.item.id) ?? 0 : 0;
+	const targetLinksCount = archiveTarget ? linkCounts.get(archiveTarget.item.id) ?? 0 : 0;
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "space-y-4",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "flex flex-col gap-3 rounded-xl border border-[#b89024]/30 bg-white p-4 xl:flex-row xl:items-center xl:justify-between dark:border-[#D4AF37]/25 dark:bg-slate-900",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "grid flex-1 grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "relative",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, { className: "pointer-events-none absolute top-1/2 h-4 w-4 -translate-y-1/2 text-[#9f7b16] start-3 dark:text-[#D4AF37]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								type: "search",
+								value: search,
+								onChange: (e) => setSearch(e.target.value),
+								placeholder: t.restaurantMenu.filters.searchItems,
+								className: `${menuInputClass} ps-9`
+							})]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+							value: categoryFilter,
+							onChange: (e) => setCategoryFilter(e.target.value),
+							className: menuInputClass,
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+								value: "all",
+								children: t.restaurantMenu.filters.allCategories
+							}), categories.map((c) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("option", {
+								value: c.id,
+								children: [language === "ar" ? c.titleAr : c.titleEn || c.titleAr, c.archivedAt ? ` (${t.restaurantMenu.badges.archived})` : ""]
+							}, c.id))]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+							value: archiveFilter,
+							onChange: (e) => setArchiveFilter(e.target.value),
+							className: menuInputClass,
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+									value: "active",
+									children: t.restaurantMenu.filters.activeOnly
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+									value: "archived",
+									children: t.restaurantMenu.filters.archivedOnly
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+									value: "all",
+									children: t.restaurantMenu.filters.all
+								})
+							]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+							value: sortBy,
+							onChange: (e) => setSortBy(e.target.value),
+							className: menuInputClass,
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+									value: "order",
+									children: t.restaurantMenu.filters.sortByOrder
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+									value: "name",
+									children: t.restaurantMenu.filters.sortByName
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+									value: "price",
+									children: t.restaurantMenu.filters.sortByPrice
+								})
+							]
+						})
+					]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+					type: "button",
+					onClick: openCreate,
+					disabled: activeCategories.length === 0,
+					title: activeCategories.length === 0 ? t.restaurantMenu.items.needCategoryHint : void 0,
+					className: menuPrimaryBtnClass,
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "h-4 w-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.restaurantMenu.items.add })]
+				})]
+			}),
+			activeCategories.length === 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "rounded-lg border border-amber-300/60 bg-amber-50/80 px-4 py-2.5 text-xs text-amber-800 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-200",
+				children: t.restaurantMenu.items.needCategoryHint
+			}),
+			filtered.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "rounded-xl border border-[#b89024]/25 bg-white px-6 py-10 text-center dark:border-[#D4AF37]/20 dark:bg-slate-900",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(UtensilsCrossed, { className: "mx-auto h-9 w-9 text-[#9f7b16]/70 dark:text-[#D4AF37]/70" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					className: "mt-2.5 text-sm text-slate-600 dark:text-slate-300",
+					children: t.restaurantMenu.items.empty
+				})]
+			}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "grid grid-cols-1 gap-3 md:grid-cols-2",
+				children: filtered.map((item) => {
+					const cat = categoryMap.get(item.categoryId);
+					const catLabel = cat ? language === "ar" ? cat.titleAr : cat.titleEn || cat.titleAr : item.categoryId;
+					const isArchived = Boolean(item.archivedAt);
+					const sCount = sizeCounts.get(item.id) ?? 0;
+					const mCount = linkCounts.get(item.id) ?? 0;
+					return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex flex-col justify-between rounded-xl border border-[#b89024]/30 bg-white p-4 dark:border-[#D4AF37]/25 dark:bg-slate-900",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-start gap-3",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SafeItemThumb, {
+								url: item.imageUrl,
+								alt: item.name
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "min-w-0 flex-1 space-y-1.5",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex flex-wrap items-start justify-between gap-2",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "min-w-0",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+												className: "truncate text-sm font-semibold text-slate-900 dark:text-[#F5E9C6]",
+												children: item.name
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+												className: "text-xs text-[#9f7b16] dark:text-[#D4AF37]",
+												children: catLabel
+											})]
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "shrink-0 text-sm font-bold text-slate-900 tabular-nums dark:text-[#F5E9C6]",
+											children: formatCurrencyAmount(item.price, language)
+										})]
+									}),
+									item.description && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										className: "line-clamp-2 text-xs text-slate-500 dark:text-slate-400",
+										children: item.description
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex flex-wrap items-center gap-1.5 pt-0.5 text-[11px]",
+										children: [
+											isArchived && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "rounded bg-slate-200 px-2 py-0.5 font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300",
+												children: t.restaurantMenu.badges.archived
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: `rounded px-2 py-0.5 font-medium ${item.isAvailable ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300" : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400"}`,
+												children: item.isAvailable ? t.restaurantMenu.badges.available : t.restaurantMenu.badges.unavailable
+											}),
+											item.isOutOfStock && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "rounded bg-red-50 px-2 py-0.5 font-medium text-red-700 dark:bg-red-950/60 dark:text-red-300",
+												children: t.restaurantMenu.badges.outOfStock
+											}),
+											item.prepTimeMinutes !== null && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+												className: "inline-flex items-center gap-1 rounded bg-slate-100 px-2 py-0.5 text-slate-600 tabular-nums dark:bg-slate-800 dark:text-slate-300",
+												children: [
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Clock, { className: "h-3 w-3" }),
+													formatNumber(item.prepTimeMinutes, language),
+													"m"
+												]
+											})
+										]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex flex-wrap items-center gap-x-3 gap-y-1 pt-1 text-[11px] text-slate-500 tabular-nums dark:text-slate-400",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+												t.restaurantMenu.items.sizesCount,
+												": ",
+												formatNumber(sCount, language)
+											] }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+												t.restaurantMenu.items.modifiersCount,
+												": ",
+												formatNumber(mCount, language)
+											] }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+												t.restaurantMenu.common.sortOrder,
+												": ",
+												formatNumber(item.sortOrder, language)
+											] })
+										]
+									})
+								]
+							})]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "mt-4 flex flex-wrap items-center gap-2 border-t border-[#b89024]/20 pt-3 dark:border-[#D4AF37]/15",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									onClick: () => onOpenRelations(item),
+									className: `${menuSecondaryBtnClass} min-h-[34px] px-3 py-1.5 text-xs`,
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SlidersHorizontal, { className: "h-3.5 w-3.5 text-[#9f7b16] dark:text-[#D4AF37]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.restaurantMenu.items.manageRelations })]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									onClick: () => openEdit(item),
+									className: `${menuSecondaryBtnClass} min-h-[34px] flex-1 px-3 py-1.5 text-xs`,
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PenLine, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.common.edit })]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "button",
+									onClick: () => setArchiveTarget({
+										item,
+										archived: !isArchived
+									}),
+									className: `${menuSecondaryBtnClass} min-h-[34px] px-3 py-1.5 text-xs ${isArchived ? "border-emerald-300/60 text-emerald-700 dark:border-emerald-800/70 dark:text-emerald-300" : "border-amber-300/70 text-amber-800 dark:border-amber-800/70 dark:text-amber-300"}`,
+									children: isArchived ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArchiveRestore, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.restaurantMenu.common.restore })] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Archive, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.restaurantMenu.common.archive })] })
+								})
+							]
+						})]
+					}, item.id);
+				})
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Modal, {
+				open: modalOpen,
+				onClose: () => !saving && setModalOpen(false),
+				title: editing ? t.restaurantMenu.items.editTitle : t.restaurantMenu.items.createTitle,
+				maxWidthClass: "max-w-2xl",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+					onSubmit: handleSubmit,
+					className: "space-y-4",
+					children: [
+						actionError && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "rounded-lg border border-red-300/70 bg-red-50 px-3 py-2 text-xs text-red-700 dark:border-red-900/60 dark:bg-red-950/50 dark:text-red-300",
+							children: actionError
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "rounded-lg border border-[#b89024]/25 bg-[#fbf6e6]/70 px-3 py-2 text-xs text-[#61480a] dark:border-[#D4AF37]/20 dark:bg-[#1a1509] dark:text-[#E2C15A]",
+							children: t.restaurantMenu.items.noIsActiveNote
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "grid grid-cols-1 gap-3 sm:grid-cols-2",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+									className: "mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300",
+									children: [t.restaurantMenu.items.name, " *"]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									type: "text",
+									value: form.name,
+									onChange: (e) => {
+										setForm((prev) => ({
+											...prev,
+											name: e.target.value
+										}));
+										setFieldErrors((prev) => ({
+											...prev,
+											name: void 0
+										}));
+									},
+									className: menuInputClass,
+									disabled: saving
+								}),
+								fieldErrors.name && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+									className: "mt-1 text-xs text-red-600 dark:text-red-400",
+									children: t.restaurantMenu.validation[fieldErrors.name]
+								})
+							] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+									className: "mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300",
+									children: [t.restaurantMenu.items.category, " *"]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+									value: form.categoryId,
+									onChange: (e) => {
+										setForm((prev) => ({
+											...prev,
+											categoryId: e.target.value
+										}));
+										setFieldErrors((prev) => ({
+											...prev,
+											categoryId: void 0
+										}));
+									},
+									className: menuInputClass,
+									disabled: saving,
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+										value: "",
+										children: t.restaurantMenu.items.selectCategory
+									}), categories.map((c) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("option", {
+										value: c.id,
+										children: [language === "ar" ? c.titleAr : c.titleEn || c.titleAr, c.archivedAt ? ` (${t.restaurantMenu.badges.archived})` : ""]
+									}, c.id))]
+								}),
+								fieldErrors.categoryId && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+									className: "mt-1 text-xs text-red-600 dark:text-red-400",
+									children: t.restaurantMenu.validation[fieldErrors.categoryId]
+								})
+							] })]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+								className: "mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300",
+								children: t.restaurantMenu.items.description
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
+								rows: 3,
+								value: form.description ?? "",
+								onChange: (e) => {
+									setForm((prev) => ({
+										...prev,
+										description: e.target.value
+									}));
+									setFieldErrors((prev) => ({
+										...prev,
+										description: void 0
+									}));
+								},
+								className: menuInputClass,
+								disabled: saving
+							}),
+							fieldErrors.description && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "mt-1 text-xs text-red-600 dark:text-red-400",
+								children: t.restaurantMenu.validation[fieldErrors.description]
+							})
+						] }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "grid grid-cols-1 gap-3 sm:grid-cols-3",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+										className: "mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300",
+										children: [t.restaurantMenu.items.price, " *"]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+										type: "number",
+										min: 0,
+										step: "0.01",
+										value: form.price,
+										onChange: (e) => {
+											setForm((prev) => ({
+												...prev,
+												price: e.target.value
+											}));
+											setFieldErrors((prev) => ({
+												...prev,
+												price: void 0
+											}));
+										},
+										className: menuInputClass,
+										disabled: saving
+									}),
+									fieldErrors.price && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										className: "mt-1 text-xs text-red-600 dark:text-red-400",
+										children: t.restaurantMenu.validation[fieldErrors.price]
+									})
+								] }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+										className: "mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300",
+										children: t.restaurantMenu.items.prepTime
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+										type: "number",
+										min: 0,
+										step: 1,
+										value: form.prepTimeMinutes ?? "",
+										onChange: (e) => {
+											setForm((prev) => ({
+												...prev,
+												prepTimeMinutes: e.target.value
+											}));
+											setFieldErrors((prev) => ({
+												...prev,
+												prepTimeMinutes: void 0
+											}));
+										},
+										className: menuInputClass,
+										disabled: saving
+									}),
+									fieldErrors.prepTimeMinutes && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										className: "mt-1 text-xs text-red-600 dark:text-red-400",
+										children: t.restaurantMenu.validation[fieldErrors.prepTimeMinutes]
+									})
+								] }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+										className: "mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300",
+										children: t.restaurantMenu.common.sortOrder
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+										type: "number",
+										min: 0,
+										step: 1,
+										value: form.sortOrder,
+										onChange: (e) => {
+											setForm((prev) => ({
+												...prev,
+												sortOrder: e.target.value
+											}));
+											setFieldErrors((prev) => ({
+												...prev,
+												sortOrder: void 0
+											}));
+										},
+										className: menuInputClass,
+										disabled: saving
+									}),
+									fieldErrors.sortOrder && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										className: "mt-1 text-xs text-red-600 dark:text-red-400",
+										children: t.restaurantMenu.validation[fieldErrors.sortOrder]
+									})
+								] })
+							]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "space-y-2",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+									className: "mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300",
+									children: t.restaurantMenu.items.imageUrl
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-center gap-3",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SafeItemThumb, {
+										url: previewUrl,
+										alt: form.name || t.restaurantMenu.items.imagePreview
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+										type: "url",
+										value: form.imageUrl ?? "",
+										onChange: (e) => {
+											setForm((prev) => ({
+												...prev,
+												imageUrl: e.target.value
+											}));
+											setFieldErrors((prev) => ({
+												...prev,
+												imageUrl: void 0
+											}));
+										},
+										placeholder: "https://...",
+										className: `${menuInputClass} flex-1`,
+										disabled: saving
+									})]
+								}),
+								fieldErrors.imageUrl && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+									className: "mt-1 text-xs text-red-600 dark:text-red-400",
+									children: t.restaurantMenu.validation[fieldErrors.imageUrl]
+								})
+							]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+								className: "mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300",
+								children: t.restaurantMenu.items.availableHours
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								type: "text",
+								value: form.availableHours ?? "",
+								onChange: (e) => {
+									setForm((prev) => ({
+										...prev,
+										availableHours: e.target.value
+									}));
+									setFieldErrors((prev) => ({
+										...prev,
+										availableHours: void 0
+									}));
+								},
+								placeholder: t.restaurantMenu.items.availableHoursHint,
+								className: menuInputClass,
+								disabled: saving
+							}),
+							fieldErrors.availableHours && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "mt-1 text-xs text-red-600 dark:text-red-400",
+								children: t.restaurantMenu.validation[fieldErrors.availableHours]
+							})
+						] }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "grid grid-cols-1 gap-2.5 sm:grid-cols-2",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+								className: "flex cursor-pointer items-center gap-2.5 rounded-lg border border-[#b89024]/25 bg-slate-50 px-3 py-2.5 text-xs font-medium text-slate-800 dark:border-[#D4AF37]/20 dark:bg-slate-800/70 dark:text-slate-200",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									type: "checkbox",
+									checked: form.isAvailable,
+									onChange: (e) => setForm((prev) => ({
+										...prev,
+										isAvailable: e.target.checked
+									})),
+									disabled: saving,
+									className: "h-4 w-4 rounded border-slate-300 text-[#D4AF37] focus:ring-[#D4AF37]"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.restaurantMenu.items.isAvailable })]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+								className: "flex cursor-pointer items-center gap-2.5 rounded-lg border border-[#b89024]/25 bg-slate-50 px-3 py-2.5 text-xs font-medium text-slate-800 dark:border-[#D4AF37]/20 dark:bg-slate-800/70 dark:text-slate-200",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									type: "checkbox",
+									checked: form.isOutOfStock,
+									onChange: (e) => setForm((prev) => ({
+										...prev,
+										isOutOfStock: e.target.checked
+									})),
+									disabled: saving,
+									className: "h-4 w-4 rounded border-slate-300 text-[#D4AF37] focus:ring-[#D4AF37]"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.restaurantMenu.items.isOutOfStock })]
+							})]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex flex-col-reverse gap-2 border-t border-[#b89024]/20 pt-4 sm:flex-row sm:justify-end dark:border-[#D4AF37]/15",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: () => setModalOpen(false),
+								disabled: saving,
+								className: menuSecondaryBtnClass,
+								children: t.common.cancel
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "submit",
+								disabled: saving,
+								className: menuPrimaryBtnClass,
+								children: [saving && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "h-4 w-4 animate-spin" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: saving ? t.common.saving : t.common.save })]
+							})]
+						})
+					]
+				})
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ConfirmDialog, {
+				open: Boolean(archiveTarget),
+				onClose: () => setArchiveTarget(null),
+				onConfirm: handleConfirmArchive,
+				title: archiveTarget?.archived ? t.restaurantMenu.items.archiveTitle : t.restaurantMenu.items.restoreTitle,
+				description: archiveTarget?.archived ? `${t.restaurantMenu.items.archiveDesc}${targetSizesCount > 0 || targetLinksCount > 0 ? ` ${t.restaurantMenu.items.archiveLinkedWarning} (${t.restaurantMenu.items.sizesCount}: ${formatNumber(targetSizesCount, language)}, ${t.restaurantMenu.items.modifiersCount}: ${formatNumber(targetLinksCount, language)})` : ""}` : t.restaurantMenu.items.restoreDesc,
+				targetLabel: archiveTarget?.item.name,
+				danger: false,
+				confirmLabel: archiveTarget?.archived ? t.restaurantMenu.common.archive : t.restaurantMenu.common.restore
+			})
+		]
+	});
+}
+// src/pages/restaurant-menu/ModifiersTab.tsx
+function ModifiersTab({ restaurantId, groups, options, links, onReloadMenu }) {
+	const { language, t } = useLanguage();
+	const { pushToast } = useToast();
+	const [search, setSearch] = (0, import_react.useState)("");
+	const [archiveFilter, setArchiveFilter] = (0, import_react.useState)("active");
+	const [expandedGroupId, setExpandedGroupId] = (0, import_react.useState)(null);
+	const [groupModalOpen, setGroupModalOpen] = (0, import_react.useState)(false);
+	const [editingGroup, setEditingGroup] = (0, import_react.useState)(null);
+	const [groupForm, setGroupForm] = (0, import_react.useState)({
+		name: "",
+		isRequired: false,
+		minSelections: 0,
+		maxSelections: 1,
+		isActive: true,
+		sortOrder: 0
+	});
+	const [groupErrors, setGroupErrors] = (0, import_react.useState)({});
+	const [groupSaving, setGroupSaving] = (0, import_react.useState)(false);
+	const [groupActionError, setGroupActionError] = (0, import_react.useState)(null);
+	const [groupArchiveTarget, setGroupArchiveTarget] = (0, import_react.useState)(null);
+	const [optionModalOpen, setOptionModalOpen] = (0, import_react.useState)(false);
+	const [optionParentGroup, setOptionParentGroup] = (0, import_react.useState)(null);
+	const [editingOption, setEditingOption] = (0, import_react.useState)(null);
+	const [optionForm, setOptionForm] = (0, import_react.useState)({
+		modifierGroupId: "",
+		name: "",
+		price: "0",
+		isActive: true,
+		sortOrder: 0
+	});
+	const [optionErrors, setOptionErrors] = (0, import_react.useState)({});
+	const [optionSaving, setOptionSaving] = (0, import_react.useState)(false);
+	const [optionActionError, setOptionActionError] = (0, import_react.useState)(null);
+	const [optionArchiveTarget, setOptionArchiveTarget] = (0, import_react.useState)(null);
+	const optionsByGroup = (0, import_react.useMemo)(() => {
+		const map = /* @__PURE__ */ new Map();
+		for (const opt of options) {
+			const list = map.get(opt.modifierGroupId) ?? [];
+			list.push(opt);
+			map.set(opt.modifierGroupId, list);
+		}
+		for (const list of map.values()) list.sort((a, b) => a.sortOrder - b.sortOrder || a.createdAt.localeCompare(b.createdAt));
+		return map;
+	}, [options]);
+	const linkedItemCounts = (0, import_react.useMemo)(() => {
+		const map = /* @__PURE__ */ new Map();
+		for (const l of links) map.set(l.modifierGroupId, (map.get(l.modifierGroupId) ?? 0) + 1);
+		return map;
+	}, [links]);
+	const filteredGroups = (0, import_react.useMemo)(() => {
+		const q = search.trim().toLowerCase();
+		return groups.filter((g) => {
+			if (archiveFilter === "active" && g.archivedAt) return false;
+			if (archiveFilter === "archived" && !g.archivedAt) return false;
+			if (q && !g.name.toLowerCase().includes(q)) return false;
+			return true;
+		}).sort((a, b) => a.sortOrder - b.sortOrder || a.createdAt.localeCompare(b.createdAt));
+	}, [
+		archiveFilter,
+		groups,
+		search
+	]);
+	const openCreateGroup = () => {
+		setEditingGroup(null);
+		setGroupForm({
+			name: "",
+			isRequired: false,
+			minSelections: 0,
+			maxSelections: 1,
+			isActive: true,
+			sortOrder: groups.length
+		});
+		setGroupErrors({});
+		setGroupActionError(null);
+		setGroupModalOpen(true);
+	};
+	const openEditGroup = (group) => {
+		setEditingGroup(group);
+		setGroupForm({
+			name: group.name,
+			isRequired: group.isRequired,
+			minSelections: group.minSelections,
+			maxSelections: String(group.maxSelections),
+			isActive: group.isActive,
+			sortOrder: group.sortOrder
+		});
+		setGroupErrors({});
+		setGroupActionError(null);
+		setGroupModalOpen(true);
+	};
+	const handleSaveGroup = async (e) => {
+		e.preventDefault();
+		if (groupSaving) return;
+		const validation = validateModifierGroupForm(groupForm);
+		if (!validation.valid) {
+			setGroupErrors(validation.errors);
+			return;
+		}
+		setGroupSaving(true);
+		setGroupActionError(null);
+		try {
+			if (editingGroup) await restaurantMenuService.updateModifierGroup(restaurantId, editingGroup.id, groupForm, editingGroup.updatedAt);
+			else {
+				const created = await restaurantMenuService.createModifierGroup(restaurantId, groupForm);
+				setExpandedGroupId(created.id);
+			}
+			await onReloadMenu();
+			pushToast({
+				variant: "success",
+				title: t.restaurantMenu.common.saveSuccess
+			});
+			setGroupModalOpen(false);
+		} catch (err) {
+			const msg = formatMenuActionError(err, t, t.common.operationFailed);
+			setGroupActionError(msg);
+			pushToast({
+				variant: "error",
+				title: msg
+			});
+		} finally {
+			setGroupSaving(false);
+		}
+	};
+	const handleConfirmGroupArchive = async () => {
+		if (!groupArchiveTarget) return;
+		try {
+			await restaurantMenuService.setModifierGroupArchived(restaurantId, groupArchiveTarget.group.id, groupArchiveTarget.archived, groupArchiveTarget.group.updatedAt);
+			await onReloadMenu();
+			pushToast({
+				variant: "success",
+				title: groupArchiveTarget.archived ? t.restaurantMenu.common.archiveSuccess : t.restaurantMenu.common.restoreSuccess
+			});
+		} catch (err) {
+			const msg = formatMenuActionError(err, t, t.common.operationFailed);
+			pushToast({
+				variant: "error",
+				title: msg
+			});
+		}
+	};
+	const openCreateOption = (group) => {
+		const existingOpts = optionsByGroup.get(group.id) ?? [];
+		setOptionParentGroup(group);
+		setEditingOption(null);
+		setOptionForm({
+			modifierGroupId: group.id,
+			name: "",
+			price: "0",
+			isActive: true,
+			sortOrder: existingOpts.length
+		});
+		setOptionErrors({});
+		setOptionActionError(null);
+		setOptionModalOpen(true);
+	};
+	const openEditOption = (group, option) => {
+		setOptionParentGroup(group);
+		setEditingOption(option);
+		setOptionForm({
+			modifierGroupId: group.id,
+			name: option.name,
+			price: String(option.price),
+			isActive: option.isActive,
+			sortOrder: option.sortOrder
+		});
+		setOptionErrors({});
+		setOptionActionError(null);
+		setOptionModalOpen(true);
+	};
+	const handleSaveOption = async (e) => {
+		e.preventDefault();
+		if (!optionParentGroup || optionSaving) return;
+		const payload = {
+			...optionForm,
+			modifierGroupId: optionParentGroup.id
+		};
+		const validation = validateModifierOptionForm(payload);
+		if (!validation.valid) {
+			setOptionErrors(validation.errors);
+			return;
+		}
+		setOptionSaving(true);
+		setOptionActionError(null);
+		try {
+			if (editingOption) await restaurantMenuService.updateModifierOption(restaurantId, editingOption.id, payload, editingOption.updatedAt);
+			else await restaurantMenuService.createModifierOption(restaurantId, payload);
+			await onReloadMenu();
+			pushToast({
+				variant: "success",
+				title: t.restaurantMenu.common.saveSuccess
+			});
+			setOptionModalOpen(false);
+		} catch (err) {
+			const msg = formatMenuActionError(err, t, t.common.operationFailed);
+			setOptionActionError(msg);
+			pushToast({
+				variant: "error",
+				title: msg
+			});
+		} finally {
+			setOptionSaving(false);
+		}
+	};
+	const handleConfirmOptionArchive = async () => {
+		if (!optionArchiveTarget) return;
+		try {
+			await restaurantMenuService.setModifierOptionArchived(restaurantId, optionArchiveTarget.option.id, optionArchiveTarget.archived, optionArchiveTarget.option.updatedAt);
+			await onReloadMenu();
+			pushToast({
+				variant: "success",
+				title: optionArchiveTarget.archived ? t.restaurantMenu.common.archiveSuccess : t.restaurantMenu.common.restoreSuccess
+			});
+		} catch (err) {
+			const msg = formatMenuActionError(err, t, t.common.operationFailed);
+			pushToast({
+				variant: "error",
+				title: msg
+			});
+		}
+	};
+	const targetActiveOpts = groupArchiveTarget ? (optionsByGroup.get(groupArchiveTarget.group.id) ?? []).filter((o) => !o.archivedAt).length : 0;
+	const targetLinks = groupArchiveTarget ? linkedItemCounts.get(groupArchiveTarget.group.id) ?? 0 : 0;
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "space-y-4",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "flex flex-col gap-3 rounded-xl border border-[#b89024]/30 bg-white p-4 sm:flex-row sm:items-center sm:justify-between dark:border-[#D4AF37]/25 dark:bg-slate-900",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "grid flex-1 grid-cols-1 gap-2.5 sm:grid-cols-2",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "relative",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, { className: "pointer-events-none absolute top-1/2 h-4 w-4 -translate-y-1/2 text-[#9f7b16] start-3 dark:text-[#D4AF37]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+							type: "search",
+							value: search,
+							onChange: (e) => setSearch(e.target.value),
+							placeholder: t.restaurantMenu.filters.searchGroups,
+							className: `${menuInputClass} ps-9`
+						})]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+						value: archiveFilter,
+						onChange: (e) => setArchiveFilter(e.target.value),
+						className: menuInputClass,
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+								value: "active",
+								children: t.restaurantMenu.filters.activeOnly
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+								value: "archived",
+								children: t.restaurantMenu.filters.archivedOnly
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+								value: "all",
+								children: t.restaurantMenu.filters.all
+							})
+						]
+					})]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+					type: "button",
+					onClick: openCreateGroup,
+					className: menuPrimaryBtnClass,
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "h-4 w-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.restaurantMenu.modifiers.addGroup })]
+				})]
+			}),
+			filteredGroups.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "rounded-xl border border-[#b89024]/25 bg-white px-6 py-10 text-center dark:border-[#D4AF37]/20 dark:bg-slate-900",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ListChecks, { className: "mx-auto h-9 w-9 text-[#9f7b16]/70 dark:text-[#D4AF37]/70" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					className: "mt-2.5 text-sm text-slate-600 dark:text-slate-300",
+					children: t.restaurantMenu.modifiers.emptyGroups
+				})]
+			}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "space-y-3",
+				children: filteredGroups.map((group) => {
+					const isExpanded = expandedGroupId === group.id;
+					const groupOpts = optionsByGroup.get(group.id) ?? [];
+					const activeOptsCount = groupOpts.filter((o) => !o.archivedAt).length;
+					const linkedCount = linkedItemCounts.get(group.id) ?? 0;
+					const isArchived = Boolean(group.archivedAt);
+					return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "overflow-hidden rounded-xl border border-[#b89024]/30 bg-white dark:border-[#D4AF37]/25 dark:bg-slate-900",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "min-w-0 space-y-1",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex flex-wrap items-center gap-2",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+											className: "text-sm font-semibold text-slate-900 dark:text-[#F5E9C6]",
+											children: group.name
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: `rounded px-2 py-0.5 text-[11px] font-medium ${group.isRequired ? "bg-[#fbf6e6] text-[#61480a] border border-[#b89024]/30 dark:bg-[#1a1509] dark:text-[#E2C15A] dark:border-[#D4AF37]/30" : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"}`,
+											children: group.isRequired ? t.restaurantMenu.badges.required : t.restaurantMenu.badges.optional
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: `rounded px-2 py-0.5 text-[11px] font-medium ${isArchived ? "bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300" : group.isActive ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300" : "bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300"}`,
+											children: isArchived ? t.restaurantMenu.badges.archived : group.isActive ? t.restaurantMenu.badges.active : t.restaurantMenu.badges.inactive
+										})
+									]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500 tabular-nums dark:text-slate-400",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+											"min: ",
+											formatNumber(group.minSelections, language),
+											" / max:",
+											" ",
+											formatNumber(group.maxSelections, language)
+										] }),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+											t.restaurantMenu.modifiers.optionsCount,
+											":",
+											" ",
+											formatNumber(activeOptsCount, language),
+											" /",
+											" ",
+											formatNumber(groupOpts.length, language)
+										] }),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+											t.restaurantMenu.modifiers.linkedItemsCount,
+											":",
+											" ",
+											formatNumber(linkedCount, language)
+										] }),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+											t.restaurantMenu.common.sortOrder,
+											":",
+											" ",
+											formatNumber(group.sortOrder, language)
+										] })
+									]
+								})]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex flex-wrap items-center gap-2",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										onClick: () => setExpandedGroupId(isExpanded ? null : group.id),
+										className: `${menuSecondaryBtnClass} min-h-[34px] px-3 py-1.5 text-xs`,
+										children: [isExpanded ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronUp, { className: "h-3.5 w-3.5" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronDown, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.restaurantMenu.modifiers.manageOptions })]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										onClick: () => openEditGroup(group),
+										className: `${menuSecondaryBtnClass} min-h-[34px] px-3 py-1.5 text-xs`,
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PenLine, { className: "h-3.5 w-3.5" })
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										onClick: () => setGroupArchiveTarget({
+											group,
+											archived: !isArchived
+										}),
+										className: `${menuSecondaryBtnClass} min-h-[34px] px-3 py-1.5 text-xs`,
+										children: isArchived ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArchiveRestore, { className: "h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Archive, { className: "h-3.5 w-3.5 text-amber-700 dark:text-amber-400" })
+									})
+								]
+							})]
+						}), isExpanded && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "space-y-3 border-t border-[#b89024]/20 bg-slate-50/60 p-4 dark:border-[#D4AF37]/15 dark:bg-slate-950/40",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex flex-wrap items-center justify-between gap-2",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h4", {
+									className: "text-xs font-semibold text-slate-700 dark:text-slate-200",
+									children: [
+										t.restaurantMenu.modifiers.optionsTitle,
+										" (",
+										formatNumber(groupOpts.length, language),
+										")"
+									]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									onClick: () => openCreateOption(group),
+									className: `inline-flex min-h-[40px] items-center justify-center gap-2 rounded-lg bg-[#D4AF37] px-4 py-2 text-sm font-semibold text-[#070709] transition-colors hover:bg-[#E2C15A] disabled:cursor-not-allowed disabled:opacity-60 min-h-[32px] px-3 py-1 text-xs`,
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.restaurantMenu.modifiers.addOption })]
+								})]
+							}), groupOpts.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "rounded-lg border border-dashed border-[#b89024]/30 px-4 py-4 text-center text-xs text-slate-500 dark:border-[#D4AF37]/25 dark:text-slate-400",
+								children: t.restaurantMenu.modifiers.emptyOptions
+							}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "grid grid-cols-1 gap-2 md:grid-cols-2",
+								children: groupOpts.map((opt) => {
+									const optArchived = Boolean(opt.archivedAt);
+									return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex items-center justify-between gap-2 rounded-lg border border-[#b89024]/25 bg-white px-3 py-2 dark:border-[#D4AF37]/20 dark:bg-slate-900",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "min-w-0",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "flex items-center gap-2",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "truncate text-sm font-medium text-slate-900 dark:text-slate-100",
+													children: opt.name
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: `rounded px-1.5 py-0.5 text-[10px] font-medium ${optArchived ? "bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300" : opt.isActive ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300" : "bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300"}`,
+													children: optArchived ? t.restaurantMenu.badges.archived : opt.isActive ? t.restaurantMenu.badges.active : t.restaurantMenu.badges.inactive
+												})]
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+												className: "mt-0.5 text-xs text-slate-500 tabular-nums dark:text-slate-400",
+												children: [
+													"+",
+													formatCurrencyAmount(opt.price, language),
+													" ·",
+													" ",
+													t.restaurantMenu.common.sortOrder,
+													":",
+													" ",
+													formatNumber(opt.sortOrder, language)
+												]
+											})]
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex items-center gap-1",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+												type: "button",
+												onClick: () => openEditOption(group, opt),
+												className: `inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg border border-[#b89024]/30 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-[#D4AF37]/10 disabled:cursor-not-allowed disabled:opacity-60 dark:border-[#D4AF37]/25 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-[#D4AF37]/12 min-h-[30px] px-2 py-1 text-xs`,
+												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PenLine, { className: "h-3.5 w-3.5" })
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+												type: "button",
+												onClick: () => setOptionArchiveTarget({
+													option: opt,
+													archived: !optArchived
+												}),
+												className: `inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg border border-[#b89024]/30 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-[#D4AF37]/10 disabled:cursor-not-allowed disabled:opacity-60 dark:border-[#D4AF37]/25 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-[#D4AF37]/12 min-h-[30px] px-2 py-1 text-xs`,
+												children: optArchived ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArchiveRestore, { className: "h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Archive, { className: "h-3.5 w-3.5 text-amber-700 dark:text-amber-400" })
+											})]
+										})]
+									}, opt.id);
+								})
+							})]
+						})]
+					}, group.id);
+				})
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Modal, {
+				open: groupModalOpen,
+				onClose: () => !groupSaving && setGroupModalOpen(false),
+				title: editingGroup ? t.restaurantMenu.modifiers.editGroupTitle : t.restaurantMenu.modifiers.createGroupTitle,
+				maxWidthClass: "max-w-lg",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+					onSubmit: handleSaveGroup,
+					className: "space-y-4",
+					children: [
+						groupActionError && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "rounded-lg border border-red-300/70 bg-red-50 px-3 py-2 text-xs text-red-700 dark:border-red-900/60 dark:bg-red-950/50 dark:text-red-300",
+							children: groupActionError
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+								className: "mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300",
+								children: [t.restaurantMenu.modifiers.groupName, " *"]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								type: "text",
+								value: groupForm.name,
+								onChange: (e) => {
+									setGroupForm((prev) => ({
+										...prev,
+										name: e.target.value
+									}));
+									setGroupErrors((prev) => ({
+										...prev,
+										name: void 0
+									}));
+								},
+								className: menuInputClass,
+								disabled: groupSaving
+							}),
+							groupErrors.name && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "mt-1 text-xs text-red-600 dark:text-red-400",
+								children: t.restaurantMenu.validation[groupErrors.name]
+							})
+						] }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "grid grid-cols-1 gap-3 sm:grid-cols-3",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+										className: "mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300",
+										children: t.restaurantMenu.modifiers.minSelections
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+										type: "number",
+										min: 0,
+										step: 1,
+										value: groupForm.minSelections,
+										onChange: (e) => {
+											setGroupForm((prev) => ({
+												...prev,
+												minSelections: e.target.value
+											}));
+											setGroupErrors((prev) => ({
+												...prev,
+												minSelections: void 0
+											}));
+										},
+										className: menuInputClass,
+										disabled: groupSaving
+									}),
+									groupErrors.minSelections && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										className: "mt-1 text-xs text-red-600 dark:text-red-400",
+										children: t.restaurantMenu.validation[groupErrors.minSelections]
+									})
+								] }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+										className: "mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300",
+										children: [t.restaurantMenu.modifiers.maxSelections, " *"]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+										type: "number",
+										min: 0,
+										step: 1,
+										required: true,
+										value: groupForm.maxSelections,
+										onChange: (e) => {
+											setGroupForm((prev) => ({
+												...prev,
+												maxSelections: e.target.value
+											}));
+											setGroupErrors((prev) => ({
+												...prev,
+												maxSelections: void 0
+											}));
+										},
+										className: menuInputClass,
+										disabled: groupSaving
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										className: "mt-1 text-[11px] text-slate-500 dark:text-slate-400",
+										children: t.restaurantMenu.modifiers.maxSelectionsHint
+									}),
+									groupErrors.maxSelections && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										className: "mt-1 text-xs text-red-600 dark:text-red-400",
+										children: t.restaurantMenu.validation[groupErrors.maxSelections]
+									})
+								] }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+										className: "mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300",
+										children: t.restaurantMenu.common.sortOrder
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+										type: "number",
+										min: 0,
+										step: 1,
+										value: groupForm.sortOrder,
+										onChange: (e) => {
+											setGroupForm((prev) => ({
+												...prev,
+												sortOrder: e.target.value
+											}));
+											setGroupErrors((prev) => ({
+												...prev,
+												sortOrder: void 0
+											}));
+										},
+										className: menuInputClass,
+										disabled: groupSaving
+									}),
+									groupErrors.sortOrder && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										className: "mt-1 text-xs text-red-600 dark:text-red-400",
+										children: t.restaurantMenu.validation[groupErrors.sortOrder]
+									})
+								] })
+							]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "grid grid-cols-1 gap-2.5 sm:grid-cols-2",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+								className: "flex cursor-pointer items-center gap-2.5 rounded-lg border border-[#b89024]/25 bg-slate-50 px-3 py-2.5 text-xs font-medium text-slate-800 dark:border-[#D4AF37]/20 dark:bg-slate-800/70 dark:text-slate-200",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									type: "checkbox",
+									checked: groupForm.isRequired,
+									onChange: (e) => {
+										const checked = e.target.checked;
+										setGroupForm((prev) => ({
+											...prev,
+											isRequired: checked,
+											minSelections: checked && Number(prev.minSelections) < 1 ? 1 : prev.minSelections
+										}));
+										setGroupErrors((prev) => ({
+											...prev,
+											minSelections: void 0
+										}));
+									},
+									disabled: groupSaving,
+									className: "h-4 w-4 rounded border-slate-300 text-[#D4AF37] focus:ring-[#D4AF37]"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.restaurantMenu.modifiers.isRequired })]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+								className: "flex cursor-pointer items-center gap-2.5 rounded-lg border border-[#b89024]/25 bg-slate-50 px-3 py-2.5 text-xs font-medium text-slate-800 dark:border-[#D4AF37]/20 dark:bg-slate-800/70 dark:text-slate-200",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									type: "checkbox",
+									checked: groupForm.isActive,
+									onChange: (e) => setGroupForm((prev) => ({
+										...prev,
+										isActive: e.target.checked
+									})),
+									disabled: groupSaving,
+									className: "h-4 w-4 rounded border-slate-300 text-[#D4AF37] focus:ring-[#D4AF37]"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.restaurantMenu.common.isActive })]
+							})]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex flex-col-reverse gap-2 border-t border-[#b89024]/20 pt-4 sm:flex-row sm:justify-end dark:border-[#D4AF37]/15",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: () => setGroupModalOpen(false),
+								disabled: groupSaving,
+								className: menuSecondaryBtnClass,
+								children: t.common.cancel
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "submit",
+								disabled: groupSaving,
+								className: menuPrimaryBtnClass,
+								children: [groupSaving && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "h-4 w-4 animate-spin" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: groupSaving ? t.common.saving : t.common.save })]
+							})]
+						})
+					]
+				})
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Modal, {
+				open: optionModalOpen,
+				onClose: () => !optionSaving && setOptionModalOpen(false),
+				title: editingOption ? t.restaurantMenu.modifiers.editOptionTitle : t.restaurantMenu.modifiers.createOptionTitle,
+				subtitle: optionParentGroup?.name,
+				maxWidthClass: "max-w-md",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+					onSubmit: handleSaveOption,
+					className: "space-y-4",
+					children: [
+						optionActionError && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "rounded-lg border border-red-300/70 bg-red-50 px-3 py-2 text-xs text-red-700 dark:border-red-900/60 dark:bg-red-950/50 dark:text-red-300",
+							children: optionActionError
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+								className: "mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300",
+								children: [t.restaurantMenu.modifiers.optionName, " *"]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								type: "text",
+								value: optionForm.name,
+								onChange: (e) => {
+									setOptionForm((prev) => ({
+										...prev,
+										name: e.target.value
+									}));
+									setOptionErrors((prev) => ({
+										...prev,
+										name: void 0
+									}));
+								},
+								className: menuInputClass,
+								disabled: optionSaving
+							}),
+							optionErrors.name && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "mt-1 text-xs text-red-600 dark:text-red-400",
+								children: t.restaurantMenu.validation[optionErrors.name]
+							})
+						] }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "grid grid-cols-2 gap-3",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+									className: "mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300",
+									children: t.restaurantMenu.modifiers.extraPrice
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									type: "number",
+									min: 0,
+									step: "0.01",
+									value: optionForm.price,
+									onChange: (e) => {
+										setOptionForm((prev) => ({
+											...prev,
+											price: e.target.value
+										}));
+										setOptionErrors((prev) => ({
+											...prev,
+											price: void 0
+										}));
+									},
+									className: menuInputClass,
+									disabled: optionSaving
+								}),
+								optionErrors.price && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+									className: "mt-1 text-xs text-red-600 dark:text-red-400",
+									children: t.restaurantMenu.validation[optionErrors.price]
+								})
+							] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+									className: "mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300",
+									children: t.restaurantMenu.common.sortOrder
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									type: "number",
+									min: 0,
+									step: 1,
+									value: optionForm.sortOrder,
+									onChange: (e) => {
+										setOptionForm((prev) => ({
+											...prev,
+											sortOrder: e.target.value
+										}));
+										setOptionErrors((prev) => ({
+											...prev,
+											sortOrder: void 0
+										}));
+									},
+									className: menuInputClass,
+									disabled: optionSaving
+								}),
+								optionErrors.sortOrder && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+									className: "mt-1 text-xs text-red-600 dark:text-red-400",
+									children: t.restaurantMenu.validation[optionErrors.sortOrder]
+								})
+							] })]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+							className: "flex cursor-pointer items-center gap-2.5 rounded-lg border border-[#b89024]/25 bg-slate-50 px-3 py-2.5 text-sm text-slate-800 dark:border-[#D4AF37]/20 dark:bg-slate-800/70 dark:text-slate-200",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								type: "checkbox",
+								checked: optionForm.isActive,
+								onChange: (e) => setOptionForm((prev) => ({
+									...prev,
+									isActive: e.target.checked
+								})),
+								disabled: optionSaving,
+								className: "h-4 w-4 rounded border-slate-300 text-[#D4AF37] focus:ring-[#D4AF37]"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.restaurantMenu.common.isActive })]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex flex-col-reverse gap-2 border-t border-[#b89024]/20 pt-4 sm:flex-row sm:justify-end dark:border-[#D4AF37]/15",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: () => setOptionModalOpen(false),
+								disabled: optionSaving,
+								className: menuSecondaryBtnClass,
+								children: t.common.cancel
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "submit",
+								disabled: optionSaving,
+								className: menuPrimaryBtnClass,
+								children: [optionSaving && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "h-4 w-4 animate-spin" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: optionSaving ? t.common.saving : t.common.save })]
+							})]
+						})
+					]
+				})
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ConfirmDialog, {
+				open: Boolean(groupArchiveTarget),
+				onClose: () => setGroupArchiveTarget(null),
+				onConfirm: handleConfirmGroupArchive,
+				title: groupArchiveTarget?.archived ? t.restaurantMenu.modifiers.archiveGroupTitle : t.restaurantMenu.modifiers.restoreGroupTitle,
+				description: groupArchiveTarget?.archived ? `${t.restaurantMenu.modifiers.archiveGroupDesc}${targetActiveOpts > 0 || targetLinks > 0 ? ` ${t.restaurantMenu.modifiers.archiveGroupWarning} (${t.restaurantMenu.modifiers.optionsCount}: ${formatNumber(targetActiveOpts, language)}, ${t.restaurantMenu.modifiers.linkedItemsCount}: ${formatNumber(targetLinks, language)})` : ""}` : t.restaurantMenu.modifiers.restoreGroupDesc,
+				targetLabel: groupArchiveTarget?.group.name,
+				danger: false,
+				confirmLabel: groupArchiveTarget?.archived ? t.restaurantMenu.common.archive : t.restaurantMenu.common.restore
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ConfirmDialog, {
+				open: Boolean(optionArchiveTarget),
+				onClose: () => setOptionArchiveTarget(null),
+				onConfirm: handleConfirmOptionArchive,
+				title: optionArchiveTarget?.archived ? t.restaurantMenu.modifiers.archiveOptionTitle : t.restaurantMenu.modifiers.restoreOptionTitle,
+				description: optionArchiveTarget?.archived ? t.restaurantMenu.modifiers.archiveOptionDesc : t.restaurantMenu.modifiers.restoreOptionDesc,
+				targetLabel: optionArchiveTarget?.option.name,
+				danger: false,
+				confirmLabel: optionArchiveTarget?.archived ? t.restaurantMenu.common.archive : t.restaurantMenu.common.restore
+			})
+		]
+	});
+}
+// src/pages/RestaurantMenuPage.tsx
+var ALL_STATUSES$3 = [
+	"pending",
+	"approved",
+	"rejected",
+	"suspended"
+];
+function RestaurantMenuPage() {
+	const { language, t } = useLanguage();
+	const { hasPermission } = useCurrentAdmin();
+	const canManageRestaurants = hasPermission("restaurants.manage");
+	const [restaurants, setRestaurants] = (0, import_react.useState)([]);
+	const [restaurantsLoading, setRestaurantsLoading] = (0, import_react.useState)(canManageRestaurants);
+	const [restaurantsError, setRestaurantsError] = (0, import_react.useState)(null);
+	const [restaurantsPermError, setRestaurantsPermError] = (0, import_react.useState)(false);
+	const [restaurantSearch, setRestaurantSearch] = (0, import_react.useState)("");
+	const [statusFilter, setStatusFilter] = (0, import_react.useState)("all");
+	const [selectedRestaurantId, setSelectedRestaurantId] = (0, import_react.useState)(null);
+	const [menuSnapshot, setMenuSnapshot] = (0, import_react.useState)(null);
+	const [menuLoading, setMenuLoading] = (0, import_react.useState)(false);
+	const [menuError, setMenuError] = (0, import_react.useState)(null);
+	const [menuPermError, setMenuPermError] = (0, import_react.useState)(false);
+	const [activeTab, setActiveTab] = (0, import_react.useState)("categories");
+	const [relationsItemId, setRelationsItemId] = (0, import_react.useState)(null);
+	const loadSeqRef = (0, import_react.useRef)(0);
+	const loadRestaurants = (0, import_react.useCallback)(async () => {
+		if (!canManageRestaurants) {
+			setRestaurants([]);
+			setRestaurantsLoading(false);
+			return;
+		}
+		setRestaurantsLoading(true);
+		setRestaurantsError(null);
+		setRestaurantsPermError(false);
+		try {
+			const res = await restaurantMenuService.listRestaurants();
+			setRestaurants(res.data);
+		} catch (err) {
+			setRestaurantsError(err instanceof Error ? err.message : t.common.errorDescription);
+			setRestaurantsPermError(err instanceof SupabaseIntegrationError ? err.isPermissionError : false);
+		} finally {
+			setRestaurantsLoading(false);
+		}
+	}, [canManageRestaurants, t.common.errorDescription]);
+	(0, import_react.useEffect)(() => {
+		loadRestaurants();
+	}, [loadRestaurants]);
+	const loadMenuForRestaurant = (0, import_react.useCallback)(async (restaurantId) => {
+		const seq = ++loadSeqRef.current;
+		setMenuLoading(true);
+		setMenuError(null);
+		setMenuPermError(false);
+		try {
+			const res = await restaurantMenuService.loadMenuSnapshot(restaurantId);
+			if (seq !== loadSeqRef.current) return;
+			setMenuSnapshot(res.data);
+		} catch (err) {
+			if (seq !== loadSeqRef.current) return;
+			setMenuError(err instanceof Error ? err.message : t.restaurantMenu.common.loadError);
+			setMenuPermError(err instanceof SupabaseIntegrationError ? err.isPermissionError : false);
+		} finally {
+			if (seq === loadSeqRef.current) setMenuLoading(false);
+		}
+	}, [t.restaurantMenu.common.loadError]);
+	const handleSelectRestaurant = (restaurantId) => {
+		if (restaurantId === selectedRestaurantId) return;
+		loadSeqRef.current += 1;
+		setSelectedRestaurantId(restaurantId);
+		setMenuSnapshot(null);
+		setMenuError(null);
+		setMenuPermError(false);
+		setRelationsItemId(null);
+		setActiveTab("categories");
+		loadMenuForRestaurant(restaurantId);
+	};
+	const handleClearRestaurant = () => {
+		loadSeqRef.current += 1;
+		setSelectedRestaurantId(null);
+		setMenuSnapshot(null);
+		setMenuError(null);
+		setMenuPermError(false);
+		setRelationsItemId(null);
+	};
+	const reloadCurrentMenu = (0, import_react.useCallback)(async () => {
+		if (!selectedRestaurantId) return;
+		await loadMenuForRestaurant(selectedRestaurantId);
+	}, [loadMenuForRestaurant, selectedRestaurantId]);
+	const filteredRestaurants = (0, import_react.useMemo)(() => {
+		const q = restaurantSearch.trim().toLowerCase();
+		return restaurants.filter((r) => {
+			if (statusFilter !== "all" && r.registrationStatus !== statusFilter) return false;
+			if (q && !r.restaurantName.toLowerCase().includes(q)) return false;
+			return true;
+		});
+	}, [
+		restaurantSearch,
+		restaurants,
+		statusFilter
+	]);
+	const selectedRestaurant = (0, import_react.useMemo)(() => restaurants.find((r) => r.id === selectedRestaurantId) ?? null, [restaurants, selectedRestaurantId]);
+	const activeSnapshot = menuSnapshot && menuSnapshot.restaurantId === selectedRestaurantId ? menuSnapshot : null;
+	const relationsItem = (0, import_react.useMemo)(() => {
+		if (!activeSnapshot || !relationsItemId) return null;
+		return activeSnapshot.items.find((i) => i.id === relationsItemId) ?? null;
+	}, [activeSnapshot, relationsItemId]);
+	if (!canManageRestaurants) return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "mx-auto max-w-2xl rounded-xl border border-red-300/60 bg-white px-6 py-12 text-center dark:border-red-900/60 dark:bg-slate-900",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-red-600 dark:bg-red-950/60 dark:text-red-400",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Lock, { className: "h-6 w-6" })
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+				className: "mt-4 text-lg font-bold text-slate-900 dark:text-[#F5E9C6]",
+				children: t.restaurantMenu.accessDeniedTitle
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				className: "mt-2 text-sm text-slate-500 dark:text-slate-400",
+				children: t.restaurantMenu.accessDeniedDesc
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				className: "mt-3 inline-block rounded-md bg-slate-100 px-3 py-1 font-mono text-xs text-slate-600 dark:bg-slate-800 dark:text-slate-300",
+				children: "restaurants.manage"
+			})
+		]
+	});
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "space-y-5",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "space-y-1",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+						className: "text-xl font-bold text-slate-900 dark:text-[#F5E9C6]",
+						children: t.restaurantMenu.title
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						className: "max-w-3xl text-sm text-slate-500 dark:text-slate-400",
+						children: t.restaurantMenu.subtitle
+					})]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+					type: "button",
+					onClick: () => {
+						loadRestaurants();
+						if (selectedRestaurantId) reloadCurrentMenu();
+					},
+					className: menuSecondaryBtnClass,
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: `h-4 w-4 ${restaurantsLoading || menuLoading ? "animate-spin" : ""}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.common.refresh })]
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "grid grid-cols-1 gap-2.5 lg:grid-cols-2",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex items-start gap-2.5 rounded-xl border border-[#b89024]/30 bg-[#fbf6e6]/70 px-4 py-3 text-xs text-[#61480a] dark:border-[#D4AF37]/25 dark:bg-[#1a1509] dark:text-[#E2C15A]",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Info, { className: "mt-0.5 h-4 w-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.restaurantMenu.phaseScopeNote })]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-600 dark:border-slate-800 dark:bg-slate-900/80 dark:text-slate-300",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Image, { className: "mt-0.5 h-4 w-4 shrink-0 text-[#9f7b16] dark:text-[#D4AF37]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.restaurantMenu.storageNotice })]
+				})]
+			}),
+			!selectedRestaurant ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+				className: "space-y-4",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "rounded-xl border border-[#b89024]/30 bg-white p-4 dark:border-[#D4AF37]/25 dark:bg-slate-900",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "mb-3 flex flex-wrap items-center justify-between gap-2",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+							className: "text-sm font-semibold text-slate-900 dark:text-[#F5E9C6]",
+							children: t.restaurantMenu.selectRestaurantTitle
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "text-xs text-slate-500 dark:text-slate-400",
+							children: t.restaurantMenu.selectRestaurantHint
+						})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "rounded-md bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600 tabular-nums dark:bg-slate-800 dark:text-slate-300",
+							children: formatNumber(filteredRestaurants.length, language)
+						})]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "grid grid-cols-1 gap-2.5 sm:grid-cols-2",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "relative",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, { className: "pointer-events-none absolute top-1/2 h-4 w-4 -translate-y-1/2 text-[#9f7b16] start-3 dark:text-[#D4AF37]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								type: "search",
+								value: restaurantSearch,
+								onChange: (e) => setRestaurantSearch(e.target.value),
+								placeholder: t.restaurantMenu.searchRestaurantsPlaceholder,
+								className: `${menuInputClass} ps-9`
+							})]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+							value: statusFilter,
+							onChange: (e) => setStatusFilter(e.target.value),
+							className: menuInputClass,
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+								value: "all",
+								children: t.common.all
+							}), ALL_STATUSES$3.map((st) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+								value: st,
+								children: t.statuses.restaurant[st]
+							}, st))]
+						})]
+					})]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DataStateWrapper, {
+					loading: restaurantsLoading,
+					error: restaurantsError,
+					isPermissionError: restaurantsPermError,
+					isEmpty: filteredRestaurants.length === 0,
+					onRetry: () => void loadRestaurants(),
+					onResetFilters: () => {
+						setRestaurantSearch("");
+						setStatusFilter("all");
+					},
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3",
+						children: filteredRestaurants.map((rest) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							type: "button",
+							onClick: () => handleSelectRestaurant(rest.id),
+							className: "flex flex-col items-start gap-2.5 rounded-xl border border-[#b89024]/30 bg-white p-4 text-start transition-colors hover:border-[#D4AF37] hover:bg-[#fbf6e6]/50 dark:border-[#D4AF37]/25 dark:bg-slate-900 dark:hover:border-[#D4AF37]/70 dark:hover:bg-[#1a1509]/50",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex w-full items-start justify-between gap-2",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex min-w-0 items-center gap-2.5",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#b89024]/25 bg-[#08080B] text-[#E2C15A]",
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Store, { className: "h-5 w-5" })
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "min-w-0",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h4", {
+											className: "truncate text-sm font-semibold text-slate-900 dark:text-[#F5E9C6]",
+											children: rest.restaurantName
+										}), rest.legalName && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+											className: "truncate text-xs text-slate-500 dark:text-slate-400",
+											children: rest.legalName
+										})]
+									})]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusTag, {
+									label: t.statuses.restaurant[rest.registrationStatus],
+									tone: getRestaurantStatusTone(rest.registrationStatus)
+								})]
+							})
+						}, rest.id))
+					})
+				})]
+			}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+				className: "space-y-4",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex flex-col gap-3 rounded-xl border border-[#D4AF37]/45 bg-white p-4 sm:flex-row sm:items-center sm:justify-between dark:border-[#D4AF37]/35 dark:bg-slate-900",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex min-w-0 items-center gap-3",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-[#D4AF37]/60 bg-[#08080B] text-[#E2C15A]",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Store, { className: "h-5 w-5" })
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "min-w-0",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+									className: "text-[11px] font-medium text-[#9f7b16] dark:text-[#D4AF37]",
+									children: t.restaurantMenu.selectedRestaurantLabel
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex flex-wrap items-center gap-2",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+										className: "truncate text-base font-bold text-slate-900 dark:text-[#F5E9C6]",
+										children: selectedRestaurant.restaurantName
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusTag, {
+										label: t.statuses.restaurant[selectedRestaurant.registrationStatus],
+										tone: getRestaurantStatusTone(selectedRestaurant.registrationStatus)
+									})]
+								})]
+							})]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							type: "button",
+							onClick: handleClearRestaurant,
+							className: menuSecondaryBtnClass,
+							children: t.restaurantMenu.changeRestaurant
+						})]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "flex flex-wrap items-center gap-2 border-b border-[#b89024]/25 pb-3 dark:border-[#D4AF37]/20",
+						children: [
+							{
+								id: "categories",
+								icon: FolderOpen,
+								label: t.restaurantMenu.tabs.categories,
+								count: activeSnapshot?.categories.filter((c) => !c.archivedAt).length ?? 0
+							},
+							{
+								id: "items",
+								icon: UtensilsCrossed,
+								label: t.restaurantMenu.tabs.items,
+								count: activeSnapshot?.items.filter((i) => !i.archivedAt).length ?? 0
+							},
+							{
+								id: "modifiers",
+								icon: ListChecks,
+								label: t.restaurantMenu.tabs.modifiers,
+								count: activeSnapshot?.modifierGroups.filter((g) => !g.archivedAt).length ?? 0
+							}
+						].map((tab) => {
+							const Icon = tab.icon;
+							const isActive = activeTab === tab.id;
+							return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								onClick: () => setActiveTab(tab.id),
+								className: `inline-flex min-h-[40px] items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors ${isActive ? "bg-[#D4AF37] font-semibold text-[#070709] shadow-sm" : "border border-[#b89024]/30 bg-white text-slate-700 hover:bg-[#D4AF37]/10 dark:border-[#D4AF37]/25 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-[#D4AF37]/12"}`,
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { className: "h-4 w-4 shrink-0" }),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: tab.label }),
+									activeSnapshot && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: `rounded px-1.5 py-0.5 text-[11px] font-semibold tabular-nums ${isActive ? "bg-[#070709]/15 text-[#070709]" : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"}`,
+										children: formatNumber(tab.count, language)
+									})
+								]
+							}, tab.id);
+						})
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(DataStateWrapper, {
+						loading: menuLoading && !activeSnapshot,
+						error: menuError,
+						isPermissionError: menuPermError,
+						isEmpty: false,
+						onRetry: () => void reloadCurrentMenu(),
+						children: activeSnapshot && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+							activeTab === "categories" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CategoriesTab, {
+								restaurantId: selectedRestaurant.id,
+								categories: activeSnapshot.categories,
+								items: activeSnapshot.items,
+								onReloadMenu: reloadCurrentMenu
+							}, `cat-${selectedRestaurant.id}`),
+							activeTab === "items" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ItemsTab, {
+								restaurantId: selectedRestaurant.id,
+								categories: activeSnapshot.categories,
+								items: activeSnapshot.items,
+								sizes: activeSnapshot.sizes,
+								links: activeSnapshot.itemModifierLinks,
+								onReloadMenu: reloadCurrentMenu,
+								onOpenRelations: (item) => setRelationsItemId(item.id)
+							}, `items-${selectedRestaurant.id}`),
+							activeTab === "modifiers" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ModifiersTab, {
+								restaurantId: selectedRestaurant.id,
+								groups: activeSnapshot.modifierGroups,
+								options: activeSnapshot.modifierOptions,
+								links: activeSnapshot.itemModifierLinks,
+								onReloadMenu: reloadCurrentMenu
+							}, `mod-${selectedRestaurant.id}`)
+						] })
+					}),
+					activeSnapshot && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ItemRelationsDrawer, {
+						restaurantId: selectedRestaurant.id,
+						item: relationsItem,
+						sizes: activeSnapshot.sizes,
+						modifierGroups: activeSnapshot.modifierGroups,
+						links: activeSnapshot.itemModifierLinks,
+						onClose: () => setRelationsItemId(null),
+						onReloadMenu: reloadCurrentMenu
+					})
+				]
+			})
+		]
+	});
+}
+// src/pages/RestaurantRecordsPage.tsx
+var ALL_STATUSES$2 = [
+	"pending",
+	"approved",
+	"rejected",
+	"suspended"
+];
+function SafeRecordImage({ url, alt, fallbackLabel, className, iconClassName = "h-5 w-5", variant = "logo" }) {
+	const safeUrl = getSafeImageUrl(url);
+	const [failed, setFailed] = (0, import_react.useState)(false);
+	(0, import_react.useEffect)(() => {
+		setFailed(false);
+	}, [safeUrl]);
+	if (!safeUrl || failed) return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: `flex flex-col items-center justify-center gap-1 border border-[#b89024]/25 bg-slate-100/80 text-slate-400 dark:border-[#D4AF37]/20 dark:bg-slate-800/70 dark:text-slate-500 ${className}`,
+		"aria-label": fallbackLabel,
+		children: [failed ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ImageOff, { className: iconClassName }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Store, { className: iconClassName }), variant === "banner" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+			className: "text-xs",
+			children: failed ? alt : fallbackLabel
+		})]
+	});
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+		src: safeUrl,
+		alt,
+		loading: "lazy",
+		referrerPolicy: "no-referrer",
+		onError: () => setFailed(true),
+		className: `border border-[#b89024]/25 object-cover dark:border-[#D4AF37]/20 ${className}`
+	});
+}
+function toFormState(record) {
+	return {
+		restaurantName: record.restaurantName,
+		legalName: record.legalName ?? "",
+		description: record.description ?? "",
+		phone: record.phone ?? "",
+		email: record.email ?? "",
+		address: record.address ?? "",
+		logoUrl: record.logoUrl ?? "",
+		bannerUrl: record.bannerUrl ?? ""
+	};
+}
+function RestaurantRecordsPage() {
+	const { language, t } = useLanguage();
+	const { hasPermission } = useCurrentAdmin();
+	const { pushToast } = useToast();
+	const canManageRestaurants = hasPermission("restaurants.manage");
+	const [records, setRecords] = (0, import_react.useState)([]);
+	const [loading, setLoading] = (0, import_react.useState)(canManageRestaurants);
+	const [error, setError] = (0, import_react.useState)(null);
+	const [isPermissionError, setIsPermissionError] = (0, import_react.useState)(false);
+	const [search, setSearch] = (0, import_react.useState)("");
+	const [statusFilter, setStatusFilter] = (0, import_react.useState)("all");
+	const [page, setPage] = (0, import_react.useState)(1);
+	const pageSize = 10;
+	const [selectedRecord, setSelectedRecord] = (0, import_react.useState)(null);
+	const [editingRecord, setEditingRecord] = (0, import_react.useState)(null);
+	const [formState, setFormState] = (0, import_react.useState)({
+		restaurantName: "",
+		legalName: "",
+		description: "",
+		phone: "",
+		email: "",
+		address: "",
+		logoUrl: "",
+		bannerUrl: ""
+	});
+	const [fieldErrors, setFieldErrors] = (0, import_react.useState)({});
+	const [statusTransitionTarget, setStatusTransitionTarget] = (0, import_react.useState)(null);
+	const [actionLoading, setActionLoading] = (0, import_react.useState)(false);
+	const [actionError, setActionError] = (0, import_react.useState)(null);
+	const loadRecords = (0, import_react.useCallback)(async () => {
+		if (!canManageRestaurants) {
+			setRecords([]);
+			setLoading(false);
+			setError(null);
+			setIsPermissionError(false);
+			return null;
+		}
+		setLoading(true);
+		setError(null);
+		setIsPermissionError(false);
+		try {
+			const result = await restaurantRecordsService.listRestaurantRecords();
+			setRecords(result.data);
+			return result.data;
+		} catch (err) {
+			const message = err instanceof Error ? err.message : t.common.errorDescription;
+			setError(message);
+			setIsPermissionError(err instanceof SupabaseIntegrationError ? err.isPermissionError : false);
+			return null;
+		} finally {
+			setLoading(false);
+		}
+	}, [canManageRestaurants, t.common.errorDescription]);
+	(0, import_react.useEffect)(() => {
+		loadRecords();
+	}, [loadRecords]);
+	const statusCounts = (0, import_react.useMemo)(() => {
+		const counts = {
+			pending: 0,
+			approved: 0,
+			rejected: 0,
+			suspended: 0
+		};
+		for (const row of records) counts[row.registrationStatus] += 1;
+		return counts;
+	}, [records]);
+	const filteredRows = (0, import_react.useMemo)(() => filterRestaurantRecordsLocally(records, {
+		search,
+		status: statusFilter
+	}), [
+		records,
+		search,
+		statusFilter
+	]);
+	const totalPages = Math.max(1, Math.ceil(filteredRows.length / pageSize));
+	const paginatedRows = filteredRows.slice((page - 1) * pageSize, page * pageSize);
+	const handleResetFilters = () => {
+		setSearch("");
+		setStatusFilter("all");
+		setPage(1);
+	};
+	const syncSelectedAfterReload = (refreshed, fallback) => {
+		const matched = refreshed?.find((r) => r.id === fallback.id) ?? fallback;
+		if (selectedRecord?.id === fallback.id) setSelectedRecord(matched);
+	};
+	const formatActionError = (err, fallback) => {
+		if (err instanceof SupabaseIntegrationError) {
+			if (err.isPermissionError) return `${t.restaurantRecords.rlsErrorHint} (${err.message})`;
+			return err.message;
+		}
+		return err instanceof Error ? err.message : fallback;
+	};
+	const openEditModal = (record) => {
+		if (!canManageRestaurants) return;
+		setEditingRecord(record);
+		setFormState(toFormState(record));
+		setFieldErrors({});
+		setActionError(null);
+	};
+	const handleFieldChange = (field, value) => {
+		setFormState((prev) => ({
+			...prev,
+			[field]: value
+		}));
+		if (fieldErrors[field]) setFieldErrors((prev) => {
+			const next = { ...prev };
+			delete next[field];
+			return next;
+		});
+		setActionError(null);
+	};
+	const handleSaveEdit = async (e) => {
+		e.preventDefault();
+		if (!editingRecord || !canManageRestaurants || actionLoading) return;
+		const validation = validateAndBuildRestaurantProfileUpdate(formState);
+		if (!validation.valid) {
+			setFieldErrors(validation.errors);
+			return;
+		}
+		setActionLoading(true);
+		setActionError(null);
+		setFieldErrors({});
+		try {
+			const verified = await restaurantRecordsService.updateRestaurantDetails(editingRecord.id, formState, editingRecord.registrationStatus);
+			const refreshed = await loadRecords();
+			syncSelectedAfterReload(refreshed, verified);
+			setEditingRecord(null);
+			pushToast({
+				variant: "success",
+				title: t.restaurantRecords.saveSuccess,
+				description: verified.restaurantName
+			});
+		} catch (err) {
+			const message = formatActionError(err, t.restaurantRecords.saveError);
+			setActionError(message);
+			pushToast({
+				variant: "error",
+				title: t.restaurantRecords.saveError,
+				description: message
+			});
+		} finally {
+			setActionLoading(false);
+		}
+	};
+	const openStatusTransition = (record, nextStatus) => {
+		if (!canManageRestaurants) return;
+		if (!canTransitionRestaurantRecordStatus(record.registrationStatus, nextStatus)) return;
+		setActionError(null);
+		setStatusTransitionTarget({
+			record,
+			nextStatus
+		});
+	};
+	const handleConfirmStatusTransition = async () => {
+		if (!statusTransitionTarget || !canManageRestaurants || actionLoading) return;
+		const { record, nextStatus } = statusTransitionTarget;
+		if (!canTransitionRestaurantRecordStatus(record.registrationStatus, nextStatus)) return;
+		setActionLoading(true);
+		setActionError(null);
+		try {
+			const verified = nextStatus === "suspended" ? await restaurantRecordsService.suspendRestaurant(record.id, record.registrationStatus) : await restaurantRecordsService.reactivateRestaurant(record.id, record.registrationStatus);
+			const refreshed = await loadRecords();
+			syncSelectedAfterReload(refreshed, verified);
+			setStatusTransitionTarget(null);
+			pushToast({
+				variant: "success",
+				title: nextStatus === "suspended" ? t.restaurantRecords.suspendSuccess : t.restaurantRecords.reactivateSuccess,
+				description: verified.restaurantName
+			});
+		} catch (err) {
+			const fallback = nextStatus === "suspended" ? t.restaurantRecords.suspendError : t.restaurantRecords.reactivateError;
+			const message = formatActionError(err, fallback);
+			setActionError(message);
+			pushToast({
+				variant: "error",
+				title: fallback,
+				description: message
+			});
+		} finally {
+			setActionLoading(false);
+		}
+	};
+	if (!canManageRestaurants) return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "mx-auto max-w-2xl rounded-xl border border-red-300/60 bg-white px-6 py-12 text-center dark:border-red-900/60 dark:bg-slate-900",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-red-600 dark:bg-red-950/60 dark:text-red-400",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Lock, { className: "h-6 w-6" })
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+				className: "mt-4 text-lg font-bold text-slate-900 dark:text-[#F5E9C6]",
+				children: t.restaurantRecords.accessDeniedTitle
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				className: "mt-2 text-sm text-slate-500 dark:text-slate-400",
+				children: t.restaurantRecords.accessDeniedDesc
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "mt-4 inline-flex items-center rounded-lg border border-[#b89024]/30 bg-slate-50 px-3 py-1.5 font-mono text-xs text-slate-700 dark:border-[#D4AF37]/25 dark:bg-slate-800 dark:text-[#E2C15A]",
+				children: "restaurants.manage"
+			})
+		]
+	});
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "space-y-5",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+					className: "text-xl font-bold text-slate-900 dark:text-[#F5E9C6]",
+					children: t.restaurantRecords.title
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					className: "mt-1 text-sm text-slate-500 dark:text-slate-400",
+					children: t.restaurantRecords.subtitle
+				})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+					type: "button",
+					onClick: () => void loadRecords(),
+					disabled: loading,
+					className: "inline-flex min-h-[44px] w-full shrink-0 items-center justify-center gap-2 rounded-lg border border-[#b89024]/35 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 transition-colors hover:border-[#D4AF37]/60 hover:bg-[#D4AF37]/10 disabled:opacity-50 sm:min-h-0 sm:w-auto dark:border-[#D4AF37]/30 dark:bg-slate-900 dark:text-[#F5E9C6] dark:hover:bg-[#D4AF37]/12",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: `h-3.5 w-3.5 ${loading ? "animate-spin" : ""}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.common.refresh })]
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "flex items-start gap-2.5 rounded-xl border border-[#b89024]/30 bg-white px-4 py-3 text-xs text-slate-600 dark:border-[#D4AF37]/24 dark:bg-slate-900 dark:text-slate-300",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Building2, { className: "mt-0.5 h-4 w-4 shrink-0 text-[#9f7b16] dark:text-[#E2C15A]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.restaurantRecords.phaseScopeNote })]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+					type: "button",
+					onClick: () => {
+						setStatusFilter("all");
+						setPage(1);
+					},
+					className: `rounded-xl border p-3 text-start transition-colors ${statusFilter === "all" ? "border-[#D4AF37] bg-[#fbf6e6] dark:bg-[#1c1608]" : "border-[#b89024]/30 bg-white hover:bg-[#D4AF37]/5 dark:border-[#D4AF37]/22 dark:bg-slate-900 dark:hover:bg-[#D4AF37]/8"}`,
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "text-[11px] font-medium text-slate-500 dark:text-slate-400",
+						children: t.restaurantRecords.totalRecords
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "mt-1 font-mono text-lg font-bold tabular-nums text-slate-900 dark:text-[#F5E9C6]",
+						children: formatNumber(records.length, language)
+					})]
+				}), ALL_STATUSES$2.map((st) => {
+					const isSelected = statusFilter === st;
+					const label = st === "pending" ? t.restaurantRecords.pendingCount : st === "approved" ? t.restaurantRecords.approvedCount : st === "rejected" ? t.restaurantRecords.rejectedCount : t.restaurantRecords.suspendedCount;
+					return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						type: "button",
+						onClick: () => {
+							setStatusFilter(st);
+							setPage(1);
+						},
+						className: `rounded-xl border p-3 text-start transition-colors ${isSelected ? "border-[#D4AF37] bg-[#fbf6e6] dark:bg-[#1c1608]" : "border-[#b89024]/30 bg-white hover:bg-[#D4AF37]/5 dark:border-[#D4AF37]/22 dark:bg-slate-900 dark:hover:bg-[#D4AF37]/8"}`,
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "text-[11px] font-medium text-slate-500 dark:text-slate-400",
+							children: label
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "mt-1 font-mono text-lg font-bold tabular-nums text-slate-900 dark:text-[#F5E9C6]",
+							children: formatNumber(statusCounts[st], language)
+						})]
+					}, st);
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "grid grid-cols-1 gap-3 rounded-xl border border-[#b89024]/30 bg-white p-3.5 sm:grid-cols-3 sm:p-4 dark:border-[#D4AF37]/24 dark:bg-slate-900",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "relative sm:col-span-2",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, { className: "pointer-events-none absolute top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 start-3" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+						type: "search",
+						value: search,
+						onChange: (e) => {
+							setSearch(e.target.value);
+							setPage(1);
+						},
+						placeholder: t.restaurantRecords.searchPlaceholder,
+						className: "min-h-[44px] w-full rounded-lg border border-[#b89024]/30 bg-slate-50 py-2 ps-9 pe-3 text-xs text-slate-900 focus:border-[#D4AF37] focus:bg-white focus:outline-none sm:min-h-0 dark:border-[#D4AF37]/28 dark:bg-slate-800 dark:text-slate-100"
+					})]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex flex-col gap-2 sm:flex-row sm:items-center",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+						value: statusFilter,
+						onChange: (e) => {
+							setStatusFilter(e.target.value);
+							setPage(1);
+						},
+						"aria-label": t.restaurantRecords.filterStatusLabel,
+						className: "min-h-[44px] w-full rounded-lg border border-[#b89024]/30 bg-slate-50 px-3 py-2 text-xs text-slate-800 focus:border-[#D4AF37] focus:outline-none sm:min-h-0 dark:border-[#D4AF37]/28 dark:bg-slate-800 dark:text-slate-100",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("option", {
+							value: "all",
+							children: [
+								t.restaurantRecords.registrationStatus,
+								": ",
+								t.common.all
+							]
+						}), ALL_STATUSES$2.map((st) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+							value: st,
+							children: t.statuses.restaurant[st]
+						}, st))]
+					}), (search || statusFilter !== "all") && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						onClick: handleResetFilters,
+						className: "min-h-[44px] whitespace-nowrap rounded-lg border border-[#b89024]/30 px-3 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50 sm:min-h-0 dark:border-[#D4AF37]/28 dark:text-slate-300 dark:hover:bg-slate-800",
+						children: t.common.resetFilters
+					})]
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(DataStateWrapper, {
+				loading,
+				error,
+				isPermissionError,
+				isEmpty: filteredRows.length === 0,
+				onRetry: () => void loadRecords(),
+				onResetFilters: search || statusFilter !== "all" ? handleResetFilters : void 0,
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "overflow-hidden rounded-xl border border-[#b89024]/30 bg-white dark:border-[#D4AF37]/24 dark:bg-slate-900",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "hidden overflow-x-auto md:block",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("table", {
+								className: "w-full text-start text-xs",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("thead", {
+									className: "border-b border-[#b89024]/30 bg-slate-50/80 text-slate-500 dark:border-[#D4AF37]/24 dark:bg-slate-800/60 dark:text-slate-400",
+									children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", { children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+											className: "px-4 py-3 text-start font-medium",
+											children: t.restaurantRecords.restaurantName
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+											className: "px-4 py-3 text-start font-medium",
+											children: t.restaurantRecords.phone
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+											className: "px-4 py-3 text-start font-medium",
+											children: t.restaurantRecords.email
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+											className: "px-4 py-3 text-start font-medium",
+											children: t.restaurantRecords.address
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+											className: "px-4 py-3 text-start font-medium",
+											children: t.restaurantRecords.registrationStatus
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+											className: "px-4 py-3 text-start font-medium",
+											children: t.restaurantRecords.createdAt
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+											className: "px-4 py-3 text-end font-medium",
+											children: t.common.actions
+										})
+									] })
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tbody", {
+									className: "divide-y divide-[#b89024]/18 dark:divide-[#D4AF37]/18",
+									children: paginatedRows.map((row) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", {
+										className: "transition-colors hover:bg-slate-50/70 dark:hover:bg-slate-800/40",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+												className: "px-4 py-3",
+												children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+													className: "flex items-center gap-3",
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SafeRecordImage, {
+														url: row.logoUrl,
+														alt: row.restaurantName || t.restaurantRecords.logoLabel,
+														fallbackLabel: t.restaurantRecords.noLogo,
+														className: "h-10 w-10 shrink-0 rounded-lg",
+														iconClassName: "h-4 w-4"
+													}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+														className: "min-w-0",
+														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+															className: "truncate font-semibold text-slate-900 dark:text-slate-100",
+															children: row.restaurantName || "—"
+														}), row.legalName && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+															className: "truncate text-[11px] text-slate-500 dark:text-slate-400",
+															children: row.legalName
+														})]
+													})]
+												})
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+												className: "px-4 py-3 text-slate-600 dark:text-slate-300",
+												children: row.phone ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													dir: "ltr",
+													className: "font-mono text-[11px] tabular-nums",
+													children: row.phone
+												}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "text-[11px] text-slate-400",
+													children: t.restaurantRecords.notProvided
+												})
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+												className: "px-4 py-3 text-slate-600 dark:text-slate-300",
+												children: row.email ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													dir: "ltr",
+													className: "block max-w-[180px] truncate text-[11px]",
+													children: row.email
+												}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "text-[11px] text-slate-400",
+													children: t.restaurantRecords.notProvided
+												})
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+												className: "px-4 py-3 text-slate-600 dark:text-slate-300",
+												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "block max-w-[180px] truncate text-[11px]",
+													children: row.address || t.restaurantRecords.notProvided
+												})
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+												className: "px-4 py-3",
+												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusTag, {
+													label: t.statuses.restaurant[row.registrationStatus],
+													tone: getRestaurantStatusTone(row.registrationStatus)
+												})
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+												className: "px-4 py-3 tabular-nums text-slate-500 dark:text-slate-400",
+												children: row.createdAt ? formatDateOnly(row.createdAt, language) : "—"
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+												className: "px-4 py-3",
+												children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+													className: "flex items-center justify-end gap-1.5",
+													children: [
+														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+															type: "button",
+															onClick: () => setSelectedRecord(row),
+															className: "inline-flex items-center gap-1 rounded-md border border-[#b89024]/30 px-2.5 py-1.5 text-[11px] font-medium text-slate-700 hover:bg-[#D4AF37]/10 dark:border-[#D4AF37]/25 dark:text-slate-200 dark:hover:bg-[#D4AF37]/12",
+															children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Eye, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.common.details })]
+														}),
+														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+															type: "button",
+															onClick: () => openEditModal(row),
+															className: "inline-flex items-center gap-1 rounded-md border border-[#b89024]/35 bg-[#fbf6e6] px-2.5 py-1.5 text-[11px] font-medium text-[#61480a] hover:bg-[#D4AF37]/25 dark:border-[#D4AF37]/30 dark:bg-[#1a1509] dark:text-[#F5E9C6] dark:hover:bg-[#D4AF37]/20",
+															children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PenLine, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.common.edit })]
+														}),
+														row.registrationStatus === "approved" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+															type: "button",
+															onClick: () => openStatusTransition(row, "suspended"),
+															className: "inline-flex items-center gap-1 rounded-md border border-amber-300/70 bg-amber-50/70 px-2.5 py-1.5 text-[11px] font-medium text-amber-800 hover:bg-amber-100 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-300 dark:hover:bg-amber-950/70",
+															children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CirclePause, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.restaurantRecords.suspend })]
+														}),
+														row.registrationStatus === "suspended" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+															type: "button",
+															onClick: () => openStatusTransition(row, "approved"),
+															className: "inline-flex items-center gap-1 rounded-md border border-emerald-300/70 bg-emerald-50/70 px-2.5 py-1.5 text-[11px] font-medium text-emerald-800 hover:bg-emerald-100 dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-300 dark:hover:bg-emerald-950/70",
+															children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CirclePlay, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.restaurantRecords.reactivate })]
+														})
+													]
+												})
+											})
+										]
+									}, row.id))
+								})]
+							})
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "divide-y divide-[#b89024]/25 md:hidden dark:divide-[#D4AF37]/18",
+							children: paginatedRows.map((row) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "space-y-3 p-4",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex items-start justify-between gap-2.5",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex min-w-0 items-center gap-2.5",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SafeRecordImage, {
+												url: row.logoUrl,
+												alt: row.restaurantName || t.restaurantRecords.logoLabel,
+												fallbackLabel: t.restaurantRecords.noLogo,
+												className: "h-11 w-11 shrink-0 rounded-lg"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "min-w-0",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+													className: "truncate text-sm font-semibold text-slate-900 dark:text-slate-100",
+													children: row.restaurantName || "—"
+												}), row.legalName && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+													className: "truncate text-xs text-slate-500 dark:text-slate-400",
+													children: row.legalName
+												})]
+											})]
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusTag, {
+											label: t.statuses.restaurant[row.registrationStatus],
+											tone: getRestaurantStatusTone(row.registrationStatus)
+										})]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "space-y-1 text-xs text-slate-500 dark:text-slate-400",
+										children: [
+											row.phone && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												dir: "ltr",
+												className: "font-mono",
+												children: row.phone
+											}),
+											row.email && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												dir: "ltr",
+												className: "truncate",
+												children: row.email
+											}),
+											row.address && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												className: "truncate",
+												children: row.address
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												className: "tabular-nums",
+												children: row.createdAt ? formatDateOnly(row.createdAt, language) : "—"
+											})
+										]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex flex-wrap items-center gap-2 pt-1",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+												type: "button",
+												onClick: () => setSelectedRecord(row),
+												className: "inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-lg border border-[#b89024]/30 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-[#D4AF37]/28 dark:text-slate-200",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Eye, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.common.details })]
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+												type: "button",
+												onClick: () => openEditModal(row),
+												className: "inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-lg border border-[#b89024]/35 bg-[#fbf6e6] px-3 py-2 text-xs font-medium text-[#61480a] dark:border-[#D4AF37]/30 dark:bg-[#1a1509] dark:text-[#F5E9C6]",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PenLine, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.common.edit })]
+											}),
+											row.registrationStatus === "approved" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+												type: "button",
+												onClick: () => openStatusTransition(row, "suspended"),
+												className: "inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-lg border border-amber-300/70 bg-amber-50/70 px-3 py-2 text-xs font-medium text-amber-800 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-300",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CirclePause, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.restaurantRecords.suspend })]
+											}),
+											row.registrationStatus === "suspended" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+												type: "button",
+												onClick: () => openStatusTransition(row, "approved"),
+												className: "inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-lg border border-emerald-300/70 bg-emerald-50/70 px-3 py-2 text-xs font-medium text-emerald-800 dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-300",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CirclePlay, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.restaurantRecords.reactivate })]
+											})
+										]
+									})
+								]
+							}, row.id))
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Pagination, {
+							page,
+							totalPages,
+							totalItems: filteredRows.length,
+							onPageChange: setPage
+						})
+					]
+				})
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SlideOverDrawer, {
+				open: Boolean(selectedRecord),
+				onClose: () => {
+					if (actionLoading) return;
+					setSelectedRecord(null);
+				},
+				title: selectedRecord?.restaurantName || t.restaurantRecords.detailsTitle,
+				subtitle: selectedRecord?.legalName ?? t.restaurantRecords.detailsTitle,
+				children: selectedRecord && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "space-y-5 text-sm",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "space-y-3",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SafeRecordImage, {
+								url: selectedRecord.bannerUrl,
+								alt: t.restaurantRecords.imageLoadError,
+								fallbackLabel: t.restaurantRecords.noBanner,
+								className: "h-36 w-full rounded-xl",
+								iconClassName: "h-6 w-6",
+								variant: "banner"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex items-center justify-between gap-3",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex min-w-0 items-center gap-3",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SafeRecordImage, {
+										url: selectedRecord.logoUrl,
+										alt: selectedRecord.restaurantName || t.restaurantRecords.logoLabel,
+										fallbackLabel: t.restaurantRecords.noLogo,
+										className: "h-14 w-14 shrink-0 rounded-xl",
+										iconClassName: "h-6 w-6"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "min-w-0",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+											className: "truncate text-base font-bold text-slate-900 dark:text-[#F5E9C6]",
+											children: selectedRecord.restaurantName || "—"
+										}), selectedRecord.legalName && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+											className: "truncate text-xs text-slate-500 dark:text-slate-400",
+											children: selectedRecord.legalName
+										})]
+									})]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusTag, {
+									label: t.statuses.restaurant[selectedRecord.registrationStatus],
+									tone: getRestaurantStatusTone(selectedRecord.registrationStatus)
+								})]
+							})]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "rounded-xl border border-[#b89024]/30 bg-slate-50/70 p-4 text-xs dark:border-[#D4AF37]/24 dark:bg-slate-800/40",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "font-semibold text-slate-800 dark:text-slate-200",
+								children: t.restaurantRecords.description
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "mt-1.5 whitespace-pre-wrap leading-relaxed text-slate-600 dark:text-slate-300",
+								children: selectedRecord.description || t.restaurantRecords.notProvided
+							})]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "grid grid-cols-1 gap-3 rounded-xl border border-[#b89024]/30 p-4 text-xs sm:grid-cols-2 dark:border-[#D4AF37]/24",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-start gap-2",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Phone, { className: "mt-0.5 h-3.5 w-3.5 shrink-0 text-[#9f7b16] dark:text-[#D4AF37]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "min-w-0",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "text-slate-500 dark:text-slate-400",
+											children: t.restaurantRecords.phone
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											dir: "ltr",
+											className: "mt-0.5 font-mono font-medium text-slate-900 dark:text-slate-100",
+											children: selectedRecord.phone || t.restaurantRecords.notProvided
+										})]
+									})]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-start gap-2",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Mail, { className: "mt-0.5 h-3.5 w-3.5 shrink-0 text-[#9f7b16] dark:text-[#D4AF37]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "min-w-0",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "text-slate-500 dark:text-slate-400",
+											children: t.restaurantRecords.email
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											dir: "ltr",
+											className: "mt-0.5 break-all font-medium text-slate-900 dark:text-slate-100",
+											children: selectedRecord.email || t.restaurantRecords.notProvided
+										})]
+									})]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-start gap-2 sm:col-span-2",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MapPin, { className: "mt-0.5 h-3.5 w-3.5 shrink-0 text-[#9f7b16] dark:text-[#D4AF37]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "min-w-0",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "text-slate-500 dark:text-slate-400",
+											children: t.restaurantRecords.address
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "mt-0.5 text-slate-900 dark:text-slate-100",
+											children: selectedRecord.address || t.restaurantRecords.notProvided
+										})]
+									})]
+								})
+							]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "grid grid-cols-1 gap-3 rounded-xl border border-[#b89024]/30 bg-slate-50/70 p-4 text-xs sm:grid-cols-2 dark:border-[#D4AF37]/24 dark:bg-slate-800/40",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "text-slate-500 dark:text-slate-400",
+									children: t.restaurantRecords.createdAt
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "mt-1 tabular-nums text-slate-900 dark:text-slate-100",
+									children: selectedRecord.createdAt ? formatDateTime(selectedRecord.createdAt, language) : "—"
+								})] }),
+								selectedRecord.approvedAt && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "text-slate-500 dark:text-slate-400",
+									children: t.restaurantRecords.approvedAt
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "mt-1 tabular-nums text-slate-900 dark:text-slate-100",
+									children: formatDateTime(selectedRecord.approvedAt, language)
+								})] }),
+								selectedRecord.updatedAt && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "text-slate-500 dark:text-slate-400",
+									children: t.restaurantRecords.updatedAt
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "mt-1 tabular-nums text-slate-900 dark:text-slate-100",
+									children: formatDateTime(selectedRecord.updatedAt, language)
+								})] })
+							]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "space-y-1.5 rounded-xl border border-[#b89024]/30 p-4 text-xs dark:border-[#D4AF37]/24",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "font-semibold text-slate-900 dark:text-slate-100",
+									children: t.restaurantRecords.adminNotes
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+									className: "text-[11px] text-slate-500 dark:text-slate-400",
+									children: t.restaurantRecords.adminNotesReadOnlyHint
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "rounded-lg bg-slate-50 px-3 py-2 whitespace-pre-wrap text-slate-700 dark:bg-slate-800/60 dark:text-slate-200",
+									children: selectedRecord.adminNotes || t.restaurantRecords.notProvided
+								})
+							]
+						}),
+						(selectedRecord.registrationStatus === "pending" || selectedRecord.registrationStatus === "rejected") && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "rounded-lg border border-[#b89024]/30 bg-[#fbf6e6] px-3.5 py-2.5 text-xs text-[#61480a] dark:border-[#D4AF37]/28 dark:bg-[#1a1509] dark:text-[#F5E9C6]",
+							children: t.restaurantRecords.statusOnlyInRequestsHint
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex flex-wrap items-center gap-2.5 border-t border-[#b89024]/30 pt-4 dark:border-[#D4AF37]/24",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									disabled: actionLoading,
+									onClick: () => openEditModal(selectedRecord),
+									className: "inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#D4AF37] px-4 py-2 text-xs font-semibold text-[#070709] transition-colors hover:bg-[#E2C15A] disabled:opacity-50 sm:min-h-0",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PenLine, { className: "h-4 w-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.restaurantRecords.editDetails })]
+								}),
+								selectedRecord.registrationStatus === "approved" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									disabled: actionLoading,
+									onClick: () => openStatusTransition(selectedRecord, "suspended"),
+									className: "inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-lg border border-amber-300 bg-amber-600 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-amber-700 disabled:opacity-50 sm:min-h-0",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CirclePause, { className: "h-4 w-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.restaurantRecords.suspend })]
+								}),
+								selectedRecord.registrationStatus === "suspended" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									disabled: actionLoading,
+									onClick: () => openStatusTransition(selectedRecord, "approved"),
+									className: "inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-emerald-700 disabled:opacity-50 sm:min-h-0",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CirclePlay, { className: "h-4 w-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.restaurantRecords.reactivate })]
+								})
+							]
+						})
+					]
+				})
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Modal, {
+				open: Boolean(editingRecord),
+				onClose: () => {
+					if (actionLoading) return;
+					setEditingRecord(null);
+					setFieldErrors({});
+					setActionError(null);
+				},
+				title: t.restaurantRecords.editModalTitle,
+				subtitle: editingRecord?.restaurantName,
+				maxWidthClass: "max-w-xl",
+				children: editingRecord && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+					onSubmit: (e) => void handleSaveEdit(e),
+					className: "space-y-4 text-xs",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "rounded-lg border border-[#b89024]/30 bg-[#fbf6e6] px-3 py-2 text-[11px] text-[#61480a] dark:border-[#D4AF37]/25 dark:bg-[#1a1509] dark:text-[#F5E9C6]",
+							children: t.restaurantRecords.editProtectedNotice
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "grid grid-cols-1 gap-3 sm:grid-cols-2",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+										className: "mb-1 block font-medium text-slate-700 dark:text-slate-300",
+										children: [t.restaurantRecords.restaurantName, " *"]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+										type: "text",
+										required: true,
+										disabled: actionLoading,
+										value: formState.restaurantName,
+										onChange: (e) => handleFieldChange("restaurantName", e.target.value),
+										className: "min-h-[44px] w-full rounded-lg border border-[#b89024]/30 bg-white px-3 py-2 text-slate-900 focus:border-[#D4AF37] focus:outline-none sm:min-h-0 dark:border-[#D4AF37]/28 dark:bg-slate-800 dark:text-slate-100"
+									}),
+									fieldErrors.restaurantName && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										className: "mt-1 text-[11px] text-red-600 dark:text-red-400",
+										children: t.restaurantRecords.validation[fieldErrors.restaurantName]
+									})
+								] }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+										className: "mb-1 block font-medium text-slate-700 dark:text-slate-300",
+										children: t.restaurantRecords.legalName
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+										type: "text",
+										disabled: actionLoading,
+										value: formState.legalName ?? "",
+										onChange: (e) => handleFieldChange("legalName", e.target.value),
+										className: "min-h-[44px] w-full rounded-lg border border-[#b89024]/30 bg-white px-3 py-2 text-slate-900 focus:border-[#D4AF37] focus:outline-none sm:min-h-0 dark:border-[#D4AF37]/28 dark:bg-slate-800 dark:text-slate-100"
+									}),
+									fieldErrors.legalName && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										className: "mt-1 text-[11px] text-red-600 dark:text-red-400",
+										children: t.restaurantRecords.validation[fieldErrors.legalName]
+									})
+								] }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+										className: "mb-1 block font-medium text-slate-700 dark:text-slate-300",
+										children: t.restaurantRecords.phone
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+										type: "tel",
+										dir: "ltr",
+										disabled: actionLoading,
+										value: formState.phone ?? "",
+										onChange: (e) => handleFieldChange("phone", e.target.value),
+										className: "min-h-[44px] w-full rounded-lg border border-[#b89024]/30 bg-white px-3 py-2 font-mono text-slate-900 focus:border-[#D4AF37] focus:outline-none sm:min-h-0 dark:border-[#D4AF37]/28 dark:bg-slate-800 dark:text-slate-100"
+									}),
+									fieldErrors.phone && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										className: "mt-1 text-[11px] text-red-600 dark:text-red-400",
+										children: t.restaurantRecords.validation[fieldErrors.phone]
+									})
+								] }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+										className: "mb-1 block font-medium text-slate-700 dark:text-slate-300",
+										children: t.restaurantRecords.email
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+										type: "email",
+										dir: "ltr",
+										disabled: actionLoading,
+										value: formState.email ?? "",
+										onChange: (e) => handleFieldChange("email", e.target.value),
+										className: "min-h-[44px] w-full rounded-lg border border-[#b89024]/30 bg-white px-3 py-2 text-slate-900 focus:border-[#D4AF37] focus:outline-none sm:min-h-0 dark:border-[#D4AF37]/28 dark:bg-slate-800 dark:text-slate-100"
+									}),
+									fieldErrors.email && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										className: "mt-1 text-[11px] text-red-600 dark:text-red-400",
+										children: t.restaurantRecords.validation[fieldErrors.email]
+									})
+								] })
+							]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+								className: "mb-1 block font-medium text-slate-700 dark:text-slate-300",
+								children: t.restaurantRecords.address
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								type: "text",
+								disabled: actionLoading,
+								value: formState.address ?? "",
+								onChange: (e) => handleFieldChange("address", e.target.value),
+								className: "min-h-[44px] w-full rounded-lg border border-[#b89024]/30 bg-white px-3 py-2 text-slate-900 focus:border-[#D4AF37] focus:outline-none sm:min-h-0 dark:border-[#D4AF37]/28 dark:bg-slate-800 dark:text-slate-100"
+							}),
+							fieldErrors.address && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "mt-1 text-[11px] text-red-600 dark:text-red-400",
+								children: t.restaurantRecords.validation[fieldErrors.address]
+							})
+						] }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+								className: "mb-1 block font-medium text-slate-700 dark:text-slate-300",
+								children: t.restaurantRecords.description
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
+								rows: 3,
+								disabled: actionLoading,
+								value: formState.description ?? "",
+								onChange: (e) => handleFieldChange("description", e.target.value),
+								className: "w-full rounded-lg border border-[#b89024]/30 bg-white px-3 py-2 text-slate-900 focus:border-[#D4AF37] focus:outline-none dark:border-[#D4AF37]/28 dark:bg-slate-800 dark:text-slate-100"
+							}),
+							fieldErrors.description && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "mt-1 text-[11px] text-red-600 dark:text-red-400",
+								children: t.restaurantRecords.validation[fieldErrors.description]
+							})
+						] }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "grid grid-cols-1 gap-3 sm:grid-cols-2",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "space-y-1.5",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+										className: "block font-medium text-slate-700 dark:text-slate-300",
+										children: t.restaurantRecords.logoUrl
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+										type: "url",
+										dir: "ltr",
+										disabled: actionLoading,
+										placeholder: "https://...",
+										value: formState.logoUrl ?? "",
+										onChange: (e) => handleFieldChange("logoUrl", e.target.value),
+										className: "min-h-[44px] w-full rounded-lg border border-[#b89024]/30 bg-white px-3 py-2 font-mono text-[11px] text-slate-900 focus:border-[#D4AF37] focus:outline-none sm:min-h-0 dark:border-[#D4AF37]/28 dark:bg-slate-800 dark:text-slate-100"
+									}),
+									fieldErrors.logoUrl && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										className: "text-[11px] text-red-600 dark:text-red-400",
+										children: t.restaurantRecords.validation[fieldErrors.logoUrl]
+									}),
+									formState.logoUrl?.trim() && getSafeImageUrl(formState.logoUrl) && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SafeRecordImage, {
+										url: formState.logoUrl,
+										alt: t.restaurantRecords.logoPreview,
+										fallbackLabel: t.restaurantRecords.noLogo,
+										className: "h-14 w-14 rounded-lg"
+									})
+								]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "space-y-1.5",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+										className: "block font-medium text-slate-700 dark:text-slate-300",
+										children: t.restaurantRecords.bannerUrl
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+										type: "url",
+										dir: "ltr",
+										disabled: actionLoading,
+										placeholder: "https://...",
+										value: formState.bannerUrl ?? "",
+										onChange: (e) => handleFieldChange("bannerUrl", e.target.value),
+										className: "min-h-[44px] w-full rounded-lg border border-[#b89024]/30 bg-white px-3 py-2 font-mono text-[11px] text-slate-900 focus:border-[#D4AF37] focus:outline-none sm:min-h-0 dark:border-[#D4AF37]/28 dark:bg-slate-800 dark:text-slate-100"
+									}),
+									fieldErrors.bannerUrl && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										className: "text-[11px] text-red-600 dark:text-red-400",
+										children: t.restaurantRecords.validation[fieldErrors.bannerUrl]
+									}),
+									formState.bannerUrl?.trim() && getSafeImageUrl(formState.bannerUrl) && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SafeRecordImage, {
+										url: formState.bannerUrl,
+										alt: t.restaurantRecords.bannerPreview,
+										fallbackLabel: t.restaurantRecords.noBanner,
+										className: "h-14 w-full rounded-lg",
+										variant: "banner"
+									})
+								]
+							})]
+						}),
+						actionError && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-red-800 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-200",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleAlert, { className: "mt-0.5 h-4 w-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "break-words",
+								children: actionError
+							})]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex flex-col-reverse gap-2.5 border-t border-[#b89024]/25 pt-3 sm:flex-row sm:justify-end sm:gap-2 dark:border-[#D4AF37]/20",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								disabled: actionLoading,
+								onClick: () => {
+									setEditingRecord(null);
+									setFieldErrors({});
+									setActionError(null);
+								},
+								className: "min-h-[44px] w-full rounded-lg border border-[#b89024]/30 px-4 py-2 font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50 sm:min-h-0 sm:w-auto dark:border-[#D4AF37]/28 dark:text-slate-200 dark:hover:bg-slate-800",
+								children: t.common.cancel
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "submit",
+								disabled: actionLoading,
+								className: "inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-lg bg-[#D4AF37] px-4 py-2 font-semibold text-[#070709] hover:bg-[#E2C15A] disabled:opacity-50 sm:min-h-0 sm:w-auto",
+								children: [actionLoading && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "h-3.5 w-3.5 animate-spin" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.common.save })]
+							})]
+						})
+					]
+				})
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Modal, {
+				open: Boolean(statusTransitionTarget),
+				onClose: () => {
+					if (actionLoading) return;
+					setStatusTransitionTarget(null);
+					setActionError(null);
+				},
+				title: statusTransitionTarget?.nextStatus === "suspended" ? t.restaurantRecords.suspendConfirmTitle : t.restaurantRecords.reactivateConfirmTitle,
+				maxWidthClass: "max-w-md",
+				children: statusTransitionTarget && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "space-y-4 text-xs",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "leading-relaxed text-slate-600 dark:text-slate-300",
+							children: statusTransitionTarget.nextStatus === "suspended" ? t.restaurantRecords.suspendConfirmDesc : t.restaurantRecords.reactivateConfirmDesc
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-center justify-between gap-2 rounded-lg border border-[#b89024]/25 bg-slate-50 p-3 dark:border-[#D4AF37]/20 dark:bg-slate-800/50",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "truncate font-semibold text-slate-900 dark:text-[#F5E9C6]",
+								children: statusTransitionTarget.record.restaurantName
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+								className: "shrink-0 font-mono text-[11px] text-slate-500 dark:text-slate-400",
+								children: [
+									statusTransitionTarget.record.registrationStatus,
+									" →",
+									" ",
+									statusTransitionTarget.nextStatus
+								]
+							})]
+						}),
+						actionError && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-red-800 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-200",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleAlert, { className: "mt-0.5 h-4 w-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "break-words",
+								children: actionError
+							})]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex flex-col-reverse gap-2.5 border-t border-[#b89024]/25 pt-3 sm:flex-row sm:justify-end sm:gap-2 dark:border-[#D4AF37]/20",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								disabled: actionLoading,
+								onClick: () => {
+									setStatusTransitionTarget(null);
+									setActionError(null);
+								},
+								className: "min-h-[44px] w-full rounded-lg border border-[#b89024]/30 px-4 py-2 font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50 sm:min-h-0 sm:w-auto dark:border-[#D4AF37]/28 dark:text-slate-200 dark:hover:bg-slate-800",
+								children: t.common.cancel
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								disabled: actionLoading,
+								onClick: () => void handleConfirmStatusTransition(),
+								className: `inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-lg px-4 py-2 font-semibold text-white disabled:opacity-50 sm:min-h-0 sm:w-auto ${statusTransitionTarget.nextStatus === "suspended" ? "bg-amber-600 hover:bg-amber-700" : "bg-emerald-600 hover:bg-emerald-700"}`,
+								children: [actionLoading && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "h-3.5 w-3.5 animate-spin" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: statusTransitionTarget.nextStatus === "suspended" ? t.restaurantRecords.suspendActionLabel : t.restaurantRecords.reactivateActionLabel })]
+							})]
+						})
+					]
+				})
+			})
+		]
+	});
+}
+// src/pages/RestaurantRequestsPage.tsx
+var ALL_STATUSES$1 = [
+	"pending",
+	"approved",
+	"rejected",
+	"suspended"
+];
+function SafeRestaurantImage({ url, alt, fallbackLabel, className, iconClassName = "h-5 w-5", variant = "logo" }) {
+	const safeUrl = getSafeImageUrl(url);
+	const [failed, setFailed] = (0, import_react.useState)(false);
+	(0, import_react.useEffect)(() => {
+		setFailed(false);
+	}, [safeUrl]);
+	if (!safeUrl || failed) return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: `flex flex-col items-center justify-center gap-1 border border-[#b89024]/25 bg-slate-100/80 text-slate-400 dark:border-[#D4AF37]/20 dark:bg-slate-800/70 dark:text-slate-500 ${className}`,
+		"aria-label": fallbackLabel,
+		children: [failed ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ImageOff, { className: iconClassName }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Store, { className: iconClassName }), variant === "banner" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+			className: "text-xs",
+			children: failed ? alt : fallbackLabel
+		})]
+	});
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+		src: safeUrl,
+		alt,
+		loading: "lazy",
+		referrerPolicy: "no-referrer",
+		onError: () => setFailed(true),
+		className: `border border-[#b89024]/25 object-cover dark:border-[#D4AF37]/20 ${className}`
+	});
+}
+function RestaurantRequestsPage() {
+	const { language, t } = useLanguage();
+	const { currentAdmin, hasPermission } = useCurrentAdmin();
+	const { pushToast } = useToast();
+	const canManageRestaurants = hasPermission("restaurants.manage");
+	const [requests, setRequests] = (0, import_react.useState)([]);
+	const [loading, setLoading] = (0, import_react.useState)(canManageRestaurants);
+	const [error, setError] = (0, import_react.useState)(null);
+	const [isPermissionError, setIsPermissionError] = (0, import_react.useState)(false);
+	const [search, setSearch] = (0, import_react.useState)("");
+	const [statusFilter, setStatusFilter] = (0, import_react.useState)("all");
+	const [page, setPage] = (0, import_react.useState)(1);
+	const pageSize = 10;
+	const [selectedRequest, setSelectedRequest] = (0, import_react.useState)(null);
+	const [draftNotes, setDraftNotes] = (0, import_react.useState)("");
+	const [approveTarget, setApproveTarget] = (0, import_react.useState)(null);
+	const [rejectTarget, setRejectTarget] = (0, import_react.useState)(null);
+	const [rejectReason, setRejectReason] = (0, import_react.useState)("");
+	const [notesConfirmOpen, setNotesConfirmOpen] = (0, import_react.useState)(false);
+	const [actionLoading, setActionLoading] = (0, import_react.useState)(false);
+	const [actionError, setActionError] = (0, import_react.useState)(null);
+	const loadRequests = (0, import_react.useCallback)(async () => {
+		if (!canManageRestaurants) {
+			setRequests([]);
+			setLoading(false);
+			setError(null);
+			setIsPermissionError(false);
+			return null;
+		}
+		setLoading(true);
+		setError(null);
+		setIsPermissionError(false);
+		try {
+			const result = await restaurantsService.listRegistrationRequests();
+			setRequests(result.data);
+			return result.data;
+		} catch (err) {
+			const message = err instanceof Error ? err.message : t.common.errorDescription;
+			setError(message);
+			setIsPermissionError(err instanceof SupabaseIntegrationError ? err.isPermissionError : false);
+			return null;
+		} finally {
+			setLoading(false);
+		}
+	}, [canManageRestaurants, t.common.errorDescription]);
+	(0, import_react.useEffect)(() => {
+		loadRequests();
+	}, [loadRequests]);
+	const openDetails = (row) => {
+		setSelectedRequest(row);
+		setDraftNotes(row.adminNotes ?? "");
+		setActionError(null);
+	};
+	const syncSelectedAfterReload = (refreshedList, fallback) => {
+		const matched = refreshedList?.find((r) => r.id === fallback.id) ?? fallback;
+		if (selectedRequest?.id === fallback.id) {
+			setSelectedRequest(matched);
+			setDraftNotes(matched.adminNotes ?? "");
+		}
+	};
+	const statusCounts = (0, import_react.useMemo)(() => {
+		const counts = {
+			pending: 0,
+			approved: 0,
+			rejected: 0,
+			suspended: 0
+		};
+		for (const row of requests) counts[row.registrationStatus] += 1;
+		return counts;
+	}, [requests]);
+	const filteredRows = (0, import_react.useMemo)(() => filterRestaurantsLocally(requests, {
+		search,
+		status: statusFilter
+	}), [
+		requests,
+		search,
+		statusFilter
+	]);
+	const totalPages = Math.max(1, Math.ceil(filteredRows.length / pageSize));
+	const paginatedRows = filteredRows.slice((page - 1) * pageSize, page * pageSize);
+	const handleResetFilters = () => {
+		setSearch("");
+		setStatusFilter("all");
+		setPage(1);
+	};
+	const formatActionError = (err, fallback) => {
+		if (err instanceof SupabaseIntegrationError) {
+			if (err.isPermissionError) return `${t.restaurants.rlsErrorHint} (${err.message})`;
+			return err.message;
+		}
+		return err instanceof Error ? err.message : fallback;
+	};
+	const handleConfirmApprove = async () => {
+		if (!approveTarget || actionLoading) return;
+		setActionLoading(true);
+		setActionError(null);
+		try {
+			const verified = await restaurantsService.approveRequest(approveTarget.id);
+			const refreshedList = await loadRequests();
+			syncSelectedAfterReload(refreshedList, verified);
+			setApproveTarget(null);
+			pushToast({
+				variant: "success",
+				title: t.restaurants.approveSuccess,
+				description: verified.restaurantName
+			});
+		} catch (err) {
+			const message = formatActionError(err, t.restaurants.approveError);
+			setActionError(message);
+			pushToast({
+				variant: "error",
+				title: t.restaurants.approveError,
+				description: message
+			});
+		} finally {
+			setActionLoading(false);
+		}
+	};
+	const handleConfirmReject = async (e) => {
+		e.preventDefault();
+		if (!rejectTarget || actionLoading) return;
+		const trimmed = rejectReason.trim();
+		if (!trimmed) {
+			setActionError(t.restaurants.rejectReasonRequired);
+			return;
+		}
+		setActionLoading(true);
+		setActionError(null);
+		try {
+			const verified = await restaurantsService.rejectRequest(rejectTarget.id, trimmed);
+			const refreshedList = await loadRequests();
+			syncSelectedAfterReload(refreshedList, verified);
+			setRejectTarget(null);
+			setRejectReason("");
+			pushToast({
+				variant: "success",
+				title: t.restaurants.rejectSuccess,
+				description: verified.restaurantName
+			});
+		} catch (err) {
+			const message = formatActionError(err, t.restaurants.rejectError);
+			setActionError(message);
+			pushToast({
+				variant: "error",
+				title: t.restaurants.rejectError,
+				description: message
+			});
+		} finally {
+			setActionLoading(false);
+		}
+	};
+	const handleConfirmSaveNotes = async () => {
+		if (!selectedRequest || actionLoading) return;
+		setActionLoading(true);
+		setActionError(null);
+		try {
+			const verified = await restaurantsService.updateAdminNotes(selectedRequest.id, draftNotes, selectedRequest.registrationStatus);
+			const refreshedList = await loadRequests();
+			syncSelectedAfterReload(refreshedList, verified);
+			setNotesConfirmOpen(false);
+			pushToast({
+				variant: "success",
+				title: t.restaurants.notesSavedSuccess,
+				description: verified.restaurantName
+			});
+		} catch (err) {
+			const message = formatActionError(err, t.restaurants.notesSaveError);
+			setActionError(message);
+			pushToast({
+				variant: "error",
+				title: t.restaurants.notesSaveError,
+				description: message
+			});
+		} finally {
+			setActionLoading(false);
+		}
+	};
+	if (!canManageRestaurants) return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "mx-auto max-w-2xl rounded-xl border border-red-300/60 bg-white px-6 py-12 text-center dark:border-red-900/60 dark:bg-slate-900",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-red-600 dark:bg-red-950/60 dark:text-red-400",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Lock, { className: "h-6 w-6" })
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+				className: "mt-4 text-lg font-bold text-slate-900 dark:text-[#F5E9C6]",
+				children: t.restaurants.accessDeniedTitle
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				className: "mt-2 text-sm text-slate-500 dark:text-slate-400",
+				children: t.restaurants.accessDeniedDesc
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "mt-4 inline-flex items-center rounded-lg border border-[#b89024]/30 bg-slate-50 px-3 py-1.5 font-mono text-xs text-slate-700 dark:border-[#D4AF37]/25 dark:bg-slate-800 dark:text-[#E2C15A]",
+				children: "restaurants.manage"
+			})
+		]
+	});
+	const notesDirty = selectedRequest !== null && draftNotes.trim() !== (selectedRequest.adminNotes ?? "").trim();
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "space-y-5",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+					className: "text-xl font-bold text-slate-900 dark:text-[#F5E9C6]",
+					children: t.restaurants.title
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					className: "mt-1 text-sm text-slate-500 dark:text-slate-400",
+					children: t.restaurants.subtitle
+				})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+					type: "button",
+					onClick: () => void loadRequests(),
+					disabled: loading,
+					className: "inline-flex min-h-[44px] w-full shrink-0 items-center justify-center gap-2 rounded-lg border border-[#b89024]/35 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 transition-colors hover:border-[#D4AF37]/60 hover:bg-[#D4AF37]/10 disabled:opacity-50 sm:min-h-0 sm:w-auto dark:border-[#D4AF37]/30 dark:bg-slate-900 dark:text-[#F5E9C6] dark:hover:bg-[#D4AF37]/12",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: `h-3.5 w-3.5 ${loading ? "animate-spin" : ""}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.common.refresh })]
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "flex items-start gap-2.5 rounded-xl border border-[#b89024]/30 bg-white px-4 py-3 text-xs text-slate-600 dark:border-[#D4AF37]/24 dark:bg-slate-900 dark:text-slate-300",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Store, { className: "mt-0.5 h-4 w-4 shrink-0 text-[#9f7b16] dark:text-[#E2C15A]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.restaurants.phaseScopeNote })]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+					type: "button",
+					onClick: () => {
+						setStatusFilter("all");
+						setPage(1);
+					},
+					className: `rounded-xl border p-3 text-start transition-colors ${statusFilter === "all" ? "border-[#D4AF37] bg-[#fbf6e6] dark:bg-[#1c1608]" : "border-[#b89024]/30 bg-white hover:bg-[#D4AF37]/5 dark:border-[#D4AF37]/22 dark:bg-slate-900 dark:hover:bg-[#D4AF37]/8"}`,
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "text-[11px] font-medium text-slate-500 dark:text-slate-400",
+						children: t.restaurants.totalRequests
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "mt-1 font-mono text-lg font-bold tabular-nums text-slate-900 dark:text-[#F5E9C6]",
+						children: formatNumber(requests.length, language)
+					})]
+				}), ALL_STATUSES$1.map((st) => {
+					const isSelected = statusFilter === st;
+					const label = st === "pending" ? t.restaurants.pendingCount : st === "approved" ? t.restaurants.approvedCount : st === "rejected" ? t.restaurants.rejectedCount : t.restaurants.suspendedCount;
+					return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						type: "button",
+						onClick: () => {
+							setStatusFilter(st);
+							setPage(1);
+						},
+						className: `rounded-xl border p-3 text-start transition-colors ${isSelected ? "border-[#D4AF37] bg-[#fbf6e6] dark:bg-[#1c1608]" : "border-[#b89024]/30 bg-white hover:bg-[#D4AF37]/5 dark:border-[#D4AF37]/22 dark:bg-slate-900 dark:hover:bg-[#D4AF37]/8"}`,
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "text-[11px] font-medium text-slate-500 dark:text-slate-400",
+							children: label
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "mt-1 font-mono text-lg font-bold tabular-nums text-slate-900 dark:text-[#F5E9C6]",
+							children: formatNumber(statusCounts[st], language)
+						})]
+					}, st);
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "grid grid-cols-1 gap-3 rounded-xl border border-[#b89024]/30 bg-white p-3.5 sm:grid-cols-3 sm:p-4 dark:border-[#D4AF37]/24 dark:bg-slate-900",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "relative sm:col-span-2",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, { className: "pointer-events-none absolute top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 start-3" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+						type: "search",
+						value: search,
+						onChange: (e) => {
+							setSearch(e.target.value);
+							setPage(1);
+						},
+						placeholder: t.restaurants.searchPlaceholder,
+						className: "min-h-[44px] w-full rounded-lg border border-[#b89024]/30 bg-slate-50 py-2 ps-9 pe-3 text-xs text-slate-900 focus:border-[#D4AF37] focus:bg-white focus:outline-none sm:min-h-0 dark:border-[#D4AF37]/28 dark:bg-slate-800 dark:text-slate-100"
+					})]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex flex-col gap-2 sm:flex-row sm:items-center",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+						value: statusFilter,
+						onChange: (e) => {
+							setStatusFilter(e.target.value);
+							setPage(1);
+						},
+						"aria-label": t.restaurants.filterStatusLabel,
+						className: "min-h-[44px] w-full rounded-lg border border-[#b89024]/30 bg-slate-50 px-3 py-2 text-xs text-slate-800 focus:border-[#D4AF37] focus:outline-none sm:min-h-0 dark:border-[#D4AF37]/28 dark:bg-slate-800 dark:text-slate-100",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("option", {
+							value: "all",
+							children: [
+								t.restaurants.registrationStatus,
+								": ",
+								t.common.all
+							]
+						}), ALL_STATUSES$1.map((st) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+							value: st,
+							children: t.statuses.restaurant[st]
+						}, st))]
+					}), (search || statusFilter !== "all") && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						onClick: handleResetFilters,
+						className: "min-h-[44px] whitespace-nowrap rounded-lg border border-[#b89024]/30 px-3 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50 sm:min-h-0 dark:border-[#D4AF37]/28 dark:text-slate-300 dark:hover:bg-slate-800",
+						children: t.common.resetFilters
+					})]
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(DataStateWrapper, {
+				loading,
+				error,
+				isPermissionError,
+				isEmpty: filteredRows.length === 0,
+				onRetry: () => void loadRequests(),
+				onResetFilters: search || statusFilter !== "all" ? handleResetFilters : void 0,
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "overflow-hidden rounded-xl border border-[#b89024]/30 bg-white dark:border-[#D4AF37]/24 dark:bg-slate-900",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "hidden overflow-x-auto md:block",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("table", {
+								className: "w-full text-start text-xs",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("thead", {
+									className: "border-b border-[#b89024]/30 bg-slate-50/80 text-slate-500 dark:border-[#D4AF37]/24 dark:bg-slate-800/60 dark:text-slate-400",
+									children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", { children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+											className: "px-4 py-3 text-start font-medium",
+											children: t.restaurants.restaurantName
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+											className: "px-4 py-3 text-start font-medium",
+											children: t.restaurants.contact
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+											className: "px-4 py-3 text-start font-medium",
+											children: t.restaurants.registrationStatus
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+											className: "px-4 py-3 text-start font-medium",
+											children: t.restaurants.registeredAt
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+											className: "px-4 py-3 text-end font-medium",
+											children: t.common.actions
+										})
+									] })
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tbody", {
+									className: "divide-y divide-[#b89024]/18 dark:divide-[#D4AF37]/18",
+									children: paginatedRows.map((row) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", {
+										className: "transition-colors hover:bg-slate-50/70 dark:hover:bg-slate-800/40",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+												className: "px-4 py-3",
+												children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+													className: "flex items-center gap-3",
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SafeRestaurantImage, {
+														url: row.logoUrl,
+														alt: row.restaurantName || t.restaurants.logoLabel,
+														fallbackLabel: t.restaurants.noLogo,
+														className: "h-10 w-10 shrink-0 rounded-lg",
+														iconClassName: "h-4 w-4"
+													}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+														className: "min-w-0",
+														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+															className: "truncate font-semibold text-slate-900 dark:text-slate-100",
+															children: row.restaurantName || "—"
+														}), row.legalName && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+															className: "truncate text-[11px] text-slate-500 dark:text-slate-400",
+															children: row.legalName
+														})]
+													})]
+												})
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+												className: "px-4 py-3 text-slate-600 dark:text-slate-300",
+												children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+													className: "space-y-0.5",
+													children: [row.phone ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+														dir: "ltr",
+														className: "font-mono text-[11px] tabular-nums",
+														children: row.phone
+													}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+														className: "text-[11px] text-slate-400",
+														children: t.restaurants.notProvided
+													}), row.email && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+														dir: "ltr",
+														className: "truncate text-[11px] text-slate-500 dark:text-slate-400",
+														children: row.email
+													})]
+												})
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+												className: "px-4 py-3",
+												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusTag, {
+													label: t.statuses.restaurant[row.registrationStatus],
+													tone: getRestaurantStatusTone(row.registrationStatus)
+												})
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+												className: "px-4 py-3 tabular-nums text-slate-500 dark:text-slate-400",
+												children: row.createdAt ? formatDateOnly(row.createdAt, language) : "—"
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+												className: "px-4 py-3",
+												children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+													className: "flex items-center justify-end gap-1.5",
+													children: [
+														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+															type: "button",
+															onClick: () => openDetails(row),
+															className: "inline-flex items-center gap-1 rounded-md border border-[#b89024]/30 px-2.5 py-1.5 text-[11px] font-medium text-slate-700 hover:bg-[#D4AF37]/10 dark:border-[#D4AF37]/25 dark:text-slate-200 dark:hover:bg-[#D4AF37]/12",
+															children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Eye, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.common.details })]
+														}),
+														row.registrationStatus !== "approved" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+															type: "button",
+															onClick: () => {
+																setActionError(null);
+																setApproveTarget(row);
+															},
+															title: t.restaurants.approve,
+															className: "inline-flex items-center gap-1 rounded-md border border-emerald-300/70 bg-emerald-50/70 px-2.5 py-1.5 text-[11px] font-medium text-emerald-800 hover:bg-emerald-100 dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-300 dark:hover:bg-emerald-950/70",
+															children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.restaurants.approve })]
+														}),
+														row.registrationStatus !== "rejected" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+															type: "button",
+															onClick: () => {
+																setActionError(null);
+																setRejectReason("");
+																setRejectTarget(row);
+															},
+															title: t.restaurants.reject,
+															className: "inline-flex items-center gap-1 rounded-md border border-red-300/70 bg-red-50/70 px-2.5 py-1.5 text-[11px] font-medium text-red-700 hover:bg-red-100 dark:border-red-800/60 dark:bg-red-950/40 dark:text-red-300 dark:hover:bg-red-950/70",
+															children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleX, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.restaurants.reject })]
+														})
+													]
+												})
+											})
+										]
+									}, row.id))
+								})]
+							})
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "divide-y divide-[#b89024]/25 md:hidden dark:divide-[#D4AF37]/18",
+							children: paginatedRows.map((row) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "space-y-3 p-4",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex items-start justify-between gap-2.5",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex min-w-0 items-center gap-2.5",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SafeRestaurantImage, {
+												url: row.logoUrl,
+												alt: row.restaurantName || t.restaurants.logoLabel,
+												fallbackLabel: t.restaurants.noLogo,
+												className: "h-11 w-11 shrink-0 rounded-lg"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "min-w-0",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+													className: "truncate text-sm font-semibold text-slate-900 dark:text-slate-100",
+													children: row.restaurantName || "—"
+												}), row.legalName && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+													className: "truncate text-xs text-slate-500 dark:text-slate-400",
+													children: row.legalName
+												})]
+											})]
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusTag, {
+											label: t.statuses.restaurant[row.registrationStatus],
+											tone: getRestaurantStatusTone(row.registrationStatus)
+										})]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500 dark:text-slate-400",
+										children: [
+											row.phone && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												dir: "ltr",
+												className: "font-mono",
+												children: row.phone
+											}),
+											row.email && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												dir: "ltr",
+												className: "truncate",
+												children: row.email
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "tabular-nums",
+												children: row.createdAt ? formatDateOnly(row.createdAt, language) : "—"
+											})
+										]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex flex-wrap items-center gap-2 pt-1",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+												type: "button",
+												onClick: () => openDetails(row),
+												className: "inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-lg border border-[#b89024]/30 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-[#D4AF37]/28 dark:text-slate-200",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Eye, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.common.details })]
+											}),
+											row.registrationStatus !== "approved" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+												type: "button",
+												onClick: () => {
+													setActionError(null);
+													setApproveTarget(row);
+												},
+												className: "inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-emerald-300/70 bg-emerald-50/70 px-3 py-2 text-xs font-medium text-emerald-800 dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-300",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.restaurants.approve })]
+											}),
+											row.registrationStatus !== "rejected" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+												type: "button",
+												onClick: () => {
+													setActionError(null);
+													setRejectReason("");
+													setRejectTarget(row);
+												},
+												className: "inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-red-300/70 bg-red-50/70 px-3 py-2 text-xs font-medium text-red-700 dark:border-red-800/60 dark:bg-red-950/40 dark:text-red-300",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleX, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.restaurants.reject })]
+											})
+										]
+									})
+								]
+							}, row.id))
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Pagination, {
+							page,
+							totalPages,
+							totalItems: filteredRows.length,
+							onPageChange: setPage
+						})
+					]
+				})
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SlideOverDrawer, {
+				open: Boolean(selectedRequest),
+				onClose: () => {
+					if (actionLoading) return;
+					setSelectedRequest(null);
+					setActionError(null);
+				},
+				title: selectedRequest?.restaurantName || t.restaurants.detailsTitle,
+				subtitle: selectedRequest?.legalName ?? t.restaurants.detailsTitle,
+				children: selectedRequest && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "space-y-5 text-sm",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "space-y-3",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SafeRestaurantImage, {
+								url: selectedRequest.bannerUrl,
+								alt: t.restaurants.imageLoadError,
+								fallbackLabel: t.restaurants.noBanner,
+								className: "h-36 w-full rounded-xl",
+								iconClassName: "h-6 w-6",
+								variant: "banner"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex items-center justify-between gap-3",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex min-w-0 items-center gap-3",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SafeRestaurantImage, {
+										url: selectedRequest.logoUrl,
+										alt: selectedRequest.restaurantName || t.restaurants.logoLabel,
+										fallbackLabel: t.restaurants.noLogo,
+										className: "h-14 w-14 shrink-0 rounded-xl",
+										iconClassName: "h-6 w-6"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "min-w-0",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+											className: "truncate text-base font-bold text-slate-900 dark:text-[#F5E9C6]",
+											children: selectedRequest.restaurantName || "—"
+										}), selectedRequest.legalName && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+											className: "truncate text-xs text-slate-500 dark:text-slate-400",
+											children: selectedRequest.legalName
+										})]
+									})]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusTag, {
+									label: t.statuses.restaurant[selectedRequest.registrationStatus],
+									tone: getRestaurantStatusTone(selectedRequest.registrationStatus)
+								})]
+							})]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "rounded-xl border border-[#b89024]/30 bg-slate-50/70 p-4 text-xs dark:border-[#D4AF37]/24 dark:bg-slate-800/40",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "font-semibold text-slate-800 dark:text-slate-200",
+								children: t.restaurants.description
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "mt-1.5 whitespace-pre-wrap leading-relaxed text-slate-600 dark:text-slate-300",
+								children: selectedRequest.description || t.restaurants.notProvided
+							})]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "grid grid-cols-1 gap-3 rounded-xl border border-[#b89024]/30 p-4 text-xs sm:grid-cols-2 dark:border-[#D4AF37]/24",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-start gap-2",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Phone, { className: "mt-0.5 h-3.5 w-3.5 shrink-0 text-[#9f7b16] dark:text-[#D4AF37]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "min-w-0",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "text-slate-500 dark:text-slate-400",
+											children: t.restaurants.phone
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											dir: "ltr",
+											className: "mt-0.5 font-mono font-medium text-slate-900 dark:text-slate-100",
+											children: selectedRequest.phone || t.restaurants.notProvided
+										})]
+									})]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-start gap-2",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Mail, { className: "mt-0.5 h-3.5 w-3.5 shrink-0 text-[#9f7b16] dark:text-[#D4AF37]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "min-w-0",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "text-slate-500 dark:text-slate-400",
+											children: t.restaurants.email
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											dir: "ltr",
+											className: "mt-0.5 break-all font-medium text-slate-900 dark:text-slate-100",
+											children: selectedRequest.email || t.restaurants.notProvided
+										})]
+									})]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-start gap-2 sm:col-span-2",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MapPin, { className: "mt-0.5 h-3.5 w-3.5 shrink-0 text-[#9f7b16] dark:text-[#D4AF37]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "min-w-0",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "text-slate-500 dark:text-slate-400",
+											children: t.restaurants.address
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "mt-0.5 text-slate-900 dark:text-slate-100",
+											children: selectedRequest.address || t.restaurants.notProvided
+										})]
+									})]
+								})
+							]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "grid grid-cols-1 gap-3 rounded-xl border border-[#b89024]/30 bg-slate-50/70 p-4 text-xs sm:grid-cols-2 dark:border-[#D4AF37]/24 dark:bg-slate-800/40",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "text-slate-500 dark:text-slate-400",
+									children: t.restaurants.registeredAt
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "mt-1 tabular-nums text-slate-900 dark:text-slate-100",
+									children: selectedRequest.createdAt ? formatDateTime(selectedRequest.createdAt, language) : "—"
+								})] }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "text-slate-500 dark:text-slate-400",
+									children: t.restaurants.currentStatusLabel
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "mt-1 font-medium text-slate-900 dark:text-slate-100",
+									children: t.statuses.restaurant[selectedRequest.registrationStatus]
+								})] }),
+								selectedRequest.approvedBy && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "sm:col-span-2",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "text-slate-500 dark:text-slate-400",
+										children: t.restaurants.approvedBy
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										dir: "ltr",
+										className: "mt-1 break-all font-mono text-[11px] text-slate-800 dark:text-slate-200",
+										children: selectedRequest.approvedBy
+									})]
+								}),
+								selectedRequest.approvedAt && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "sm:col-span-2",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "text-slate-500 dark:text-slate-400",
+										children: t.restaurants.approvedAt
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "mt-1 tabular-nums text-slate-800 dark:text-slate-200",
+										children: formatDateTime(selectedRequest.approvedAt, language)
+									})]
+								})
+							]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "space-y-2.5 rounded-xl border border-[#b89024]/30 p-4 text-xs dark:border-[#D4AF37]/24",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "flex items-center justify-between gap-2",
+									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+										htmlFor: "restaurant-admin-notes",
+										className: "font-semibold text-slate-900 dark:text-slate-100",
+										children: t.restaurants.adminNotes
+									})
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+									className: "text-[11px] text-slate-500 dark:text-slate-400",
+									children: t.restaurants.adminNotesHint
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
+									id: "restaurant-admin-notes",
+									rows: 4,
+									disabled: actionLoading,
+									value: draftNotes,
+									onChange: (e) => {
+										setDraftNotes(e.target.value);
+										setActionError(null);
+									},
+									placeholder: t.restaurants.adminNotesPlaceholder,
+									className: "w-full rounded-lg border border-[#b89024]/30 bg-white px-3 py-2 text-xs text-slate-900 focus:border-[#D4AF37] focus:outline-none disabled:opacity-60 dark:border-[#D4AF37]/28 dark:bg-slate-800 dark:text-slate-100"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "flex justify-end",
+									children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										disabled: !notesDirty || actionLoading,
+										onClick: () => {
+											setActionError(null);
+											setNotesConfirmOpen(true);
+										},
+										className: "inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg border border-[#b89024]/40 bg-[#fbf6e6] px-3.5 py-2 text-xs font-semibold text-[#61480a] transition-colors hover:bg-[#D4AF37]/25 disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-0 dark:border-[#D4AF37]/35 dark:bg-[#1a1509] dark:text-[#F5E9C6] dark:hover:bg-[#D4AF37]/20",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Save, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.restaurants.saveNotes })]
+									})
+								})
+							]
+						}),
+						actionError && !approveTarget && !rejectTarget && !notesConfirmOpen && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-xs text-red-800 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-200",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleAlert, { className: "mt-0.5 h-4 w-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "break-words",
+								children: actionError
+							})]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex flex-wrap items-center gap-2.5 border-t border-[#b89024]/30 pt-4 dark:border-[#D4AF37]/24",
+							children: [selectedRequest.registrationStatus !== "approved" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								disabled: actionLoading,
+								onClick: () => {
+									setActionError(null);
+									setApproveTarget(selectedRequest);
+								},
+								className: "inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#D4AF37] px-4 py-2 text-xs font-semibold text-[#070709] transition-colors hover:bg-[#E2C15A] disabled:opacity-50 sm:min-h-0",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "h-4 w-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.restaurants.approve })]
+							}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex flex-1 items-center gap-1.5 text-xs text-emerald-700 dark:text-emerald-400",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "h-4 w-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.restaurants.alreadyApprovedNote })]
+							}), selectedRequest.registrationStatus !== "rejected" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								disabled: actionLoading,
+								onClick: () => {
+									setActionError(null);
+									setRejectReason("");
+									setRejectTarget(selectedRequest);
+								},
+								className: "inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-lg border border-red-300 bg-red-600 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-red-700 disabled:opacity-50 sm:min-h-0",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Ban, { className: "h-4 w-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.restaurants.reject })]
+							}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex flex-1 items-center gap-1.5 text-xs text-red-700 dark:text-red-400",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleX, { className: "h-4 w-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.restaurants.alreadyRejectedNote })]
+							})]
+						})
+					]
+				})
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Modal, {
+				open: Boolean(approveTarget),
+				onClose: () => {
+					if (actionLoading) return;
+					setApproveTarget(null);
+					setActionError(null);
+				},
+				title: t.restaurants.approveConfirmTitle,
+				maxWidthClass: "max-w-md",
+				children: approveTarget && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "space-y-4 text-xs",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "leading-relaxed text-slate-600 dark:text-slate-300",
+							children: t.restaurants.approveConfirmDesc
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "space-y-1.5 rounded-lg border border-[#b89024]/25 bg-slate-50 p-3 dark:border-[#D4AF37]/20 dark:bg-slate-800/50",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "font-semibold text-slate-900 dark:text-[#F5E9C6]",
+								children: approveTarget.restaurantName
+							}), currentAdmin?.userId && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								dir: "ltr",
+								className: "break-all font-mono text-[11px] text-slate-500 dark:text-slate-400",
+								children: ["approved_by: ", currentAdmin.userId]
+							})]
+						}),
+						actionError && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-red-800 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-200",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleAlert, { className: "mt-0.5 h-4 w-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "break-words",
+								children: actionError
+							})]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex flex-col-reverse gap-2.5 border-t border-[#b89024]/25 pt-3 sm:flex-row sm:justify-end sm:gap-2 dark:border-[#D4AF37]/20",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								disabled: actionLoading,
+								onClick: () => {
+									setApproveTarget(null);
+									setActionError(null);
+								},
+								className: "min-h-[44px] w-full rounded-lg border border-[#b89024]/30 px-4 py-2 font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50 sm:min-h-0 sm:w-auto dark:border-[#D4AF37]/28 dark:text-slate-200 dark:hover:bg-slate-800",
+								children: t.common.cancel
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								disabled: actionLoading,
+								onClick: () => void handleConfirmApprove(),
+								className: "inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-lg bg-[#D4AF37] px-4 py-2 font-semibold text-[#070709] hover:bg-[#E2C15A] disabled:opacity-50 sm:min-h-0 sm:w-auto",
+								children: [actionLoading && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "h-3.5 w-3.5 animate-spin" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.restaurants.approveActionLabel })]
+							})]
+						})
+					]
+				})
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Modal, {
+				open: Boolean(rejectTarget),
+				onClose: () => {
+					if (actionLoading) return;
+					setRejectTarget(null);
+					setRejectReason("");
+					setActionError(null);
+				},
+				title: t.restaurants.rejectModalTitle,
+				maxWidthClass: "max-w-md",
+				children: rejectTarget && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+					onSubmit: (e) => void handleConfirmReject(e),
+					className: "space-y-4 text-xs",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "leading-relaxed text-slate-600 dark:text-slate-300",
+							children: t.restaurants.rejectModalDesc
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "rounded-lg border border-[#b89024]/25 bg-slate-50 px-3 py-2 font-semibold text-slate-900 dark:border-[#D4AF37]/20 dark:bg-slate-800/50 dark:text-[#F5E9C6]",
+							children: rejectTarget.restaurantName
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+							htmlFor: "restaurant-reject-reason",
+							className: "mb-1.5 block font-medium text-slate-700 dark:text-slate-300",
+							children: t.restaurants.rejectReasonLabel
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
+							id: "restaurant-reject-reason",
+							rows: 4,
+							required: true,
+							disabled: actionLoading,
+							value: rejectReason,
+							onChange: (e) => {
+								setRejectReason(e.target.value);
+								setActionError(null);
+							},
+							placeholder: t.restaurants.rejectReasonPlaceholder,
+							className: "w-full rounded-lg border border-[#b89024]/30 bg-white px-3 py-2 text-xs text-slate-900 focus:border-red-500 focus:outline-none disabled:opacity-60 dark:border-[#D4AF37]/28 dark:bg-slate-800 dark:text-slate-100"
+						})] }),
+						actionError && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-red-800 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-200",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleAlert, { className: "mt-0.5 h-4 w-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "break-words",
+								children: actionError
+							})]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex flex-col-reverse gap-2.5 border-t border-[#b89024]/25 pt-3 sm:flex-row sm:justify-end sm:gap-2 dark:border-[#D4AF37]/20",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								disabled: actionLoading,
+								onClick: () => {
+									setRejectTarget(null);
+									setRejectReason("");
+									setActionError(null);
+								},
+								className: "min-h-[44px] w-full rounded-lg border border-[#b89024]/30 px-4 py-2 font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50 sm:min-h-0 sm:w-auto dark:border-[#D4AF37]/28 dark:text-slate-200 dark:hover:bg-slate-800",
+								children: t.common.cancel
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "submit",
+								disabled: actionLoading || rejectReason.trim().length === 0,
+								className: "inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-lg bg-red-600 px-4 py-2 font-semibold text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-0 sm:w-auto",
+								children: [actionLoading && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "h-3.5 w-3.5 animate-spin" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.restaurants.rejectActionLabel })]
+							})]
+						})
+					]
+				})
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Modal, {
+				open: notesConfirmOpen && Boolean(selectedRequest),
+				onClose: () => {
+					if (actionLoading) return;
+					setNotesConfirmOpen(false);
+					setActionError(null);
+				},
+				title: t.restaurants.confirmSaveNotesTitle,
+				maxWidthClass: "max-w-md",
+				children: selectedRequest && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "space-y-4 text-xs",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "leading-relaxed text-slate-600 dark:text-slate-300",
+							children: t.restaurants.confirmSaveNotesDesc
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "space-y-1.5 rounded-lg border border-[#b89024]/25 bg-slate-50 p-3 dark:border-[#D4AF37]/20 dark:bg-slate-800/50",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex items-center justify-between gap-2",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "font-semibold text-slate-900 dark:text-[#F5E9C6]",
+									children: selectedRequest.restaurantName
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusTag, {
+									label: t.statuses.restaurant[selectedRequest.registrationStatus],
+									tone: getRestaurantStatusTone(selectedRequest.registrationStatus)
+								})]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "max-h-24 overflow-y-auto whitespace-pre-wrap text-[11px] text-slate-600 dark:text-slate-300",
+								children: draftNotes.trim() || t.common.none
+							})]
+						}),
+						actionError && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-red-800 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-200",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleAlert, { className: "mt-0.5 h-4 w-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "break-words",
+								children: actionError
+							})]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex flex-col-reverse gap-2.5 border-t border-[#b89024]/25 pt-3 sm:flex-row sm:justify-end sm:gap-2 dark:border-[#D4AF37]/20",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								disabled: actionLoading,
+								onClick: () => {
+									setNotesConfirmOpen(false);
+									setActionError(null);
+								},
+								className: "min-h-[44px] w-full rounded-lg border border-[#b89024]/30 px-4 py-2 font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50 sm:min-h-0 sm:w-auto dark:border-[#D4AF37]/28 dark:text-slate-200 dark:hover:bg-slate-800",
+								children: t.common.cancel
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								disabled: actionLoading,
+								onClick: () => void handleConfirmSaveNotes(),
+								className: "inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-lg bg-[#D4AF37] px-4 py-2 font-semibold text-[#070709] hover:bg-[#E2C15A] disabled:opacity-50 sm:min-h-0 sm:w-auto",
+								children: [actionLoading && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "h-3.5 w-3.5 animate-spin" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.common.confirm })]
+							})]
+						})
+					]
+				})
+			})
+		]
+	});
+}
 // src/pages/RestaurantTablesPage.tsx
 var ALL_STATUSES = [
 	"approved",
@@ -120363,7 +122933,7 @@ function VisitorProtectionPage() {
 	const executeLiftGlobalBan = async () => {
 		if (!confirmLiftBan) return;
 		try {
-			await visitorProtectionService.liftGlobalBan(confirmLiftBan.id, "Lifted by administrator");
+			await visitorProtectionService.liftGlobalBan(confirmLiftBan.id);
 			await reload();
 			pushToast({
 				variant: "success",
@@ -120976,6 +123546,10 @@ function AdminAppShell() {
 			setActiveSection("dashboard");
 			return;
 		}
+		if (section === "qr-recovery" && !hasPermission("cards.manage")) {
+			setActiveSection("dashboard");
+			return;
+		}
 		setActiveSection(section);
 	};
 	if (!minSplashElapsed || !initialCheckCompleted || authState === "checking" || authState === "authenticated") return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AppSplashScreen, { mode: "loading" });
@@ -120994,6 +123568,25 @@ function AdminAppShell() {
 		switch (activeSection) {
 			case "dashboard": return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DashboardPage, { onNavigate: handleSelectSection });
 			case "cards": return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardsPage, {});
+			case "qr-recovery":
+				if (!hasPermission("cards.manage")) return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "mx-auto max-w-2xl rounded-xl border border-red-300/60 bg-white px-6 py-12 text-center dark:border-red-900/60 dark:bg-slate-900",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-red-600 dark:bg-red-950/60 dark:text-red-400",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Lock, { className: "h-6 w-6" })
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+							className: "mt-4 text-lg font-bold text-slate-900 dark:text-[#F5E9C6]",
+							children: t.qrRecovery.accessDeniedTitle
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "mt-2 text-sm text-slate-500 dark:text-slate-400",
+							children: t.qrRecovery.accessDeniedDesc
+						})
+					]
+				});
+				return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(QrRecoveryPage, {});
 			case "users": return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(UsersPage, {});
 			case "deleted-accounts": return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DeletedAccountsPage, {});
 			case "services": return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ServicesPage, {});

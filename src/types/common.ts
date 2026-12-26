@@ -3,6 +3,7 @@ export type Language = 'ar' | 'en';
 export type NavSectionId =
   | 'dashboard'
   | 'cards'
+  | 'qr-recovery'
   | 'users'
   | 'deleted-accounts'
   | 'services'
