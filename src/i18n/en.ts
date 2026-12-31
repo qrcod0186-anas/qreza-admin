@@ -281,6 +281,14 @@ export const en: TranslationDictionary = {
       'Batch validation failed: some cards are missing a valid serial number or QR payload. No incomplete PDF will be generated.',
     personalBatchReadyNote:
       'Batch created and verified. Prepare and start downloading the print-ready PDF with the unified QREZA QR design without exposing raw tokens.',
+    carTemplateDownloadPdf: 'Download PDF (Car Template)',
+    carTemplateRetryDownloadPdf: 'Retry PDF (Car Template)',
+    carTemplateSharePdf: 'Save / Share PDF (Car Template)',
+    carTemplateRetrySharePdf: 'Retry Share PDF (Car Template)',
+    carTemplateReadyNote:
+      'Car card batch created and verified. Prepare the print-ready PDF using the official Car template (15 × 7.5 cm — 3 cards per A4 page) without exposing raw tokens.',
+    carTemplateShareReadyNote:
+      'Car card batch created and verified. Prepare the print-ready PDF using the official Car template (15 × 7.5 cm — 3 cards per A4 page) and save or share it via Android without exposing raw tokens.',
     confirmStatusTitle: 'Confirm Card Status Change',
     confirmStatusDesc: 'This transition will be persisted via admin_update_card_status in Supabase.',
   },

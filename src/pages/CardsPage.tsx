@@ -31,6 +31,12 @@ import { cardsService, servicesService } from '@/src/services';
 import type { AutoCreateBatchResult, CardStatus, PlatformService, QRCard } from '@/src/types';
 import { formatDateOnly, formatDateTime, formatNumber } from '@/src/utils/formatters';
 import {
+  generateCarCardsPdf,
+  isCarPdfExportError,
+  isCarServiceCode,
+  validateCarBatchForExport,
+} from '@/src/utils/carCardsPdf';
+import {
   generateCardsPdf,
   isNativePdfShareMode,
   isPdfExportError,
@@ -179,13 +185,19 @@ export function CardsPage() {
     (previewPage - 1) * previewPageSize,
     previewPage * previewPageSize,
   );
+  const isCarBatch = useMemo(
+    () => isCarServiceCode(createdBatchSession?.serviceCode),
+    [createdBatchSession?.serviceCode],
+  );
   // Aggregate flags/counts only — never stores raw qrToken, publicUrl, or payload arrays.
   const batchValidation = useMemo(() => {
     if (!createdBatchSession || createdBatchSession.sessionCleared) {
       return null;
     }
-    return validateBatchForExport(createdBatchSession.result);
-  }, [createdBatchSession]);
+    return isCarBatch
+      ? validateCarBatchForExport(createdBatchSession.result)
+      : validateBatchForExport(createdBatchSession.result);
+  }, [createdBatchSession, isCarBatch]);
 
   const handleResetFilters = () => {
     setSearch('');
@@ -289,7 +301,9 @@ export function CardsPage() {
       return;
     }
 
-    const validation = validateBatchForExport(createdBatchSession.result);
+    const validation = isCarBatch
+      ? validateCarBatchForExport(createdBatchSession.result)
+      : validateBatchForExport(createdBatchSession.result);
     if (!validation.valid) {
       const validationMessage = validation.countMismatch || validation.emptyBatch
         ? t.cards.personalBatchCountMismatchError
@@ -319,14 +333,23 @@ export function CardsPage() {
     });
 
     try {
-      const pdfResult = await generateCardsPdf({
-        batch: targetBatch,
-        serviceCode: createdBatchSession.serviceCode,
-        serviceName: serviceLabel,
-        language,
-        onProgress: setPdfProgress,
-        download: true,
-      });
+      const pdfResult = isCarBatch
+        ? await generateCarCardsPdf({
+            batch: targetBatch,
+            serviceCode: createdBatchSession.serviceCode,
+            serviceName: serviceLabel,
+            language,
+            onProgress: setPdfProgress,
+            download: true,
+          })
+        : await generateCardsPdf({
+            batch: targetBatch,
+            serviceCode: createdBatchSession.serviceCode,
+            serviceName: serviceLabel,
+            language,
+            onProgress: setPdfProgress,
+            download: true,
+          });
 
       if (!pdfResult.pdfGenerated) {
         throw new Error(t.cards.pdfDownloadError);
@@ -410,7 +433,7 @@ export function CardsPage() {
       let title = t.cards.pdfDownloadError;
       let msg = t.cards.pdfDownloadError;
 
-      if (isPdfExportError(err)) {
+      if (isPdfExportError(err) || isCarPdfExportError(err)) {
         if (err.phase === 'share') {
           const baseMessage =
             err.nativeStage === 'cache_write'
@@ -555,11 +578,19 @@ export function CardsPage() {
                         ? t.cards.generatingPdf
                         : pdfError || pdfNotice
                           ? isNativeShare
-                            ? t.cards.retrySharePdf
-                            : t.cards.retryDownloadPdf
+                            ? isCarBatch
+                              ? t.cards.carTemplateRetrySharePdf
+                              : t.cards.retrySharePdf
+                            : isCarBatch
+                              ? t.cards.carTemplateRetryDownloadPdf
+                              : t.cards.retryDownloadPdf
                           : isNativeShare
-                            ? t.cards.sharePdf
-                            : t.cards.downloadPdf}
+                            ? isCarBatch
+                              ? t.cards.carTemplateSharePdf
+                              : t.cards.sharePdf
+                            : isCarBatch
+                              ? t.cards.carTemplateDownloadPdf
+                              : t.cards.downloadPdf}
                     </span>
                   </button>
                 )}
@@ -668,7 +699,13 @@ export function CardsPage() {
               <div className="flex items-start gap-2.5 rounded-lg border border-[#b89024]/35 bg-[#fbf6e6] px-3.5 py-2.5 text-xs text-[#61480a] dark:border-[#D4AF37]/30 dark:bg-[#161309] dark:text-[#F5E9C6]">
                 <Download className="mt-0.5 h-4 w-4 shrink-0 text-[#9f7b16] dark:text-[#E2C15A]" />
                 <span>
-                  {isNativeShare ? t.cards.pdfShareReadyNote : t.cards.personalBatchReadyNote}
+                  {isCarBatch
+                    ? isNativeShare
+                      ? t.cards.carTemplateShareReadyNote
+                      : t.cards.carTemplateReadyNote
+                    : isNativeShare
+                      ? t.cards.pdfShareReadyNote
+                      : t.cards.personalBatchReadyNote}
                 </span>
               </div>
             )}
