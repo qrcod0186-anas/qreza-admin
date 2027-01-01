@@ -2510,6 +2510,10 @@
     accent-color: #d4af37;
   }
 
+  .opacity-0 {
+    opacity: 0;
+  }
+
   .opacity-35 {
     opacity: .35;
   }
@@ -2528,6 +2532,10 @@
 
   .opacity-90 {
     opacity: .9;
+  }
+
+  .opacity-100 {
+    opacity: 1;
   }
 
   .shadow-2xl {
