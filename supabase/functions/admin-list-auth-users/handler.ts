@@ -124,7 +124,7 @@ export function createAdminListAuthUsersHandler(deps: AdminListAuthUsersDependen
     }
 
     if (req.method === 'OPTIONS') {
-      return new Response('ok', { status: 204, headers: cors.headers });
+      return new Response(null, { status: 204, headers: cors.headers });
     }
 
     if (req.method !== 'GET' && req.method !== 'POST') {
