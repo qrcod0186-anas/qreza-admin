@@ -1,4 +1,4 @@
-import { r as WebPlugin } from "./index-BPSm6fj3.js";
+import { r as WebPlugin } from "./index-CkzZWVkR.js";
 // node_modules/@capacitor/share/dist/esm/web.js
 var ShareWeb = class extends WebPlugin {
 	async canShare() {

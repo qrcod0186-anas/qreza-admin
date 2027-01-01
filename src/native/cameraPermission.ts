@@ -14,9 +14,15 @@ export interface NativeCameraPermissionResult {
 }
 
 interface QrezaCameraPermissionPlugin {
-  checkPermission(): Promise<NativeCameraPermissionResult>;
-  requestPermission(): Promise<NativeCameraPermissionResult>;
+  checkPermission(options?: { attemptId?: string }): Promise<NativeCameraPermissionResult>;
+  requestPermission(options?: { attemptId?: string }): Promise<NativeCameraPermissionResult>;
   openAppSettings(): Promise<{ opened: boolean }>;
+  logDiag(options: {
+    attemptId: string;
+    stage: string;
+    detail?: string;
+    level?: 'info' | 'warn' | 'error';
+  }): Promise<{ logged: boolean }>;
   addListener(
     eventName: 'permissionChanged',
     listenerFunc: (status: NativeCameraPermissionResult) => void,
@@ -35,18 +41,40 @@ export function isNativeAndroidCameraBridgeAvailable(): boolean {
   }
 }
 
-export async function checkNativeCameraPermission(): Promise<NativeCameraPermissionResult | null> {
+export async function checkNativeCameraPermission(
+  attemptId?: string,
+): Promise<NativeCameraPermissionResult | null> {
   if (!isNativeAndroidCameraBridgeAvailable()) {
     return null;
   }
-  return QrezaCameraPermission.checkPermission();
+  return QrezaCameraPermission.checkPermission(attemptId ? { attemptId } : undefined);
 }
 
-export async function requestNativeCameraPermission(): Promise<NativeCameraPermissionResult | null> {
+export async function requestNativeCameraPermission(
+  attemptId?: string,
+): Promise<NativeCameraPermissionResult | null> {
   if (!isNativeAndroidCameraBridgeAvailable()) {
     return null;
   }
-  return QrezaCameraPermission.requestPermission();
+  return QrezaCameraPermission.requestPermission(attemptId ? { attemptId } : undefined);
+}
+
+export function logNativeCameraDiag(
+  attemptId: string,
+  stage: string,
+  detail?: string,
+  level: 'info' | 'warn' | 'error' = 'info',
+): void {
+  if (!isNativeAndroidCameraBridgeAvailable()) {
+    return;
+  }
+  try {
+    void QrezaCameraPermission.logDiag({ attemptId, stage, detail, level }).catch(() => {
+      // Never affect camera execution if diagnostic logging fails.
+    });
+  } catch {
+    // Never affect camera execution if diagnostic logging fails.
+  }
 }
 
 export async function openNativeAppSettings(): Promise<boolean> {

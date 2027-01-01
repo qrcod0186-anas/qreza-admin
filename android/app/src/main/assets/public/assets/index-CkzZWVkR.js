@@ -49609,10 +49609,10 @@ var __vitePreload = function preload(baseModule, deps, importerUrl) {
 	});
 };
 // node_modules/@capacitor/filesystem/dist/esm/index.js
-var Filesystem = registerPlugin("Filesystem", { web: () => __vitePreload(() => import("./web-CztCnKc5.js").then((m) => new m.FilesystemWeb()), []) });
+var Filesystem = registerPlugin("Filesystem", { web: () => __vitePreload(() => import("./web-b_QYofLf.js").then((m) => new m.FilesystemWeb()), []) });
 f$1();
 // node_modules/@capacitor/share/dist/esm/index.js
-var Share = registerPlugin("Share", { web: () => __vitePreload(() => import("./web-B1_a4dXR.js").then((m) => new m.ShareWeb()), []) });
+var Share = registerPlugin("Share", { web: () => __vitePreload(() => import("./web-B8qe1G7W.js").then((m) => new m.ShareWeb()), []) });
 // node_modules/@babel/runtime/helpers/esm/typeof.js
 function _typeof(o) {
 	"@babel/helpers - typeof";
@@ -68949,7 +68949,7 @@ function le() {
 	}, t.allowFsRead = void 0, t.loadImageFile = t.loadFile;
 }(E.API), function(e) {
 	function r() {
-		return (i.html2canvas ? Promise.resolve(i.html2canvas) : __vitePreload(() => import("./html2canvas-BmicAGi1.js").then((m) => /* @__PURE__ */ __toESM(m.default)), [])).catch(function(t) {
+		return (i.html2canvas ? Promise.resolve(i.html2canvas) : __vitePreload(() => import("./html2canvas-CzfHvh3M.js").then((m) => /* @__PURE__ */ __toESM(m.default)), [])).catch(function(t) {
 			return Promise.reject(/* @__PURE__ */ new Error("Could not load html2canvas: " + t));
 		}).then(function(t) {
 			return t.default ? t.default : t;
@@ -70116,7 +70116,7 @@ function le() {
 		ignoreAnimation: !0,
 		ignoreDimensions: !0
 	}, d = this;
-	return (i.canvg ? Promise.resolve(i.canvg) : __vitePreload(() => import("./index.es-Cj52V7ww.js"), [])).catch(function(t) {
+	return (i.canvg ? Promise.resolve(i.canvg) : __vitePreload(() => import("./index.es-CZBrVTA2.js"), [])).catch(function(t) {
 		return Promise.reject(/* @__PURE__ */ new Error("Could not load canvg: " + t));
 	}).then(function(t) {
 		return t.default ? t.default : t;
@@ -114079,13 +114079,24 @@ function isNativeAndroidCameraBridgeAvailable() {
 		return false;
 	}
 }
-async function checkNativeCameraPermission() {
+async function checkNativeCameraPermission(attemptId) {
 	if (!isNativeAndroidCameraBridgeAvailable()) return null;
-	return QrezaCameraPermission.checkPermission();
+	return QrezaCameraPermission.checkPermission(attemptId ? { attemptId } : void 0);
 }
-async function requestNativeCameraPermission() {
+async function requestNativeCameraPermission(attemptId) {
 	if (!isNativeAndroidCameraBridgeAvailable()) return null;
-	return QrezaCameraPermission.requestPermission();
+	return QrezaCameraPermission.requestPermission(attemptId ? { attemptId } : void 0);
+}
+function logNativeCameraDiag(attemptId, stage, detail, level = "info") {
+	if (!isNativeAndroidCameraBridgeAvailable()) return;
+	try {
+		QrezaCameraPermission.logDiag({
+			attemptId,
+			stage,
+			detail,
+			level
+		}).catch(() => {});
+	} catch {}
 }
 async function openNativeAppSettings() {
 	if (!isNativeAndroidCameraBridgeAvailable()) return false;
@@ -114104,6 +114115,20 @@ async function subscribeNativeCameraPermissionChange(listener) {
 	}
 }
 // src/components/QrCameraScanner.tsx
+function formatDiagError(err) {
+	if (err instanceof Error) {
+		const withConstraint = err;
+		const parts = [`name=${err.name || "Error"}`, `message=${(err.message || "").replace(/\s+/g, " ").slice(0, 300)}`];
+		if (withConstraint.constraint) parts.push(`constraint=${withConstraint.constraint}`);
+		if (err.stack) parts.push(`stack=${err.stack.replace(/\s+/g, " ").slice(0, 350)}`);
+		return parts.join(" ");
+	}
+	if (err && typeof err === "object") return `name=${"name" in err ? String(err.name) : "object"} message=${("message" in err ? String(err.message) : "").replace(/\s+/g, " ").slice(0, 300)}`;
+	return `value=${String(err).replace(/\s+/g, " ").slice(0, 200)}`;
+}
+function logCamDiag(attemptId, stage, detail = "", level = "info") {
+	logNativeCameraDiag(attemptId, stage, detail, level);
+}
 function classifyCameraError(err) {
 	if (!err || typeof err !== "object") return "scan_error";
 	switch ("name" in err && typeof err.name === "string" ? err.name : "") {
@@ -114144,26 +114169,35 @@ function stopMediaStreamOnVideo(videoEl) {
 * modal close, unmount, or stop can NEVER keep a camera stream alive.
 */
 async function runCameraScanSession(deps) {
+	const diagAttempt = deps.attemptId ?? "no-id";
 	let stream = null;
 	let controls = null;
 	let decodedOnce = false;
+	logCamDiag(diagAttempt, "runCameraScanSession_enter");
 	deps.onPermissionChange("requesting");
 	try {
+		logCamDiag(diagAttempt, "getUserMedia_call");
 		stream = await deps.getUserMedia();
+		logCamDiag(diagAttempt, "getUserMedia_resolved", `tracks=${stream.getTracks().length}`);
 		if (!deps.isSessionActive()) {
+			logCamDiag(diagAttempt, "session_inactive_after_getUserMedia", "", "warn");
 			stopStreamTracks(stream);
 			deps.onCancelled();
 			return "cancelled";
 		}
 		deps.onPermissionChange("granted");
 		deps.onStreamAcquired(stream);
+		logCamDiag(diagAttempt, "startDecode_call");
 		controls = await deps.startDecode(stream, (decodedText) => {
 			if (decodedOnce || !deps.isSessionActive()) return;
 			decodedOnce = true;
+			logCamDiag(diagAttempt, "zxing_decoded_callback", `hasPayload=${decodedText.length > 0}`);
 			stopStreamTracks(stream);
 			deps.onDecoded(decodedText);
 		});
+		logCamDiag(diagAttempt, "startDecode_resolved");
 		if (!deps.isSessionActive()) {
+			logCamDiag(diagAttempt, "session_inactive_after_startDecode", "", "warn");
 			try {
 				controls.stop();
 			} catch {}
@@ -114173,17 +114207,21 @@ async function runCameraScanSession(deps) {
 		}
 		deps.onControlsAcquired(controls);
 		deps.onScanningStarted();
+		logCamDiag(diagAttempt, "scanning_started");
 		return "started";
 	} catch (err) {
+		logCamDiag(diagAttempt, "runCameraScanSession_catch", formatDiagError(err), "error");
 		if (controls) try {
 			controls.stop();
 		} catch {}
 		stopStreamTracks(stream);
 		if (!deps.isSessionActive()) {
+			logCamDiag(diagAttempt, "session_inactive_in_catch", "", "warn");
 			deps.onCancelled();
 			return "cancelled";
 		}
 		const code = classifyCameraError(err);
+		logCamDiag(diagAttempt, "runCameraScanSession_error_classified", `code=${code}`, "error");
 		deps.onError(code, errorCodeToPermissionState(code));
 		return "error";
 	}
@@ -114208,6 +114246,7 @@ function QrCameraScanner({ disabled = false, onDecoded, labels }) {
 	const sessionSeqRef = (0, import_react.useRef)(0);
 	const mountedRef = (0, import_react.useRef)(true);
 	const resumeAfterSettingsRef = (0, import_react.useRef)(false);
+	const currentAttemptIdRef = (0, import_react.useRef)("init");
 	const onDecodedRef = (0, import_react.useRef)(onDecoded);
 	onDecodedRef.current = onDecoded;
 	const [status, setStatus] = (0, import_react.useState)("idle");
@@ -114259,9 +114298,10 @@ function QrCameraScanner({ disabled = false, onDecoded, labels }) {
 		let statusObj = null;
 		let removeNativeListener = null;
 		if (isNativeAndroid) {
-			const applyNativeResult = (res) => {
+			const applyNativeResult = (source, res) => {
 				if (!active || !mountedRef.current) return;
 				const mapped = mapNativePermissionState(res);
+				logCamDiag(currentAttemptIdRef.current, source, `status=${res.status} granted=${res.granted} canRequestAgain=${res.canRequestAgain} permanentlyDenied=${res.permanentlyDenied} mapped=${mapped}`);
 				setPermissionState(mapped);
 				if (mapped === "granted") {
 					setErrorCode((prev) => prev === "permission_denied" ? null : prev);
@@ -114272,11 +114312,13 @@ function QrCameraScanner({ disabled = false, onDecoded, labels }) {
 					}
 				}
 			};
-			checkNativeCameraPermission().then((res) => {
-				if (res) applyNativeResult(res);
-			}).catch(() => {});
+			checkNativeCameraPermission(currentAttemptIdRef.current).then((res) => {
+				if (res) applyNativeResult("mount_check_result", res);
+			}).catch((err) => {
+				logCamDiag(currentAttemptIdRef.current, "mount_check_error", formatDiagError(err), "error");
+			});
 			subscribeNativeCameraPermissionChange((res) => {
-				applyNativeResult(res);
+				applyNativeResult("native_permission_event", res);
 			}).then((cleanup) => {
 				if (!active) cleanup?.();
 				else removeNativeListener = cleanup;
@@ -114307,20 +114349,31 @@ function QrCameraScanner({ disabled = false, onDecoded, labels }) {
 		};
 	}, [isNativeAndroid, mapNativePermissionState]);
 	const startScanning = (0, import_react.useCallback)(async () => {
+		const attemptId = `scan-${Date.now()}-${sessionSeqRef.current + 1}`;
+		currentAttemptIdRef.current = attemptId;
+		const hasMediaDevices = typeof navigator !== "undefined" && Boolean(navigator.mediaDevices);
+		const hasGetUserMedia = hasMediaDevices && typeof navigator.mediaDevices.getUserMedia === "function";
+		logCamDiag(attemptId, "scan_button_clicked", `disabled=${disabled} status=${status} permissionState=${permissionState} isNativeAndroid=${isNativeAndroid} isSecureContext=${typeof window !== "undefined" && window.isSecureContext} hasMediaDevices=${hasMediaDevices} hasGetUserMedia=${hasGetUserMedia} hidden=${typeof document !== "undefined" && document.hidden} hasVideoEl=${Boolean(videoRef.current)}`);
 		if (disabled || status === "starting" || status === "scanning") return;
 		setErrorCode(null);
 		setSettingsNotice(null);
 		if (typeof window === "undefined" || !window.isSecureContext) {
+			logCamDiag(attemptId, "guard_insecure_context", "", "error");
 			setErrorCode("insecure_context");
 			return;
 		}
 		if (typeof navigator === "undefined" || !navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== "function") {
+			logCamDiag(attemptId, "guard_unsupported", "", "error");
 			setErrorCode("unsupported");
 			return;
 		}
-		if (typeof document !== "undefined" && document.hidden) return;
+		if (typeof document !== "undefined" && document.hidden) {
+			logCamDiag(attemptId, "guard_document_hidden", "", "warn");
+			return;
+		}
 		const videoEl = videoRef.current;
 		if (!videoEl) {
+			logCamDiag(attemptId, "guard_missing_video_el", "", "error");
 			setErrorCode("unsupported");
 			return;
 		}
@@ -114331,8 +114384,11 @@ function QrCameraScanner({ disabled = false, onDecoded, labels }) {
 		if (isNativeAndroid) {
 			setPermissionState("requesting");
 			try {
-				const nativeResult = await requestNativeCameraPermission();
+				logCamDiag(attemptId, "native_request_call");
+				const nativeResult = await requestNativeCameraPermission(attemptId);
+				logCamDiag(attemptId, "native_request_resolved", nativeResult ? `status=${nativeResult.status} granted=${nativeResult.granted} canRequestAgain=${nativeResult.canRequestAgain} permanentlyDenied=${nativeResult.permanentlyDenied}` : "result=null");
 				if (!isSessionActive()) {
+					logCamDiag(attemptId, "session_inactive_after_native_request", "", "warn");
 					if (mountedRef.current) setStatus("idle");
 					return;
 				}
@@ -114340,12 +114396,14 @@ function QrCameraScanner({ disabled = false, onDecoded, labels }) {
 					const mapped = mapNativePermissionState(nativeResult);
 					setPermissionState(mapped);
 					if (!nativeResult.granted) {
+						logCamDiag(attemptId, "native_request_not_granted", `mapped=${mapped}`, "warn");
 						setStatus("idle");
 						setErrorCode("permission_denied");
 						return;
 					}
 				}
-			} catch {
+			} catch (err) {
+				logCamDiag(attemptId, "native_request_error", formatDiagError(err), "error");
 				if (!isSessionActive()) {
 					if (mountedRef.current) setStatus("idle");
 					return;
@@ -114357,19 +114415,31 @@ function QrCameraScanner({ disabled = false, onDecoded, labels }) {
 			}
 		}
 		await runCameraScanSession({
+			attemptId,
 			getUserMedia: () => navigator.mediaDevices.getUserMedia({
 				audio: false,
 				video: { facingMode: { ideal: "environment" } }
 			}),
 			startDecode: async (stream, onResult) => {
+				const videoTracks = stream.getVideoTracks();
+				const firstTrack = videoTracks[0];
+				logCamDiag(attemptId, "zxing_prepare_stream", `videoTracks=${videoTracks.length} readyState=${firstTrack?.readyState ?? "none"} enabled=${firstTrack?.enabled ?? false} muted=${firstTrack?.muted ?? false}`);
 				videoEl.srcObject = stream;
-				return new BrowserQRCodeReader().decodeFromStream(stream, videoEl, (result) => {
+				let firstDecodeCallbackLogged = false;
+				const reader = new BrowserQRCodeReader();
+				logCamDiag(attemptId, "zxing_decodeFromStream_call");
+				return reader.decodeFromStream(stream, videoEl, (result, error) => {
+					if (!firstDecodeCallbackLogged) {
+						firstDecodeCallbackLogged = true;
+						logCamDiag(attemptId, "zxing_first_callback", `hasResult=${Boolean(result)} videoW=${videoEl.videoWidth} videoH=${videoEl.videoHeight} readyState=${videoEl.readyState} paused=${videoEl.paused} error=${error ? error.name : "none"}`);
+					}
 					if (!result) return;
 					onResult(result.getText());
 				});
 			},
 			isSessionActive,
 			onPermissionChange: (nextState) => {
+				logCamDiag(attemptId, "ui_permission_state_change", `next=${nextState}`);
 				if (mountedRef.current && sessionSeqRef.current === sessionId) setPermissionState(nextState);
 			},
 			onStreamAcquired: (stream) => {
@@ -114387,10 +114457,12 @@ function QrCameraScanner({ disabled = false, onDecoded, labels }) {
 				onDecodedRef.current(rawText);
 			},
 			onCancelled: () => {
+				logCamDiag(attemptId, "session_onCancelled", "", "warn");
 				releaseActiveResources();
 				if (mountedRef.current) setStatus("idle");
 			},
 			onError: (code, mappedPermission) => {
+				logCamDiag(attemptId, "session_onError", `code=${code} mappedPermission=${mappedPermission ?? "null"}`, "error");
 				releaseActiveResources();
 				if (mountedRef.current && sessionSeqRef.current === sessionId) {
 					if (mappedPermission) setPermissionState(mappedPermission);
@@ -114404,6 +114476,7 @@ function QrCameraScanner({ disabled = false, onDecoded, labels }) {
 		invalidateSessionAndRelease,
 		isNativeAndroid,
 		mapNativePermissionState,
+		permissionState,
 		releaseActiveResources,
 		status
 	]);
@@ -114426,9 +114499,10 @@ function QrCameraScanner({ disabled = false, onDecoded, labels }) {
 	const recheckNativePermissionOnReturn = (0, import_react.useCallback)(async () => {
 		if (!isNativeAndroid || !mountedRef.current) return;
 		try {
-			const res = await checkNativeCameraPermission();
+			const res = await checkNativeCameraPermission(currentAttemptIdRef.current);
 			if (!res || !mountedRef.current) return;
 			const mapped = mapNativePermissionState(res);
+			logCamDiag(currentAttemptIdRef.current, "return_recheck_result", `status=${res.status} granted=${res.granted} mapped=${mapped}`);
 			setPermissionState(mapped);
 			if (mapped === "granted") {
 				setErrorCode((prev) => prev === "permission_denied" ? null : prev);
