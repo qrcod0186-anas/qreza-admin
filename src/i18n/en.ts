@@ -283,12 +283,26 @@ export const en: TranslationDictionary = {
       'Batch created and verified. Prepare and start downloading the print-ready PDF with the unified QREZA QR design without exposing raw tokens.',
     carTemplateDownloadPdf: 'Download PDF (Car Template)',
     carTemplateRetryDownloadPdf: 'Retry PDF (Car Template)',
-    carTemplateSharePdf: 'Save / Share PDF (Car Template)',
-    carTemplateRetrySharePdf: 'Retry Share PDF (Car Template)',
+    carTemplateSavePdf: 'Save PDF to Downloads (Car Template)',
+    carTemplateRetrySavePdf: 'Retry Save PDF to Downloads',
+    carTemplateSharePdf: 'Share PDF',
+    carTemplateRetrySharePdf: 'Retry Share PDF',
     carTemplateReadyNote:
       'Car card batch created and verified. Prepare the print-ready PDF using the official Car template (15 × 7.5 cm — 3 cards per A4 page) without exposing raw tokens.',
     carTemplateShareReadyNote:
-      'Car card batch created and verified. Prepare the print-ready PDF using the official Car template (15 × 7.5 cm — 3 cards per A4 page) and save or share it via Android without exposing raw tokens.',
+      'Car card batch created and verified. Tap "Save PDF to Downloads" to save and verify the real PDF file on your device via Android, or use Share PDF as a separate option.',
+    carTemplateSaveSuccess:
+      'PDF saved and verified successfully on your device.',
+    carTemplateSaveCanceled:
+      'The save dialog was canceled before saving. No PDF was saved to your device, and batch data remains temporarily available so you can retry.',
+    carTemplateSaveErrorPick:
+      'The PDF was prepared, but the Android save dialog could not be opened. Batch data remains temporarily available so you can retry.',
+    carTemplateSaveErrorWrite:
+      'Could not finish writing the PDF to the selected destination. The file was not confirmed saved, and batch data remains temporarily available so you can retry.',
+    carTemplateSaveErrorVerify:
+      'Could not verify the saved PDF file after writing, so it was not marked as saved. Please retry saving to Downloads.',
+    carTemplateSessionClearedSaveNote:
+      'The PDF was saved and verified on your device, and temporary QR data was cleared from UI state.',
     confirmStatusTitle: 'Confirm Card Status Change',
     confirmStatusDesc: 'This transition will be persisted via admin_update_card_status in Supabase.',
   },

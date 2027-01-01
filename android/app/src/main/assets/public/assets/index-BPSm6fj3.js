@@ -12900,6 +12900,46 @@ var Settings = createLucideIcon("settings", [["path", {
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var Share2 = createLucideIcon("share-2", [
+	["circle", {
+		cx: "18",
+		cy: "5",
+		r: "3",
+		key: "gq8acd"
+	}],
+	["circle", {
+		cx: "6",
+		cy: "12",
+		r: "3",
+		key: "w7nqdw"
+	}],
+	["circle", {
+		cx: "18",
+		cy: "19",
+		r: "3",
+		key: "1xt0gg"
+	}],
+	["line", {
+		x1: "8.59",
+		x2: "15.42",
+		y1: "13.51",
+		y2: "17.49",
+		key: "47mynk"
+	}],
+	["line", {
+		x1: "15.41",
+		x2: "8.59",
+		y1: "6.51",
+		y2: "10.49",
+		key: "1n3mei"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var ShieldAlert = createLucideIcon("shield-alert", [
 	["path", {
 		d: "M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z",
@@ -13656,6 +13696,20 @@ var ar = {
 		personalBatchCountMismatchError: "فشل التحقق من الدفعة: عدد الكروت المُرجَعة لا يطابق العدد المطلوب. لن يتم إنشاء ملف PDF غير مكتمل.",
 		personalBatchInvalidQrError: "فشل التحقق من الدفعة: بعض الكروت لا تحتوي على بيانات QR صالحة أو رقم تسلسلي. لن يتم إنشاء ملف PDF غير مكتمل.",
 		personalBatchReadyNote: "تم إنشاء الدفعة والتحقق من اكتمال بيانات QR لجميع الكروت. يمكنك تجهيز ملف PDF وبدء تنزيله بالتصميم الموحد دون عرض أي رموز خام.",
+		carTemplateDownloadPdf: "تنزيل PDF (قالب السيارة)",
+		carTemplateRetryDownloadPdf: "إعادة تنزيل PDF (قالب السيارة)",
+		carTemplateSavePdf: "حفظ PDF في التنزيلات (قالب السيارة)",
+		carTemplateRetrySavePdf: "إعادة حفظ PDF في التنزيلات",
+		carTemplateSharePdf: "مشاركة PDF",
+		carTemplateRetrySharePdf: "إعادة مشاركة PDF",
+		carTemplateReadyNote: "تم إنشاء دفعة بطاقات السيارات والتحقق من اكتمال بيانات QR لجميع الكروت. يمكنك تجهيز ملف PDF بقالب السيارة الرسمي (15 × 7.5 سم — 3 بطاقات لكل صفحة A4) دون عرض أي رموز خام.",
+		carTemplateShareReadyNote: "تم إنشاء دفعة بطاقات السيارات والتحقق من اكتمال بيانات QR لجميع الكروت. اضغط «حفظ PDF في التنزيلات» لاختيار مجلد التنزيلات وحفظ الملف والتحقق من كتابته فعليًا على الهاتف، أو استخدم زر المشاركة كخيار منفصل.",
+		carTemplateSaveSuccess: "تم حفظ ملف PDF بنجاح والتحقق من كتابته على الهاتف.",
+		carTemplateSaveCanceled: "تم إلغاء نافذة الحفظ قبل حفظ الملف. لم يتم حفظ ملف PDF على الهاتف، ولا تزال بيانات الدفعة متاحة مؤقتًا لإعادة المحاولة.",
+		carTemplateSaveErrorPick: "تم تجهيز ملف PDF لكن تعذر فتح نافذة الحفظ في Android. لا تزال بيانات الدفعة متاحة مؤقتًا لإعادة المحاولة.",
+		carTemplateSaveErrorWrite: "تعذر إتمام كتابة ملف PDF إلى الوجهة المختارة. لم يتم اعتماد الحفظ، ولا تزال بيانات الدفعة متاحة مؤقتًا لإعادة المحاولة.",
+		carTemplateSaveErrorVerify: "تعذر التحقق من اكتمال ملف PDF بعد الكتابة، ولذلك لم يتم اعتباره محفوظًا. أعد المحاولة لاختيار مجلد التنزيلات وحفظه مجددًا.",
+		carTemplateSessionClearedSaveNote: "تم حفظ ملف PDF والتحقق من كتابته على الهاتف، وأُزيلت بيانات QR المؤقتة من حالة الواجهة.",
 		confirmStatusTitle: "تأكيد تغيير حالة البطاقة",
 		confirmStatusDesc: "سيتم تنفيذ هذا التعديل عبر الدالة الإدارية admin_update_card_status في قاعدة البيانات."
 	},
@@ -14923,6 +14977,20 @@ var en = {
 		personalBatchCountMismatchError: "Batch validation failed: the returned card count does not match the created count. No incomplete PDF will be generated.",
 		personalBatchInvalidQrError: "Batch validation failed: some cards are missing a valid serial number or QR payload. No incomplete PDF will be generated.",
 		personalBatchReadyNote: "Batch created and verified. Prepare and start downloading the print-ready PDF with the unified QREZA QR design without exposing raw tokens.",
+		carTemplateDownloadPdf: "Download PDF (Car Template)",
+		carTemplateRetryDownloadPdf: "Retry PDF (Car Template)",
+		carTemplateSavePdf: "Save PDF to Downloads (Car Template)",
+		carTemplateRetrySavePdf: "Retry Save PDF to Downloads",
+		carTemplateSharePdf: "Share PDF",
+		carTemplateRetrySharePdf: "Retry Share PDF",
+		carTemplateReadyNote: "Car card batch created and verified. Prepare the print-ready PDF using the official Car template (15 × 7.5 cm — 3 cards per A4 page) without exposing raw tokens.",
+		carTemplateShareReadyNote: "Car card batch created and verified. Tap \"Save PDF to Downloads\" to save and verify the real PDF file on your device via Android, or use Share PDF as a separate option.",
+		carTemplateSaveSuccess: "PDF saved and verified successfully on your device.",
+		carTemplateSaveCanceled: "The save dialog was canceled before saving. No PDF was saved to your device, and batch data remains temporarily available so you can retry.",
+		carTemplateSaveErrorPick: "The PDF was prepared, but the Android save dialog could not be opened. Batch data remains temporarily available so you can retry.",
+		carTemplateSaveErrorWrite: "Could not finish writing the PDF to the selected destination. The file was not confirmed saved, and batch data remains temporarily available so you can retry.",
+		carTemplateSaveErrorVerify: "Could not verify the saved PDF file after writing, so it was not marked as saved. Please retry saving to Downloads.",
+		carTemplateSessionClearedSaveNote: "The PDF was saved and verified on your device, and temporary QR data was cleared from UI state.",
 		confirmStatusTitle: "Confirm Card Status Change",
 		confirmStatusDesc: "This transition will be persisted via admin_update_card_status in Supabase."
 	},
@@ -21535,7 +21603,7 @@ var Ajax = class {
 		return `${url}${url.match(/\?/) ? "&" : "?"}${this.serialize(params)}`;
 	}
 };
-var arrayBufferToBase64$1 = (buffer) => {
+var arrayBufferToBase64$2 = (buffer) => {
 	let binary = "";
 	let bytes = new Uint8Array(buffer);
 	let len = bytes.byteLength;
@@ -21620,7 +21688,7 @@ var LongPoll = class {
 		});
 	}
 	send(body) {
-		if (typeof body !== "string") body = arrayBufferToBase64$1(body);
+		if (typeof body !== "string") body = arrayBufferToBase64$2(body);
 		if (this.currentBatch) this.currentBatch.push(body);
 		else if (this.awaitingBatchAck) this.batchBuffer.push(body);
 		else {
@@ -39599,12 +39667,14 @@ function mapCardRow$1(rec) {
 		], ""),
 		status,
 		ownerId: pickNullableString(rec, [
+			"owner_user_id",
 			"owner_id",
 			"ownerId",
 			"user_id",
 			"userId"
 		]),
 		ownerName: pickNullableString(rec, [
+			"owner_display_name",
 			"owner_name",
 			"ownerName",
 			"full_name",
@@ -41263,6 +41333,7 @@ function mapCardSearchRow(rec, serviceById) {
 		]),
 		activatedAt: pickNullableString(rec, ["activated_at", "activatedAt"]),
 		ownerName: pickNullableString(rec, [
+			"owner_display_name",
 			"owner_name",
 			"ownerName",
 			"full_name",
@@ -49538,10 +49609,10 @@ var __vitePreload = function preload(baseModule, deps, importerUrl) {
 	});
 };
 // node_modules/@capacitor/filesystem/dist/esm/index.js
-var Filesystem = registerPlugin("Filesystem", { web: () => __vitePreload(() => import("./web-Ctj6LGqA.js").then((m) => new m.FilesystemWeb()), []) });
+var Filesystem = registerPlugin("Filesystem", { web: () => __vitePreload(() => import("./web-CztCnKc5.js").then((m) => new m.FilesystemWeb()), []) });
 f$1();
 // node_modules/@capacitor/share/dist/esm/index.js
-var Share = registerPlugin("Share", { web: () => __vitePreload(() => import("./web-D-VA_4S-.js").then((m) => new m.ShareWeb()), []) });
+var Share = registerPlugin("Share", { web: () => __vitePreload(() => import("./web-B1_a4dXR.js").then((m) => new m.ShareWeb()), []) });
 // node_modules/@babel/runtime/helpers/esm/typeof.js
 function _typeof(o) {
 	"@babel/helpers - typeof";
@@ -68878,7 +68949,7 @@ function le() {
 	}, t.allowFsRead = void 0, t.loadImageFile = t.loadFile;
 }(E.API), function(e) {
 	function r() {
-		return (i.html2canvas ? Promise.resolve(i.html2canvas) : __vitePreload(() => import("./html2canvas-DWXlZyM2.js").then((m) => /* @__PURE__ */ __toESM(m.default)), [])).catch(function(t) {
+		return (i.html2canvas ? Promise.resolve(i.html2canvas) : __vitePreload(() => import("./html2canvas-BmicAGi1.js").then((m) => /* @__PURE__ */ __toESM(m.default)), [])).catch(function(t) {
 			return Promise.reject(/* @__PURE__ */ new Error("Could not load html2canvas: " + t));
 		}).then(function(t) {
 			return t.default ? t.default : t;
@@ -70045,7 +70116,7 @@ function le() {
 		ignoreAnimation: !0,
 		ignoreDimensions: !0
 	}, d = this;
-	return (i.canvg ? Promise.resolve(i.canvg) : __vitePreload(() => import("./index.es-BKU0QxFC.js"), [])).catch(function(t) {
+	return (i.canvg ? Promise.resolve(i.canvg) : __vitePreload(() => import("./index.es-Cj52V7ww.js"), [])).catch(function(t) {
 		return Promise.reject(/* @__PURE__ */ new Error("Could not load canvg: " + t));
 	}).then(function(t) {
 		return t.default ? t.default : t;
@@ -73239,6 +73310,620 @@ E.API.PDFObject = function() {
 		return "" + r;
 	}, e;
 }();
+// car_cod.png
+var car_cod_default = "/assets/car_cod-Cm6cgNtc.png";
+// src/native/pdfSaver.ts
+var QrezaPdfSaver = registerPlugin("QrezaPdfSaver");
+function isNativeAndroidPdfSaverAvailable() {
+	try {
+		return Capacitor.isNativePlatform() && Capacitor.getPlatform() === "android";
+	} catch {
+		return false;
+	}
+}
+// src/utils/carCardsPdf.ts
+/**
+* Exact verified geometry of the unmodified root template `car_cod.png`.
+* Measured directly from the PNG pixel data (RGBA, 1536 x 831):
+* - White QR window strictly inside the orange rounded frame:
+*     x: [74..521] (448 px), y: [164..595] (432 px)
+*     center: (297.5, 379.5)
+* - Largest centered square strictly inside rounded white interior: 402 x 402 px.
+* - Selected QR box (including full ISO 4-module quiet zone): 380 x 380 px
+*   (minimum 17–21 px extra white margin to the orange rounded corner border).
+*/
+var CAR_TEMPLATE_SPEC = {
+	widthPx: 1536,
+	heightPx: 831,
+	aspectRatio: 1536 / 831,
+	qrWindow: {
+		innerLeftPx: 74,
+		innerRightPx: 521,
+		innerTopPx: 164,
+		innerBottomPx: 595,
+		centerXPx: 297.5,
+		centerYPx: 379.5,
+		boxSizePx: 380
+	}
+};
+/**
+* A4 Portrait print sheet layout:
+* - Page: 210 x 297 mm (Portrait)
+* - Card slot: 150 x 75 mm (15 x 7.5 cm)
+* - 3 cards stacked vertically per page with crop guides and serial labels outside the artwork.
+* - Original `car_cod.png` aspect ratio (1536:831) preserved with ZERO stretching or cropping.
+*/
+var CAR_PDF_LAYOUT = {
+	pageWidthMm: 210,
+	pageHeightMm: 297,
+	cardSlotWidthMm: 150,
+	cardSlotHeightMm: 75,
+	cardsPerPage: 3,
+	marginTopMm: 26,
+	gapYMm: 14,
+	get slotXMm() {
+		return (this.pageWidthMm - this.cardSlotWidthMm) / 2;
+	},
+	get imageHeightMm() {
+		return this.cardSlotHeightMm;
+	},
+	get imageWidthMm() {
+		return this.cardSlotHeightMm * CAR_TEMPLATE_SPEC.aspectRatio;
+	},
+	get imageOffsetXMm() {
+		return (this.cardSlotWidthMm - this.imageWidthMm) / 2;
+	},
+	get qrBoxSizeMm() {
+		return CAR_TEMPLATE_SPEC.qrWindow.boxSizePx / CAR_TEMPLATE_SPEC.heightPx * this.imageHeightMm;
+	}
+};
+var CAR_CARD_TEMPLATE_URL = car_cod_default;
+var CarPdfExportError = class extends Error {
+	constructor(phase, message, options) {
+		super(message, options);
+		this.name = "CarPdfExportError";
+		this.phase = phase;
+		this.nativeStage = options?.nativeStage;
+		this.saveStage = options?.saveStage;
+	}
+};
+function isCarPdfExportError(err) {
+	return err instanceof CarPdfExportError;
+}
+var CAR_TEMPLATE_PDF_ALIAS = "qreza-car-card-template";
+var CENTER_MARK_PDF_ALIAS$1 = "qreza-car-qr-center-mark";
+/** Returns true strictly for Car / Vehicle service codes. */
+function isCarServiceCode(code) {
+	const normalized = (code ?? "").trim().toLowerCase();
+	if (!normalized) return false;
+	return normalized === "car" || normalized === "cars" || normalized === "vehicle" || normalized === "vehicles" || normalized.includes("car") || normalized.includes("vehicle");
+}
+function isCarNativePdfShareMode() {
+	try {
+		return Capacitor.isNativePlatform();
+	} catch {
+		return false;
+	}
+}
+function isCarNativePdfSaveMode() {
+	return isNativeAndroidPdfSaverAvailable();
+}
+function sanitizeTokenSegment$1(raw) {
+	return raw.trim().replace(/[^A-Za-z0-9_-]+/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, "");
+}
+function sanitizeCarCardsPdfFilename(batchCode) {
+	return `QREZA-Car-Template-Cards-${sanitizeTokenSegment$1(batchCode) || "BATCH"}.pdf`;
+}
+function isValidHttpUrl$1(value) {
+	try {
+		const parsed = new URL(value);
+		return parsed.protocol === "https:" || parsed.protocol === "http:";
+	} catch {
+		return false;
+	}
+}
+/**
+* Validates that every card in the batch has a serial number and a valid QR payload
+* matching the system's existing payload contract (`publicUrl` preferred, else `qrToken`).
+* Never returns or retains raw tokens or URLs.
+*/
+function validateCarBatchForExport(batch) {
+	const expectedCount = Number.isInteger(batch.createdCount) ? batch.createdCount : 0;
+	const actualCount = batch.cards.length;
+	const emptyBatch = expectedCount <= 0 || actualCount === 0;
+	const countMismatch = expectedCount <= 0 || actualCount !== expectedCount;
+	let missingSerialCount = 0;
+	let invalidQrCount = 0;
+	for (let i = 0; i < batch.cards.length; i += 1) {
+		const card = batch.cards[i];
+		if (!(card.serialNumber ?? "").trim()) missingSerialCount += 1;
+		const publicUrl = (card.publicUrl ?? "").trim();
+		const qrToken = (card.qrToken ?? "").trim();
+		if (publicUrl) {
+			if (!isValidHttpUrl$1(publicUrl)) invalidQrCount += 1;
+		} else if (!qrToken) invalidQrCount += 1;
+	}
+	return {
+		valid: !emptyBatch && !countMismatch && missingSerialCount === 0 && invalidQrCount === 0,
+		countMismatch,
+		emptyBatch,
+		missingSerialCount,
+		invalidQrCount
+	};
+}
+/**
+* Builds the single ephemeral QR payload array solely for the lifetime of this export.
+* Strictly reuses `publicUrl` from the backend response (never reconstructs URLs locally),
+* falling back to `qrToken` only when `publicUrl` is absent.
+*/
+function buildEphemeralPayloadsForCarExport(batch) {
+	const payloads = new Array(batch.cards.length);
+	for (let i = 0; i < batch.cards.length; i += 1) {
+		const card = batch.cards[i];
+		const publicUrl = (card.publicUrl ?? "").trim();
+		const qrToken = (card.qrToken ?? "").trim();
+		if (publicUrl) {
+			if (!isValidHttpUrl$1(publicUrl)) {
+				payloads.fill("");
+				payloads.length = 0;
+				throw new CarPdfExportError("validation", "Car batch contains invalid QR URL payloads.");
+			}
+			payloads[i] = publicUrl;
+		} else if (qrToken) payloads[i] = qrToken;
+		else {
+			payloads.fill("");
+			payloads.length = 0;
+			throw new CarPdfExportError("validation", "Car batch contains missing QR payloads.");
+		}
+	}
+	return payloads;
+}
+var cachedCarTemplateDataUrlPromise = null;
+/**
+* Loads the exact unmodified root `car_cod.png` asset as a PNG data URL once per session.
+* Never redraws, rescales, or alters the source image bytes.
+*/
+async function loadCarCardTemplateDataUrl() {
+	if (typeof window === "undefined" || typeof fetch === "undefined") throw new Error("Car card template asset loader requires a browser environment.");
+	if (!cachedCarTemplateDataUrlPromise) cachedCarTemplateDataUrlPromise = (async () => {
+		const response = await fetch(CAR_CARD_TEMPLATE_URL);
+		if (!response.ok) throw new Error("Failed to load car_cod.png template asset.");
+		const blob = await response.blob();
+		return await new Promise((resolve, reject) => {
+			const reader = new FileReader();
+			reader.onload = () => {
+				if (typeof reader.result === "string" && reader.result.startsWith("data:image/png")) resolve(reader.result);
+				else reject(/* @__PURE__ */ new Error("car_cod.png template asset is not a valid PNG."));
+			};
+			reader.onerror = () => {
+				reject(/* @__PURE__ */ new Error("Failed to read car_cod.png template asset."));
+			};
+			reader.readAsDataURL(blob);
+		});
+	})().catch((err) => {
+		cachedCarTemplateDataUrlPromise = null;
+		throw err;
+	});
+	return cachedCarTemplateDataUrlPromise;
+}
+/**
+* Computes exact QR placement rectangle (in mm) inside a rendered car template image box.
+* Always produces a true square centered on the verified white QR window of `car_cod.png`.
+*/
+function computeCarTemplateQrRect(imgX, imgY, imgWidthMm, imgHeightMm) {
+	const { centerXPx, centerYPx, boxSizePx } = CAR_TEMPLATE_SPEC.qrWindow;
+	const centerX = imgX + centerXPx / CAR_TEMPLATE_SPEC.widthPx * imgWidthMm;
+	const centerY = imgY + centerYPx / CAR_TEMPLATE_SPEC.heightPx * imgHeightMm;
+	const size = boxSizePx / CAR_TEMPLATE_SPEC.heightPx * imgHeightMm;
+	return {
+		x: centerX - size / 2,
+		y: centerY - size / 2,
+		size
+	};
+}
+/**
+* Draws the pure vector QR code (ISO/IEC 18004 level H + 4-module quiet zone)
+* centered inside the template's white window using the unmodified official QREZA center mark.
+*/
+function drawCarCardVectorQr(doc, payload, centerMarkDataUrl, qrX, qrY, qrBoxSizeMm) {
+	const design = buildQrezaQrDesign(payload);
+	if (!design) throw new Error("Failed to encode QR payload for car card.");
+	const unitSize = qrBoxSizeMm / (design.moduleCount + design.quietZone * 2);
+	const { navyRgb, whiteRgb } = QREZA_QR_COLORS;
+	doc.setFillColor(whiteRgb[0], whiteRgb[1], whiteRgb[2]);
+	doc.rect(qrX, qrY, qrBoxSizeMm, qrBoxSizeMm, "F");
+	const runs = getQrezaQrHorizontalRuns(design);
+	doc.setFillColor(navyRgb[0], navyRgb[1], navyRgb[2]);
+	for (let i = 0; i < runs.length; i += 1) {
+		const run = runs[i];
+		const rx = qrX + (design.quietZone + run.startCol) * unitSize;
+		const ry = qrY + (design.quietZone + run.row) * unitSize;
+		doc.rect(rx, ry, run.length * unitSize, unitSize, "F");
+	}
+	const box = design.centerBox;
+	const safeX = qrX + (design.quietZone + box.startCol) * unitSize;
+	const safeY = qrY + (design.quietZone + box.startRow) * unitSize;
+	const safeW = box.cols * unitSize;
+	const safeH = box.rows * unitSize;
+	const safeRadius = Math.min(.75, Math.min(safeW, safeH) * .14);
+	doc.setFillColor(whiteRgb[0], whiteRgb[1], whiteRgb[2]);
+	doc.roundedRect(safeX, safeY, safeW, safeH, safeRadius, safeRadius, "F");
+	const logoXUnits = design.logoRectUnits.x - design.framePad;
+	const logoYUnits = design.logoRectUnits.y - design.framePad;
+	const logoX = qrX + logoXUnits * unitSize;
+	const logoY = qrY + logoYUnits * unitSize;
+	const logoW = design.logoRectUnits.width * unitSize;
+	const logoH = design.logoRectUnits.height * unitSize;
+	doc.addImage(centerMarkDataUrl, "PNG", logoX, logoY, logoW, logoH, CENTER_MARK_PDF_ALIAS$1, "FAST");
+}
+function drawCropMarks(doc, x, y, width, height) {
+	const markLen = 4;
+	const offset = 1.6;
+	doc.setDrawColor(148, 163, 184);
+	doc.setLineWidth(.2);
+	doc.setLineDashPattern([1.6, 1.6], 0);
+	doc.rect(x, y, width, height, "S");
+	doc.setLineDashPattern([], 0);
+	doc.setDrawColor(100, 116, 139);
+	doc.setLineWidth(.28);
+	doc.line(x - offset - markLen, y, x - offset, y);
+	doc.line(x, y - offset - markLen, x, y - offset);
+	doc.line(x + width + offset, y, x + width + offset + markLen, y);
+	doc.line(x + width, y - offset - markLen, x + width, y - offset);
+	doc.line(x - offset - markLen, y + height, x - offset, y + height);
+	doc.line(x, y + height + offset, x, y + height + offset + markLen);
+	doc.line(x + width + offset, y + height, x + width + offset + markLen, y + height);
+	doc.line(x + width, y + height + offset, x + width, y + height + offset + markLen);
+}
+function uint8ArrayToBase64(view) {
+	const chunkSize = 32768;
+	const chunks = [];
+	for (let i = 0; i < view.length; i += chunkSize) {
+		const slice = view.subarray(i, Math.min(i + chunkSize, view.length));
+		chunks.push(String.fromCharCode(...slice));
+	}
+	return btoa(chunks.join(""));
+}
+function arrayBufferToBase64$1(bytes) {
+	return uint8ArrayToBase64(new Uint8Array(bytes));
+}
+function hasPdfMagicHeader(view) {
+	return view.length >= 5 && view[0] === 37 && view[1] === 80 && view[2] === 68 && view[3] === 70 && view[4] === 45;
+}
+/** Chunk size aligned to multiple of 3 bytes (43,690 * 3 = 131,070) for padding-free Base64 streaming. */
+var NATIVE_PDF_STREAM_CHUNK_BYTES = 131070;
+async function triggerCarPdfNativeSave(bytes, filename, deps) {
+	const view = new Uint8Array(bytes);
+	if (view.byteLength <= 0 || !hasPdfMagicHeader(view)) throw new CarPdfExportError("save", "Generated data is not a valid PDF document.", { saveStage: "open_stream" });
+	const saver = {
+		pickPdfDestination: deps?.pickPdfDestination ?? ((opts) => QrezaPdfSaver.pickPdfDestination(opts)),
+		beginPdfWrite: deps?.beginPdfWrite ?? ((opts) => QrezaPdfSaver.beginPdfWrite(opts)),
+		writePdfChunk: deps?.writePdfChunk ?? ((opts) => QrezaPdfSaver.writePdfChunk(opts)),
+		commitPdfWrite: deps?.commitPdfWrite ?? ((opts) => QrezaPdfSaver.commitPdfWrite(opts)),
+		abortPdfWrite: deps?.abortPdfWrite ?? ((opts) => QrezaPdfSaver.abortPdfWrite(opts))
+	};
+	let pickedUri;
+	let pickedDisplayName;
+	try {
+		const picked = await saver.pickPdfDestination({ filename });
+		if (!picked || picked.status === "canceled" || !picked.uri) return {
+			deliveryStatus: "save_canceled",
+			savedToDevice: false
+		};
+		pickedUri = picked.uri;
+		pickedDisplayName = picked.displayName;
+	} catch (err) {
+		throw new CarPdfExportError("save", err instanceof Error ? err.message : "Unable to open Android save dialog.", {
+			cause: err,
+			saveStage: "pick_destination"
+		});
+	}
+	let sessionId;
+	try {
+		const begun = await saver.beginPdfWrite({
+			uri: pickedUri,
+			totalBytes: view.byteLength
+		});
+		if (!begun?.sessionId) throw new Error("Missing native PDF write session identifier.");
+		sessionId = begun.sessionId;
+	} catch (err) {
+		try {
+			await saver.abortPdfWrite({ uri: pickedUri });
+		} catch {}
+		throw new CarPdfExportError("save", err instanceof Error ? err.message : "Unable to open destination file stream.", {
+			cause: err,
+			saveStage: "open_stream"
+		});
+	}
+	try {
+		for (let offset = 0; offset < view.byteLength; offset += NATIVE_PDF_STREAM_CHUNK_BYTES) {
+			const end = Math.min(offset + NATIVE_PDF_STREAM_CHUNK_BYTES, view.byteLength);
+			const base64Chunk = uint8ArrayToBase64(view.subarray(offset, end));
+			await saver.writePdfChunk({
+				sessionId,
+				data: base64Chunk
+			});
+		}
+	} catch (err) {
+		try {
+			await saver.abortPdfWrite({
+				sessionId,
+				uri: pickedUri
+			});
+		} catch {}
+		throw new CarPdfExportError("save", err instanceof Error ? err.message : "Failed while writing PDF bytes to device.", {
+			cause: err,
+			saveStage: "write_chunk"
+		});
+	}
+	try {
+		const committed = await saver.commitPdfWrite({ sessionId });
+		if (!committed?.saved || committed.status !== "saved" || committed.bytesWritten !== view.byteLength) throw new Error("Saved PDF verification failed.");
+		return {
+			deliveryStatus: "saved_to_device",
+			savedToDevice: true,
+			savedDisplayName: committed.displayName || pickedDisplayName || filename,
+			savedBytes: committed.bytesWritten
+		};
+	} catch (err) {
+		try {
+			await saver.abortPdfWrite({
+				sessionId,
+				uri: pickedUri
+			});
+		} catch {}
+		throw new CarPdfExportError("save", err instanceof Error ? err.message : "Could not verify saved PDF on device.", {
+			cause: err,
+			saveStage: "commit_verify"
+		});
+	}
+}
+function isShareCanceledError$1(err) {
+	const message = err instanceof Error ? err.message : typeof err === "string" ? err : err && typeof err === "object" && "message" in err ? String(err.message) : "";
+	return /cancel|dismiss|abort/i.test(message);
+}
+async function triggerCarPdfNativeShare(bytes, filename, deps) {
+	const writeFile = deps?.writeFile ?? ((opts) => Filesystem.writeFile(opts));
+	const share = deps?.share ?? ((opts) => Share.share(opts));
+	let fileUri;
+	try {
+		const base64Data = arrayBufferToBase64$1(bytes);
+		fileUri = (await writeFile({
+			path: `exports/${filename}`,
+			data: base64Data,
+			directory: Directory.Cache,
+			recursive: true
+		})).uri;
+	} catch (err) {
+		throw new CarPdfExportError("share", err instanceof Error ? err.message : "Failed to write PDF to cache.", {
+			cause: err,
+			nativeStage: "cache_write"
+		});
+	}
+	try {
+		return {
+			deliveryStatus: "share_completed",
+			shareCompleted: true,
+			activityType: (await share({
+				title: filename,
+				files: [fileUri],
+				dialogTitle: filename
+			}))?.activityType
+		};
+	} catch (err) {
+		if (isShareCanceledError$1(err)) return {
+			deliveryStatus: "share_canceled",
+			shareCompleted: false
+		};
+		throw new CarPdfExportError("share", err instanceof Error ? err.message : "Failed to open Android share sheet.", {
+			cause: err,
+			nativeStage: "share_sheet"
+		});
+	}
+}
+function triggerCarPdfBrowserDownload(bytes, filename) {
+	if (typeof document === "undefined" || typeof URL === "undefined") throw new CarPdfExportError("download", "Browser download API is unavailable.");
+	try {
+		const blob = new Blob([bytes], { type: "application/pdf" });
+		const objectUrl = URL.createObjectURL(blob);
+		const link = document.createElement("a");
+		link.href = objectUrl;
+		link.download = filename;
+		link.rel = "noopener";
+		link.style.display = "none";
+		document.body.appendChild(link);
+		link.click();
+		document.body.removeChild(link);
+		setTimeout(() => {
+			try {
+				URL.revokeObjectURL(objectUrl);
+			} catch {}
+		}, 6e4);
+		return true;
+	} catch (err) {
+		throw new CarPdfExportError("download", err instanceof Error ? err.message : "Browser PDF download handoff failed.", { cause: err });
+	}
+}
+/**
+* Independent PDF generator strictly for QREZA Car cards using the unmodified `car_cod.png` template.
+* - A4 Portrait (210 x 297 mm)
+* - 3 cards stacked vertically per page
+* - Exact 150 x 75 mm (15 x 7.5 cm) cut slot per card with aspect-preserved template (138.63 x 75 mm)
+* - Real unique vector QR code placed strictly inside the verified white window
+* - Never modifies `src/utils/personalCardsPdf.ts` and never prints raw tokens or metadata secrets
+*/
+async function generateCarCardsPdf(options) {
+	const { batch, onProgress, download = true } = options;
+	const validation = validateCarBatchForExport(batch);
+	if (!validation.valid) {
+		if (validation.countMismatch || validation.emptyBatch) throw new CarPdfExportError("validation", `Car batch card count mismatch: expected ${batch.createdCount}, received ${batch.cards.length}.`);
+		throw new CarPdfExportError("validation", "Car batch contains missing serial numbers or invalid QR payloads.");
+	}
+	const templateDataUrl = options.templateDataUrl ?? await loadCarCardTemplateDataUrl();
+	if (!templateDataUrl || !templateDataUrl.startsWith("data:image/png")) throw new CarPdfExportError("generation", "Original car_cod.png template image is unavailable.");
+	const centerMarkDataUrl = options.centerMarkDataUrl ?? await loadQrezaCenterMarkDataUrl();
+	if (!centerMarkDataUrl || !centerMarkDataUrl.startsWith("data:image/png")) throw new CarPdfExportError("generation", "Official QREZA center logo asset is unavailable.");
+	const filename = sanitizeCarCardsPdfFilename(batch.batchCode);
+	const safeBatchCode = batch.batchCode.trim() || "BATCH";
+	const totalCards = batch.cards.length;
+	const { pageWidthMm, pageHeightMm, cardSlotWidthMm, cardSlotHeightMm, cardsPerPage, marginTopMm, gapYMm, slotXMm, imageWidthMm, imageHeightMm, imageOffsetXMm, qrBoxSizeMm } = CAR_PDF_LAYOUT;
+	const totalPages = Math.ceil(totalCards / cardsPerPage);
+	const doc = new E({
+		orientation: "portrait",
+		unit: "mm",
+		format: "a4",
+		compress: true,
+		putOnlyUsedFonts: true
+	});
+	doc.setProperties({
+		title: `QREZA Car Cards - ${safeBatchCode}`,
+		subject: "QREZA Car Card Template Print Sheet (15 x 7.5 cm)",
+		creator: "QREZA Admin"
+	});
+	const drawPageChrome = (pageIndex) => {
+		doc.setFillColor(255, 255, 255);
+		doc.rect(0, 0, pageWidthMm, pageHeightMm, "F");
+		doc.setFont("helvetica", "bold");
+		doc.setFontSize(10.5);
+		doc.setTextColor(QREZA_QR_COLORS.navyRgb[0], QREZA_QR_COLORS.navyRgb[1], QREZA_QR_COLORS.navyRgb[2]);
+		doc.text("QREZA — Car Cards Print Sheet (15 x 7.5 cm)", 16, 11, {
+			align: "left",
+			baseline: "middle"
+		});
+		doc.setFont("courier", "bold");
+		doc.setFontSize(8.5);
+		doc.setTextColor(71, 85, 105);
+		doc.text(safeBatchCode, pageWidthMm - 16, 11, {
+			align: "right",
+			baseline: "middle"
+		});
+		doc.setDrawColor(249, 142, 40);
+		doc.setLineWidth(.4);
+		doc.line(16, 16, pageWidthMm - 16, 16);
+		doc.setDrawColor(203, 213, 225);
+		doc.setLineWidth(.25);
+		doc.line(16, pageHeightMm - 12, pageWidthMm - 16, pageHeightMm - 12);
+		doc.setFont("helvetica", "normal");
+		doc.setFontSize(7.5);
+		doc.setTextColor(100, 116, 139);
+		doc.text(`QREZA Car Template · ${safeBatchCode}`, 16, pageHeightMm - 7.5, {
+			align: "left",
+			baseline: "middle"
+		});
+		doc.text(`Page ${pageIndex + 1} of ${totalPages}`, pageWidthMm - 16, pageHeightMm - 7.5, {
+			align: "right",
+			baseline: "middle"
+		});
+	};
+	let payloads = null;
+	let bytes = null;
+	try {
+		payloads = buildEphemeralPayloadsForCarExport(batch);
+		const yieldInterval = 12;
+		for (let index = 0; index < totalCards; index += 1) {
+			const pageIndex = Math.floor(index / cardsPerPage);
+			const indexInPage = index % cardsPerPage;
+			if (indexInPage === 0) {
+				if (pageIndex > 0) doc.addPage("a4", "portrait");
+				drawPageChrome(pageIndex);
+			}
+			const slotY = marginTopMm + indexInPage * (cardSlotHeightMm + gapYMm);
+			const imgX = slotXMm + imageOffsetXMm;
+			const imgY = slotY;
+			drawCropMarks(doc, slotXMm, slotY, cardSlotWidthMm, cardSlotHeightMm);
+			doc.addImage(templateDataUrl, "PNG", imgX, imgY, imageWidthMm, imageHeightMm, CAR_TEMPLATE_PDF_ALIAS, "FAST");
+			const qrRect = computeCarTemplateQrRect(imgX, imgY, imageWidthMm, imageHeightMm);
+			const cardPayload = payloads[index];
+			payloads[index] = "";
+			drawCarCardVectorQr(doc, cardPayload, centerMarkDataUrl, qrRect.x, qrRect.y, qrRect.size);
+			const card = batch.cards[index];
+			doc.setFont("courier", "bold");
+			doc.setFontSize(7.5);
+			doc.setTextColor(71, 85, 105);
+			doc.text(card.serialNumber.trim(), pageWidthMm / 2, slotY + cardSlotHeightMm + 4.4, {
+				align: "center",
+				baseline: "middle"
+			});
+			const processed = index + 1;
+			if (processed === totalCards || processed % yieldInterval === 0) {
+				onProgress?.({
+					processed,
+					total: totalCards,
+					percent: Math.round(processed / totalCards * 100)
+				});
+				await new Promise((resolve) => {
+					setTimeout(resolve, 0);
+				});
+			}
+		}
+		bytes = doc.output("arraybuffer");
+	} catch (err) {
+		if (isCarPdfExportError(err)) throw err;
+		throw new CarPdfExportError("generation", err instanceof Error ? err.message : "Car PDF generation failed.", { cause: err });
+	} finally {
+		if (payloads) {
+			payloads.fill("");
+			payloads.length = 0;
+			payloads = null;
+		}
+	}
+	let deliveryMethod = "none";
+	let deliveryStatus = "none";
+	let downloadInitiated = false;
+	let savedToDevice = false;
+	let savedDisplayName;
+	let savedBytes;
+	let shareCompleted = false;
+	let activityType;
+	if (download) {
+		const mode = options.deliveryMode ?? "auto";
+		const isAndroidNative = options.platformOverride ? options.platformOverride === "android" : isCarNativePdfSaveMode();
+		const isAnyNative = options.platformOverride ? options.platformOverride === "native" || options.platformOverride === "android" : isCarNativePdfShareMode();
+		if (mode === "save" || mode === "auto" && isAndroidNative) {
+			deliveryMethod = "native_saf_save";
+			const saved = await triggerCarPdfNativeSave(bytes, filename, options.nativeSaveDeps);
+			deliveryStatus = saved.deliveryStatus;
+			savedToDevice = saved.savedToDevice;
+			savedDisplayName = saved.savedDisplayName;
+			savedBytes = saved.savedBytes;
+		} else if (mode === "share" || mode === "auto" && isAnyNative) {
+			deliveryMethod = "native_share";
+			const handoff = await triggerCarPdfNativeShare(bytes, filename, options.nativeShareDeps);
+			deliveryStatus = handoff.deliveryStatus;
+			shareCompleted = handoff.shareCompleted;
+			activityType = handoff.activityType;
+		} else {
+			deliveryMethod = "browser_download";
+			downloadInitiated = triggerCarPdfBrowserDownload(bytes, filename);
+			deliveryStatus = downloadInitiated ? "download_initiated" : "none";
+		}
+	}
+	return {
+		filename,
+		pageCount: totalPages,
+		cardCount: totalCards,
+		bytes,
+		pdfGenerated: true,
+		downloadInitiated,
+		savedToDevice,
+		savedDisplayName,
+		savedBytes,
+		shareCompleted,
+		deliveryMethod,
+		deliveryStatus,
+		activityType,
+		layout: {
+			pageWidthMm,
+			pageHeightMm,
+			cardSlotWidthMm,
+			cardSlotHeightMm,
+			imageWidthMm,
+			imageHeightMm,
+			qrBoxSizeMm,
+			cardsPerPage
+		}
+	};
+}
 // src/utils/personalCardsPdf.ts
 /**
 * Typed error distinguishing validation failures, PDF generation failures,
@@ -73885,6 +74570,7 @@ function CardsPage() {
 	const previewPageSize = 24;
 	const [confirmCloseBatchOpen, setConfirmCloseBatchOpen] = (0, import_react.useState)(false);
 	const isNativeShare = isNativePdfShareMode();
+	const isAndroidSafSave = isCarNativePdfSaveMode();
 	const [generatingPdf, setGeneratingPdf] = (0, import_react.useState)(false);
 	const [pdfProgress, setPdfProgress] = (0, import_react.useState)(null);
 	const [pdfError, setPdfError] = (0, import_react.useState)(null);
@@ -73934,10 +74620,11 @@ function CardsPage() {
 	const previewCards = createdBatchSession?.result.cards ?? [];
 	const previewTotalPages = Math.max(1, Math.ceil(previewCards.length / previewPageSize));
 	const paginatedPreviewCards = previewCards.slice((previewPage - 1) * previewPageSize, previewPage * previewPageSize);
+	const isCarBatch = (0, import_react.useMemo)(() => isCarServiceCode(createdBatchSession?.serviceCode), [createdBatchSession?.serviceCode]);
 	const batchValidation = (0, import_react.useMemo)(() => {
 		if (!createdBatchSession || createdBatchSession.sessionCleared) return null;
-		return validateBatchForExport(createdBatchSession.result);
-	}, [createdBatchSession]);
+		return isCarBatch ? validateCarBatchForExport(createdBatchSession.result) : validateBatchForExport(createdBatchSession.result);
+	}, [createdBatchSession, isCarBatch]);
 	const handleResetFilters = () => {
 		setSearch("");
 		setServiceFilter("all");
@@ -74016,9 +74703,9 @@ function CardsPage() {
 			setSubmittingBatch(false);
 		}
 	};
-	const handleDownloadBatchPdf = async () => {
+	const handleDownloadBatchPdf = async (deliveryMode = "auto") => {
 		if (!createdBatchSession || createdBatchSession.sessionCleared || generatingPdf) return;
-		const validation = validateBatchForExport(createdBatchSession.result);
+		const validation = isCarBatch ? validateCarBatchForExport(createdBatchSession.result) : validateBatchForExport(createdBatchSession.result);
 		if (!validation.valid) {
 			const validationMessage = validation.countMismatch || validation.emptyBatch ? t.cards.personalBatchCountMismatchError : t.cards.personalBatchInvalidQrError;
 			setPdfError(validationMessage);
@@ -74040,7 +74727,15 @@ function CardsPage() {
 			percent: 0
 		});
 		try {
-			const pdfResult = await generateCardsPdf({
+			const pdfResult = isCarBatch ? await generateCarCardsPdf({
+				batch: targetBatch,
+				serviceCode: createdBatchSession.serviceCode,
+				serviceName: serviceLabel,
+				language,
+				onProgress: setPdfProgress,
+				download: true,
+				deliveryMode
+			}) : await generateCardsPdf({
 				batch: targetBatch,
 				serviceCode: createdBatchSession.serviceCode,
 				serviceName: serviceLabel,
@@ -74049,6 +74744,47 @@ function CardsPage() {
 				download: true
 			});
 			if (!pdfResult.pdfGenerated) throw new Error(t.cards.pdfDownloadError);
+			if (pdfResult.deliveryMethod === "native_saf_save") {
+				if (pdfResult.deliveryStatus === "save_canceled") {
+					setPdfNotice(t.cards.carTemplateSaveCanceled);
+					pushToast({
+						variant: "warning",
+						title: t.cards.carTemplateSaveCanceled,
+						description: pdfResult.filename
+					});
+					return;
+				}
+				if (pdfResult.deliveryStatus !== "saved_to_device" || !pdfResult.savedToDevice) {
+					setPdfError(t.cards.carTemplateSaveErrorVerify);
+					pushToast({
+						variant: "error",
+						title: t.cards.carTemplateSaveErrorVerify,
+						description: pdfResult.filename
+					});
+					return;
+				}
+				const verifiedName = pdfResult.savedDisplayName || pdfResult.filename;
+				setCreatedBatchSession((prev) => {
+					if (!prev || prev.result.batchId !== targetBatch.batchId) return prev;
+					return {
+						...prev,
+						result: {
+							...prev.result,
+							cards: []
+						},
+						pdfDownloaded: true,
+						sessionCleared: true,
+						deliveryMethod: "native_saf_save",
+						savedDisplayName: verifiedName
+					};
+				});
+				pushToast({
+					variant: "success",
+					title: t.cards.carTemplateSaveSuccess,
+					description: verifiedName
+				});
+				return;
+			}
 			if (pdfResult.deliveryMethod === "native_share") {
 				if (pdfResult.deliveryStatus === "share_canceled") {
 					setPdfNotice(t.cards.pdfShareCanceled);
@@ -74110,8 +74846,13 @@ function CardsPage() {
 		} catch (err) {
 			let title = t.cards.pdfDownloadError;
 			let msg = t.cards.pdfDownloadError;
-			if (isPdfExportError(err)) {
-				if (err.phase === "share") {
+			if (isPdfExportError(err) || isCarPdfExportError(err)) {
+				if (isCarPdfExportError(err) && err.phase === "save") {
+					const baseMessage = err.saveStage === "pick_destination" ? t.cards.carTemplateSaveErrorPick : err.saveStage === "commit_verify" ? t.cards.carTemplateSaveErrorVerify : t.cards.carTemplateSaveErrorWrite;
+					const safeDetail = sanitizeShareErrorDetail$1(err.message);
+					title = baseMessage;
+					msg = safeDetail ? `${baseMessage} (${safeDetail})` : baseMessage;
+				} else if (err.phase === "share") {
 					const baseMessage = err.nativeStage === "cache_write" ? t.cards.pdfShareCacheWriteError : t.cards.pdfShareError;
 					const safeDetail = sanitizeShareErrorDetail$1(err.message);
 					title = baseMessage;
@@ -74221,13 +74962,19 @@ function CardsPage() {
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 							className: "flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center",
 							children: [
-								!createdBatchSession.sessionCleared && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								!createdBatchSession.sessionCleared && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 									type: "button",
-									onClick: handleDownloadBatchPdf,
+									onClick: () => void handleDownloadBatchPdf(isCarBatch && isAndroidSafSave ? "save" : "auto"),
 									disabled: generatingPdf || !batchValidation?.valid,
 									className: "inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg bg-[#D4AF37] px-3.5 py-2 text-xs font-semibold text-[#070709] transition-colors hover:bg-[#E2C15A] disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-0",
-									children: [generatingPdf ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "h-3.5 w-3.5 animate-spin" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: generatingPdf ? t.cards.generatingPdf : pdfError || pdfNotice ? isNativeShare ? t.cards.retrySharePdf : t.cards.retryDownloadPdf : isNativeShare ? t.cards.sharePdf : t.cards.downloadPdf })]
-								}),
+									children: [generatingPdf ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "h-3.5 w-3.5 animate-spin" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: generatingPdf ? t.cards.generatingPdf : pdfError || pdfNotice ? isCarBatch && isAndroidSafSave ? t.cards.carTemplateRetrySavePdf : isNativeShare ? isCarBatch ? t.cards.carTemplateRetrySharePdf : t.cards.retrySharePdf : isCarBatch ? t.cards.carTemplateRetryDownloadPdf : t.cards.retryDownloadPdf : isCarBatch && isAndroidSafSave ? t.cards.carTemplateSavePdf : isNativeShare ? isCarBatch ? t.cards.carTemplateSharePdf : t.cards.sharePdf : isCarBatch ? t.cards.carTemplateDownloadPdf : t.cards.downloadPdf })]
+								}), isCarBatch && isAndroidSafSave && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									onClick: () => void handleDownloadBatchPdf("share"),
+									disabled: generatingPdf || !batchValidation?.valid,
+									className: "inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-[#b89024]/35 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-0 dark:border-[#D4AF37]/30 dark:text-slate-200 dark:hover:bg-slate-800",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Share2, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: pdfError || pdfNotice ? t.cards.carTemplateRetrySharePdf : t.cards.carTemplateSharePdf })]
+								})] }),
 								createdBatchSession.result.cards.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 									type: "button",
 									onClick: handlePrintBatch,
@@ -74317,11 +75064,11 @@ function CardsPage() {
 					}),
 					createdBatchSession.sessionCleared && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "flex items-start gap-2.5 rounded-lg border border-emerald-200 bg-emerald-50/80 px-3.5 py-2.5 text-xs text-emerald-950 dark:border-emerald-900/60 dark:bg-emerald-950/30 dark:text-emerald-100",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: createdBatchSession.deliveryMethod === "native_share" ? t.cards.pdfSessionClearedShareNote : t.cards.pdfSessionClearedNote })]
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: createdBatchSession.deliveryMethod === "native_saf_save" ? `${t.cards.carTemplateSessionClearedSaveNote}${createdBatchSession.savedDisplayName ? ` (${createdBatchSession.savedDisplayName})` : ""}` : createdBatchSession.deliveryMethod === "native_share" ? t.cards.pdfSessionClearedShareNote : t.cards.pdfSessionClearedNote })]
 					}),
 					!createdBatchSession.sessionCleared && batchValidation?.valid && !pdfError && !pdfNotice && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "flex items-start gap-2.5 rounded-lg border border-[#b89024]/35 bg-[#fbf6e6] px-3.5 py-2.5 text-xs text-[#61480a] dark:border-[#D4AF37]/30 dark:bg-[#161309] dark:text-[#F5E9C6]",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "mt-0.5 h-4 w-4 shrink-0 text-[#9f7b16] dark:text-[#E2C15A]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: isNativeShare ? t.cards.pdfShareReadyNote : t.cards.personalBatchReadyNote })]
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "mt-0.5 h-4 w-4 shrink-0 text-[#9f7b16] dark:text-[#E2C15A]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: isCarBatch ? isNativeShare ? t.cards.carTemplateShareReadyNote : t.cards.carTemplateReadyNote : isNativeShare ? t.cards.pdfShareReadyNote : t.cards.personalBatchReadyNote })]
 					}),
 					pdfNotice && !pdfError && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "flex items-start gap-2.5 rounded-lg border border-amber-200 bg-amber-50/80 px-3.5 py-2.5 text-xs text-amber-950 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-100",
@@ -113323,6 +114070,39 @@ var svgNs = "http://www.w3.org/2000/svg";
 	BrowserQRCodeSvgWriter.QUIET_ZONE_SIZE = 4;
 	return BrowserQRCodeSvgWriter;
 })();
+// src/native/cameraPermission.ts
+var QrezaCameraPermission = registerPlugin("QrezaCameraPermission");
+function isNativeAndroidCameraBridgeAvailable() {
+	try {
+		return Capacitor.isNativePlatform() && Capacitor.getPlatform() === "android";
+	} catch {
+		return false;
+	}
+}
+async function checkNativeCameraPermission() {
+	if (!isNativeAndroidCameraBridgeAvailable()) return null;
+	return QrezaCameraPermission.checkPermission();
+}
+async function requestNativeCameraPermission() {
+	if (!isNativeAndroidCameraBridgeAvailable()) return null;
+	return QrezaCameraPermission.requestPermission();
+}
+async function openNativeAppSettings() {
+	if (!isNativeAndroidCameraBridgeAvailable()) return false;
+	const res = await QrezaCameraPermission.openAppSettings();
+	return Boolean(res?.opened);
+}
+async function subscribeNativeCameraPermissionChange(listener) {
+	if (!isNativeAndroidCameraBridgeAvailable()) return null;
+	try {
+		const handle = await QrezaCameraPermission.addListener("permissionChanged", listener);
+		return () => {
+			handle.remove();
+		};
+	} catch {
+		return null;
+	}
+}
 // src/components/QrCameraScanner.tsx
 function classifyCameraError(err) {
 	if (!err || typeof err !== "object") return "scan_error";
@@ -113413,22 +114193,46 @@ function getPermissionBadgeClass(state) {
 		case "granted": return "border-emerald-300/70 bg-emerald-50 text-emerald-800 dark:border-emerald-700/60 dark:bg-emerald-950/40 dark:text-emerald-200";
 		case "requesting": return "border-[#b89024]/40 bg-[#D4AF37]/12 text-[#8a680d] dark:border-[#D4AF37]/35 dark:text-[#E2C15A]";
 		case "denied":
+		case "permanently_denied":
 		case "no_camera":
 		case "camera_busy": return "border-red-300/70 bg-red-50 text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300";
 		default: return "border-slate-300/70 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300";
 	}
 }
 function QrCameraScanner({ disabled = false, onDecoded, labels }) {
+	const { language } = useLanguage();
+	const isAr = language === "ar";
 	const videoRef = (0, import_react.useRef)(null);
 	const controlsRef = (0, import_react.useRef)(null);
 	const activeStreamRef = (0, import_react.useRef)(null);
 	const sessionSeqRef = (0, import_react.useRef)(0);
 	const mountedRef = (0, import_react.useRef)(true);
+	const resumeAfterSettingsRef = (0, import_react.useRef)(false);
 	const onDecodedRef = (0, import_react.useRef)(onDecoded);
 	onDecodedRef.current = onDecoded;
 	const [status, setStatus] = (0, import_react.useState)("idle");
 	const [permissionState, setPermissionState] = (0, import_react.useState)("not_requested");
 	const [errorCode, setErrorCode] = (0, import_react.useState)(null);
+	const [settingsNotice, setSettingsNotice] = (0, import_react.useState)(null);
+	const disabledRef = (0, import_react.useRef)(disabled);
+	disabledRef.current = disabled;
+	const statusRef = (0, import_react.useRef)(status);
+	statusRef.current = status;
+	const startScanningRef = (0, import_react.useRef)(async () => {});
+	const isNativeAndroid = isNativeAndroidCameraBridgeAvailable();
+	const fallbackLabels = {
+		permanentlyDeniedState: isAr ? "مرفوض بشكل دائم" : "Permanently denied",
+		nativeDeniedRationale: isAr ? "يحتاج التطبيق إلى صلاحية الكاميرا لمسح رمز QR فقط. لن يتم طلب صلاحية الميكروفون أو الموقع. اضغط «بدء المسح» لمنح الصلاحية." : "Camera permission is required solely to scan QR codes (no microphone or location is requested). Tap Start Scan to grant permission.",
+		permanentlyDeniedInstructions: isAr ? "تم رفض صلاحية الكاميرا بشكل دائم. افتح إعدادات التطبيق ← الأذونات ← الكاميرا ← اختيار «سماح أثناء استخدام التطبيق»، ثم عُد إلى التطبيق وسيتم فحص الصلاحية واستئناف المسح تلقائيًا." : "Camera permission was permanently denied. Open App Settings → Permissions → Camera → Allow while using the app, then return to resume scanning automatically.",
+		openSettingsButton: isAr ? "فتح إعدادات التطبيق" : "Open App Settings",
+		openSettingsError: isAr ? "تعذر فتح إعدادات التطبيق تلقائيًا. يرجى فتح إعدادات الهاتف ← التطبيقات ← QREZA Admin ← الأذونات ← الكاميرا." : "Could not open app settings automatically. Please open Settings → Apps → QREZA Admin → Permissions → Camera."
+	};
+	const mapNativePermissionState = (0, import_react.useCallback)((res) => {
+		if (res.granted || res.status === "granted") return "granted";
+		if (res.permanentlyDenied || res.status === "permanently_denied") return "permanently_denied";
+		if (res.status === "denied") return "denied";
+		return "not_requested";
+	}, []);
 	const releaseActiveResources = (0, import_react.useCallback)(() => {
 		if (controlsRef.current) {
 			try {
@@ -113453,6 +114257,35 @@ function QrCameraScanner({ disabled = false, onDecoded, labels }) {
 	(0, import_react.useEffect)(() => {
 		let active = true;
 		let statusObj = null;
+		let removeNativeListener = null;
+		if (isNativeAndroid) {
+			const applyNativeResult = (res) => {
+				if (!active || !mountedRef.current) return;
+				const mapped = mapNativePermissionState(res);
+				setPermissionState(mapped);
+				if (mapped === "granted") {
+					setErrorCode((prev) => prev === "permission_denied" ? null : prev);
+					setSettingsNotice(null);
+					if (resumeAfterSettingsRef.current && !disabledRef.current && statusRef.current === "idle") {
+						resumeAfterSettingsRef.current = false;
+						startScanningRef.current();
+					}
+				}
+			};
+			checkNativeCameraPermission().then((res) => {
+				if (res) applyNativeResult(res);
+			}).catch(() => {});
+			subscribeNativeCameraPermissionChange((res) => {
+				applyNativeResult(res);
+			}).then((cleanup) => {
+				if (!active) cleanup?.();
+				else removeNativeListener = cleanup;
+			});
+			return () => {
+				active = false;
+				removeNativeListener?.();
+			};
+		}
 		const applyPermission = (state) => {
 			if (!active || !mountedRef.current) return;
 			if (state === "granted") setPermissionState("granted");
@@ -113472,10 +114305,11 @@ function QrCameraScanner({ disabled = false, onDecoded, labels }) {
 			active = false;
 			statusObj?.removeEventListener?.("change", handleChange);
 		};
-	}, []);
+	}, [isNativeAndroid, mapNativePermissionState]);
 	const startScanning = (0, import_react.useCallback)(async () => {
 		if (disabled || status === "starting" || status === "scanning") return;
 		setErrorCode(null);
+		setSettingsNotice(null);
 		if (typeof window === "undefined" || !window.isSecureContext) {
 			setErrorCode("insecure_context");
 			return;
@@ -113494,6 +114328,34 @@ function QrCameraScanner({ disabled = false, onDecoded, labels }) {
 		const sessionId = sessionSeqRef.current;
 		const isSessionActive = () => mountedRef.current && sessionSeqRef.current === sessionId && (typeof document === "undefined" || !document.hidden);
 		setStatus("starting");
+		if (isNativeAndroid) {
+			setPermissionState("requesting");
+			try {
+				const nativeResult = await requestNativeCameraPermission();
+				if (!isSessionActive()) {
+					if (mountedRef.current) setStatus("idle");
+					return;
+				}
+				if (nativeResult) {
+					const mapped = mapNativePermissionState(nativeResult);
+					setPermissionState(mapped);
+					if (!nativeResult.granted) {
+						setStatus("idle");
+						setErrorCode("permission_denied");
+						return;
+					}
+				}
+			} catch {
+				if (!isSessionActive()) {
+					if (mountedRef.current) setStatus("idle");
+					return;
+				}
+				setPermissionState("denied");
+				setStatus("idle");
+				setErrorCode("permission_denied");
+				return;
+			}
+		}
 		await runCameraScanSession({
 			getUserMedia: () => navigator.mediaDevices.getUserMedia({
 				audio: false,
@@ -113540,28 +114402,79 @@ function QrCameraScanner({ disabled = false, onDecoded, labels }) {
 	}, [
 		disabled,
 		invalidateSessionAndRelease,
+		isNativeAndroid,
+		mapNativePermissionState,
 		releaseActiveResources,
+		status
+	]);
+	startScanningRef.current = startScanning;
+	const handleOpenAppSettings = (0, import_react.useCallback)(async () => {
+		setSettingsNotice(null);
+		resumeAfterSettingsRef.current = true;
+		try {
+			if (!await openNativeAppSettings() && mountedRef.current) {
+				resumeAfterSettingsRef.current = false;
+				setSettingsNotice(labels.openSettingsError ?? fallbackLabels.openSettingsError);
+			}
+		} catch {
+			if (mountedRef.current) {
+				resumeAfterSettingsRef.current = false;
+				setSettingsNotice(labels.openSettingsError ?? fallbackLabels.openSettingsError);
+			}
+		}
+	}, [fallbackLabels.openSettingsError, labels.openSettingsError]);
+	const recheckNativePermissionOnReturn = (0, import_react.useCallback)(async () => {
+		if (!isNativeAndroid || !mountedRef.current) return;
+		try {
+			const res = await checkNativeCameraPermission();
+			if (!res || !mountedRef.current) return;
+			const mapped = mapNativePermissionState(res);
+			setPermissionState(mapped);
+			if (mapped === "granted") {
+				setErrorCode((prev) => prev === "permission_denied" ? null : prev);
+				setSettingsNotice(null);
+				if (resumeAfterSettingsRef.current && !disabled && status === "idle") {
+					resumeAfterSettingsRef.current = false;
+					startScanning();
+				}
+			}
+		} catch {}
+	}, [
+		disabled,
+		isNativeAndroid,
+		mapNativePermissionState,
+		startScanning,
 		status
 	]);
 	(0, import_react.useEffect)(() => {
 		mountedRef.current = true;
 		const handleVisibilityChange = () => {
 			if (document.hidden) stopScanning();
+			else recheckNativePermissionOnReturn();
+		};
+		const handleWindowFocus = () => {
+			if (!document.hidden) recheckNativePermissionOnReturn();
 		};
 		const handlePageHide = () => {
 			invalidateSessionAndRelease();
 		};
 		document.addEventListener("visibilitychange", handleVisibilityChange);
+		window.addEventListener("focus", handleWindowFocus);
 		window.addEventListener("pagehide", handlePageHide);
 		window.addEventListener("beforeunload", handlePageHide);
 		return () => {
 			mountedRef.current = false;
 			document.removeEventListener("visibilitychange", handleVisibilityChange);
+			window.removeEventListener("focus", handleWindowFocus);
 			window.removeEventListener("pagehide", handlePageHide);
 			window.removeEventListener("beforeunload", handlePageHide);
 			invalidateSessionAndRelease();
 		};
-	}, [invalidateSessionAndRelease, stopScanning]);
+	}, [
+		invalidateSessionAndRelease,
+		recheckNativePermissionOnReturn,
+		stopScanning
+	]);
 	(0, import_react.useEffect)(() => {
 		if (disabled && (status === "scanning" || status === "starting")) stopScanning();
 	}, [
@@ -113569,7 +114482,8 @@ function QrCameraScanner({ disabled = false, onDecoded, labels }) {
 		status,
 		stopScanning
 	]);
-	const PermissionIcon = permissionState === "granted" ? CircleCheck : permissionState === "requesting" ? LoaderCircle : permissionState === "denied" || permissionState === "no_camera" || permissionState === "camera_busy" ? ShieldAlert : ShieldQuestionMark;
+	const permissionStatusText = permissionState === "permanently_denied" ? labels.permissionStates.permanently_denied ?? fallbackLabels.permanentlyDeniedState : labels.permissionStates[permissionState];
+	const PermissionIcon = permissionState === "granted" ? CircleCheck : permissionState === "requesting" ? LoaderCircle : permissionState === "denied" || permissionState === "permanently_denied" || permissionState === "no_camera" || permissionState === "camera_busy" ? ShieldAlert : ShieldQuestionMark;
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 		className: "space-y-3 rounded-lg border border-[#b89024]/30 bg-slate-50/70 p-3 dark:border-[#D4AF37]/25 dark:bg-slate-800/40",
 		children: [
@@ -113581,7 +114495,7 @@ function QrCameraScanner({ disabled = false, onDecoded, labels }) {
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
 					"data-testid": "camera-permission-badge",
 					className: `inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-[11px] font-semibold ${getPermissionBadgeClass(permissionState)}`,
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PermissionIcon, { className: `h-3.5 w-3.5 shrink-0 ${permissionState === "requesting" ? "animate-spin" : ""}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: labels.permissionStates[permissionState] })]
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PermissionIcon, { className: `h-3.5 w-3.5 shrink-0 ${permissionState === "requesting" ? "animate-spin" : ""}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: permissionStatusText })]
 				})]
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
@@ -113618,12 +114532,25 @@ function QrCameraScanner({ disabled = false, onDecoded, labels }) {
 				className: "text-xs font-medium text-[#8a680d] dark:text-[#E2C15A]",
 				children: labels.scanningHint
 			}),
-			permissionState === "denied" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			(permissionState === "denied" || permissionState === "permanently_denied") && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				role: "alert",
+				className: "space-y-2 rounded-lg border border-amber-300/70 bg-amber-50 px-3 py-2.5 text-xs text-amber-900 dark:border-amber-700/60 dark:bg-amber-950/40 dark:text-amber-200",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex items-start gap-2",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShieldAlert, { className: "mt-0.5 h-4 w-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: isNativeAndroid ? permissionState === "permanently_denied" ? labels.permanentlyDeniedInstructions ?? fallbackLabels.permanentlyDeniedInstructions : labels.nativeDeniedRationale ?? fallbackLabels.nativeDeniedRationale : labels.deniedInstructions })]
+				}), isNativeAndroid && permissionState === "permanently_denied" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+					type: "button",
+					onClick: () => void handleOpenAppSettings(),
+					className: "inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-lg border border-amber-500/50 bg-white px-3 py-1.5 text-xs font-semibold text-amber-900 transition-colors hover:bg-amber-100 dark:border-amber-500/40 dark:bg-slate-900 dark:text-amber-200 dark:hover:bg-amber-900/40",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Settings, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: labels.openSettingsButton ?? fallbackLabels.openSettingsButton })]
+				})]
+			}),
+			settingsNotice && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				role: "alert",
 				className: "flex items-start gap-2 rounded-lg border border-amber-300/70 bg-amber-50 px-3 py-2 text-xs text-amber-900 dark:border-amber-700/60 dark:bg-amber-950/40 dark:text-amber-200",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShieldAlert, { className: "mt-0.5 h-4 w-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: labels.deniedInstructions })]
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleAlert, { className: "mt-0.5 h-4 w-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: settingsNotice })]
 			}),
-			errorCode && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			errorCode && !(isNativeAndroid && errorCode === "permission_denied") && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				role: "alert",
 				className: "flex items-start gap-2 rounded-lg border border-red-300/60 bg-red-50 px-3 py-2 text-xs text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleAlert, { className: "mt-0.5 h-4 w-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: labels.errors[errorCode] })]

@@ -14,6 +14,7 @@ import {
   Printer,
   QrCode,
   Search,
+  Share2,
   ShieldAlert,
   X,
 } from 'lucide-react';
@@ -32,9 +33,11 @@ import type { AutoCreateBatchResult, CardStatus, PlatformService, QRCard } from 
 import { formatDateOnly, formatDateTime, formatNumber } from '@/src/utils/formatters';
 import {
   generateCarCardsPdf,
+  isCarNativePdfSaveMode,
   isCarPdfExportError,
   isCarServiceCode,
   validateCarBatchForExport,
+  type CarPdfDeliveryMode,
 } from '@/src/utils/carCardsPdf';
 import {
   generateCardsPdf,
@@ -70,7 +73,8 @@ interface CreatedBatchSession {
   initialStatus: 'available' | 'reserved';
   pdfDownloaded?: boolean;
   sessionCleared?: boolean;
-  deliveryMethod?: PdfDeliveryMethod;
+  deliveryMethod?: PdfDeliveryMethod | 'native_saf_save';
+  savedDisplayName?: string;
 }
 
 export function CardsPage() {
@@ -105,6 +109,7 @@ export function CardsPage() {
 
   // PDF export state
   const isNativeShare = isNativePdfShareMode();
+  const isAndroidSafSave = isCarNativePdfSaveMode();
   const [generatingPdf, setGeneratingPdf] = useState(false);
   const [pdfProgress, setPdfProgress] = useState<PdfGenerationProgress | null>(null);
   const [pdfError, setPdfError] = useState<string | null>(null);
@@ -296,7 +301,7 @@ export function CardsPage() {
     }
   };
 
-  const handleDownloadBatchPdf = async () => {
+  const handleDownloadBatchPdf = async (deliveryMode: CarPdfDeliveryMode = 'auto') => {
     if (!createdBatchSession || createdBatchSession.sessionCleared || generatingPdf) {
       return;
     }
@@ -341,6 +346,7 @@ export function CardsPage() {
             language,
             onProgress: setPdfProgress,
             download: true,
+            deliveryMode,
           })
         : await generateCardsPdf({
             batch: targetBatch,
@@ -353,6 +359,52 @@ export function CardsPage() {
 
       if (!pdfResult.pdfGenerated) {
         throw new Error(t.cards.pdfDownloadError);
+      }
+
+      if (pdfResult.deliveryMethod === 'native_saf_save') {
+        if (pdfResult.deliveryStatus === 'save_canceled') {
+          // User canceled the Android save dialog: NEVER claim saved; keep batch ready for retry.
+          setPdfNotice(t.cards.carTemplateSaveCanceled);
+          pushToast({
+            variant: 'warning',
+            title: t.cards.carTemplateSaveCanceled,
+            description: pdfResult.filename,
+          });
+          return;
+        }
+
+        if (pdfResult.deliveryStatus !== 'saved_to_device' || !pdfResult.savedToDevice) {
+          setPdfError(t.cards.carTemplateSaveErrorVerify);
+          pushToast({
+            variant: 'error',
+            title: t.cards.carTemplateSaveErrorVerify,
+            description: pdfResult.filename,
+          });
+          return;
+        }
+
+        const verifiedName = pdfResult.savedDisplayName || pdfResult.filename;
+        setCreatedBatchSession((prev) => {
+          if (!prev || prev.result.batchId !== targetBatch.batchId) return prev;
+          return {
+            ...prev,
+            result: {
+              ...prev.result,
+              cards: [],
+            },
+            pdfDownloaded: true,
+            sessionCleared: true,
+            deliveryMethod: 'native_saf_save',
+            savedDisplayName: verifiedName,
+          };
+        });
+
+        pushToast({
+          variant: 'success',
+          title: t.cards.carTemplateSaveSuccess,
+          description: verifiedName,
+        });
+        return;
       }
 
       if (pdfResult.deliveryMethod === 'native_share') {
@@ -434,7 +486,17 @@ export function CardsPage() {
       let msg = t.cards.pdfDownloadError;
 
       if (isPdfExportError(err) || isCarPdfExportError(err)) {
-        if (err.phase === 'share') {
+        if (isCarPdfExportError(err) && err.phase === 'save') {
+          const baseMessage =
+            err.saveStage === 'pick_destination'
+              ? t.cards.carTemplateSaveErrorPick
+              : err.saveStage === 'commit_verify'
+                ? t.cards.carTemplateSaveErrorVerify
+                : t.cards.carTemplateSaveErrorWrite;
+          const safeDetail = sanitizeShareErrorDetail(err.message);
+          title = baseMessage;
+          msg = safeDetail ? `${baseMessage} (${safeDetail})` : baseMessage;
+        } else if (err.phase === 'share') {
           const baseMessage =
             err.nativeStage === 'cache_write'
               ? t.cards.pdfShareCacheWriteError
@@ -562,37 +624,63 @@ export function CardsPage() {
 
               <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
                 {!createdBatchSession.sessionCleared && (
-                  <button
-                    type="button"
-                    onClick={handleDownloadBatchPdf}
-                    disabled={generatingPdf || !batchValidation?.valid}
-                    className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg bg-[#D4AF37] px-3.5 py-2 text-xs font-semibold text-[#070709] transition-colors hover:bg-[#E2C15A] disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-0"
-                  >
-                    {generatingPdf ? (
-                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    ) : (
-                      <Download className="h-3.5 w-3.5" />
+                  <>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        void handleDownloadBatchPdf(
+                          isCarBatch && isAndroidSafSave ? 'save' : 'auto',
+                        )
+                      }
+                      disabled={generatingPdf || !batchValidation?.valid}
+                      className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg bg-[#D4AF37] px-3.5 py-2 text-xs font-semibold text-[#070709] transition-colors hover:bg-[#E2C15A] disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-0"
+                    >
+                      {generatingPdf ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      ) : (
+                        <Download className="h-3.5 w-3.5" />
+                      )}
+                      <span>
+                        {generatingPdf
+                          ? t.cards.generatingPdf
+                          : pdfError || pdfNotice
+                            ? isCarBatch && isAndroidSafSave
+                              ? t.cards.carTemplateRetrySavePdf
+                              : isNativeShare
+                                ? isCarBatch
+                                  ? t.cards.carTemplateRetrySharePdf
+                                  : t.cards.retrySharePdf
+                                : isCarBatch
+                                  ? t.cards.carTemplateRetryDownloadPdf
+                                  : t.cards.retryDownloadPdf
+                            : isCarBatch && isAndroidSafSave
+                              ? t.cards.carTemplateSavePdf
+                              : isNativeShare
+                                ? isCarBatch
+                                  ? t.cards.carTemplateSharePdf
+                                  : t.cards.sharePdf
+                                : isCarBatch
+                                  ? t.cards.carTemplateDownloadPdf
+                                  : t.cards.downloadPdf}
+                      </span>
+                    </button>
+
+                    {isCarBatch && isAndroidSafSave && (
+                      <button
+                        type="button"
+                        onClick={() => void handleDownloadBatchPdf('share')}
+                        disabled={generatingPdf || !batchValidation?.valid}
+                        className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-[#b89024]/35 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-0 dark:border-[#D4AF37]/30 dark:text-slate-200 dark:hover:bg-slate-800"
+                      >
+                        <Share2 className="h-3.5 w-3.5" />
+                        <span>
+                          {pdfError || pdfNotice
+                            ? t.cards.carTemplateRetrySharePdf
+                            : t.cards.carTemplateSharePdf}
+                        </span>
+                      </button>
                     )}
-                    <span>
-                      {generatingPdf
-                        ? t.cards.generatingPdf
-                        : pdfError || pdfNotice
-                          ? isNativeShare
-                            ? isCarBatch
-                              ? t.cards.carTemplateRetrySharePdf
-                              : t.cards.retrySharePdf
-                            : isCarBatch
-                              ? t.cards.carTemplateRetryDownloadPdf
-                              : t.cards.retryDownloadPdf
-                          : isNativeShare
-                            ? isCarBatch
-                              ? t.cards.carTemplateSharePdf
-                              : t.cards.sharePdf
-                            : isCarBatch
-                              ? t.cards.carTemplateDownloadPdf
-                              : t.cards.downloadPdf}
-                    </span>
-                  </button>
+                  </>
                 )}
                 {createdBatchSession.result.cards.length > 0 && (
                   <button
@@ -687,9 +775,11 @@ export function CardsPage() {
               <div className="flex items-start gap-2.5 rounded-lg border border-emerald-200 bg-emerald-50/80 px-3.5 py-2.5 text-xs text-emerald-950 dark:border-emerald-900/60 dark:bg-emerald-950/30 dark:text-emerald-100">
                 <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
                 <span>
-                  {createdBatchSession.deliveryMethod === 'native_share'
-                    ? t.cards.pdfSessionClearedShareNote
-                    : t.cards.pdfSessionClearedNote}
+                  {createdBatchSession.deliveryMethod === 'native_saf_save'
+                    ? `${t.cards.carTemplateSessionClearedSaveNote}${createdBatchSession.savedDisplayName ? ` (${createdBatchSession.savedDisplayName})` : ''}`
+                    : createdBatchSession.deliveryMethod === 'native_share'
+                      ? t.cards.pdfSessionClearedShareNote
+                      : t.cards.pdfSessionClearedNote}
                 </span>
               </div>
             )}

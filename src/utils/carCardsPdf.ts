@@ -10,6 +10,11 @@ import {
   loadQrezaCenterMarkDataUrl,
   QREZA_QR_COLORS,
 } from '@/src/utils/qrezaQr';
+import {
+  isNativeAndroidPdfSaverAvailable,
+  QrezaPdfSaver,
+  type QrezaPdfSaverPlugin,
+} from '@/src/native/pdfSaver';
 
 /**
  * Exact verified geometry of the unmodified root template `car_cod.png`.
@@ -78,11 +83,23 @@ export interface CarBatchValidationResult {
   invalidQrCount: number;
 }
 
-export type CarPdfErrorPhase = 'validation' | 'generation' | 'download' | 'share';
+export type CarPdfErrorPhase = 'validation' | 'generation' | 'download' | 'save' | 'share';
 export type CarPdfNativeShareStage = 'cache_write' | 'share_sheet';
-export type CarPdfDeliveryMethod = 'browser_download' | 'native_share' | 'none';
+export type CarPdfNativeSaveStage =
+  | 'pick_destination'
+  | 'open_stream'
+  | 'write_chunk'
+  | 'commit_verify';
+export type CarPdfDeliveryMode = 'auto' | 'save' | 'share';
+export type CarPdfDeliveryMethod =
+  | 'browser_download'
+  | 'native_saf_save'
+  | 'native_share'
+  | 'none';
 export type CarPdfDeliveryStatus =
   | 'download_initiated'
+  | 'saved_to_device'
+  | 'save_canceled'
   | 'share_completed'
   | 'share_canceled'
   | 'none';
@@ -90,16 +107,22 @@ export type CarPdfDeliveryStatus =
 export class CarPdfExportError extends Error {
   readonly phase: CarPdfErrorPhase;
   readonly nativeStage?: CarPdfNativeShareStage;
+  readonly saveStage?: CarPdfNativeSaveStage;
 
   constructor(
     phase: CarPdfErrorPhase,
     message: string,
-    options?: { cause?: unknown; nativeStage?: CarPdfNativeShareStage },
+    options?: {
+      cause?: unknown;
+      nativeStage?: CarPdfNativeShareStage;
+      saveStage?: CarPdfNativeSaveStage;
+    },
   ) {
     super(message, options);
     this.name = 'CarPdfExportError';
     this.phase = phase;
     this.nativeStage = options?.nativeStage;
+    this.saveStage = options?.saveStage;
   }
 }
 
@@ -135,14 +158,23 @@ export interface GenerateCarCardsPdfOptions {
   onProgress?: (progress: CarPdfGenerationProgress) => void;
   /** Defaults to true. Set false in automated tests to inspect PDF bytes without DOM download. */
   download?: boolean;
+  /**
+   * Delivery strategy when `download` is true:
+   * - `'auto'` (default): guaranteed native SAF save on Android, browser download on web.
+   * - `'save'`: explicit SAF save (`ACTION_CREATE_DOCUMENT`).
+   * - `'share'`: explicit separate share sheet (`Directory.Cache` + `Share.share`).
+   */
+  deliveryMode?: CarPdfDeliveryMode;
   /** Optional preloaded PNG data URL for `car_cod.png` (used only in non-browser tests). */
   templateDataUrl?: string;
   /** Optional preloaded PNG data URL for `src/assets/qreza_qr_center_mark.png` (used only in non-browser tests). */
   centerMarkDataUrl?: string;
   /** Optional platform override used only in automated tests. */
-  platformOverride?: 'native' | 'web';
+  platformOverride?: 'native' | 'android' | 'web';
   /** Optional native share dependency overrides used only in automated tests. */
   nativeShareDeps?: CarPdfNativeShareDeps;
+  /** Optional native SAF saver dependency overrides used only in automated tests. */
+  nativeSaveDeps?: Partial<QrezaPdfSaverPlugin>;
 }
 
 export interface GenerateCarCardsPdfResult {
@@ -152,6 +184,9 @@ export interface GenerateCarCardsPdfResult {
   bytes: ArrayBuffer;
   pdfGenerated: true;
   downloadInitiated: boolean;
+  savedToDevice: boolean;
+  savedDisplayName?: string;
+  savedBytes?: number;
   shareCompleted: boolean;
   deliveryMethod: CarPdfDeliveryMethod;
   deliveryStatus: CarPdfDeliveryStatus;
@@ -192,6 +227,10 @@ export function isCarNativePdfShareMode(): boolean {
   } catch {
     return false;
   }
+}
+
+export function isCarNativePdfSaveMode(): boolean {
+  return isNativeAndroidPdfSaverAvailable();
 }
 
 function sanitizeTokenSegment(raw: string): string {
@@ -439,8 +478,7 @@ function drawCropMarks(
   doc.line(x + width, y + height + offset, x + width, y + height + offset + markLen);
 }
 
-function arrayBufferToBase64(bytes: ArrayBuffer): string {
-  const view = new Uint8Array(bytes);
+function uint8ArrayToBase64(view: Uint8Array): string {
   const chunkSize = 0x8000;
   const chunks: string[] = [];
   for (let i = 0; i < view.length; i += chunkSize) {
@@ -448,6 +486,126 @@ function arrayBufferToBase64(bytes: ArrayBuffer): string {
     chunks.push(String.fromCharCode(...slice));
   }
   return btoa(chunks.join(''));
+}
+
+function arrayBufferToBase64(bytes: ArrayBuffer): string {
+  return uint8ArrayToBase64(new Uint8Array(bytes));
+}
+
+function hasPdfMagicHeader(view: Uint8Array): boolean {
+  // "%PDF-"
+  return (
+    view.length >= 5 &&
+    view[0] === 0x25 &&
+    view[1] === 0x50 &&
+    view[2] === 0x44 &&
+    view[3] === 0x46 &&
+    view[4] === 0x2d
+  );
+}
+
+/** Chunk size aligned to multiple of 3 bytes (43,690 * 3 = 131,070) for padding-free Base64 streaming. */
+const NATIVE_PDF_STREAM_CHUNK_BYTES = 131_070;
+
+export async function triggerCarPdfNativeSave(
+  bytes: ArrayBuffer,
+  filename: string,
+  deps?: Partial<QrezaPdfSaverPlugin>,
+): Promise<{
+  deliveryStatus: 'saved_to_device' | 'save_canceled';
+  savedToDevice: boolean;
+  savedDisplayName?: string;
+  savedBytes?: number;
+}> {
+  const view = new Uint8Array(bytes);
+  if (view.byteLength <= 0 || !hasPdfMagicHeader(view)) {
+    throw new CarPdfExportError('save', 'Generated data is not a valid PDF document.', {
+      saveStage: 'open_stream',
+    });
+  }
+
+  const saver: QrezaPdfSaverPlugin = {
+    pickPdfDestination:
+      deps?.pickPdfDestination ?? ((opts) => QrezaPdfSaver.pickPdfDestination(opts)),
+    beginPdfWrite: deps?.beginPdfWrite ?? ((opts) => QrezaPdfSaver.beginPdfWrite(opts)),
+    writePdfChunk: deps?.writePdfChunk ?? ((opts) => QrezaPdfSaver.writePdfChunk(opts)),
+    commitPdfWrite: deps?.commitPdfWrite ?? ((opts) => QrezaPdfSaver.commitPdfWrite(opts)),
+    abortPdfWrite: deps?.abortPdfWrite ?? ((opts) => QrezaPdfSaver.abortPdfWrite(opts)),
+  };
+
+  let pickedUri: string | undefined;
+  let pickedDisplayName: string | undefined;
+  try {
+    const picked = await saver.pickPdfDestination({ filename });
+    if (!picked || picked.status === 'canceled' || !picked.uri) {
+      return { deliveryStatus: 'save_canceled', savedToDevice: false };
+    }
+    pickedUri = picked.uri;
+    pickedDisplayName = picked.displayName;
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : 'Unable to open Android save dialog.';
+    throw new CarPdfExportError('save', msg, { cause: err, saveStage: 'pick_destination' });
+  }
+
+  let sessionId: string | undefined;
+  try {
+    const begun = await saver.beginPdfWrite({
+      uri: pickedUri,
+      totalBytes: view.byteLength,
+    });
+    if (!begun?.sessionId) {
+      throw new Error('Missing native PDF write session identifier.');
+    }
+    sessionId = begun.sessionId;
+  } catch (err) {
+    try {
+      await saver.abortPdfWrite({ uri: pickedUri });
+    } catch {
+      // Best-effort cleanup of empty document.
+    }
+    const msg = err instanceof Error ? err.message : 'Unable to open destination file stream.';
+    throw new CarPdfExportError('save', msg, { cause: err, saveStage: 'open_stream' });
+  }
+
+  try {
+    for (let offset = 0; offset < view.byteLength; offset += NATIVE_PDF_STREAM_CHUNK_BYTES) {
+      const end = Math.min(offset + NATIVE_PDF_STREAM_CHUNK_BYTES, view.byteLength);
+      const base64Chunk = uint8ArrayToBase64(view.subarray(offset, end));
+      await saver.writePdfChunk({
+        sessionId,
+        data: base64Chunk,
+      });
+    }
+  } catch (err) {
+    try {
+      await saver.abortPdfWrite({ sessionId, uri: pickedUri });
+    } catch {
+      // Best-effort cleanup of partial document.
+    }
+    const msg = err instanceof Error ? err.message : 'Failed while writing PDF bytes to device.';
+    throw new CarPdfExportError('save', msg, { cause: err, saveStage: 'write_chunk' });
+  }
+
+  try {
+    const committed = await saver.commitPdfWrite({ sessionId });
+    if (!committed?.saved || committed.status !== 'saved' || committed.bytesWritten !== view.byteLength) {
+      throw new Error('Saved PDF verification failed.');
+    }
+    return {
+      deliveryStatus: 'saved_to_device',
+      savedToDevice: true,
+      savedDisplayName: committed.displayName || pickedDisplayName || filename,
+      savedBytes: committed.bytesWritten,
+    };
+  } catch (err) {
+    try {
+      await saver.abortPdfWrite({ sessionId, uri: pickedUri });
+    } catch {
+      // Best-effort cleanup of unverified document.
+    }
+    const msg = err instanceof Error ? err.message : 'Could not verify saved PDF on device.';
+    throw new CarPdfExportError('save', msg, { cause: err, saveStage: 'commit_verify' });
+  }
 }
 
 function isShareCanceledError(err: unknown): boolean {
@@ -746,15 +904,29 @@ export async function generateCarCardsPdf(
   let deliveryMethod: CarPdfDeliveryMethod = 'none';
   let deliveryStatus: CarPdfDeliveryStatus = 'none';
   let downloadInitiated = false;
+  let savedToDevice = false;
+  let savedDisplayName: string | undefined;
+  let savedBytes: number | undefined;
   let shareCompleted = false;
   let activityType: string | undefined;
 
   if (download) {
-    const useNativeShare = options.platformOverride
-      ? options.platformOverride === 'native'
+    const mode = options.deliveryMode ?? 'auto';
+    const isAndroidNative = options.platformOverride
+      ? options.platformOverride === 'android'
+      : isCarNativePdfSaveMode();
+    const isAnyNative = options.platformOverride
+      ? options.platformOverride === 'native' || options.platformOverride === 'android'
       : isCarNativePdfShareMode();
 
-    if (useNativeShare) {
+    if (mode === 'save' || (mode === 'auto' && isAndroidNative)) {
+      deliveryMethod = 'native_saf_save';
+      const saved = await triggerCarPdfNativeSave(bytes, filename, options.nativeSaveDeps);
+      deliveryStatus = saved.deliveryStatus;
+      savedToDevice = saved.savedToDevice;
+      savedDisplayName = saved.savedDisplayName;
+      savedBytes = saved.savedBytes;
+    } else if (mode === 'share' || (mode === 'auto' && isAnyNative)) {
       deliveryMethod = 'native_share';
       const handoff = await triggerCarPdfNativeShare(bytes, filename, options.nativeShareDeps);
       deliveryStatus = handoff.deliveryStatus;
@@ -774,6 +946,9 @@ export async function generateCarCardsPdf(
     bytes,
     pdfGenerated: true,
     downloadInitiated,
+    savedToDevice,
+    savedDisplayName,
+    savedBytes,
     shareCompleted,
     deliveryMethod,
     deliveryStatus,

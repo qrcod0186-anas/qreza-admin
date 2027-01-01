@@ -6,9 +6,19 @@ import {
   CameraOff,
   CheckCircle2,
   Loader2,
+  Settings,
   ShieldAlert,
   ShieldQuestion,
 } from 'lucide-react';
+import { useLanguage } from '@/src/i18n/LanguageContext';
+import {
+  checkNativeCameraPermission,
+  isNativeAndroidCameraBridgeAvailable,
+  openNativeAppSettings,
+  requestNativeCameraPermission,
+  subscribeNativeCameraPermissionChange,
+  type NativeCameraPermissionResult,
+} from '@/src/native/cameraPermission';
 
 export type CameraScannerErrorCode =
   | 'insecure_context'
@@ -23,14 +33,21 @@ export type CameraPermissionState =
   | 'requesting'
   | 'granted'
   | 'denied'
+  | 'permanently_denied'
   | 'no_camera'
   | 'camera_busy';
 
 export interface QrCameraScannerLabels {
   permissionHint: string;
   permissionStatusLabel: string;
-  permissionStates: Record<CameraPermissionState, string>;
+  permissionStates: Record<Exclude<CameraPermissionState, 'permanently_denied'>, string> & {
+    permanently_denied?: string;
+  };
   deniedInstructions: string;
+  permanentlyDeniedInstructions?: string;
+  openSettingsButton?: string;
+  openSettingsError?: string;
+  nativeDeniedRationale?: string;
   startButton: string;
   stopButton: string;
   starting: string;
@@ -199,6 +216,7 @@ function getPermissionBadgeClass(state: CameraPermissionState): string {
     case 'requesting':
       return 'border-[#b89024]/40 bg-[#D4AF37]/12 text-[#8a680d] dark:border-[#D4AF37]/35 dark:text-[#E2C15A]';
     case 'denied':
+    case 'permanently_denied':
     case 'no_camera':
     case 'camera_busy':
       return 'border-red-300/70 bg-red-50 text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300';
@@ -212,17 +230,52 @@ export function QrCameraScanner({
   onDecoded,
   labels,
 }: QrCameraScannerProps) {
+  const { language } = useLanguage();
+  const isAr = language === 'ar';
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const controlsRef = useRef<IScannerControls | null>(null);
   const activeStreamRef = useRef<MediaStream | null>(null);
   const sessionSeqRef = useRef(0);
   const mountedRef = useRef(true);
+  const resumeAfterSettingsRef = useRef(false);
   const onDecodedRef = useRef(onDecoded);
   onDecodedRef.current = onDecoded;
 
   const [status, setStatus] = useState<'idle' | 'starting' | 'scanning'>('idle');
   const [permissionState, setPermissionState] = useState<CameraPermissionState>('not_requested');
   const [errorCode, setErrorCode] = useState<CameraScannerErrorCode | null>(null);
+  const [settingsNotice, setSettingsNotice] = useState<string | null>(null);
+
+  const disabledRef = useRef(disabled);
+  disabledRef.current = disabled;
+  const statusRef = useRef(status);
+  statusRef.current = status;
+  const startScanningRef = useRef<() => Promise<void>>(async () => {});
+
+  const isNativeAndroid = isNativeAndroidCameraBridgeAvailable();
+  const fallbackLabels = {
+    permanentlyDeniedState: isAr ? 'مرفوض بشكل دائم' : 'Permanently denied',
+    nativeDeniedRationale: isAr
+      ? 'يحتاج التطبيق إلى صلاحية الكاميرا لمسح رمز QR فقط. لن يتم طلب صلاحية الميكروفون أو الموقع. اضغط «بدء المسح» لمنح الصلاحية.'
+      : 'Camera permission is required solely to scan QR codes (no microphone or location is requested). Tap Start Scan to grant permission.',
+    permanentlyDeniedInstructions: isAr
+      ? 'تم رفض صلاحية الكاميرا بشكل دائم. افتح إعدادات التطبيق ← الأذونات ← الكاميرا ← اختيار «سماح أثناء استخدام التطبيق»، ثم عُد إلى التطبيق وسيتم فحص الصلاحية واستئناف المسح تلقائيًا.'
+      : 'Camera permission was permanently denied. Open App Settings → Permissions → Camera → Allow while using the app, then return to resume scanning automatically.',
+    openSettingsButton: isAr ? 'فتح إعدادات التطبيق' : 'Open App Settings',
+    openSettingsError: isAr
+      ? 'تعذر فتح إعدادات التطبيق تلقائيًا. يرجى فتح إعدادات الهاتف ← التطبيقات ← QREZA Admin ← الأذونات ← الكاميرا.'
+      : 'Could not open app settings automatically. Please open Settings → Apps → QREZA Admin → Permissions → Camera.',
+  };
+
+  const mapNativePermissionState = useCallback(
+    (res: NativeCameraPermissionResult): CameraPermissionState => {
+      if (res.granted || res.status === 'granted') return 'granted';
+      if (res.permanentlyDenied || res.status === 'permanently_denied') return 'permanently_denied';
+      if (res.status === 'denied') return 'denied';
+      return 'not_requested';
+    },
+    [],
+  );
 
   const releaseActiveResources = useCallback(() => {
     if (controlsRef.current) {
@@ -255,10 +308,50 @@ export function QrCameraScanner({
     }
   }, [invalidateSessionAndRelease]);
 
-  // Query real browser permission state when supported (never fakes or forces permission prompts).
+  // Query real native Android (or browser) camera permission state on mount.
   useEffect(() => {
     let active = true;
     let statusObj: PermissionStatus | null = null;
+    let removeNativeListener: (() => void) | null = null;
+
+    if (isNativeAndroid) {
+      const applyNativeResult = (res: NativeCameraPermissionResult) => {
+        if (!active || !mountedRef.current) return;
+        const mapped = mapNativePermissionState(res);
+        setPermissionState(mapped);
+        if (mapped === 'granted') {
+          setErrorCode((prev) => (prev === 'permission_denied' ? null : prev));
+          setSettingsNotice(null);
+          if (resumeAfterSettingsRef.current && !disabledRef.current && statusRef.current === 'idle') {
+            resumeAfterSettingsRef.current = false;
+            void startScanningRef.current();
+          }
+        }
+      };
+
+      void checkNativeCameraPermission()
+        .then((res) => {
+          if (res) applyNativeResult(res);
+        })
+        .catch(() => {
+          // Keep 'not_requested' if native query fails unexpectedly.
+        });
+
+      void subscribeNativeCameraPermissionChange((res) => {
+        applyNativeResult(res);
+      }).then((cleanup) => {
+        if (!active) {
+          cleanup?.();
+        } else {
+          removeNativeListener = cleanup;
+        }
+      });
+
+      return () => {
+        active = false;
+        removeNativeListener?.();
+      };
+    }
 
     const applyPermission = (state: PermissionState) => {
       if (!active || !mountedRef.current) return;
@@ -293,11 +386,12 @@ export function QrCameraScanner({
       active = false;
       statusObj?.removeEventListener?.('change', handleChange);
     };
-  }, []);
+  }, [isNativeAndroid, mapNativePermissionState]);
 
   const startScanning = useCallback(async () => {
     if (disabled || status === 'starting' || status === 'scanning') return;
     setErrorCode(null);
+    setSettingsNotice(null);
 
     if (typeof window === 'undefined' || !window.isSecureContext) {
       setErrorCode('insecure_context');
@@ -332,6 +426,36 @@ export function QrCameraScanner({
       (typeof document === 'undefined' || !document.hidden);
 
     setStatus('starting');
+
+    // On Android APK, explicitly request native runtime CAMERA permission BEFORE calling getUserMedia.
+    if (isNativeAndroid) {
+      setPermissionState('requesting');
+      try {
+        const nativeResult = await requestNativeCameraPermission();
+        if (!isSessionActive()) {
+          if (mountedRef.current) setStatus('idle');
+          return;
+        }
+        if (nativeResult) {
+          const mapped = mapNativePermissionState(nativeResult);
+          setPermissionState(mapped);
+          if (!nativeResult.granted) {
+            setStatus('idle');
+            setErrorCode('permission_denied');
+            return;
+          }
+        }
+      } catch {
+        if (!isSessionActive()) {
+          if (mountedRef.current) setStatus('idle');
+          return;
+        }
+        setPermissionState('denied');
+        setStatus('idle');
+        setErrorCode('permission_denied');
+        return;
+      }
+    }
 
     await runCameraScanSession<MediaStream, IScannerControls>({
       getUserMedia: () =>
@@ -391,7 +515,46 @@ export function QrCameraScanner({
         }
       },
     });
-  }, [disabled, invalidateSessionAndRelease, releaseActiveResources, status]);
+  }, [disabled, invalidateSessionAndRelease, isNativeAndroid, mapNativePermissionState, releaseActiveResources, status]);
+  startScanningRef.current = startScanning;
+
+  const handleOpenAppSettings = useCallback(async () => {
+    setSettingsNotice(null);
+    resumeAfterSettingsRef.current = true;
+    try {
+      const opened = await openNativeAppSettings();
+      if (!opened && mountedRef.current) {
+        resumeAfterSettingsRef.current = false;
+        setSettingsNotice(labels.openSettingsError ?? fallbackLabels.openSettingsError);
+      }
+    } catch {
+      if (mountedRef.current) {
+        resumeAfterSettingsRef.current = false;
+        setSettingsNotice(labels.openSettingsError ?? fallbackLabels.openSettingsError);
+      }
+    }
+  }, [fallbackLabels.openSettingsError, labels.openSettingsError]);
+
+  // Re-check native camera permission when returning from Android App Settings and resume cleanly.
+  const recheckNativePermissionOnReturn = useCallback(async () => {
+    if (!isNativeAndroid || !mountedRef.current) return;
+    try {
+      const res = await checkNativeCameraPermission();
+      if (!res || !mountedRef.current) return;
+      const mapped = mapNativePermissionState(res);
+      setPermissionState(mapped);
+      if (mapped === 'granted') {
+        setErrorCode((prev) => (prev === 'permission_denied' ? null : prev));
+        setSettingsNotice(null);
+        if (resumeAfterSettingsRef.current && !disabled && status === 'idle') {
+          resumeAfterSettingsRef.current = false;
+          void startScanning();
+        }
+      }
+    } catch {
+      // Ignore transient resume check failures.
+    }
+  }, [disabled, isNativeAndroid, mapNativePermissionState, startScanning, status]);
 
   // Release camera and invalidate pending permission requests on unmount, tab hide, or page leave.
   useEffect(() => {
@@ -400,6 +563,13 @@ export function QrCameraScanner({
     const handleVisibilityChange = () => {
       if (document.hidden) {
         stopScanning();
+      } else {
+        void recheckNativePermissionOnReturn();
+      }
+    };
+    const handleWindowFocus = () => {
+      if (!document.hidden) {
+        void recheckNativePermissionOnReturn();
       }
     };
     const handlePageHide = () => {
@@ -407,17 +577,19 @@ export function QrCameraScanner({
     };
 
     document.addEventListener('visibilitychange', handleVisibilityChange);
+    window.addEventListener('focus', handleWindowFocus);
     window.addEventListener('pagehide', handlePageHide);
     window.addEventListener('beforeunload', handlePageHide);
 
     return () => {
       mountedRef.current = false;
       document.removeEventListener('visibilitychange', handleVisibilityChange);
+      window.removeEventListener('focus', handleWindowFocus);
       window.removeEventListener('pagehide', handlePageHide);
       window.removeEventListener('beforeunload', handlePageHide);
       invalidateSessionAndRelease();
     };
-  }, [invalidateSessionAndRelease, stopScanning]);
+  }, [invalidateSessionAndRelease, recheckNativePermissionOnReturn, stopScanning]);
 
   useEffect(() => {
     if (disabled && (status === 'scanning' || status === 'starting')) {
@@ -425,12 +597,18 @@ export function QrCameraScanner({
     }
   }, [disabled, status, stopScanning]);
 
+  const permissionStatusText =
+    permissionState === 'permanently_denied'
+      ? (labels.permissionStates.permanently_denied ?? fallbackLabels.permanentlyDeniedState)
+      : labels.permissionStates[permissionState];
+
   const PermissionIcon =
     permissionState === 'granted'
       ? CheckCircle2
       : permissionState === 'requesting'
         ? Loader2
         : permissionState === 'denied' ||
+            permissionState === 'permanently_denied' ||
             permissionState === 'no_camera' ||
             permissionState === 'camera_busy'
           ? ShieldAlert
@@ -450,7 +628,7 @@ export function QrCameraScanner({
           <PermissionIcon
             className={`h-3.5 w-3.5 shrink-0 ${permissionState === 'requesting' ? 'animate-spin' : ''}`}
           />
-          <span>{labels.permissionStates[permissionState]}</span>
+          <span>{permissionStatusText}</span>
         </span>
       </div>
 
@@ -500,17 +678,46 @@ export function QrCameraScanner({
         </p>
       )}
 
-      {permissionState === 'denied' && (
+      {(permissionState === 'denied' || permissionState === 'permanently_denied') && (
+        <div
+          role="alert"
+          className="space-y-2 rounded-lg border border-amber-300/70 bg-amber-50 px-3 py-2.5 text-xs text-amber-900 dark:border-amber-700/60 dark:bg-amber-950/40 dark:text-amber-200"
+        >
+          <div className="flex items-start gap-2">
+            <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
+            <span>
+              {isNativeAndroid
+                ? permissionState === 'permanently_denied'
+                  ? (labels.permanentlyDeniedInstructions ??
+                    fallbackLabels.permanentlyDeniedInstructions)
+                  : (labels.nativeDeniedRationale ?? fallbackLabels.nativeDeniedRationale)
+                : labels.deniedInstructions}
+            </span>
+          </div>
+          {isNativeAndroid && permissionState === 'permanently_denied' && (
+            <button
+              type="button"
+              onClick={() => void handleOpenAppSettings()}
+              className="inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-lg border border-amber-500/50 bg-white px-3 py-1.5 text-xs font-semibold text-amber-900 transition-colors hover:bg-amber-100 dark:border-amber-500/40 dark:bg-slate-900 dark:text-amber-200 dark:hover:bg-amber-900/40"
+            >
+              <Settings className="h-3.5 w-3.5" />
+              <span>{labels.openSettingsButton ?? fallbackLabels.openSettingsButton}</span>
+            </button>
+          )}
+        </div>
+      )}
+
+      {settingsNotice && (
         <div
           role="alert"
           className="flex items-start gap-2 rounded-lg border border-amber-300/70 bg-amber-50 px-3 py-2 text-xs text-amber-900 dark:border-amber-700/60 dark:bg-amber-950/40 dark:text-amber-200"
         >
-          <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
-          <span>{labels.deniedInstructions}</span>
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+          <span>{settingsNotice}</span>
         </div>
       )}
 
-      {errorCode && (
+      {errorCode && !(isNativeAndroid && errorCode === 'permission_denied') && (
         <div
           role="alert"
           className="flex items-start gap-2 rounded-lg border border-red-300/60 bg-red-50 px-3 py-2 text-xs text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300"
