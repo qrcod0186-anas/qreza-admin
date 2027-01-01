@@ -14,3 +14,4 @@ export * from './restaurant';
 export * from './restaurantMenu';
 export * from './restaurantTable';
 export * from './qrRecovery';
+export * from './device';

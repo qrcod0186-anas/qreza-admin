@@ -41027,6 +41027,46 @@ var deletedAccountsService = {
 		};
 	}
 };
+// src/services/deviceService.ts
+function detectCapacitorAndroidRuntime() {
+	if (typeof window === "undefined") return false;
+	try {
+		const cap = window.Capacitor;
+		return Boolean(cap?.isNativePlatform?.() && cap?.getPlatform?.() === "android");
+	} catch {
+		return false;
+	}
+}
+var WebCapacitorDeviceService = class {
+	constructor() {
+		this.runtime = detectCapacitorAndroidRuntime() ? "capacitor_android" : "web";
+	}
+	async checkCameraSupport() {
+		try {
+			if (typeof navigator === "undefined" || !navigator.mediaDevices?.getUserMedia) return "unsupported";
+			if (navigator.permissions && typeof navigator.permissions.query === "function") try {
+				if ((await navigator.permissions.query({ name: "camera" })).state === "denied") return "permission_denied";
+			} catch {}
+			if (typeof navigator.mediaDevices.enumerateDevices === "function") {
+				const devices = await navigator.mediaDevices.enumerateDevices();
+				if (devices.length > 0 && !devices.some((d) => d.kind === "videoinput")) return "no_device";
+			}
+			return "available";
+		} catch {
+			return "unsupported";
+		}
+	}
+	canTriggerHaptics() {
+		return typeof navigator !== "undefined" && typeof navigator.vibrate === "function";
+	}
+	triggerLightImpact() {
+		if (!this.canTriggerHaptics()) return;
+		try {
+			navigator.vibrate(18);
+		} catch {}
+	}
+};
+var deviceService = new WebCapacitorDeviceService();
 // src/services/qrRecoveryService.ts
 var RECOVERABLE_CARD_STATUSES = [
 	"active",
@@ -49609,10 +49649,10 @@ var __vitePreload = function preload(baseModule, deps, importerUrl) {
 	});
 };
 // node_modules/@capacitor/filesystem/dist/esm/index.js
-var Filesystem = registerPlugin("Filesystem", { web: () => __vitePreload(() => import("./web-Clx9K9I9.js").then((m) => new m.FilesystemWeb()), []) });
+var Filesystem = registerPlugin("Filesystem", { web: () => __vitePreload(() => import("./web-BUisUcjW.js").then((m) => new m.FilesystemWeb()), []) });
 f$1();
 // node_modules/@capacitor/share/dist/esm/index.js
-var Share = registerPlugin("Share", { web: () => __vitePreload(() => import("./web-Bp6njzRm.js").then((m) => new m.ShareWeb()), []) });
+var Share = registerPlugin("Share", { web: () => __vitePreload(() => import("./web-Cyc4129c.js").then((m) => new m.ShareWeb()), []) });
 // node_modules/@babel/runtime/helpers/esm/typeof.js
 function _typeof(o) {
 	"@babel/helpers - typeof";
@@ -68949,7 +68989,7 @@ function le() {
 	}, t.allowFsRead = void 0, t.loadImageFile = t.loadFile;
 }(E.API), function(e) {
 	function r() {
-		return (i.html2canvas ? Promise.resolve(i.html2canvas) : __vitePreload(() => import("./html2canvas-CjJzdlrA.js").then((m) => /* @__PURE__ */ __toESM(m.default)), [])).catch(function(t) {
+		return (i.html2canvas ? Promise.resolve(i.html2canvas) : __vitePreload(() => import("./html2canvas-BTzU9IQL.js").then((m) => /* @__PURE__ */ __toESM(m.default)), [])).catch(function(t) {
 			return Promise.reject(/* @__PURE__ */ new Error("Could not load html2canvas: " + t));
 		}).then(function(t) {
 			return t.default ? t.default : t;
@@ -70116,7 +70156,7 @@ function le() {
 		ignoreAnimation: !0,
 		ignoreDimensions: !0
 	}, d = this;
-	return (i.canvg ? Promise.resolve(i.canvg) : __vitePreload(() => import("./index.es-Blw19r4V.js"), [])).catch(function(t) {
+	return (i.canvg ? Promise.resolve(i.canvg) : __vitePreload(() => import("./index.es-nygoMHZe.js"), [])).catch(function(t) {
 		return Promise.reject(/* @__PURE__ */ new Error("Could not load canvg: " + t));
 	}).then(function(t) {
 		return t.default ? t.default : t;
@@ -77835,7 +77875,7 @@ function LoginPage() {
 		]
 	});
 }
-// src/native/cameraPermission.ts
+// src/utils/qrDecoder.ts
 var import_jsQR = /* @__PURE__ */ __toESM((/* @__PURE__ */ __commonJSMin(((exports, module, this$1) => {
 	var define;
 	(function webpackUniversalModuleDefinition(root, factory) {
@@ -88566,231 +88606,255 @@ var import_jsQR = /* @__PURE__ */ __toESM((/* @__PURE__ */ __commonJSMin(((expor
 		])["default"];
 	});
 })))(), 1);
-var QrezaCameraPermission = registerPlugin("QrezaCameraPermission");
-function isNativeAndroidCameraBridgeAvailable() {
-	try {
-		return Capacitor.isNativePlatform() && Capacitor.getPlatform() === "android";
-	} catch {
-		return false;
+function decodeImageDataWithJsQr(data, width, height) {
+	if (width <= 0 || height <= 0 || data.length < width * height * 4) return null;
+	const trimmed = (0, import_jsQR.default)(data, width, height, { inversionAttempts: "attemptBoth" })?.data?.trim();
+	return trimmed && trimmed.length > 0 ? trimmed : null;
+}
+function captureVideoFrameToCanvas(video, canvas, ctx, maxDimension = 720) {
+	if (video.readyState < 2 || video.videoWidth <= 0 || video.videoHeight <= 0) return null;
+	const longestSide = Math.max(video.videoWidth, video.videoHeight);
+	const scale = longestSide > maxDimension ? maxDimension / longestSide : 1;
+	const targetWidth = Math.max(1, Math.round(video.videoWidth * scale));
+	const targetHeight = Math.max(1, Math.round(video.videoHeight * scale));
+	if (canvas.width !== targetWidth || canvas.height !== targetHeight) {
+		canvas.width = targetWidth;
+		canvas.height = targetHeight;
+	}
+	ctx.drawImage(video, 0, 0, targetWidth, targetHeight);
+	return {
+		width: targetWidth,
+		height: targetHeight
+	};
+}
+function decodeCanvasQr(ctx, width, height) {
+	return decodeImageDataWithJsQr(ctx.getImageData(0, 0, width, height).data, width, height);
+}
+var NO_CODE_HINT_DELAY_MS = 3500;
+function mapAvailabilityToScannerStatus(availability) {
+	if (availability === "permission_denied" || availability === "no_device" || availability === "unsupported") return availability;
+	return "idle";
+}
+function getErrorName(error) {
+	if (typeof DOMException !== "undefined" && error instanceof DOMException) return error.name;
+	if (error && typeof error === "object" && "name" in error && typeof error.name === "string") return error.name;
+	return "";
+}
+function getAvailabilityErrorMessage(availability) {
+	switch (availability) {
+		case "permission_denied": return "تم رفض إذن الكاميرا. يرجى السماح بالوصول إلى الكاميرا من إعدادات التطبيق أو المتصفح ثم المحاولة مرة أخرى.";
+		case "no_device": return "لم يتم العثور على كاميرا متاحة على هذا الجهاز.";
+		default: return "المتصفح أو WebView الحالي لا يدعم تشغيل الكاميرا مباشرة.";
 	}
 }
-async function checkNativeCameraPermission(attemptId) {
-	if (!isNativeAndroidCameraBridgeAvailable()) return null;
-	return QrezaCameraPermission.checkPermission(attemptId ? { attemptId } : void 0);
-}
-async function requestNativeCameraPermission(attemptId) {
-	if (!isNativeAndroidCameraBridgeAvailable()) return null;
-	return QrezaCameraPermission.requestPermission(attemptId ? { attemptId } : void 0);
-}
-function logNativeCameraDiag(attemptId, stage, detail, level = "info") {
-	if (!isNativeAndroidCameraBridgeAvailable()) return;
+async function requestRearCameraStream() {
 	try {
-		QrezaCameraPermission.logDiag({
-			attemptId,
-			stage,
-			detail,
-			level
-		}).catch(() => {});
-	} catch {}
+		return await navigator.mediaDevices.getUserMedia({
+			video: {
+				facingMode: { ideal: "environment" },
+				width: { ideal: 1280 },
+				height: { ideal: 720 }
+			},
+			audio: false
+		});
+	} catch (err) {
+		const name = getErrorName(err);
+		if (name === "OverconstrainedError" || name === "ConstraintNotSatisfiedError") return await navigator.mediaDevices.getUserMedia({
+			video: { facingMode: "environment" },
+			audio: false
+		});
+		throw err;
+	}
 }
-async function openNativeAppSettings() {
-	if (!isNativeAndroidCameraBridgeAvailable()) return false;
-	const res = await QrezaCameraPermission.openAppSettings();
-	return Boolean(res?.opened);
-}
-async function subscribeNativeCameraPermissionChange(listener) {
-	if (!isNativeAndroidCameraBridgeAvailable()) return null;
-	try {
-		const handle = await QrezaCameraPermission.addListener("permissionChanged", listener);
-		return () => {
-			handle.remove();
+function useCameraScanner(options = {}) {
+	const { onQrDetected, disabled = false } = options;
+	const videoRef = (0, import_react.useRef)(null);
+	const streamRef = (0, import_react.useRef)(null);
+	const canvasRef = (0, import_react.useRef)(null);
+	const canvasCtxRef = (0, import_react.useRef)(null);
+	const rafIdRef = (0, import_react.useRef)(null);
+	const noCodeTimerRef = (0, import_react.useRef)(null);
+	const lastScanAtRef = (0, import_react.useRef)(0);
+	const scanLockedRef = (0, import_react.useRef)(false);
+	const mountedRef = (0, import_react.useRef)(true);
+	const onQrDetectedRef = (0, import_react.useRef)(onQrDetected);
+	onQrDetectedRef.current = onQrDetected;
+	const [availability, setAvailability] = (0, import_react.useState)("checking");
+	const [scannerStatus, setScannerStatus] = (0, import_react.useState)("idle");
+	const [isStreaming, setIsStreaming] = (0, import_react.useState)(false);
+	const [errorMessage, setErrorMessage] = (0, import_react.useState)(null);
+	const clearScannerTimers = (0, import_react.useCallback)(() => {
+		if (rafIdRef.current !== null) {
+			cancelAnimationFrame(rafIdRef.current);
+			rafIdRef.current = null;
+		}
+		if (noCodeTimerRef.current !== null) {
+			window.clearTimeout(noCodeTimerRef.current);
+			noCodeTimerRef.current = null;
+		}
+	}, []);
+	const stopCamera = (0, import_react.useCallback)((nextStatus = "idle") => {
+		clearScannerTimers();
+		if (streamRef.current) {
+			for (const track of streamRef.current.getTracks()) try {
+				track.stop();
+			} catch {}
+			streamRef.current = null;
+		}
+		if (videoRef.current) {
+			try {
+				videoRef.current.pause();
+			} catch {}
+			videoRef.current.srcObject = null;
+		}
+		canvasCtxRef.current = null;
+		canvasRef.current = null;
+		if (mountedRef.current) {
+			setIsStreaming(false);
+			setScannerStatus((prev) => {
+				if (nextStatus === "idle" && (prev === "permission_denied" || prev === "no_device" || prev === "unsupported")) return prev;
+				return nextStatus;
+			});
+		}
+	}, [clearScannerTimers]);
+	const startDecodeLoop = (0, import_react.useCallback)(() => {
+		scanLockedRef.current = false;
+		lastScanAtRef.current = 0;
+		const canvas = document.createElement("canvas");
+		const ctx = canvas.getContext("2d", { willReadFrequently: true });
+		if (!ctx) {
+			stopCamera("error");
+			if (mountedRef.current) setErrorMessage("تعذر تهيئة سطح معالجة الصورة لمسح رمز QR.");
+			return;
+		}
+		canvasRef.current = canvas;
+		canvasCtxRef.current = ctx;
+		noCodeTimerRef.current = window.setTimeout(() => {
+			if (!mountedRef.current || scanLockedRef.current) return;
+			setScannerStatus((prev) => prev === "scanning" ? "no_code_yet" : prev);
+		}, NO_CODE_HINT_DELAY_MS);
+		const tick = (now) => {
+			if (!mountedRef.current || scanLockedRef.current || !streamRef.current) return;
+			if (videoRef.current && canvasRef.current && canvasCtxRef.current && now - lastScanAtRef.current >= 150) {
+				lastScanAtRef.current = now;
+				try {
+					const frame = captureVideoFrameToCanvas(videoRef.current, canvasRef.current, canvasCtxRef.current);
+					if (frame) {
+						const decoded = decodeCanvasQr(canvasCtxRef.current, frame.width, frame.height);
+						if (decoded) {
+							scanLockedRef.current = true;
+							deviceService.triggerLightImpact();
+							stopCamera("detected");
+							onQrDetectedRef.current?.(decoded);
+							return;
+						}
+					}
+				} catch {}
+			}
+			rafIdRef.current = requestAnimationFrame(tick);
 		};
-	} catch {
-		return null;
-	}
-}
-// src/components/QrCameraScanner.tsx
-var PRIMARY_CAMERA_CONSTRAINTS = {
-	audio: false,
-	video: {
-		facingMode: { ideal: "environment" },
-		width: { ideal: 1280 },
-		height: { ideal: 720 }
-	}
-};
-var FALLBACK_CAMERA_CONSTRAINTS = {
-	audio: false,
-	video: { facingMode: "environment" }
-};
-var SCAN_INTERVAL_MS = 150;
-var MAX_CANVAS_DIMENSION = 1280;
-var GET_USER_MEDIA_TIMEOUT_MS = 12e3;
-function formatDiagError(err) {
-	if (err instanceof Error) {
-		const withConstraint = err;
-		const parts = [`name=${err.name || "Error"}`, `message=${(err.message || "").replace(/\s+/g, " ").slice(0, 300)}`];
-		if (withConstraint.constraint) parts.push(`constraint=${withConstraint.constraint}`);
-		if (err.stack) parts.push(`stack=${err.stack.replace(/\s+/g, " ").slice(0, 350)}`);
-		return parts.join(" ");
-	}
-	if (err && typeof err === "object") return `name=${"name" in err ? String(err.name) : "object"} message=${("message" in err ? String(err.message) : "").replace(/\s+/g, " ").slice(0, 300)}`;
-	return `value=${String(err).replace(/\s+/g, " ").slice(0, 200)}`;
-}
-function logCamDiag(attemptId, stage, detail = "", level = "info") {
-	logNativeCameraDiag(attemptId, stage, detail, level);
-}
-function isConstraintError(err) {
-	if (!err || typeof err !== "object") return false;
-	const name = "name" in err && typeof err.name === "string" ? err.name : "";
-	return name === "OverconstrainedError" || name === "ConstraintNotSatisfiedError";
-}
-function classifyCameraError(err) {
-	if (!err || typeof err !== "object") return "scan_error";
-	switch ("name" in err && typeof err.name === "string" ? err.name : "") {
-		case "NotAllowedError":
-		case "PermissionDeniedError":
-		case "SecurityError": return "permission_denied";
-		case "NotFoundError":
-		case "DevicesNotFoundError": return "no_camera";
-		case "NotReadableError":
-		case "TrackStartError":
-		case "AbortError":
-		case "TimeoutError": return "camera_busy";
-		default: return "scan_error";
-	}
-}
-function errorCodeToPermissionState(code) {
-	switch (code) {
-		case "permission_denied": return "denied";
-		case "no_camera": return "no_camera";
-		case "camera_busy": return "camera_busy";
-		default: return null;
-	}
-}
-function stopStreamTracks(stream) {
-	if (!stream) return;
-	for (const track of stream.getTracks()) try {
-		track.stop();
-	} catch {}
-}
-function stopMediaStreamOnVideo(videoEl) {
-	if (!videoEl) return;
-	try {
-		videoEl.pause();
-	} catch {}
-	const srcObject = videoEl.srcObject;
-	if (srcObject && typeof MediaStream !== "undefined" && srcObject instanceof MediaStream) stopStreamTracks(srcObject);
-	videoEl.srcObject = null;
-}
-/**
-* Acquires camera stream using primary 1280x720 ideal rear constraints, falling back
-* cleanly to `{ facingMode: 'environment' }` if unsupported, and protecting against
-* permanently pending WebView promises with an explicit timeout that cleans up late streams.
-*/
-async function acquireCameraStreamWithFallback(attemptId, isSessionActive) {
-	const requestWithTimeout = (constraints, label) => new Promise((resolve, reject) => {
-		let settled = false;
-		const timerId = window.setTimeout(() => {
-			if (settled) return;
-			settled = true;
-			logCamDiag(attemptId, `getUserMedia_timeout_${label}`, `timeoutMs=${GET_USER_MEDIA_TIMEOUT_MS}`, "error");
-			const timeoutErr = /* @__PURE__ */ new Error("Camera stream request timed out.");
-			timeoutErr.name = "TimeoutError";
-			reject(timeoutErr);
-		}, GET_USER_MEDIA_TIMEOUT_MS);
-		navigator.mediaDevices.getUserMedia(constraints).then((stream) => {
-			window.clearTimeout(timerId);
-			if (settled || !isSessionActive()) {
-				stopStreamTracks(stream);
-				if (!settled) {
-					settled = true;
-					resolve(stream);
-				}
+		rafIdRef.current = requestAnimationFrame(tick);
+	}, [stopCamera]);
+	const startCamera = (0, import_react.useCallback)(async () => {
+		if (disabled) return;
+		stopCamera("requesting_permission");
+		setErrorMessage(null);
+		setScannerStatus("requesting_permission");
+		const support = await deviceService.checkCameraSupport();
+		if (!mountedRef.current) return;
+		setAvailability(support);
+		if (support !== "available") {
+			setScannerStatus(mapAvailabilityToScannerStatus(support));
+			setErrorMessage(getAvailabilityErrorMessage(support));
+			return;
+		}
+		try {
+			const stream = await requestRearCameraStream();
+			if (!mountedRef.current) {
+				for (const track of stream.getTracks()) try {
+					track.stop();
+				} catch {}
 				return;
 			}
-			settled = true;
-			resolve(stream);
-		}).catch((err) => {
-			window.clearTimeout(timerId);
-			if (settled) return;
-			settled = true;
-			reject(err);
+			const videoEl = videoRef.current;
+			if (!videoEl) {
+				for (const track of stream.getTracks()) try {
+					track.stop();
+				} catch {}
+				throw new Error("Video element is not mounted.");
+			}
+			streamRef.current = stream;
+			videoEl.srcObject = stream;
+			await videoEl.play();
+			if (!mountedRef.current) {
+				stopCamera("idle");
+				return;
+			}
+			setAvailability("available");
+			setIsStreaming(true);
+			setScannerStatus("scanning");
+			startDecodeLoop();
+		} catch (err) {
+			stopCamera("error");
+			if (!mountedRef.current) return;
+			const name = getErrorName(err);
+			if (name === "NotAllowedError" || name === "PermissionDeniedError") {
+				setAvailability("permission_denied");
+				setScannerStatus("permission_denied");
+				setErrorMessage("تم رفض إذن الكاميرا. يرجى السماح بالوصول إلى الكاميرا ثم إعادة المحاولة.");
+			} else if (name === "NotFoundError" || name === "DevicesNotFoundError") {
+				setAvailability("no_device");
+				setScannerStatus("no_device");
+				setErrorMessage("لم يتم العثور على كاميرا متاحة على هذا الجهاز.");
+			} else if (name === "NotReadableError" || name === "AbortError") {
+				setScannerStatus("error");
+				setErrorMessage("الكاميرا قيد الاستخدام من تطبيق آخر حاليًا. أغلق التطبيق الآخر وحاول مجددًا.");
+			} else {
+				setAvailability("unsupported");
+				setScannerStatus("unsupported");
+				setErrorMessage("تعذر تشغيل الكاميرا على هذا الجهاز أو المتصفح.");
+			}
+		}
+	}, [
+		disabled,
+		startDecodeLoop,
+		stopCamera
+	]);
+	(0, import_react.useEffect)(() => {
+		mountedRef.current = true;
+		let active = true;
+		deviceService.checkCameraSupport().then((support) => {
+			if (!active || !mountedRef.current) return;
+			setAvailability(support);
+			setScannerStatus((prev) => {
+				if (prev === "idle") return mapAvailabilityToScannerStatus(support);
+				return prev;
+			});
 		});
-	});
-	try {
-		logCamDiag(attemptId, "getUserMedia_primary_call", "facingMode=ideal:environment 1280x720");
-		return await requestWithTimeout(PRIMARY_CAMERA_CONSTRAINTS, "primary");
-	} catch (err) {
-		if (!isSessionActive() || !isConstraintError(err)) throw err;
-		logCamDiag(attemptId, "getUserMedia_constraint_fallback", formatDiagError(err), "warn");
-		return await requestWithTimeout(FALLBACK_CAMERA_CONSTRAINTS, "fallback");
-	}
+		return () => {
+			active = false;
+			mountedRef.current = false;
+			stopCamera("idle");
+		};
+	}, [stopCamera]);
+	return {
+		videoRef,
+		availability,
+		scannerStatus,
+		isStreaming,
+		errorMessage,
+		startCamera,
+		stopCamera
+	};
 }
-/**
-* Orchestrates camera acquisition and jsQR canvas decoding with strict post-await
-* cancellation checks so stale requests after tab hide, modal close, unmount,
-* timeout, or stop can NEVER keep a camera stream alive.
-*/
-async function runCameraScanSession(deps) {
-	const diagAttempt = deps.attemptId ?? "no-id";
-	let stream = null;
-	let controls = null;
-	let decodedOnce = false;
-	logCamDiag(diagAttempt, "runCameraScanSession_enter");
-	if (!deps.skipRequestingState) deps.onPermissionChange("requesting");
-	try {
-		logCamDiag(diagAttempt, "getUserMedia_call");
-		stream = await deps.getUserMedia();
-		logCamDiag(diagAttempt, "getUserMedia_resolved", `tracks=${stream.getTracks().length}`);
-		if (!deps.isSessionActive()) {
-			logCamDiag(diagAttempt, "session_inactive_after_getUserMedia", "", "warn");
-			stopStreamTracks(stream);
-			deps.onCancelled();
-			return "cancelled";
-		}
-		deps.onPermissionChange("granted");
-		deps.onStreamAcquired(stream);
-		logCamDiag(diagAttempt, "startDecode_call");
-		controls = await deps.startDecode(stream, (decodedText) => {
-			if (decodedOnce || !deps.isSessionActive()) return;
-			decodedOnce = true;
-			logCamDiag(diagAttempt, "jsqr_decoded_callback", `hasPayload=${decodedText.length > 0}`);
-			try {
-				controls?.stop();
-			} catch {}
-			stopStreamTracks(stream);
-			deps.onDecoded(decodedText);
-		});
-		logCamDiag(diagAttempt, "startDecode_resolved");
-		if (!deps.isSessionActive()) {
-			logCamDiag(diagAttempt, "session_inactive_after_startDecode", "", "warn");
-			try {
-				controls.stop();
-			} catch {}
-			stopStreamTracks(stream);
-			deps.onCancelled();
-			return "cancelled";
-		}
-		deps.onControlsAcquired(controls);
-		deps.onScanningStarted();
-		logCamDiag(diagAttempt, "scanning_started");
-		return "started";
-	} catch (err) {
-		logCamDiag(diagAttempt, "runCameraScanSession_catch", formatDiagError(err), "error");
-		if (controls) try {
-			controls.stop();
-		} catch {}
-		stopStreamTracks(stream);
-		if (!deps.isSessionActive()) {
-			logCamDiag(diagAttempt, "session_inactive_in_catch", "", "warn");
-			deps.onCancelled();
-			return "cancelled";
-		}
-		const code = classifyCameraError(err);
-		logCamDiag(diagAttempt, "runCameraScanSession_error_classified", `code=${code}`, "error");
-		deps.onError(code, errorCodeToPermissionState(code));
-		return "error";
-	}
+// src/components/QrCameraScanner.tsx
+function mapToPermissionState(availability, scannerStatus, isStreaming) {
+	if (scannerStatus === "requesting_permission") return "requesting";
+	if (scannerStatus === "permission_denied" || availability === "permission_denied") return "denied";
+	if (scannerStatus === "no_device" || availability === "no_device") return "no_camera";
+	if (scannerStatus === "error") return "camera_busy";
+	if (isStreaming || scannerStatus === "detected" || availability === "available") return "granted";
+	return "not_requested";
 }
 function getPermissionBadgeClass(state) {
 	switch (state) {
@@ -88806,394 +88870,40 @@ function getPermissionBadgeClass(state) {
 function QrCameraScanner({ disabled = false, onDecoded, labels }) {
 	const { language } = useLanguage();
 	const isAr = language === "ar";
-	const videoRef = (0, import_react.useRef)(null);
-	const canvasRef = (0, import_react.useRef)(null);
-	const rafIdRef = (0, import_react.useRef)(null);
-	const controlsRef = (0, import_react.useRef)(null);
-	const activeStreamRef = (0, import_react.useRef)(null);
-	const sessionSeqRef = (0, import_react.useRef)(0);
-	const startingLockRef = (0, import_react.useRef)(false);
-	const mountedRef = (0, import_react.useRef)(true);
-	const resumeAfterSettingsRef = (0, import_react.useRef)(false);
-	const currentAttemptIdRef = (0, import_react.useRef)("init");
 	const onDecodedRef = (0, import_react.useRef)(onDecoded);
 	onDecodedRef.current = onDecoded;
-	const [status, setStatus] = (0, import_react.useState)("idle");
-	const [permissionState, setPermissionState] = (0, import_react.useState)("not_requested");
-	const [errorCode, setErrorCode] = (0, import_react.useState)(null);
-	const [settingsNotice, setSettingsNotice] = (0, import_react.useState)(null);
-	const disabledRef = (0, import_react.useRef)(disabled);
-	disabledRef.current = disabled;
-	const statusRef = (0, import_react.useRef)(status);
-	statusRef.current = status;
-	const startScanningRef = (0, import_react.useRef)(async () => {});
-	const isNativeAndroid = isNativeAndroidCameraBridgeAvailable();
-	const fallbackLabels = {
-		permanentlyDeniedState: isAr ? "مرفوض بشكل دائم" : "Permanently denied",
-		nativeDeniedRationale: isAr ? "يحتاج التطبيق إلى صلاحية الكاميرا لمسح رمز QR فقط. لن يتم طلب صلاحية الميكروفون أو الموقع. اضغط «بدء المسح» لمنح الصلاحية." : "Camera permission is required solely to scan QR codes (no microphone or location is requested). Tap Start Scan to grant permission.",
-		permanentlyDeniedInstructions: isAr ? "تم رفض صلاحية الكاميرا بشكل دائم. افتح إعدادات التطبيق ← الأذونات ← الكاميرا ← اختيار «سماح أثناء استخدام التطبيق»، ثم عُد إلى التطبيق وسيتم فحص الصلاحية واستئناف المسح تلقائيًا." : "Camera permission was permanently denied. Open App Settings → Permissions → Camera → Allow while using the app, then return to resume scanning automatically.",
-		openSettingsButton: isAr ? "فتح إعدادات التطبيق" : "Open App Settings",
-		openSettingsError: isAr ? "تعذر فتح إعدادات التطبيق تلقائيًا. يرجى فتح إعدادات الهاتف ← التطبيقات ← QREZA Admin ← الأذونات ← الكاميرا." : "Could not open app settings automatically. Please open Settings → Apps → QREZA Admin → Permissions → Camera."
-	};
-	const mapNativePermissionState = (0, import_react.useCallback)((res) => {
-		if (res.granted || res.status === "granted") return "granted";
-		if (res.permanentlyDenied || res.status === "permanently_denied") return "permanently_denied";
-		if (res.status === "denied") return "denied";
-		return "not_requested";
-	}, []);
-	const cancelFrameLoop = (0, import_react.useCallback)(() => {
-		if (rafIdRef.current !== null) {
-			cancelAnimationFrame(rafIdRef.current);
-			rafIdRef.current = null;
-		}
-	}, []);
-	const releaseActiveResources = (0, import_react.useCallback)(() => {
-		cancelFrameLoop();
-		if (controlsRef.current) {
-			try {
-				controlsRef.current.stop();
-			} catch {}
-			controlsRef.current = null;
-		}
-		if (activeStreamRef.current) {
-			stopStreamTracks(activeStreamRef.current);
-			activeStreamRef.current = null;
-		}
-		stopMediaStreamOnVideo(videoRef.current);
-		if (canvasRef.current) {
-			canvasRef.current.width = 0;
-			canvasRef.current.height = 0;
-		}
-	}, [cancelFrameLoop]);
-	const invalidateSessionAndRelease = (0, import_react.useCallback)(() => {
-		sessionSeqRef.current += 1;
-		startingLockRef.current = false;
-		releaseActiveResources();
-	}, [releaseActiveResources]);
-	const stopScanning = (0, import_react.useCallback)(() => {
-		invalidateSessionAndRelease();
-		if (mountedRef.current) setStatus("idle");
-	}, [invalidateSessionAndRelease]);
-	(0, import_react.useEffect)(() => {
-		let active = true;
-		let statusObj = null;
-		let removeNativeListener = null;
-		if (isNativeAndroid) {
-			const applyNativeResult = (source, res) => {
-				if (!active || !mountedRef.current) return;
-				const mapped = mapNativePermissionState(res);
-				logCamDiag(currentAttemptIdRef.current, source, `status=${res.status} granted=${res.granted} canRequestAgain=${res.canRequestAgain} permanentlyDenied=${res.permanentlyDenied} mapped=${mapped}`);
-				setPermissionState(mapped);
-				if (mapped === "granted") {
-					setErrorCode((prev) => prev === "permission_denied" ? null : prev);
-					setSettingsNotice(null);
-					if (resumeAfterSettingsRef.current && !disabledRef.current && statusRef.current === "idle") {
-						resumeAfterSettingsRef.current = false;
-						startScanningRef.current();
-					}
-				}
-			};
-			checkNativeCameraPermission(currentAttemptIdRef.current).then((res) => {
-				if (res) applyNativeResult("mount_check_result", res);
-			}).catch((err) => {
-				logCamDiag(currentAttemptIdRef.current, "mount_check_error", formatDiagError(err), "error");
-			});
-			subscribeNativeCameraPermissionChange((res) => {
-				applyNativeResult("native_permission_event", res);
-			}).then((cleanup) => {
-				if (!active) cleanup?.();
-				else removeNativeListener = cleanup;
-			});
-			return () => {
-				active = false;
-				removeNativeListener?.();
-			};
-		}
-		const applyPermission = (state) => {
-			if (!active || !mountedRef.current) return;
-			if (state === "granted") setPermissionState("granted");
-			else if (state === "denied") setPermissionState("denied");
-			else setPermissionState("not_requested");
-		};
-		const handleChange = () => {
-			if (statusObj) applyPermission(statusObj.state);
-		};
-		if (typeof navigator !== "undefined" && navigator.permissions && typeof navigator.permissions.query === "function") navigator.permissions.query({ name: "camera" }).then((res) => {
-			if (!active) return;
-			statusObj = res;
-			applyPermission(res.state);
-			res.addEventListener?.("change", handleChange);
-		}).catch(() => {});
-		return () => {
-			active = false;
-			statusObj?.removeEventListener?.("change", handleChange);
-		};
-	}, [isNativeAndroid, mapNativePermissionState]);
-	const startScanning = (0, import_react.useCallback)(async () => {
-		const attemptId = `scan-${Date.now()}-${sessionSeqRef.current + 1}`;
-		currentAttemptIdRef.current = attemptId;
-		const hasMediaDevices = typeof navigator !== "undefined" && Boolean(navigator.mediaDevices);
-		const hasGetUserMedia = hasMediaDevices && typeof navigator.mediaDevices.getUserMedia === "function";
-		logCamDiag(attemptId, "scan_button_clicked", `disabled=${disabled} status=${status} locked=${startingLockRef.current} permissionState=${permissionState} isNativeAndroid=${isNativeAndroid} isSecureContext=${typeof window !== "undefined" && window.isSecureContext} hasMediaDevices=${hasMediaDevices} hasGetUserMedia=${hasGetUserMedia} hidden=${typeof document !== "undefined" && document.hidden} hasVideoEl=${Boolean(videoRef.current)}`);
-		if (disabled || status === "starting" || status === "scanning" || startingLockRef.current) return;
-		setErrorCode(null);
-		setSettingsNotice(null);
-		if (typeof window === "undefined" || !window.isSecureContext) {
-			logCamDiag(attemptId, "guard_insecure_context", "", "error");
-			setErrorCode("insecure_context");
-			return;
-		}
-		if (typeof navigator === "undefined" || !navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== "function") {
-			logCamDiag(attemptId, "guard_unsupported", "", "error");
-			setErrorCode("unsupported");
-			return;
-		}
-		if (typeof document !== "undefined" && document.hidden) {
-			logCamDiag(attemptId, "guard_document_hidden", "", "warn");
-			return;
-		}
-		const videoEl = videoRef.current;
-		if (!videoEl) {
-			logCamDiag(attemptId, "guard_missing_video_el", "", "error");
-			setErrorCode("unsupported");
-			return;
-		}
-		invalidateSessionAndRelease();
-		startingLockRef.current = true;
-		const sessionId = sessionSeqRef.current;
-		const isSessionActive = () => mountedRef.current && sessionSeqRef.current === sessionId && (typeof document === "undefined" || !document.hidden);
-		setStatus("starting");
-		let nativePermissionGranted = false;
-		try {
-			if (isNativeAndroid) {
-				setPermissionState("requesting");
-				try {
-					logCamDiag(attemptId, "native_request_call");
-					const nativeResult = await requestNativeCameraPermission(attemptId);
-					logCamDiag(attemptId, "native_request_resolved", nativeResult ? `status=${nativeResult.status} granted=${nativeResult.granted} canRequestAgain=${nativeResult.canRequestAgain} permanentlyDenied=${nativeResult.permanentlyDenied}` : "result=null");
-					if (!isSessionActive()) {
-						logCamDiag(attemptId, "session_inactive_after_native_request", "", "warn");
-						if (mountedRef.current) setStatus("idle");
-						return;
-					}
-					if (nativeResult) {
-						const mapped = mapNativePermissionState(nativeResult);
-						setPermissionState(mapped);
-						if (!nativeResult.granted) {
-							logCamDiag(attemptId, "native_request_not_granted", `mapped=${mapped}`, "warn");
-							setStatus("idle");
-							setErrorCode("permission_denied");
-							return;
-						}
-						nativePermissionGranted = true;
-					}
-				} catch (err) {
-					logCamDiag(attemptId, "native_request_error", formatDiagError(err), "error");
-					if (!isSessionActive()) {
-						if (mountedRef.current) setStatus("idle");
-						return;
-					}
-					setPermissionState("denied");
-					setStatus("idle");
-					setErrorCode("permission_denied");
-					return;
-				}
-			}
-			await runCameraScanSession({
-				attemptId,
-				skipRequestingState: nativePermissionGranted,
-				getUserMedia: () => acquireCameraStreamWithFallback(attemptId, isSessionActive),
-				startDecode: async (stream, onResult) => {
-					const videoTracks = stream.getVideoTracks();
-					const firstTrack = videoTracks[0];
-					logCamDiag(attemptId, "jsqr_prepare_stream", `videoTracks=${videoTracks.length} readyState=${firstTrack?.readyState ?? "none"} enabled=${firstTrack?.enabled ?? false} muted=${firstTrack?.muted ?? false}`);
-					videoEl.srcObject = stream;
-					videoEl.playsInline = true;
-					videoEl.muted = true;
-					try {
-						await videoEl.play();
-						logCamDiag(attemptId, "video_play_resolved", `videoW=${videoEl.videoWidth} videoH=${videoEl.videoHeight} readyState=${videoEl.readyState} paused=${videoEl.paused}`);
-					} catch (playErr) {
-						logCamDiag(attemptId, "video_play_error", formatDiagError(playErr), "error");
-						throw playErr;
-					}
-					if (!canvasRef.current) canvasRef.current = document.createElement("canvas");
-					const canvas = canvasRef.current;
-					const ctx = canvas.getContext("2d", { willReadFrequently: true });
-					if (!ctx) throw new Error("Unable to acquire 2D canvas context for QR decoding.");
-					let stopped = false;
-					let lastScanAt = 0;
-					let firstFrameLogged = false;
-					const stopLoop = () => {
-						stopped = true;
-						cancelFrameLoop();
-					};
-					const scanFrame = (timestamp) => {
-						if (stopped || !isSessionActive()) {
-							stopLoop();
-							return;
-						}
-						if (timestamp - lastScanAt >= SCAN_INTERVAL_MS) {
-							lastScanAt = timestamp;
-							const srcW = videoEl.videoWidth;
-							const srcH = videoEl.videoHeight;
-							if (videoEl.readyState >= videoEl.HAVE_CURRENT_DATA && srcW > 0 && srcH > 0) {
-								const scale = Math.min(1, MAX_CANVAS_DIMENSION / Math.max(srcW, srcH));
-								const targetW = Math.max(1, Math.round(srcW * scale));
-								const targetH = Math.max(1, Math.round(srcH * scale));
-								if (canvas.width !== targetW || canvas.height !== targetH) {
-									canvas.width = targetW;
-									canvas.height = targetH;
-								}
-								try {
-									ctx.drawImage(videoEl, 0, 0, targetW, targetH);
-									const imageData = ctx.getImageData(0, 0, targetW, targetH);
-									if (!firstFrameLogged) {
-										firstFrameLogged = true;
-										logCamDiag(attemptId, "jsqr_first_frame_scanned", `videoW=${srcW} videoH=${srcH} canvasW=${targetW} canvasH=${targetH}`);
-									}
-									const decoded = (0, import_jsQR.default)(imageData.data, imageData.width, imageData.height, { inversionAttempts: "attemptBoth" });
-									if (decoded && decoded.data && decoded.data.trim().length > 0) {
-										stopLoop();
-										onResult(decoded.data);
-										return;
-									}
-								} catch (frameErr) {
-									logCamDiag(attemptId, "jsqr_frame_error", formatDiagError(frameErr), "warn");
-								}
-							}
-						}
-						rafIdRef.current = requestAnimationFrame(scanFrame);
-					};
-					rafIdRef.current = requestAnimationFrame(scanFrame);
-					logCamDiag(attemptId, "jsqr_frame_loop_started", `intervalMs=${SCAN_INTERVAL_MS}`);
-					return { stop: stopLoop };
-				},
-				isSessionActive,
-				onPermissionChange: (nextState) => {
-					logCamDiag(attemptId, "ui_permission_state_change", `next=${nextState}`);
-					if (mountedRef.current && sessionSeqRef.current === sessionId) setPermissionState(nextState);
-				},
-				onStreamAcquired: (stream) => {
-					activeStreamRef.current = stream;
-				},
-				onControlsAcquired: (controls) => {
-					controlsRef.current = controls;
-				},
-				onScanningStarted: () => {
-					if (mountedRef.current && sessionSeqRef.current === sessionId) setStatus("scanning");
-				},
-				onDecoded: (rawText) => {
-					invalidateSessionAndRelease();
-					if (mountedRef.current) setStatus("idle");
-					onDecodedRef.current(rawText);
-				},
-				onCancelled: () => {
-					logCamDiag(attemptId, "session_onCancelled", "", "warn");
-					releaseActiveResources();
-					if (mountedRef.current) setStatus("idle");
-				},
-				onError: (code, mappedPermission) => {
-					logCamDiag(attemptId, "session_onError", `code=${code} mappedPermission=${mappedPermission ?? "null"}`, "error");
-					releaseActiveResources();
-					if (mountedRef.current && sessionSeqRef.current === sessionId) {
-						if (mappedPermission) setPermissionState(mappedPermission);
-						setStatus("idle");
-						setErrorCode(code);
-					}
-				}
-			});
-		} finally {
-			if (sessionSeqRef.current === sessionId) startingLockRef.current = false;
-		}
-	}, [
-		cancelFrameLoop,
+	const { videoRef, availability, scannerStatus, isStreaming, errorMessage, startCamera, stopCamera } = useCameraScanner({
 		disabled,
-		invalidateSessionAndRelease,
-		isNativeAndroid,
-		mapNativePermissionState,
-		permissionState,
-		releaseActiveResources,
-		status
-	]);
-	startScanningRef.current = startScanning;
-	const handleOpenAppSettings = (0, import_react.useCallback)(async () => {
-		setSettingsNotice(null);
-		resumeAfterSettingsRef.current = true;
-		try {
-			if (!await openNativeAppSettings() && mountedRef.current) {
-				resumeAfterSettingsRef.current = false;
-				setSettingsNotice(labels.openSettingsError ?? fallbackLabels.openSettingsError);
-			}
-		} catch {
-			if (mountedRef.current) {
-				resumeAfterSettingsRef.current = false;
-				setSettingsNotice(labels.openSettingsError ?? fallbackLabels.openSettingsError);
-			}
+		onQrDetected: (rawValue) => {
+			onDecodedRef.current(rawValue);
 		}
-	}, [fallbackLabels.openSettingsError, labels.openSettingsError]);
-	const recheckNativePermissionOnReturn = (0, import_react.useCallback)(async () => {
-		if (!isNativeAndroid || !mountedRef.current) return;
-		try {
-			const res = await checkNativeCameraPermission(currentAttemptIdRef.current);
-			if (!res || !mountedRef.current) return;
-			const mapped = mapNativePermissionState(res);
-			logCamDiag(currentAttemptIdRef.current, "return_recheck_result", `status=${res.status} granted=${res.granted} mapped=${mapped}`);
-			setPermissionState(mapped);
-			if (mapped === "granted") {
-				setErrorCode((prev) => prev === "permission_denied" ? null : prev);
-				setSettingsNotice(null);
-				if (resumeAfterSettingsRef.current && !disabled && status === "idle") {
-					resumeAfterSettingsRef.current = false;
-					startScanning();
-				}
-			}
-		} catch {}
+	});
+	(0, import_react.useEffect)(() => {
+		if (disabled && (isStreaming || scannerStatus === "requesting_permission")) stopCamera("idle");
 	}, [
 		disabled,
-		isNativeAndroid,
-		mapNativePermissionState,
-		startScanning,
-		status
+		isStreaming,
+		scannerStatus,
+		stopCamera
 	]);
 	(0, import_react.useEffect)(() => {
-		mountedRef.current = true;
 		const handleVisibilityChange = () => {
-			if (document.hidden) stopScanning();
-			else recheckNativePermissionOnReturn();
-		};
-		const handleWindowFocus = () => {
-			if (!document.hidden) recheckNativePermissionOnReturn();
-		};
-		const handlePageHide = () => {
-			invalidateSessionAndRelease();
+			if (document.hidden && (isStreaming || scannerStatus === "requesting_permission")) stopCamera("idle");
 		};
 		document.addEventListener("visibilitychange", handleVisibilityChange);
-		window.addEventListener("focus", handleWindowFocus);
-		window.addEventListener("pagehide", handlePageHide);
-		window.addEventListener("beforeunload", handlePageHide);
 		return () => {
-			mountedRef.current = false;
 			document.removeEventListener("visibilitychange", handleVisibilityChange);
-			window.removeEventListener("focus", handleWindowFocus);
-			window.removeEventListener("pagehide", handlePageHide);
-			window.removeEventListener("beforeunload", handlePageHide);
-			invalidateSessionAndRelease();
-			canvasRef.current = null;
 		};
 	}, [
-		invalidateSessionAndRelease,
-		recheckNativePermissionOnReturn,
-		stopScanning
+		isStreaming,
+		scannerStatus,
+		stopCamera
 	]);
-	(0, import_react.useEffect)(() => {
-		if (disabled && (status === "scanning" || status === "starting")) stopScanning();
-	}, [
-		disabled,
-		status,
-		stopScanning
-	]);
-	const permissionStatusText = permissionState === "permanently_denied" ? labels.permissionStates.permanently_denied ?? fallbackLabels.permanentlyDeniedState : labels.permissionStates[permissionState];
+	const permissionState = mapToPermissionState(availability, scannerStatus, isStreaming);
+	const permissionStatusText = permissionState === "permanently_denied" ? labels.permissionStates.permanently_denied ?? labels.permissionStates.denied : labels.permissionStates[permissionState];
+	const isStarting = scannerStatus === "requesting_permission";
+	const isScanning = isStreaming || scannerStatus === "scanning" || scannerStatus === "no_code_yet";
+	const noCodeHint = isAr ? "لم يتم التقاط رمز QR بعد. ثبّت الهاتف وقرّب الكاميرا من الرمز مع إضاءة مناسبة." : "No QR code detected yet. Hold steady and point the camera clearly at the QR code.";
 	const PermissionIcon = permissionState === "granted" ? CircleCheck : permissionState === "requesting" ? LoaderCircle : permissionState === "denied" || permissionState === "permanently_denied" || permissionState === "no_camera" || permissionState === "camera_busy" ? ShieldAlert : ShieldQuestionMark;
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 		className: "space-y-3 rounded-lg border border-[#b89024]/30 bg-slate-50/70 p-3 dark:border-[#D4AF37]/25 dark:bg-slate-800/40",
@@ -89218,66 +88928,52 @@ function QrCameraScanner({ disabled = false, onDecoded, labels }) {
 				children: [
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("video", {
 						ref: videoRef,
-						className: `h-full w-full object-cover transition-opacity duration-150 ${status === "scanning" ? "opacity-100" : "pointer-events-none opacity-0"}`,
 						playsInline: true,
 						muted: true,
-						autoPlay: true
+						className: isStreaming ? "h-full w-full object-cover" : "hidden"
 					}),
-					status !== "scanning" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					!isStreaming && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 						className: "absolute inset-0 flex flex-col items-center justify-center gap-2 px-4 text-center text-slate-300",
-						children: status === "starting" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "h-7 w-7 animate-spin text-[#E2C15A]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						children: isStarting ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "h-7 w-7 animate-spin text-[#E2C15A]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 							className: "text-xs",
-							children: permissionState === "requesting" ? labels.permissionStates.requesting : labels.starting
+							children: labels.permissionStates.requesting
 						})] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Camera, { className: "h-8 w-8 text-[#D4AF37]/80" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 							className: "text-xs text-slate-400",
 							children: labels.permissionHint
 						})] })
 					}),
-					status === "scanning" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					isStreaming && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 						className: "pointer-events-none absolute inset-0 flex items-center justify-center",
 						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "h-44 w-44 rounded-xl border-2 border-[#D4AF37] shadow-[0_0_0_9999px_rgba(0,0,0,0.35)]" })
 					})
 				]
 			}),
-			status === "scanning" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+			isScanning && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 				className: "text-xs font-medium text-[#8a680d] dark:text-[#E2C15A]",
-				children: labels.scanningHint
+				children: scannerStatus === "no_code_yet" ? noCodeHint : labels.scanningHint
 			}),
-			(permissionState === "denied" || permissionState === "permanently_denied") && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			(scannerStatus === "permission_denied" || availability === "permission_denied") && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				role: "alert",
-				className: "space-y-2 rounded-lg border border-amber-300/70 bg-amber-50 px-3 py-2.5 text-xs text-amber-900 dark:border-amber-700/60 dark:bg-amber-950/40 dark:text-amber-200",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "flex items-start gap-2",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShieldAlert, { className: "mt-0.5 h-4 w-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: isNativeAndroid ? permissionState === "permanently_denied" ? labels.permanentlyDeniedInstructions ?? fallbackLabels.permanentlyDeniedInstructions : labels.nativeDeniedRationale ?? fallbackLabels.nativeDeniedRationale : labels.deniedInstructions })]
-				}), isNativeAndroid && permissionState === "permanently_denied" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-					type: "button",
-					onClick: () => void handleOpenAppSettings(),
-					className: "inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-lg border border-amber-500/50 bg-white px-3 py-1.5 text-xs font-semibold text-amber-900 transition-colors hover:bg-amber-100 dark:border-amber-500/40 dark:bg-slate-900 dark:text-amber-200 dark:hover:bg-amber-900/40",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Settings, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: labels.openSettingsButton ?? fallbackLabels.openSettingsButton })]
-				})]
+				className: "flex items-start gap-2 rounded-lg border border-amber-300/70 bg-amber-50 px-3 py-2.5 text-xs text-amber-900 dark:border-amber-700/60 dark:bg-amber-950/40 dark:text-amber-200",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShieldAlert, { className: "mt-0.5 h-4 w-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: labels.deniedInstructions })]
 			}),
-			settingsNotice && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				role: "alert",
-				className: "flex items-start gap-2 rounded-lg border border-amber-300/70 bg-amber-50 px-3 py-2 text-xs text-amber-900 dark:border-amber-700/60 dark:bg-amber-950/40 dark:text-amber-200",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleAlert, { className: "mt-0.5 h-4 w-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: settingsNotice })]
-			}),
-			errorCode && !(isNativeAndroid && errorCode === "permission_denied") && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			errorMessage && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				role: "alert",
 				className: "flex items-start gap-2 rounded-lg border border-red-300/60 bg-red-50 px-3 py-2 text-xs text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleAlert, { className: "mt-0.5 h-4 w-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: labels.errors[errorCode] })]
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleAlert, { className: "mt-0.5 h-4 w-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: errorMessage })]
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				className: "flex flex-wrap items-center gap-2",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 					type: "button",
-					disabled: disabled || status === "starting" || status === "scanning",
-					onClick: () => void startScanning(),
+					disabled: disabled || isStarting || isStreaming,
+					onClick: () => void startCamera(),
 					className: "inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-lg bg-[#D4AF37] px-3.5 py-1.5 text-xs font-semibold text-[#070709] transition-colors hover:bg-[#E2C15A] disabled:cursor-not-allowed disabled:opacity-60",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Camera, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: labels.startButton })]
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 					type: "button",
-					disabled: status === "idle",
-					onClick: stopScanning,
+					disabled: !isStarting && !isStreaming,
+					onClick: () => stopCamera("idle"),
 					className: "inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-lg border border-[#b89024]/30 bg-white px-3.5 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-[#D4AF37]/10 disabled:cursor-not-allowed disabled:opacity-60 dark:border-[#D4AF37]/25 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-[#D4AF37]/12",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CameraOff, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: labels.stopButton })]
 				})]
