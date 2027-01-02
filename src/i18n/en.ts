@@ -49,6 +49,7 @@ export const en: TranslationDictionary = {
     restaurantRecords: 'Restaurant Records',
     restaurantMenu: 'Menu Management',
     restaurantTables: 'Table Management',
+    restaurantSubscriptions: 'Restaurant Subscriptions',
     settings: 'Settings',
     collapseSidebar: 'Collapse',
     expandSidebar: 'Expand',

@@ -40,3 +40,12 @@ export {
   visitorProtectionService,
   WebCapacitorDeviceService,
 };
+
+export {
+  adminSubscriptionService,
+  restaurantPlanAssignmentService,
+  subscriptionApprovalService,
+  subscriptionExpirationService,
+  subscriptionNotificationService,
+  subscriptionRenewalService,
+} from './subscriptions';

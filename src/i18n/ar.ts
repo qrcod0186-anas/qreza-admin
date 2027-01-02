@@ -47,6 +47,7 @@ export const ar = {
     restaurantRecords: 'سجلات المطاعم',
     restaurantMenu: 'إدارة المنيو',
     restaurantTables: 'إدارة الطاولات',
+    restaurantSubscriptions: 'اشتراكات المطاعم',
     settings: 'الإعدادات',
     collapseSidebar: 'طي القائمة',
     expandSidebar: 'توسيع القائمة',

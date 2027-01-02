@@ -5,6 +5,7 @@ import {
   ArrowUpCircle,
   Building2,
   ClipboardList,
+  CreditCard,
   FileClock,
   Layers,
   LayoutDashboard,
@@ -37,6 +38,7 @@ export type NavTranslationKey =
   | 'restaurantRecords'
   | 'restaurantMenu'
   | 'restaurantTables'
+  | 'restaurantSubscriptions'
   | 'settings';
 
 export interface NavSubItemConfig {
@@ -91,6 +93,13 @@ export const NAV_ITEMS: NavItemConfig[] = [
         requiredPermission: 'restaurants.manage',
       },
     ],
+  },
+  {
+    id: 'restaurant-subscriptions',
+    translationKey: 'restaurantSubscriptions',
+    icon: CreditCard,
+    group: 'operations',
+    requiredPermission: 'restaurants.manage',
   },
   { id: 'deleted-accounts', translationKey: 'deletedAccounts', icon: ArchiveRestore, group: 'governance' },
   { id: 'services', translationKey: 'services', icon: Layers, group: 'core' },
