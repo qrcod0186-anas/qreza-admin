@@ -6,8 +6,8 @@ import type {
   RestaurantSubscriptionGrantRecord,
   RestaurantSubscriptionOverview,
   RestaurantSubscriptionRecord,
+  SubscriptionBillingIntervalUnit,
   SubscriptionDashboardCounts,
-  SubscriptionDurationUnit,
   SubscriptionErrorCategory,
   SubscriptionEventRecord,
   SubscriptionGrantType,
@@ -33,6 +33,17 @@ import {
 export const SUPABASE_PROJECT_REF = 'upelseojppxdafoahudi';
 export const REQUIRED_SUBSCRIPTION_PERMISSION = 'subscriptions.manage' as const;
 export const RESTAURANT_MINIMAL_PROJECTION = 'id, restaurant_name, registration_status' as const;
+
+export const SUBSCRIPTION_PLAN_SELECT_COLUMNS =
+  'id, plan_code, name_ar, name_en, description, price_amount, currency_code, billing_interval_unit, billing_interval_count, features, limits, is_active, is_public, created_by, created_at, updated_at' as const;
+
+export const ALLOWED_BILLING_INTERVAL_UNITS: readonly SubscriptionBillingIntervalUnit[] = [
+  'day',
+  'month',
+  'year',
+] as const;
+
+export const PLAN_CODE_PATTERN = /^[a-z0-9_-]+$/;
 
 export interface SupabaseQueryErrorLike {
   message?: string;
@@ -85,6 +96,10 @@ export class SubscriptionIntegrationError extends SupabaseIntegrationError {
   }
 }
 
+export function isPlainJsonObject(value: unknown): value is Record<string, unknown> {
+  return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+}
+
 export function classifySupabaseError(
   error: SupabaseQueryErrorLike | null | undefined,
 ): SubscriptionErrorCategory {
@@ -112,7 +127,7 @@ export function classifySupabaseError(
   if (
     code === '42P01' ||
     code === 'PGRST205' ||
-    msg.includes('relation') && msg.includes('does not exist') ||
+    (msg.includes('relation') && msg.includes('does not exist')) ||
     msg.includes('could not find the table') ||
     msg.includes('does not exist')
   ) {
@@ -128,6 +143,55 @@ export function classifySupabaseError(
     return 'not_configured';
   }
   return 'unknown';
+}
+
+function buildPlanMutationError(
+  error: SupabaseQueryErrorLike,
+  fallbackMessage: string,
+): SubscriptionIntegrationError {
+  const category = classifySupabaseError(error);
+  const rawMessage = error.message || fallbackMessage;
+  const detailsText = error.details ? ` (${error.details})` : '';
+
+  if (category === 'unique_constraint') {
+    return new SubscriptionIntegrationError(
+      `Duplicate plan_code or unique constraint violation: ${rawMessage}${detailsText}`,
+      category,
+      error.code,
+      'subscription_plans',
+    );
+  }
+  if (category === 'permission_denied') {
+    return new SubscriptionIntegrationError(
+      `RLS / permission denied on subscription_plans: ${rawMessage}${detailsText}`,
+      category,
+      error.code,
+      'subscription_plans',
+    );
+  }
+  if (category === 'column_mismatch') {
+    return new SubscriptionIntegrationError(
+      `Column mismatch on subscription_plans: ${rawMessage}${detailsText}`,
+      category,
+      error.code,
+      'subscription_plans',
+    );
+  }
+  if (category === 'check_constraint') {
+    return new SubscriptionIntegrationError(
+      `Database constraint violation on subscription_plans: ${rawMessage}${detailsText}`,
+      category,
+      error.code,
+      'subscription_plans',
+    );
+  }
+
+  return new SubscriptionIntegrationError(
+    `${rawMessage}${detailsText}`,
+    category,
+    error.code,
+    'subscription_plans',
+  );
 }
 
 export function hasSubscriptionsManagePermission(
@@ -195,6 +259,7 @@ export function assertAllowedSubscriptionTable(
 function parseNullableNumber(rec: DbRecord, keys: string[]): number | null {
   for (const key of keys) {
     const val = rec[key];
+    if (val === null || val === undefined) continue;
     if (typeof val === 'number' && Number.isFinite(val)) return val;
     if (typeof val === 'string' && val.trim() !== '') {
       const parsed = Number(val);
@@ -204,127 +269,141 @@ function parseNullableNumber(rec: DbRecord, keys: string[]): number | null {
   return null;
 }
 
-function parseFeatures(rec: DbRecord): string[] {
-  const raw = rec.features ?? rec.plan_features ?? rec.included_features;
-  if (Array.isArray(raw)) {
-    return raw
-      .map((item) => {
-        if (typeof item === 'string') return item.trim();
-        if (item && typeof item === 'object') {
-          const obj = item as Record<string, unknown>;
-          return String(obj.label ?? obj.name ?? obj.key ?? JSON.stringify(obj));
-        }
-        return String(item);
-      })
+export function normalizeBillingIntervalUnit(raw: unknown): SubscriptionBillingIntervalUnit {
+  const normalized = String(raw ?? '').trim().toLowerCase();
+  if (normalized === 'day' || normalized === 'days') return 'day';
+  if (normalized === 'year' || normalized === 'years') return 'year';
+  return 'month';
+}
+
+export function formatDurationLabel(
+  count: number,
+  unit: SubscriptionBillingIntervalUnit,
+  language: 'ar' | 'en' = 'en',
+): string {
+  if (language === 'ar') {
+    if (unit === 'day') {
+      if (count === 1) return 'يوم واحد';
+      if (count === 2) return 'يومان';
+      return `${count} ${count <= 10 ? 'أيام' : 'يومًا'}`;
+    }
+    if (unit === 'year') {
+      if (count === 1) return 'سنة واحدة';
+      if (count === 2) return 'سنتان';
+      return `${count} ${count <= 10 ? 'سنوات' : 'سنة'}`;
+    }
+    if (count === 1) return 'شهر واحد';
+    if (count === 2) return 'شهران';
+    return `${count} ${count <= 10 ? 'أشهر' : 'شهرًا'}`;
+  }
+  return `${count} ${count === 1 ? unit : `${unit}s`}`;
+}
+
+export function parseDuration(rec: DbRecord): {
+  billingIntervalCount: number;
+  billingIntervalUnit: SubscriptionBillingIntervalUnit;
+  label: string;
+} {
+  const billingIntervalUnit = normalizeBillingIntervalUnit(rec.billing_interval_unit);
+  const rawCount = parseNullableNumber(rec, ['billing_interval_count']);
+  const billingIntervalCount =
+    rawCount !== null && Number.isFinite(rawCount) && rawCount > 0 ? Math.trunc(rawCount) : 1;
+
+  return {
+    billingIntervalCount,
+    billingIntervalUnit,
+    label: formatDurationLabel(billingIntervalCount, billingIntervalUnit, 'en'),
+  };
+}
+
+function extractFeatureItems(obj: Record<string, unknown>): string[] {
+  if (Array.isArray(obj.items)) {
+    return obj.items
+      .map((item) => (typeof item === 'string' ? item.trim() : String(item ?? '').trim()))
       .filter((s) => s.length > 0);
   }
-  if (raw && typeof raw === 'object') {
-    return Object.entries(raw as Record<string, unknown>)
-      .filter(([, value]) => Boolean(value))
-      .map(([key, value]) => (value === true ? key : `${key}: ${String(value)}`));
+  return Object.entries(obj)
+    .filter(([, value]) => Boolean(value))
+    .map(([key, value]) => (value === true ? key : `${key}: ${String(value)}`));
+}
+
+/**
+ * Normalizes `public.subscription_plans.features` into a guaranteed JSON object
+ * plus an array of display items for the UI.
+ */
+export function parseFeatures(rec: DbRecord): {
+  object: Record<string, unknown>;
+  items: string[];
+} {
+  const raw = rec.features;
+  if (isPlainJsonObject(raw)) {
+    const obj = { ...raw };
+    return {
+      object: obj,
+      items: extractFeatureItems(obj),
+    };
   }
   if (typeof raw === 'string' && raw.trim().length > 0) {
     try {
       const parsed = JSON.parse(raw) as unknown;
+      if (isPlainJsonObject(parsed)) {
+        const obj = { ...parsed };
+        return {
+          object: obj,
+          items: extractFeatureItems(obj),
+        };
+      }
       if (Array.isArray(parsed)) {
-        return parsed.map((v) => String(v).trim()).filter(Boolean);
+        const items = parsed.map((v) => String(v ?? '').trim()).filter(Boolean);
+        return { object: { items }, items };
       }
     } catch {
-      return raw
+      const items = raw
         .split('\n')
         .map((s) => s.trim())
         .filter(Boolean);
+      return { object: { items }, items };
     }
   }
-  return [];
+  if (Array.isArray(raw)) {
+    const items = raw.map((v) => String(v ?? '').trim()).filter(Boolean);
+    return { object: { items }, items };
+  }
+  return { object: { items: [] }, items: [] };
 }
 
-function parseLimits(rec: DbRecord): Record<string, unknown> {
-  const raw = rec.limits ?? rec.plan_limits ?? rec.quotas;
-  if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
-    return { ...(raw as Record<string, unknown>) };
+/**
+ * Helper used by the UI and tests to convert feature item lines into the canonical
+ * JSON object stored in `public.subscription_plans.features`.
+ */
+export function buildFeaturesObject(
+  items: readonly string[],
+  existingObject?: Record<string, unknown> | null,
+): Record<string, unknown> {
+  const cleaned = items.map((s) => s.trim()).filter((s) => s.length > 0);
+  const base: Record<string, unknown> = isPlainJsonObject(existingObject)
+    ? { ...existingObject }
+    : {};
+  base.items = cleaned;
+  return base;
+}
+
+export function parseLimits(rec: DbRecord): Record<string, unknown> {
+  const raw = rec.limits;
+  if (isPlainJsonObject(raw)) {
+    return { ...raw };
   }
   if (typeof raw === 'string' && raw.trim().startsWith('{')) {
     try {
       const parsed = JSON.parse(raw) as unknown;
-      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-        return parsed as Record<string, unknown>;
+      if (isPlainJsonObject(parsed)) {
+        return { ...parsed };
       }
     } catch {
       return {};
     }
   }
-  const derived: Record<string, unknown> = {};
-  for (const key of [
-    'max_cards',
-    'max_tables',
-    'max_menu_items',
-    'max_branches',
-    'max_staff',
-  ]) {
-    if (key in rec && rec[key] !== undefined && rec[key] !== null) {
-      derived[key] = rec[key];
-    }
-  }
-  return derived;
-}
-
-function parseDuration(rec: DbRecord): {
-  value: number | null;
-  unit: SubscriptionDurationUnit;
-  label: string;
-} {
-  const explicitUnit = pickNullableString(rec, [
-    'duration_unit',
-    'billing_interval',
-    'interval',
-    'billing_cycle',
-  ])?.toLowerCase();
-
-  const days = parseNullableNumber(rec, ['duration_days', 'period_days', 'trial_days']);
-  if (days !== null) {
-    if (days % 365 === 0 && days >= 365) {
-      return { value: days / 365, unit: 'years', label: `${days / 365}y (${days}d)` };
-    }
-    return { value: days, unit: 'days', label: `${days}d` };
-  }
-
-  const months = parseNullableNumber(rec, ['duration_months', 'period_months', 'interval_months']);
-  if (months !== null) {
-    return { value: months, unit: 'months', label: `${months}m` };
-  }
-
-  const years = parseNullableNumber(rec, ['duration_years']);
-  if (years !== null) {
-    return { value: years, unit: 'years', label: `${years}y` };
-  }
-
-  const genericValue = parseNullableNumber(rec, ['duration_value', 'interval_count', 'duration']);
-  if (explicitUnit === 'day' || explicitUnit === 'days' || explicitUnit === 'daily') {
-    return {
-      value: genericValue ?? 1,
-      unit: 'days',
-      label: `${genericValue ?? 1}d`,
-    };
-  }
-  if (explicitUnit === 'year' || explicitUnit === 'years' || explicitUnit === 'yearly' || explicitUnit === 'annual') {
-    return {
-      value: genericValue ?? 1,
-      unit: 'years',
-      label: `${genericValue ?? 1}y`,
-    };
-  }
-  if (explicitUnit === 'month' || explicitUnit === 'months' || explicitUnit === 'monthly') {
-    return {
-      value: genericValue ?? 1,
-      unit: 'months',
-      label: `${genericValue ?? 1}m`,
-    };
-  }
-  if (genericValue !== null) {
-    return { value: genericValue, unit: 'months', label: `${genericValue}m` };
-  }
-  return { value: null, unit: 'months', label: '—' };
+  return {};
 }
 
 export function normalizeGrantType(raw: string): SubscriptionGrantType {
@@ -340,27 +419,36 @@ export function normalizeGrantType(raw: string): SubscriptionGrantType {
 
 export function mapPlanRow(rawInput: unknown): SubscriptionPlanRecord {
   const raw = asRecord(rawInput);
+  const planCode = pickString(raw, ['plan_code'], '');
+  const nameAr = pickString(raw, ['name_ar'], '');
+  const nameEn = pickNullableString(raw, ['name_en']);
   const duration = parseDuration(raw);
+  const parsedFeatures = parseFeatures(raw);
+  const isActive = pickBoolean(raw, ['is_active'], true);
+  const isPublic = pickBoolean(raw, ['is_public'], true);
+  const rawCurrency = pickNullableString(raw, ['currency_code']);
 
   return {
-    id: pickString(raw, ['id', 'plan_id']),
-    name: pickString(raw, ['name', 'plan_name', 'name_ar', 'title'], ''),
-    description: pickString(raw, ['description', 'description_ar', 'summary'], ''),
-    price: parseNullableNumber(raw, ['price', 'monthly_price', 'amount', 'price_amount']),
-    currency: pickString(raw, ['currency', 'currency_code'], 'USD'),
-    durationValue: duration.value,
-    durationUnit: duration.unit,
+    id: pickString(raw, ['id']),
+    planCode,
+    nameAr,
+    nameEn,
+    name: nameAr || nameEn || planCode,
+    description: pickString(raw, ['description'], ''),
+    priceAmount: parseNullableNumber(raw, ['price_amount']),
+    currencyCode: rawCurrency ? rawCurrency.toUpperCase() : null,
+    billingIntervalUnit: duration.billingIntervalUnit,
+    billingIntervalCount: duration.billingIntervalCount,
     durationLabel: duration.label,
-    features: parseFeatures(raw),
+    features: parsedFeatures.object,
+    featureItems: parsedFeatures.items,
     limits: parseLimits(raw),
-    isActive: pickBoolean(raw, ['is_active', 'active', 'enabled'], true),
-    isVisibleToRestaurants: pickBoolean(
-      raw,
-      ['is_visible_to_restaurants', 'visible_to_restaurants', 'is_visible', 'is_public', 'public'],
-      true,
-    ),
-    createdAt: pickNullableString(raw, ['created_at', 'createdAt']),
-    updatedAt: pickNullableString(raw, ['updated_at', 'updatedAt']),
+    isActive,
+    isPublic,
+    isVisibleToRestaurants: isPublic,
+    createdBy: pickNullableString(raw, ['created_by']),
+    createdAt: pickNullableString(raw, ['created_at']),
+    updatedAt: pickNullableString(raw, ['updated_at']),
     raw,
   };
 }
@@ -435,10 +523,7 @@ export function mapPaymentRow(rawInput: unknown): SubscriptionPaymentRecord {
 export function mapEventRow(rawInput: unknown): SubscriptionEventRecord {
   const raw = asRecord(rawInput);
   const rawPayload = raw.payload ?? raw.metadata ?? raw.details ?? raw.data;
-  const payload =
-    rawPayload && typeof rawPayload === 'object' && !Array.isArray(rawPayload)
-      ? (rawPayload as Record<string, unknown>)
-      : null;
+  const payload = isPlainJsonObject(rawPayload) ? { ...rawPayload } : null;
 
   return {
     id: pickString(raw, ['id', 'event_id']),
@@ -454,122 +539,191 @@ export function mapEventRow(rawInput: unknown): SubscriptionEventRecord {
   };
 }
 
-function durationToDays(value: number, unit: SubscriptionDurationUnit): number {
-  if (unit === 'days') return Math.round(value);
-  if (unit === 'months') return Math.round(value * 30);
-  return Math.round(value * 365);
-}
-
-function durationToMonths(value: number, unit: SubscriptionDurationUnit): number {
-  if (unit === 'months') return Math.round(value);
-  if (unit === 'years') return Math.round(value * 12);
-  return Math.max(1, Math.round(value / 30));
-}
-
-function validatePlanInput(input: UpsertSubscriptionPlanInput): void {
-  if (!input.name.trim()) {
-    throw new SubscriptionIntegrationError('Plan name is required.', 'validation', 'VALIDATION');
-  }
-  if (!Number.isFinite(input.price) || input.price < 0) {
+function validatePlanCommonFields(input: UpsertSubscriptionPlanInput): {
+  nameAr: string;
+  nameEn: string | null;
+  description: string | null;
+  priceAmount: number | null;
+  currencyCode: string | null;
+  billingIntervalUnit: SubscriptionBillingIntervalUnit;
+  billingIntervalCount: number;
+  features: Record<string, unknown>;
+  limits: Record<string, unknown>;
+  isActive: boolean;
+  isPublic: boolean;
+} {
+  const nameAr = (input.nameAr ?? '').trim();
+  if (!nameAr) {
     throw new SubscriptionIntegrationError(
-      'Plan price must be a non-negative number.',
+      'Arabic plan name (name_ar) is required.',
       'validation',
       'VALIDATION',
+      'subscription_plans',
     );
   }
-  if (!input.currency.trim()) {
-    throw new SubscriptionIntegrationError(
-      'Plan currency is required.',
-      'validation',
-      'VALIDATION',
-    );
-  }
-  if (!Number.isFinite(input.durationValue) || input.durationValue <= 0) {
-    throw new SubscriptionIntegrationError(
-      'Plan duration must be greater than zero.',
-      'validation',
-      'VALIDATION',
-    );
-  }
-}
 
-/**
- * Builds a plan write payload without inventing columns when an existing row snapshot
- * reveals the live table's actual column keys.
- */
-export function buildPlanWritePayload(input: UpsertSubscriptionPlanInput): Record<string, unknown> {
-  validatePlanInput(input);
-  const existing = input.existingRaw;
-  const payload: Record<string, unknown> = {};
+  const nameEnRaw = (input.nameEn ?? '').trim();
+  const nameEn = nameEnRaw.length > 0 ? nameEnRaw : null;
 
-  if (existing && Object.keys(existing).length > 0) {
-    if ('name' in existing) payload.name = input.name.trim();
-    else if ('plan_name' in existing) payload.plan_name = input.name.trim();
-    else if ('name_ar' in existing) payload.name_ar = input.name.trim();
-    else payload.name = input.name.trim();
+  const descriptionRaw = (input.description ?? '').trim();
+  const description = descriptionRaw.length > 0 ? descriptionRaw : null;
 
-    if ('description' in existing) payload.description = input.description.trim();
-    else if ('description_ar' in existing) payload.description_ar = input.description.trim();
-    else if ('summary' in existing) payload.summary = input.description.trim();
-
-    if ('price' in existing) payload.price = input.price;
-    else if ('monthly_price' in existing) payload.monthly_price = input.price;
-    else if ('amount' in existing) payload.amount = input.price;
-    else if ('price_amount' in existing) payload.price_amount = input.price;
-
-    if ('currency' in existing) payload.currency = input.currency.trim().toUpperCase();
-    else if ('currency_code' in existing) payload.currency_code = input.currency.trim().toUpperCase();
-
-    if ('duration_days' in existing) {
-      payload.duration_days = durationToDays(input.durationValue, input.durationUnit);
-    } else if ('period_days' in existing) {
-      payload.period_days = durationToDays(input.durationValue, input.durationUnit);
-    } else if ('duration_months' in existing) {
-      payload.duration_months = durationToMonths(input.durationValue, input.durationUnit);
-    } else if ('period_months' in existing) {
-      payload.period_months = durationToMonths(input.durationValue, input.durationUnit);
-    } else {
-      if ('duration_value' in existing) payload.duration_value = input.durationValue;
-      if ('duration_unit' in existing) payload.duration_unit = input.durationUnit;
-      if ('billing_interval' in existing) payload.billing_interval = input.durationUnit;
+  let priceAmount: number | null = null;
+  if (input.priceAmount !== null && input.priceAmount !== undefined) {
+    if (typeof input.priceAmount !== 'number' || !Number.isFinite(input.priceAmount) || input.priceAmount < 0) {
+      throw new SubscriptionIntegrationError(
+        'Plan price (price_amount) must be a non-negative number.',
+        'validation',
+        'VALIDATION',
+        'subscription_plans',
+      );
     }
+    priceAmount = input.priceAmount;
+  }
 
-    if ('features' in existing) payload.features = input.features;
-    else if ('plan_features' in existing) payload.plan_features = input.features;
+  const rawCurrency = (input.currencyCode ?? '').trim().toUpperCase();
+  if (priceAmount !== null && !rawCurrency) {
+    throw new SubscriptionIntegrationError(
+      'Currency code (currency_code) is required when price_amount is provided.',
+      'validation',
+      'VALIDATION',
+      'subscription_plans',
+    );
+  }
+  const currencyCode = rawCurrency.length > 0 ? rawCurrency : null;
 
-    if ('limits' in existing) payload.limits = input.limits;
-    else if ('plan_limits' in existing) payload.plan_limits = input.limits;
-    else if ('quotas' in existing) payload.quotas = input.limits;
+  if (!ALLOWED_BILLING_INTERVAL_UNITS.includes(input.billingIntervalUnit)) {
+    throw new SubscriptionIntegrationError(
+      'Billing interval unit (billing_interval_unit) must be "day", "month", or "year".',
+      'validation',
+      'VALIDATION',
+      'subscription_plans',
+    );
+  }
 
-    if ('is_active' in existing) payload.is_active = input.isActive;
-    else if ('active' in existing) payload.active = input.isActive;
-    else if ('enabled' in existing) payload.enabled = input.isActive;
+  if (
+    typeof input.billingIntervalCount !== 'number' ||
+    !Number.isInteger(input.billingIntervalCount) ||
+    input.billingIntervalCount <= 0
+  ) {
+    throw new SubscriptionIntegrationError(
+      'Billing interval count (billing_interval_count) must be an integer greater than zero.',
+      'validation',
+      'VALIDATION',
+      'subscription_plans',
+    );
+  }
 
-    if ('is_visible_to_restaurants' in existing) {
-      payload.is_visible_to_restaurants = input.isVisibleToRestaurants;
-    } else if ('visible_to_restaurants' in existing) {
-      payload.visible_to_restaurants = input.isVisibleToRestaurants;
-    } else if ('is_visible' in existing) {
-      payload.is_visible = input.isVisibleToRestaurants;
-    } else if ('is_public' in existing) {
-      payload.is_public = input.isVisibleToRestaurants;
-    }
+  if (!isPlainJsonObject(input.features)) {
+    throw new SubscriptionIntegrationError(
+      'Features must be a JSON object (e.g. { "items": [...] }), not an array or primitive value.',
+      'validation',
+      'VALIDATION',
+      'subscription_plans',
+    );
+  }
 
-    return payload;
+  if (!isPlainJsonObject(input.limits)) {
+    throw new SubscriptionIntegrationError(
+      'Limits must be a JSON object, not an array or primitive value.',
+      'validation',
+      'VALIDATION',
+      'subscription_plans',
+    );
   }
 
   return {
-    name: input.name.trim(),
-    description: input.description.trim(),
-    price: input.price,
-    currency: input.currency.trim().toUpperCase(),
-    duration_value: input.durationValue,
-    duration_unit: input.durationUnit,
-    features: input.features,
-    limits: input.limits,
-    is_active: input.isActive,
-    is_visible_to_restaurants: input.isVisibleToRestaurants,
+    nameAr,
+    nameEn,
+    description,
+    priceAmount,
+    currencyCode,
+    billingIntervalUnit: input.billingIntervalUnit,
+    billingIntervalCount: input.billingIntervalCount,
+    features: { ...input.features },
+    limits: { ...input.limits },
+    isActive: Boolean(input.isActive),
+    isPublic: Boolean(input.isPublic),
   };
+}
+
+/**
+ * Builds the exact INSERT payload for `public.subscription_plans`.
+ * Never sends `id`, `created_at`, `updated_at`, or legacy column names.
+ */
+export function buildPlanInsertPayload(
+  input: UpsertSubscriptionPlanInput,
+): Record<string, unknown> {
+  const planCode = (input.planCode ?? '').trim();
+  if (!planCode) {
+    throw new SubscriptionIntegrationError(
+      'Plan code (plan_code) is required.',
+      'validation',
+      'VALIDATION',
+      'subscription_plans',
+    );
+  }
+  if (!PLAN_CODE_PATTERN.test(planCode)) {
+    throw new SubscriptionIntegrationError(
+      'plan_code may only contain lowercase English letters (a-z), digits (0-9), hyphens (-), and underscores (_).',
+      'validation',
+      'VALIDATION',
+      'subscription_plans',
+    );
+  }
+
+  const common = validatePlanCommonFields(input);
+
+  return {
+    plan_code: planCode,
+    name_ar: common.nameAr,
+    name_en: common.nameEn,
+    description: common.description,
+    price_amount: common.priceAmount,
+    currency_code: common.currencyCode,
+    billing_interval_unit: common.billingIntervalUnit,
+    billing_interval_count: common.billingIntervalCount,
+    features: common.features,
+    limits: common.limits,
+    is_active: common.isActive,
+    is_public: common.isPublic,
+  };
+}
+
+/**
+ * Builds the exact UPDATE payload for `public.subscription_plans`.
+ * Never changes `plan_code` and never sends `id`, `created_at`, `updated_at`, or legacy column names.
+ */
+export function buildPlanUpdatePayload(
+  input: UpsertSubscriptionPlanInput,
+): Record<string, unknown> {
+  const common = validatePlanCommonFields(input);
+
+  return {
+    name_ar: common.nameAr,
+    name_en: common.nameEn,
+    description: common.description,
+    price_amount: common.priceAmount,
+    currency_code: common.currencyCode,
+    billing_interval_unit: common.billingIntervalUnit,
+    billing_interval_count: common.billingIntervalCount,
+    features: common.features,
+    limits: common.limits,
+    is_active: common.isActive,
+    is_public: common.isPublic,
+  };
+}
+
+/**
+ * Builds the strict Supabase payload for either INSERT (no `id`) or UPDATE (with `id`).
+ */
+export function buildPlanWritePayload(
+  input: UpsertSubscriptionPlanInput,
+): Record<string, unknown> {
+  if (input.id?.trim()) {
+    return buildPlanUpdatePayload(input);
+  }
+  return buildPlanInsertPayload(input);
 }
 
 export function buildRestaurantOverviews(params: {
@@ -582,14 +736,15 @@ export function buildRestaurantOverviews(params: {
 }): RestaurantSubscriptionOverview[] {
   const planNameMap = new Map<string, string>();
   for (const plan of params.plans) {
-    if (plan.id) planNameMap.set(plan.id, plan.name || plan.id);
+    if (plan.id) {
+      planNameMap.set(plan.id, plan.nameAr || plan.nameEn || plan.planCode || plan.id);
+    }
   }
 
   const restaurantMap = new Map<string, RestaurantDirectoryMinimal>();
   for (const r of params.restaurants) {
     if (r.id) restaurantMap.set(r.id, r);
   }
-  // Ensure restaurants referenced only in subscriptions/grants still appear with ID fallback
   for (const s of params.subscriptions) {
     if (s.restaurantId && !restaurantMap.has(s.restaurantId)) {
       restaurantMap.set(s.restaurantId, {
@@ -684,8 +839,12 @@ export function createSubscriptionIntegrationService(
     assertSubscriptionsManagePermission(ctx);
     assertAllowedSubscriptionTable(table);
 
-    // Enforce minimal identity-only projection on restaurants
-    const safeProjection = table === 'restaurants' ? RESTAURANT_MINIMAL_PROJECTION : projection;
+    let safeProjection = projection;
+    if (table === 'restaurants') {
+      safeProjection = RESTAURANT_MINIMAL_PROJECTION;
+    } else if (table === 'subscription_plans' && projection === '*') {
+      safeProjection = SUBSCRIPTION_PLAN_SELECT_COLUMNS;
+    }
 
     let client: SupabaseClientLike;
     try {
@@ -743,9 +902,6 @@ export function createSubscriptionIntegrationService(
   }
 
   return {
-    /**
-     * Explicit guard exposed for auditing and testing that operational tables can never be accessed.
-     */
     assertTableAllowed(tableName: string): void {
       assertAllowedSubscriptionTable(tableName);
     },
@@ -782,7 +938,7 @@ export function createSubscriptionIntegrationService(
         eventsRes,
       ] = await Promise.all([
         readTable(ctx, 'restaurants', RESTAURANT_MINIMAL_PROJECTION),
-        readTable(ctx, 'subscription_plans'),
+        readTable(ctx, 'subscription_plans', SUBSCRIPTION_PLAN_SELECT_COLUMNS),
         readTable(ctx, 'restaurant_subscriptions'),
         readTable(ctx, 'restaurant_subscription_grants'),
         readTable(ctx, 'subscription_payments'),
@@ -832,7 +988,7 @@ export function createSubscriptionIntegrationService(
       assertSubscriptionsManagePermission(ctx);
 
       const [plansRes, subsRes, grantsRes, paymentsRes, eventsRes] = await Promise.all([
-        readTable(ctx, 'subscription_plans'),
+        readTable(ctx, 'subscription_plans', SUBSCRIPTION_PLAN_SELECT_COLUMNS),
         readTable(ctx, 'restaurant_subscriptions'),
         readTable(ctx, 'restaurant_subscription_grants'),
         readTable(ctx, 'subscription_payments'),
@@ -845,7 +1001,7 @@ export function createSubscriptionIntegrationService(
       return {
         totalPlans: plans.length,
         activePlans: plans.filter((p) => p.isActive).length,
-        visiblePlans: plans.filter((p) => p.isVisibleToRestaurants).length,
+        visiblePlans: plans.filter((p) => p.isPublic).length,
         totalSubscriptions: subs.length,
         activeSubscriptions: subs.filter((s) =>
           ['active', 'trial', 'trialing', 'granted'].includes(s.status.toLowerCase()),
@@ -870,18 +1026,16 @@ export function createSubscriptionIntegrationService(
       assertSubscriptionsManagePermission(ctx);
       assertAllowedSubscriptionTable('subscription_plans');
 
-      const payload = buildPlanWritePayload({ ...input, existingRaw: undefined });
+      const payload = buildPlanInsertPayload(input);
       const client = getClient();
-      const query = client.from('subscription_plans').insert(payload).select('*');
+      const query = client
+        .from('subscription_plans')
+        .insert(payload)
+        .select(SUBSCRIPTION_PLAN_SELECT_COLUMNS);
       const res = query.single ? await query.single() : await query;
 
       if (res.error) {
-        throw new SubscriptionIntegrationError(
-          res.error.message || 'Failed to create subscription plan.',
-          classifySupabaseError(res.error),
-          res.error.code,
-          'subscription_plans',
-        );
+        throw buildPlanMutationError(res.error, 'Failed to create subscription plan.');
       }
 
       const row = Array.isArray(res.data) ? res.data[0] : res.data;
@@ -895,7 +1049,8 @@ export function createSubscriptionIntegrationService(
       assertSubscriptionsManagePermission(ctx);
       assertAllowedSubscriptionTable('subscription_plans');
 
-      if (!input.id?.trim()) {
+      const planId = input.id?.trim();
+      if (!planId) {
         throw new SubscriptionIntegrationError(
           'Plan ID is required to update a plan.',
           'validation',
@@ -904,68 +1059,97 @@ export function createSubscriptionIntegrationService(
         );
       }
 
-      const payload = buildPlanWritePayload(input);
+      const payload = buildPlanUpdatePayload(input);
       const client = getClient();
       const query = client
         .from('subscription_plans')
         .update(payload)
-        .eq('id', input.id)
-        .select('*');
+        .eq('id', planId)
+        .select(SUBSCRIPTION_PLAN_SELECT_COLUMNS);
       const res = query.single ? await query.single() : await query;
 
       if (res.error) {
-        throw new SubscriptionIntegrationError(
-          res.error.message || 'Failed to update subscription plan.',
-          classifySupabaseError(res.error),
-          res.error.code,
-          'subscription_plans',
-        );
+        throw buildPlanMutationError(res.error, 'Failed to update subscription plan.');
       }
 
       const row = Array.isArray(res.data) ? res.data[0] : res.data;
       return mapPlanRow(row);
     },
 
+    /**
+     * Updates ONLY `is_active` so `is_public`, names, price, currency, duration,
+     * features, and limits are never overwritten or lost.
+     */
     async togglePlanActive(
       ctx: SubscriptionsManageContext,
       plan: SubscriptionPlanRecord,
       nextActive: boolean,
     ): Promise<SubscriptionPlanRecord> {
-      return this.updatePlan(ctx, {
-        id: plan.id,
-        name: plan.name,
-        description: plan.description,
-        price: plan.price ?? 0,
-        currency: plan.currency || 'USD',
-        durationValue: plan.durationValue ?? 1,
-        durationUnit: plan.durationUnit,
-        features: plan.features,
-        limits: plan.limits,
-        isActive: nextActive,
-        isVisibleToRestaurants: plan.isVisibleToRestaurants,
-        existingRaw: plan.raw,
-      });
+      assertSubscriptionsManagePermission(ctx);
+      assertAllowedSubscriptionTable('subscription_plans');
+
+      const planId = plan.id?.trim();
+      if (!planId) {
+        throw new SubscriptionIntegrationError(
+          'Plan ID is required to toggle active status.',
+          'validation',
+          'VALIDATION',
+          'subscription_plans',
+        );
+      }
+
+      const client = getClient();
+      const query = client
+        .from('subscription_plans')
+        .update({ is_active: Boolean(nextActive) })
+        .eq('id', planId)
+        .select(SUBSCRIPTION_PLAN_SELECT_COLUMNS);
+      const res = query.single ? await query.single() : await query;
+
+      if (res.error) {
+        throw buildPlanMutationError(res.error, 'Failed to toggle plan active status.');
+      }
+
+      const row = Array.isArray(res.data) ? res.data[0] : res.data;
+      return mapPlanRow(row);
     },
 
+    /**
+     * Updates ONLY `is_public` so `is_active`, names, price, currency, duration,
+     * features, and limits are never overwritten or lost.
+     */
     async togglePlanVisibility(
       ctx: SubscriptionsManageContext,
       plan: SubscriptionPlanRecord,
-      nextVisible: boolean,
+      nextPublic: boolean,
     ): Promise<SubscriptionPlanRecord> {
-      return this.updatePlan(ctx, {
-        id: plan.id,
-        name: plan.name,
-        description: plan.description,
-        price: plan.price ?? 0,
-        currency: plan.currency || 'USD',
-        durationValue: plan.durationValue ?? 1,
-        durationUnit: plan.durationUnit,
-        features: plan.features,
-        limits: plan.limits,
-        isActive: plan.isActive,
-        isVisibleToRestaurants: nextVisible,
-        existingRaw: plan.raw,
-      });
+      assertSubscriptionsManagePermission(ctx);
+      assertAllowedSubscriptionTable('subscription_plans');
+
+      const planId = plan.id?.trim();
+      if (!planId) {
+        throw new SubscriptionIntegrationError(
+          'Plan ID is required to toggle public visibility.',
+          'validation',
+          'VALIDATION',
+          'subscription_plans',
+        );
+      }
+
+      const client = getClient();
+      const query = client
+        .from('subscription_plans')
+        .update({ is_public: Boolean(nextPublic) })
+        .eq('id', planId)
+        .select(SUBSCRIPTION_PLAN_SELECT_COLUMNS);
+      const res = query.single ? await query.single() : await query;
+
+      if (res.error) {
+        throw buildPlanMutationError(res.error, 'Failed to toggle plan visibility.');
+      }
+
+      const row = Array.isArray(res.data) ? res.data[0] : res.data;
+      return mapPlanRow(row);
     },
 
     /**

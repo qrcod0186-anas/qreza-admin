@@ -536,7 +536,7 @@ export function LiveRestaurantSubscriptionsTab({
                   <option value="">{isAr ? 'بدون تحديد خطة' : 'No specific plan'}</option>
                   {plans.map((p) => (
                     <option key={p.id} value={p.id}>
-                      {p.name || p.id}
+                      {(isAr ? p.nameAr || p.nameEn : p.nameEn || p.nameAr) || p.planCode || p.id}
                     </option>
                   ))}
                 </select>

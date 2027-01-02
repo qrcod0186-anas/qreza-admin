@@ -6,11 +6,17 @@ import {
   EyeOff,
   Plus,
   Power,
+  Trash2,
   XCircle,
 } from 'lucide-react';
 import { Modal } from '@/src/components/Modal';
+import {
+  buildFeaturesObject,
+  formatDurationLabel,
+  PLAN_CODE_PATTERN,
+} from '@/src/services/subscriptionIntegrationService';
 import type {
-  SubscriptionDurationUnit,
+  SubscriptionBillingIntervalUnit,
   SubscriptionPlanRecord,
   SubscriptionTableStatus,
   UpsertSubscriptionPlanInput,
@@ -25,47 +31,56 @@ interface LiveSubscriptionPlansTabProps {
   onCreatePlan: (input: UpsertSubscriptionPlanInput) => Promise<void>;
   onUpdatePlan: (input: UpsertSubscriptionPlanInput) => Promise<void>;
   onToggleActive: (plan: SubscriptionPlanRecord, nextActive: boolean) => Promise<void>;
-  onToggleVisibility: (plan: SubscriptionPlanRecord, nextVisible: boolean) => Promise<void>;
+  onToggleVisibility: (plan: SubscriptionPlanRecord, nextPublic: boolean) => Promise<void>;
 }
 
 interface PlanFormState {
-  name: string;
+  planCode: string;
+  nameAr: string;
+  nameEn: string;
   description: string;
-  price: string;
-  currency: string;
-  durationValue: string;
-  durationUnit: SubscriptionDurationUnit;
-  featuresText: string;
+  priceAmount: string;
+  currencyCode: string;
+  billingIntervalCount: string;
+  billingIntervalUnit: SubscriptionBillingIntervalUnit;
+  featureItems: string[];
+  newFeatureInput: string;
   limitsText: string;
   isActive: boolean;
-  isVisibleToRestaurants: boolean;
+  isPublic: boolean;
 }
 
 const EMPTY_FORM: PlanFormState = {
-  name: '',
+  planCode: '',
+  nameAr: '',
+  nameEn: '',
   description: '',
-  price: '',
-  currency: 'USD',
-  durationValue: '1',
-  durationUnit: 'months',
-  featuresText: '',
+  priceAmount: '',
+  currencyCode: 'USD',
+  billingIntervalCount: '1',
+  billingIntervalUnit: 'month',
+  featureItems: [],
+  newFeatureInput: '',
   limitsText: '{}',
   isActive: true,
-  isVisibleToRestaurants: true,
+  isPublic: true,
 };
 
 function toFormState(plan: SubscriptionPlanRecord): PlanFormState {
   return {
-    name: plan.name,
+    planCode: plan.planCode,
+    nameAr: plan.nameAr,
+    nameEn: plan.nameEn ?? '',
     description: plan.description,
-    price: plan.price !== null ? String(plan.price) : '',
-    currency: plan.currency || 'USD',
-    durationValue: plan.durationValue !== null ? String(plan.durationValue) : '1',
-    durationUnit: plan.durationUnit,
-    featuresText: plan.features.join('\n'),
+    priceAmount: plan.priceAmount !== null ? String(plan.priceAmount) : '',
+    currencyCode: plan.currencyCode ?? '',
+    billingIntervalCount: String(plan.billingIntervalCount),
+    billingIntervalUnit: plan.billingIntervalUnit,
+    featureItems: [...plan.featureItems],
+    newFeatureInput: '',
     limitsText: JSON.stringify(plan.limits ?? {}, null, 2),
     isActive: plan.isActive,
-    isVisibleToRestaurants: plan.isVisibleToRestaurants,
+    isPublic: plan.isPublic,
   };
 }
 
@@ -100,34 +115,91 @@ export function LiveSubscriptionPlansTab({
     setModalOpen(true);
   };
 
+  const handleAddFeature = () => {
+    const trimmed = form.newFeatureInput.trim();
+    if (!trimmed) return;
+    setForm((f) => ({
+      ...f,
+      featureItems: [...f.featureItems, trimmed],
+      newFeatureInput: '',
+    }));
+  };
+
+  const handleUpdateFeature = (index: number, value: string) => {
+    setForm((f) => ({
+      ...f,
+      featureItems: f.featureItems.map((item, i) => (i === index ? value : item)),
+    }));
+  };
+
+  const handleRemoveFeature = (index: number) => {
+    setForm((f) => ({
+      ...f,
+      featureItems: f.featureItems.filter((_, i) => i !== index),
+    }));
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError(null);
 
-    const name = form.name.trim();
-    if (!name) {
-      setFormError(isAr ? 'اسم الخطة مطلوب.' : 'Plan name is required.');
-      return;
+    const planCode = form.planCode.trim();
+    if (!editingPlan) {
+      if (!planCode) {
+        setFormError(
+          isAr ? 'رمز الخطة (plan_code) مطلوب عند الإنشاء.' : 'plan_code is required.',
+        );
+        return;
+      }
+      if (!PLAN_CODE_PATTERN.test(planCode)) {
+        setFormError(
+          isAr
+            ? 'رمز الخطة يقبل أحرفًا إنجليزية صغيرة (a-z) وأرقامًا (0-9) وشرطة (-) وشرطة سفلية (_) فقط.'
+            : 'plan_code may only contain lowercase letters, digits, hyphens, and underscores.',
+        );
+        return;
+      }
     }
 
-    const price = Number(form.price);
-    if (form.price.trim() === '' || !Number.isFinite(price) || price < 0) {
+    const nameAr = form.nameAr.trim();
+    if (!nameAr) {
       setFormError(
-        isAr ? 'يرجى إدخال سعر رقمي صالح (0 أو أكبر).' : 'Please enter a valid non-negative price.',
+        isAr ? 'اسم الخطة بالعربية (name_ar) مطلوب.' : 'Arabic plan name (name_ar) is required.',
       );
       return;
     }
 
-    const currency = form.currency.trim().toUpperCase();
-    if (!currency) {
-      setFormError(isAr ? 'رمز العملة مطلوب.' : 'Currency code is required.');
+    let priceAmount: number | null = null;
+    const priceRaw = form.priceAmount.trim();
+    if (priceRaw !== '') {
+      const parsedPrice = Number(priceRaw);
+      if (!Number.isFinite(parsedPrice) || parsedPrice < 0) {
+        setFormError(
+          isAr
+            ? 'السعر (price_amount) يجب أن يكون رقمًا غير سالب (0 أو أكبر).'
+            : 'Price (price_amount) must be a non-negative number.',
+        );
+        return;
+      }
+      priceAmount = parsedPrice;
+    }
+
+    const currencyCode = form.currencyCode.trim().toUpperCase();
+    if (priceAmount !== null && !currencyCode) {
+      setFormError(
+        isAr
+          ? 'رمز العملة (currency_code) مطلوب عند تحديد السعر.'
+          : 'Currency code (currency_code) is required when price_amount is set.',
+      );
       return;
     }
 
-    const durationValue = Number(form.durationValue);
-    if (!Number.isFinite(durationValue) || durationValue <= 0) {
+    const billingIntervalCount = Number(form.billingIntervalCount);
+    if (!Number.isInteger(billingIntervalCount) || billingIntervalCount <= 0) {
       setFormError(
-        isAr ? 'مدة الاشتراك يجب أن تكون رقمًا أكبر من صفر.' : 'Duration must be greater than zero.',
+        isAr
+          ? 'عدد مدة الاشتراك (billing_interval_count) يجب أن يكون عددًا صحيحًا أكبر من صفر.'
+          : 'Duration count (billing_interval_count) must be an integer greater than zero.',
       );
       return;
     }
@@ -140,8 +212,8 @@ export function LiveSubscriptionPlansTab({
         if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
           setFormError(
             isAr
-              ? 'حقل الحدود يجب أن يكون كائن JSON صالحًا مثل {"max_cards": 20}.'
-              : 'Limits must be a valid JSON object, e.g. {"max_cards": 20}.',
+              ? 'حقل الحدود (limits) يجب أن يكون كائن JSON (Object) وليس مصفوفة أو قيمة بدائية.'
+              : 'Limits must be a valid JSON object, not an array or primitive value.',
           );
           return;
         }
@@ -154,24 +226,28 @@ export function LiveSubscriptionPlansTab({
       }
     }
 
-    const features = form.featuresText
-      .split('\n')
-      .map((line) => line.trim())
-      .filter(Boolean);
+    const pendingNewFeature = form.newFeatureInput.trim();
+    const combinedItems = pendingNewFeature
+      ? [...form.featureItems, pendingNewFeature]
+      : form.featureItems;
+
+    // Always store features as a JSON Object (e.g. { "items": [...] }), never a raw JSON array.
+    const features = buildFeaturesObject(combinedItems, editingPlan?.features);
 
     const payload: UpsertSubscriptionPlanInput = {
       id: editingPlan?.id,
-      name,
-      description: form.description.trim(),
-      price,
-      currency,
-      durationValue,
-      durationUnit: form.durationUnit,
+      planCode: editingPlan ? editingPlan.planCode : planCode,
+      nameAr,
+      nameEn: form.nameEn.trim() || null,
+      description: form.description.trim() || null,
+      priceAmount,
+      currencyCode: currencyCode || null,
+      billingIntervalUnit: form.billingIntervalUnit,
+      billingIntervalCount,
       features,
       limits,
       isActive: form.isActive,
-      isVisibleToRestaurants: form.isVisibleToRestaurants,
-      existingRaw: editingPlan?.raw,
+      isPublic: form.isPublic,
     };
 
     setSubmitting(true);
@@ -189,6 +265,13 @@ export function LiveSubscriptionPlansTab({
     }
   };
 
+  const previewFeaturesObject = buildFeaturesObject(
+    form.newFeatureInput.trim()
+      ? [...form.featureItems, form.newFeatureInput.trim()]
+      : form.featureItems,
+    editingPlan?.features,
+  );
+
   return (
     <div className="space-y-4">
       <div className="flex flex-col gap-3 rounded-xl border border-[#b89024]/30 bg-white p-4 sm:flex-row sm:items-center sm:justify-between dark:border-[#D4AF37]/25 dark:bg-slate-900">
@@ -198,8 +281,8 @@ export function LiveSubscriptionPlansTab({
           </h3>
           <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
             {isAr
-              ? 'الأسعار والمدد والمزايا والحدود قابلة للتحرير بالكامل ومربوطة مباشرة بجدول Supabase.'
-              : 'Prices, durations, features, and limits are fully editable directly against Supabase.'}
+              ? 'إدارة الأسماء العربية والإنجليزية والأسعار والعملات والمدد والمميزات والحدود مباشرة في جدول Supabase المعتمد.'
+              : 'Manage Arabic/English names, pricing, currency, billing intervals, features, and limits directly in Supabase.'}
           </p>
         </div>
         <button
@@ -237,17 +320,22 @@ export function LiveSubscriptionPlansTab({
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           {plans.map((plan) => (
             <div
-              key={plan.id || plan.name}
+              key={plan.id || plan.planCode}
               className="flex flex-col justify-between rounded-xl border border-[#b89024]/30 bg-white p-4 dark:border-[#D4AF37]/25 dark:bg-slate-900"
             >
               <div className="space-y-3">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div className="min-w-0">
                     <h4 className="text-base font-bold text-slate-900 dark:text-[#F5E9C6]">
-                      {plan.name || '—'}
+                      {plan.nameAr || '—'}
                     </h4>
-                    <p className="mt-0.5 font-mono text-[11px] text-slate-400 break-all">
-                      {plan.id || '—'}
+                    {plan.nameEn && (
+                      <p className="text-xs font-medium text-slate-600 dark:text-slate-300" dir="ltr">
+                        {plan.nameEn}
+                      </p>
+                    )}
+                    <p className="mt-1 inline-flex rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300" dir="ltr">
+                      {plan.planCode || '—'}
                     </p>
                   </div>
                   <div className="flex flex-wrap items-center gap-1.5">
@@ -273,20 +361,20 @@ export function LiveSubscriptionPlansTab({
                     </span>
                     <span
                       className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-semibold ${
-                        plan.isVisibleToRestaurants
+                        plan.isPublic
                           ? 'border-[#b89024]/40 bg-[#D4AF37]/10 text-[#9f7b16] dark:border-[#D4AF37]/40 dark:text-[#E2C15A]'
                           : 'border-slate-300 bg-slate-100 text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
                       }`}
                     >
-                      {plan.isVisibleToRestaurants ? (
+                      {plan.isPublic ? (
                         <Eye className="h-3 w-3" />
                       ) : (
                         <EyeOff className="h-3 w-3" />
                       )}
-                      {plan.isVisibleToRestaurants
+                      {plan.isPublic
                         ? isAr
                           ? 'ظاهرة للمطاعم'
-                          : 'Visible'
+                          : 'Public'
                         : isAr
                           ? 'مخفية'
                           : 'Hidden'}
@@ -306,28 +394,37 @@ export function LiveSubscriptionPlansTab({
                       {isAr ? 'السعر والعملة' : 'Price & Currency'}
                     </span>
                     <p className="mt-0.5 font-mono text-sm font-bold text-slate-900 tabular-nums dark:text-[#F5E9C6]">
-                      {plan.price !== null
-                        ? `${formatNumber(plan.price, language)} ${plan.currency}`
-                        : '—'}
+                      {plan.priceAmount !== null
+                        ? `${formatNumber(plan.priceAmount, language)} ${plan.currencyCode ?? ''}`.trim()
+                        : isAr
+                          ? 'غير محدد'
+                          : 'Not set'}
                     </p>
                   </div>
                   <div>
                     <span className="text-slate-500 dark:text-slate-400">
-                      {isAr ? 'مدة الاشتراك' : 'Duration'}
+                      {isAr ? 'مدة الاشتراك' : 'Billing Interval'}
                     </span>
-                    <p className="mt-0.5 font-mono text-sm font-bold text-slate-900 tabular-nums dark:text-[#F5E9C6]">
-                      {plan.durationLabel}
+                    <p className="mt-0.5 text-sm font-bold text-slate-900 tabular-nums dark:text-[#F5E9C6]">
+                      {formatDurationLabel(
+                        plan.billingIntervalCount,
+                        plan.billingIntervalUnit,
+                        language,
+                      )}
+                    </p>
+                    <p className="font-mono text-[10px] text-slate-400" dir="ltr">
+                      {plan.billingIntervalCount} / {plan.billingIntervalUnit}
                     </p>
                   </div>
                 </div>
 
-                {plan.features.length > 0 && (
+                {plan.featureItems.length > 0 && (
                   <div className="space-y-1">
                     <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                      {isAr ? 'المزايا:' : 'Features:'}
+                      {isAr ? 'المميزات:' : 'Features:'}
                     </p>
                     <ul className="space-y-1 text-xs text-slate-700 dark:text-slate-200">
-                      {plan.features.map((feat, idx) => (
+                      {plan.featureItems.map((feat, idx) => (
                         <li key={idx} className="flex items-start gap-1.5">
                           <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#D4AF37]" />
                           <span>{feat}</span>
@@ -340,9 +437,12 @@ export function LiveSubscriptionPlansTab({
                 {Object.keys(plan.limits).length > 0 && (
                   <div className="space-y-1">
                     <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                      {isAr ? 'الحدود:' : 'Limits:'}
+                      {isAr ? 'الحدود (limits):' : 'Limits:'}
                     </p>
-                    <pre className="overflow-x-auto rounded-lg bg-slate-100 p-2 font-mono text-[11px] text-slate-700 dark:bg-slate-800 dark:text-slate-200">
+                    <pre
+                      dir="ltr"
+                      className="overflow-x-auto rounded-lg bg-slate-100 p-2 font-mono text-[11px] text-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                    >
                       {JSON.stringify(plan.limits, null, 2)}
                     </pre>
                   </div>
@@ -370,16 +470,16 @@ export function LiveSubscriptionPlansTab({
                   <button
                     type="button"
                     disabled={busy}
-                    onClick={() => void onToggleVisibility(plan, !plan.isVisibleToRestaurants)}
+                    onClick={() => void onToggleVisibility(plan, !plan.isPublic)}
                     className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-slate-300 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
                   >
-                    {plan.isVisibleToRestaurants ? (
+                    {plan.isPublic ? (
                       <EyeOff className="h-3.5 w-3.5" />
                     ) : (
                       <Eye className="h-3.5 w-3.5" />
                     )}
                     <span>
-                      {plan.isVisibleToRestaurants
+                      {plan.isPublic
                         ? isAr
                           ? 'إخفاء'
                           : 'Hide'
@@ -430,34 +530,87 @@ export function LiveSubscriptionPlansTab({
         }
         subtitle={
           isAr
-            ? 'جميع الحقول تُحفظ مباشرة في جدول subscription_plans في Supabase دون قيم ثابتة.'
-            : 'Saved directly to subscription_plans in Supabase with no hardcoded defaults.'
+            ? 'تُحفظ البيانات مباشرة بالأعمدة الفعلية لجدول public.subscription_plans في Supabase.'
+            : 'Saved directly using confirmed public.subscription_plans columns in Supabase.'
         }
-        maxWidthClass="max-w-xl"
+        maxWidthClass="max-w-2xl"
       >
         <form onSubmit={handleSubmit} className="space-y-4">
           {formError && (
-            <div className="rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-xs text-red-800 dark:border-red-900 dark:bg-red-950/50 dark:text-red-200">
+            <div className="rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-xs text-red-800 break-words dark:border-red-900 dark:bg-red-950/50 dark:text-red-200">
               {formError}
             </div>
           )}
 
+          {/* plan_code */}
           <div>
             <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-200">
-              {isAr ? 'اسم الخطة *' : 'Plan Name *'}
+              {isAr ? 'رمز الخطة (plan_code) *' : 'Plan Code (plan_code) *'}
             </label>
             <input
               type="text"
-              required
-              value={form.name}
-              onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
-              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#D4AF37] focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+              dir="ltr"
+              required={!editingPlan}
+              readOnly={Boolean(editingPlan)}
+              disabled={Boolean(editingPlan)}
+              value={form.planCode}
+              onChange={(e) =>
+                setForm((f) => ({
+                  ...f,
+                  planCode: e.target.value.toLowerCase().replace(/[^a-z0-9_-]/g, ''),
+                }))
+              }
+              placeholder="pro_monthly"
+              className={`w-full rounded-lg border px-3 py-2 font-mono text-sm focus:border-[#D4AF37] focus:outline-none ${
+                editingPlan
+                  ? 'cursor-not-allowed border-slate-200 bg-slate-100 text-slate-500 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-400'
+                  : 'border-slate-300 bg-white text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100'
+              }`}
             />
+            <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+              {editingPlan
+                ? isAr
+                  ? 'رمز الخطة فريد ولا يمكن تغييره بعد الإنشاء (للقراءة فقط).'
+                  : 'plan_code is immutable after creation (read-only).'
+                : isAr
+                  ? 'أحرف إنجليزية صغيرة وأرقام وشرطة (-) وشرطة سفلية (_) فقط.'
+                  : 'Lowercase letters, digits, hyphens (-), and underscores (_) only.'}
+            </p>
           </div>
 
+          {/* Arabic & English names */}
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-200">
+                {isAr ? 'الاسم بالعربية (name_ar) *' : 'Arabic Name (name_ar) *'}
+              </label>
+              <input
+                type="text"
+                required
+                dir="rtl"
+                value={form.nameAr}
+                onChange={(e) => setForm((f) => ({ ...f, nameAr: e.target.value }))}
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#D4AF37] focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-200">
+                {isAr ? 'الاسم بالإنجليزية (name_en — اختياري)' : 'English Name (name_en — optional)'}
+              </label>
+              <input
+                type="text"
+                dir="ltr"
+                value={form.nameEn}
+                onChange={(e) => setForm((f) => ({ ...f, nameEn: e.target.value }))}
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#D4AF37] focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+              />
+            </div>
+          </div>
+
+          {/* Description */}
           <div>
             <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-200">
-              {isAr ? 'الوصف' : 'Description'}
+              {isAr ? 'الوصف (description)' : 'Description (description)'}
             </label>
             <textarea
               rows={2}
@@ -467,88 +620,164 @@ export function LiveSubscriptionPlansTab({
             />
           </div>
 
+          {/* Price & Currency */}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
               <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-200">
-                {isAr ? 'السعر *' : 'Price *'}
+                {isAr ? 'السعر (price_amount — اختياري)' : 'Price (price_amount — optional)'}
               </label>
               <input
                 type="number"
                 min="0"
                 step="0.01"
-                required
-                value={form.price}
-                onChange={(e) => setForm((f) => ({ ...f, price: e.target.value }))}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-mono text-slate-900 focus:border-[#D4AF37] focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                value={form.priceAmount}
+                onChange={(e) => setForm((f) => ({ ...f, priceAmount: e.target.value }))}
+                placeholder="0.00"
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 focus:border-[#D4AF37] focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
               />
             </div>
             <div>
               <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-200">
-                {isAr ? 'العملة *' : 'Currency *'}
+                {isAr ? 'رمز العملة (currency_code)' : 'Currency Code (currency_code)'}
+                {form.priceAmount.trim() !== '' ? ' *' : ''}
               </label>
-              <input
-                type="text"
-                required
-                maxLength={10}
-                value={form.currency}
-                onChange={(e) => setForm((f) => ({ ...f, currency: e.target.value.toUpperCase() }))}
-                placeholder="USD"
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-mono text-slate-900 focus:border-[#D4AF37] focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
-              />
+              <div className="relative">
+                <input
+                  type="text"
+                  dir="ltr"
+                  maxLength={10}
+                  required={form.priceAmount.trim() !== ''}
+                  value={form.currencyCode}
+                  onChange={(e) =>
+                    setForm((f) => ({ ...f, currencyCode: e.target.value.toUpperCase() }))
+                  }
+                  placeholder="USD"
+                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 focus:border-[#D4AF37] focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                />
+                {form.currencyCode.trim() && (
+                  <span className="pointer-events-none absolute end-2.5 top-1/2 -translate-y-1/2 rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] font-bold text-slate-600 dark:bg-slate-700 dark:text-slate-200">
+                    {form.currencyCode.trim().toUpperCase()}
+                  </span>
+                )}
+              </div>
             </div>
           </div>
 
+          {/* Billing Interval */}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
               <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-200">
-                {isAr ? 'مدة الاشتراك *' : 'Duration Value *'}
+                {isAr
+                  ? 'عدد المدة (billing_interval_count) *'
+                  : 'Interval Count (billing_interval_count) *'}
               </label>
               <input
                 type="number"
                 min="1"
                 step="1"
                 required
-                value={form.durationValue}
-                onChange={(e) => setForm((f) => ({ ...f, durationValue: e.target.value }))}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-mono text-slate-900 focus:border-[#D4AF37] focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                value={form.billingIntervalCount}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, billingIntervalCount: e.target.value }))
+                }
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 focus:border-[#D4AF37] focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
               />
             </div>
             <div>
               <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-200">
-                {isAr ? 'وحدة المدة *' : 'Duration Unit *'}
+                {isAr
+                  ? 'وحدة المدة (billing_interval_unit) *'
+                  : 'Interval Unit (billing_interval_unit) *'}
               </label>
               <select
-                value={form.durationUnit}
+                value={form.billingIntervalUnit}
                 onChange={(e) =>
                   setForm((f) => ({
                     ...f,
-                    durationUnit: e.target.value as SubscriptionDurationUnit,
+                    billingIntervalUnit: e.target.value as SubscriptionBillingIntervalUnit,
                   }))
                 }
                 className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#D4AF37] focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
               >
-                <option value="days">{isAr ? 'أيام (days)' : 'Days'}</option>
-                <option value="months">{isAr ? 'أشهر (months)' : 'Months'}</option>
-                <option value="years">{isAr ? 'سنوات (years)' : 'Years'}</option>
+                <option value="day">{isAr ? 'يوم (day)' : 'Day (day)'}</option>
+                <option value="month">{isAr ? 'شهر (month)' : 'Month (month)'}</option>
+                <option value="year">{isAr ? 'سنة (year)' : 'Year (year)'}</option>
               </select>
             </div>
           </div>
 
-          <div>
-            <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-200">
-              {isAr ? 'المزايا (سطر لكل ميزة)' : 'Features (one per line)'}
-            </label>
-            <textarea
-              rows={3}
-              value={form.featuresText}
-              onChange={(e) => setForm((f) => ({ ...f, featuresText: e.target.value }))}
-              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-[#D4AF37] focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
-            />
+          {/* Features interactive editor (stored as JSON Object { items: [...] }) */}
+          <div className="space-y-2 rounded-lg border border-slate-200 bg-slate-50/70 p-3 dark:border-slate-700 dark:bg-slate-800/40">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <label className="text-xs font-semibold text-slate-700 dark:text-slate-200">
+                {isAr
+                  ? 'المميزات (features — تُحفظ كـ JSON Object)'
+                  : 'Features (stored as JSON object)'}
+              </label>
+              <span className="font-mono text-[10px] text-slate-500" dir="ltr">
+                {'{ "items": [...] }'}
+              </span>
+            </div>
+
+            <div className="flex gap-2">
+              <input
+                type="text"
+                value={form.newFeatureInput}
+                onChange={(e) => setForm((f) => ({ ...f, newFeatureInput: e.target.value }))}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    handleAddFeature();
+                  }
+                }}
+                placeholder={isAr ? 'أضف ميزة جديدة...' : 'Add a feature...'}
+                className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-[#D4AF37] focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+              />
+              <button
+                type="button"
+                onClick={handleAddFeature}
+                className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-[#D4AF37] px-3 py-2 text-xs font-semibold text-[#070709] hover:bg-[#E2C15A]"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                <span>{isAr ? 'إضافة' : 'Add'}</span>
+              </button>
+            </div>
+
+            {form.featureItems.length > 0 && (
+              <div className="space-y-1.5">
+                {form.featureItems.map((item, idx) => (
+                  <div key={idx} className="flex items-center gap-2">
+                    <input
+                      type="text"
+                      value={item}
+                      onChange={(e) => handleUpdateFeature(idx, e.target.value)}
+                      className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-[#D4AF37] focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveFeature(idx)}
+                      aria-label={isAr ? 'حذف الميزة' : 'Remove feature'}
+                      className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-red-200 text-red-600 hover:bg-red-50 dark:border-red-900/60 dark:text-red-400 dark:hover:bg-red-950/40"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <pre
+              dir="ltr"
+              className="max-h-24 overflow-auto rounded border border-slate-200 bg-white p-2 font-mono text-[10px] text-slate-600 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300"
+            >
+              {JSON.stringify(previewFeaturesObject, null, 2)}
+            </pre>
           </div>
 
+          {/* Limits JSON Object */}
           <div>
             <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-200">
-              {isAr ? 'الحدود (JSON)' : 'Limits (JSON Object)'}
+              {isAr ? 'الحدود (limits — كائن JSON Object)' : 'Limits (JSON Object)'}
             </label>
             <textarea
               rows={3}
@@ -559,6 +788,7 @@ export function LiveSubscriptionPlansTab({
             />
           </div>
 
+          {/* Active & Public toggles */}
           <div className="flex flex-wrap gap-5 pt-1">
             <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-slate-700 dark:text-slate-200">
               <input
@@ -567,18 +797,18 @@ export function LiveSubscriptionPlansTab({
                 onChange={(e) => setForm((f) => ({ ...f, isActive: e.target.checked }))}
                 className="h-4 w-4 rounded border-slate-300 accent-[#D4AF37]"
               />
-              <span>{isAr ? 'خطة مفعّلة' : 'Plan active'}</span>
+              <span>{isAr ? 'خطة مفعّلة (is_active)' : 'Active (is_active)'}</span>
             </label>
             <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-slate-700 dark:text-slate-200">
               <input
                 type="checkbox"
-                checked={form.isVisibleToRestaurants}
-                onChange={(e) =>
-                  setForm((f) => ({ ...f, isVisibleToRestaurants: e.target.checked }))
-                }
+                checked={form.isPublic}
+                onChange={(e) => setForm((f) => ({ ...f, isPublic: e.target.checked }))}
                 className="h-4 w-4 rounded border-slate-300 accent-[#D4AF37]"
               />
-              <span>{isAr ? 'ظاهرة للمطاعم' : 'Visible to restaurants'}</span>
+              <span>
+                {isAr ? 'ظاهرة للمطاعم (is_public)' : 'Visible to restaurants (is_public)'}
+              </span>
             </label>
           </div>
 

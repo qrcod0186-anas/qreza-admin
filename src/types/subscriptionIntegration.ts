@@ -33,7 +33,11 @@ export interface SubscriptionsManageContext {
   permissions: readonly AdminPermission[];
 }
 
-export type SubscriptionDurationUnit = 'days' | 'months' | 'years';
+/** Exact allowed values for public.subscription_plans.billing_interval_unit */
+export type SubscriptionBillingIntervalUnit = 'day' | 'month' | 'year';
+
+/** Alias kept for compatibility with existing imports. */
+export type SubscriptionDurationUnit = SubscriptionBillingIntervalUnit;
 
 export type SubscriptionGrantType = 'transitional' | 'free_future' | 'admin_manual';
 
@@ -50,17 +54,28 @@ export type SubscriptionErrorCategory =
 
 export interface SubscriptionPlanRecord {
   id: string;
+  planCode: string;
+  nameAr: string;
+  nameEn: string | null;
+  /** Convenience display label derived from nameAr / nameEn / planCode (never sent to DB). */
   name: string;
   description: string;
-  price: number | null;
-  currency: string;
-  durationValue: number | null;
-  durationUnit: SubscriptionDurationUnit;
+  priceAmount: number | null;
+  currencyCode: string | null;
+  billingIntervalUnit: SubscriptionBillingIntervalUnit;
+  billingIntervalCount: number;
   durationLabel: string;
-  features: string[];
+  /** JSON object stored in public.subscription_plans.features (never an array). */
+  features: Record<string, unknown>;
+  /** Editable list view derived from features.items (or object entries) for the UI. */
+  featureItems: string[];
+  /** JSON object stored in public.subscription_plans.limits (never an array). */
   limits: Record<string, unknown>;
   isActive: boolean;
+  isPublic: boolean;
+  /** Convenience display alias matching isPublic (never sent to DB). */
   isVisibleToRestaurants: boolean;
+  createdBy: string | null;
   createdAt: string | null;
   updatedAt: string | null;
   raw: Record<string, unknown>;
@@ -68,18 +83,20 @@ export interface SubscriptionPlanRecord {
 
 export interface UpsertSubscriptionPlanInput {
   id?: string;
-  name: string;
-  description: string;
-  price: number;
-  currency: string;
-  durationValue: number;
-  durationUnit: SubscriptionDurationUnit;
-  features: string[];
+  planCode: string;
+  nameAr: string;
+  nameEn?: string | null;
+  description?: string | null;
+  priceAmount?: number | null;
+  currencyCode?: string | null;
+  billingIntervalUnit: SubscriptionBillingIntervalUnit;
+  billingIntervalCount: number;
+  /** Must be a plain JSON object (e.g. { items: [...] }), never an array. */
+  features: Record<string, unknown>;
+  /** Must be a plain JSON object, never an array or primitive. */
   limits: Record<string, unknown>;
   isActive: boolean;
-  isVisibleToRestaurants: boolean;
-  /** Optional raw snapshot from the live database row when updating an existing plan. */
-  existingRaw?: Record<string, unknown>;
+  isPublic: boolean;
 }
 
 export interface RestaurantDirectoryMinimal {
