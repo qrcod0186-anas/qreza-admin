@@ -481,6 +481,7 @@ export const en: TranslationDictionary = {
       'admins.manage': 'Manage Admins & Roles',
       'settings.manage': 'Manage Platform Settings',
       'restaurants.manage': 'Manage Restaurant Registrations',
+      'subscriptions.manage': 'Manage Restaurant Subscriptions, Plans & Grants',
     },
   },
   settings: {

@@ -15,6 +15,7 @@ import { restaurantTablesService } from './restaurantTablesService';
 import { restaurantsService } from './restaurantsService';
 import { servicesService } from './servicesService';
 import { settingsService } from './settingsService';
+import { subscriptionIntegrationService } from './subscriptionIntegrationService';
 import { usersService } from './usersService';
 import { visitorProtectionService } from './visitorProtectionService';
 
@@ -36,6 +37,7 @@ export {
   restaurantsService,
   servicesService,
   settingsService,
+  subscriptionIntegrationService,
   usersService,
   visitorProtectionService,
   WebCapacitorDeviceService,

@@ -28,11 +28,12 @@ import { useAsyncData } from '@/src/hooks/useAsyncData';
 import { useCurrentAdmin } from '@/src/hooks/useCurrentAdmin';
 import { useLanguage } from '@/src/i18n/LanguageContext';
 import {
-  adminSubscriptionService,
   dashboardService,
   restaurantsService,
+  subscriptionIntegrationService,
 } from '@/src/services';
 import type { NavSectionId } from '@/src/types';
+import type { SubscriptionDashboardCounts } from '@/src/types/subscriptionIntegration';
 import { formatDateTime, formatNumber } from '@/src/utils/formatters';
 
 interface DashboardPageProps {
@@ -41,22 +42,45 @@ interface DashboardPageProps {
 
 export function DashboardPage({ onNavigate }: DashboardPageProps) {
   const { language, dir, t } = useLanguage();
-  const { hasPermission } = useCurrentAdmin();
+  const { currentAdmin, hasPermission } = useCurrentAdmin();
   const ArrowIcon = dir === 'rtl' ? ArrowLeft : ArrowRight;
   const canManageRestaurants = hasPermission('restaurants.manage');
+  const canManageSubscriptions = hasPermission('subscriptions.manage');
 
   const [restaurantStats, setRestaurantStats] = useState<{
     pendingCount: number;
     totalCount: number;
   } | null>(null);
-  const [subSummary, setSubSummary] = useState(() =>
-    adminSubscriptionService.getDashboardSummary(),
-  );
+  const [subCounts, setSubCounts] = useState<SubscriptionDashboardCounts | null>(null);
+  const [subError, setSubError] = useState<string | null>(null);
 
   const { data, loading, error, isPermissionError, reload } = useAsyncData(
     () => dashboardService.getSummary(),
     [],
   );
+
+  const loadSubscriptionCounts = () => {
+    if (!canManageSubscriptions || !currentAdmin) {
+      setSubCounts(null);
+      setSubError(null);
+      return;
+    }
+    subscriptionIntegrationService
+      .getDashboardCounts({
+        isActiveAdmin: currentAdmin.isActive,
+        adminId: currentAdmin.userId ?? currentAdmin.id,
+        adminName: currentAdmin.fullName,
+        permissions: currentAdmin.permissions,
+      })
+      .then((counts) => {
+        setSubCounts(counts);
+        setSubError(null);
+      })
+      .catch((err) => {
+        setSubCounts(null);
+        setSubError(err instanceof Error ? err.message : String(err));
+      });
+  };
 
   useEffect(() => {
     if (!canManageRestaurants) {
@@ -84,9 +108,14 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
     };
   }, [canManageRestaurants]);
 
+  useEffect(() => {
+    loadSubscriptionCounts();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [canManageSubscriptions, currentAdmin?.id, currentAdmin?.isActive]);
+
   const handleRefresh = async () => {
     await reload();
-    setSubSummary(adminSubscriptionService.getDashboardSummary());
+    loadSubscriptionCounts();
     if (canManageRestaurants) {
       restaurantsService
         .listRegistrationRequests()
@@ -295,9 +324,9 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
               </section>
             )}
 
-            {/* Restaurant Subscriptions Summary (Phase 2 — Isolated Mock Data) */}
-            {canManageRestaurants && (
-              <section className="space-y-3 rounded-xl border border-amber-300/60 bg-amber-50/35 p-3.5 sm:p-4 dark:border-amber-700/50 dark:bg-amber-950/15">
+            {/* Restaurant Subscriptions Summary (subscriptions.manage ONLY — live Supabase data) */}
+            {canManageSubscriptions && (
+              <section className="space-y-3 rounded-xl border border-[#b89024]/30 bg-white p-3.5 sm:p-4 dark:border-[#D4AF37]/25 dark:bg-slate-900">
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
@@ -307,14 +336,11 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
                           ? 'ملخص اشتراكات المطاعم'
                           : 'Restaurant Subscriptions Summary'}
                       </h3>
-                      <span className="rounded border border-amber-400/70 bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-900 dark:border-amber-700 dark:bg-amber-950/70 dark:text-amber-200">
-                        {language === 'ar' ? 'بيانات تجريبية (Mock)' : 'Mock Data'}
-                      </span>
                     </div>
-                    <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
+                    <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
                       {language === 'ar'
-                        ? 'مؤشرات المرحلة الثانية منفصلة عن قاعدة بيانات Supabase الحقيقية.'
-                        : 'Phase 2 metrics are isolated from live Supabase data.'}
+                        ? 'بيانات حية من جداول الاشتراكات في Supabase (صلاحية subscriptions.manage فقط).'
+                        : 'Live counts from Supabase subscription tables (subscriptions.manage only).'}
                     </p>
                   </div>
                   <button
@@ -329,55 +355,66 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
                   </button>
                 </div>
 
-                {subSummary.needsAttentionCount > 0 && (
+                {subError && (
                   <div className="flex items-start gap-2 rounded-lg border border-red-300/70 bg-red-50/90 px-3 py-2 text-xs text-red-900 dark:border-red-900/70 dark:bg-red-950/40 dark:text-red-200">
                     <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-red-600 dark:text-red-400" />
-                    <span>
-                      {language === 'ar'
-                        ? `تنبيه إداري: يوجد ${formatNumber(subSummary.needsAttentionCount, language)} اشتراك/طلب يتطلب تدخل الإدارة (${formatNumber(subSummary.pendingRequestsCount, language)} طلب جديد · ${formatNumber(subSummary.inGracePeriodCount, language)} داخل مهلة السماح · ${formatNumber(subSummary.graceExpiredCount, language)} انتهت مهلة السماح · ${formatNumber(subSummary.expiringThisMonthCount, language)} ينتهي هذا الشهر).`
-                        : `Admin attention needed: ${subSummary.needsAttentionCount} items (${subSummary.pendingRequestsCount} pending requests · ${subSummary.inGracePeriodCount} in grace · ${subSummary.graceExpiredCount} grace expired · ${subSummary.expiringThisMonthCount} expiring this month).`}
-                    </span>
+                    <span className="font-mono break-all">{subError}</span>
                   </div>
                 )}
 
-                <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-3 xl:grid-cols-6">
-                  <StatCard
-                    label={language === 'ar' ? 'طلبات اشتراك جديدة' : 'New Requests'}
-                    value={formatNumber(subSummary.pendingRequestsCount, language)}
-                    icon={<ClipboardList className="h-4 w-4 text-[#9f7b16] dark:text-[#E2C15A]" />}
-                    onClick={() => onNavigate('restaurant-subscriptions')}
-                  />
-                  <StatCard
-                    label={language === 'ar' ? 'على الخطة المجانية' : 'Free Plan'}
-                    value={formatNumber(subSummary.freePlanCount, language)}
-                    icon={<Store className="h-4 w-4 text-slate-500" />}
-                    onClick={() => onNavigate('restaurant-subscriptions')}
-                  />
-                  <StatCard
-                    label={language === 'ar' ? 'على الخطط المدفوعة' : 'Paid Plans'}
-                    value={formatNumber(subSummary.paidPlanCount, language)}
-                    icon={<CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />}
-                    onClick={() => onNavigate('restaurant-subscriptions')}
-                  />
-                  <StatCard
-                    label={language === 'ar' ? 'تنتهي هذا الشهر' : 'Expiring Month'}
-                    value={formatNumber(subSummary.expiringThisMonthCount, language)}
-                    icon={<Clock className="h-4 w-4 text-amber-600 dark:text-amber-400" />}
-                    onClick={() => onNavigate('restaurant-subscriptions')}
-                  />
-                  <StatCard
-                    label={language === 'ar' ? 'داخل مهلة السماح' : 'In Grace (3d)'}
-                    value={formatNumber(subSummary.inGracePeriodCount, language)}
-                    icon={<AlertTriangle className="h-4 w-4 text-amber-600 dark:text-[#E2C15A]" />}
-                    onClick={() => onNavigate('restaurant-subscriptions')}
-                  />
-                  <StatCard
-                    label={language === 'ar' ? 'موقوفة الخدمة' : 'Service Suspended'}
-                    value={formatNumber(subSummary.suspendedServiceCount, language)}
-                    icon={<Ban className="h-4 w-4 text-red-600 dark:text-red-400" />}
-                    onClick={() => onNavigate('restaurant-subscriptions')}
-                  />
-                </div>
+                {subCounts && (
+                  <>
+                    {subCounts.tableStatuses.some((s) => !s.ok) && (
+                      <div className="flex items-start gap-2 rounded-lg border border-amber-300/70 bg-amber-50/90 px-3 py-2 text-xs text-amber-950 dark:border-amber-700/70 dark:bg-amber-950/35 dark:text-amber-200">
+                        <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
+                        <span>
+                          {language === 'ar'
+                            ? `تعذر قراءة بعض جداول الاشتراكات (${subCounts.tableStatuses.filter((s) => !s.ok).map((s) => s.table).join('، ')}). افتح صفحة الاشتراكات للتفاصيل.`
+                            : `Some subscription tables returned errors (${subCounts.tableStatuses.filter((s) => !s.ok).map((s) => s.table).join(', ')}).`}
+                        </span>
+                      </div>
+                    )}
+
+                    <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-3 xl:grid-cols-6">
+                      <StatCard
+                        label={language === 'ar' ? 'إجمالي الخطط' : 'Total Plans'}
+                        value={formatNumber(subCounts.totalPlans, language)}
+                        icon={<CreditCard className="h-4 w-4 text-[#9f7b16] dark:text-[#E2C15A]" />}
+                        onClick={() => onNavigate('restaurant-subscriptions')}
+                      />
+                      <StatCard
+                        label={language === 'ar' ? 'الخطط المفعلة' : 'Active Plans'}
+                        value={formatNumber(subCounts.activePlans, language)}
+                        icon={<CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />}
+                        onClick={() => onNavigate('restaurant-subscriptions')}
+                      />
+                      <StatCard
+                        label={language === 'ar' ? 'اشتراكات المطاعم' : 'Subscriptions'}
+                        value={formatNumber(subCounts.totalSubscriptions, language)}
+                        icon={<Store className="h-4 w-4 text-slate-500" />}
+                        onClick={() => onNavigate('restaurant-subscriptions')}
+                      />
+                      <StatCard
+                        label={language === 'ar' ? 'اشتراكات نشطة' : 'Active Subs'}
+                        value={formatNumber(subCounts.activeSubscriptions, language)}
+                        icon={<Clock className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />}
+                        onClick={() => onNavigate('restaurant-subscriptions')}
+                      />
+                      <StatCard
+                        label={language === 'ar' ? 'المنح المسجلة' : 'Grants'}
+                        value={formatNumber(subCounts.totalGrants, language)}
+                        icon={<ClipboardList className="h-4 w-4 text-[#9f7b16] dark:text-[#E2C15A]" />}
+                        onClick={() => onNavigate('restaurant-subscriptions')}
+                      />
+                      <StatCard
+                        label={language === 'ar' ? 'سجل الأحداث' : 'Events'}
+                        value={formatNumber(subCounts.totalEvents, language)}
+                        icon={<Activity className="h-4 w-4 text-slate-500" />}
+                        onClick={() => onNavigate('restaurant-subscriptions')}
+                      />
+                    </div>
+                  </>
+                )}
               </section>
             )}
 

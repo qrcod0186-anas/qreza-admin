@@ -32,7 +32,7 @@ import { VisitorProtectionPage } from '@/src/pages/VisitorProtectionPage';
 import type { NavSectionId } from '@/src/types';
 
 function AdminAppShell() {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
   const {
     authState,
     authError,
@@ -66,10 +66,13 @@ function AdminAppShell() {
       (section === 'restaurant-requests' ||
         section === 'restaurant-records' ||
         section === 'restaurant-menu' ||
-        section === 'restaurant-tables' ||
-        section === 'restaurant-subscriptions') &&
+        section === 'restaurant-tables') &&
       !hasPermission('restaurants.manage')
     ) {
+      setActiveSection('dashboard');
+      return;
+    }
+    if (section === 'restaurant-subscriptions' && !hasPermission('subscriptions.manage')) {
       setActiveSection('dashboard');
       return;
     }
@@ -216,17 +219,21 @@ function AdminAppShell() {
         }
         return <RestaurantTablesPage />;
       case 'restaurant-subscriptions':
-        if (!hasPermission('restaurants.manage')) {
+        if (!hasPermission('subscriptions.manage')) {
           return (
             <div className="mx-auto max-w-2xl rounded-xl border border-red-300/60 bg-white px-6 py-12 text-center dark:border-red-900/60 dark:bg-slate-900">
               <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-red-600 dark:bg-red-950/60 dark:text-red-400">
                 <Lock className="h-6 w-6" />
               </div>
               <h2 className="mt-4 text-lg font-bold text-slate-900 dark:text-[#F5E9C6]">
-                {t.restaurants.accessDeniedTitle}
+                {language === 'ar'
+                  ? 'صلاحية subscriptions.manage مطلوبة'
+                  : 'subscriptions.manage Permission Required'}
               </h2>
               <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
-                {t.restaurants.accessDeniedDesc}
+                {language === 'ar'
+                  ? 'إدارة اشتراكات المطاعم مفصولة أمنيًا عن إدارة المطاعم؛ امتلاك restaurants.manage لا يكفي للوصول إلى هذا القسم.'
+                  : 'Subscription management is strictly separated from restaurant management; holding restaurants.manage alone does not grant access.'}
               </p>
             </div>
           );

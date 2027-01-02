@@ -21,6 +21,7 @@ const ALL_PERMISSIONS: AdminPermission[] = [
   'admins.manage',
   'settings.manage',
   'restaurants.manage',
+  'subscriptions.manage',
 ];
 
 export const ROLE_PERMISSIONS_MAP: Record<AdminRole, AdminPermission[]> = {

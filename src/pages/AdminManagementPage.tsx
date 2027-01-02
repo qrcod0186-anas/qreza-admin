@@ -26,6 +26,7 @@ const ALL_PERMISSIONS: AdminPermission[] = [
   'admins.manage',
   'settings.manage',
   'restaurants.manage',
+  'subscriptions.manage',
 ];
 
 export function AdminManagementPage() {

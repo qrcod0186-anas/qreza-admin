@@ -16,3 +16,4 @@ export * from './restaurantTable';
 export * from './qrRecovery';
 export * from './device';
 export * from './subscription';
+export * from './subscriptionIntegration';

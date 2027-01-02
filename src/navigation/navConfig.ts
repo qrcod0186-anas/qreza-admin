@@ -99,7 +99,7 @@ export const NAV_ITEMS: NavItemConfig[] = [
     translationKey: 'restaurantSubscriptions',
     icon: CreditCard,
     group: 'operations',
-    requiredPermission: 'restaurants.manage',
+    requiredPermission: 'subscriptions.manage',
   },
   { id: 'deleted-accounts', translationKey: 'deletedAccounts', icon: ArchiveRestore, group: 'governance' },
   { id: 'services', translationKey: 'services', icon: Layers, group: 'core' },

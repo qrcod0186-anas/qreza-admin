@@ -1,36 +1,34 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
-  Bell,
-  Clock,
   CreditCard,
-  RotateCcw,
+  Database,
+  FileClock,
+  Lock,
+  RefreshCw,
+  Store,
 } from 'lucide-react';
-import { SubscriptionApprovalsTab } from '@/src/components/subscriptions/SubscriptionApprovalsTab';
-import { SubscriptionExpiringTab } from '@/src/components/subscriptions/SubscriptionExpiringTab';
-import { SubscriptionPlansTab } from '@/src/components/subscriptions/SubscriptionPlansTab';
+import { DataStateWrapper } from '@/src/components/DataStateWrapper';
+import { LiveRestaurantSubscriptionsTab } from '@/src/components/subscriptions/LiveRestaurantSubscriptionsTab';
+import { LiveSubscriptionEventsTab } from '@/src/components/subscriptions/LiveSubscriptionEventsTab';
+import { LiveSubscriptionPlansTab } from '@/src/components/subscriptions/LiveSubscriptionPlansTab';
 import { useCurrentAdmin } from '@/src/hooks/useCurrentAdmin';
 import { useToast } from '@/src/hooks/useToast';
 import { useLanguage } from '@/src/i18n/LanguageContext';
 import {
-  adminSubscriptionService,
-  restaurantPlanAssignmentService,
-  subscriptionApprovalService,
-  subscriptionExpirationService,
-  subscriptionNotificationService,
-  subscriptionRenewalService,
-} from '@/src/services/subscriptions';
+  SUPABASE_PROJECT_REF,
+  subscriptionIntegrationService,
+} from '@/src/services/subscriptionIntegrationService';
 import type {
-  AccountApprovalDecision,
-  CustomPlanAssignmentInput,
-  DifferentPlanRenewalInput,
-  PlanApprovalDecision,
-  RestaurantPlanViewRow,
-  SubscriptionAdminContext,
-} from '@/src/types/subscription';
+  CreateAdminGrantInput,
+  SubscriptionIntegrationSnapshot,
+  SubscriptionPlanRecord,
+  SubscriptionsManageContext,
+  UpsertSubscriptionPlanInput,
+} from '@/src/types/subscriptionIntegration';
 import { formatNumber } from '@/src/utils/formatters';
 
-type SubscriptionTabId = 'approvals' | 'plans' | 'expiring';
+type SubscriptionLiveTabId = 'plans' | 'restaurants' | 'events';
 
 export function RestaurantSubscriptionsPage() {
   const { language } = useLanguage();
@@ -38,213 +36,176 @@ export function RestaurantSubscriptionsPage() {
   const { currentAdmin, hasPermission } = useCurrentAdmin();
   const { pushToast } = useToast();
 
-  const canManage = hasPermission('restaurants.manage');
-  const adminCtx: SubscriptionAdminContext = {
-    adminName: currentAdmin?.fullName ?? 'Admin',
-    canManageRestaurants: canManage,
-  };
+  // Strictly enforce `subscriptions.manage` — never infer from `restaurants.manage`.
+  const canManageSubscriptions = hasPermission('subscriptions.manage');
 
-  const [activeTab, setActiveTab] = useState<SubscriptionTabId>('approvals');
-  const [tick, setTick] = useState(0);
+  const authCtx: SubscriptionsManageContext = useMemo(
+    () => ({
+      isActiveAdmin: Boolean(currentAdmin?.isActive),
+      adminId: currentAdmin?.userId ?? currentAdmin?.id ?? null,
+      adminName: currentAdmin?.fullName ?? null,
+      permissions: currentAdmin?.permissions ?? [],
+    }),
+    [currentAdmin],
+  );
 
-  const refreshView = useCallback(() => {
-    setTick((n) => n + 1);
-  }, []);
+  const [activeTab, setActiveTab] = useState<SubscriptionLiveTabId>('plans');
+  const [snapshot, setSnapshot] = useState<SubscriptionIntegrationSnapshot | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
 
-  // Read fresh snapshot from isolated Mock Repository via AdminSubscriptionService
-  void tick;
-  const globalCatalog = adminSubscriptionService.getGlobalCatalog();
-  const requests = adminSubscriptionService.getApprovalRequests();
-  const planRows = adminSubscriptionService.getRestaurantPlansView();
-  const expiringRows = adminSubscriptionService.getExpiringSubscriptions();
-  const notifications = adminSubscriptionService.getNotifications();
-  const summary = adminSubscriptionService.getDashboardSummary();
-
-  const handleAction = (fn: () => string) => {
+  const loadData = useCallback(async () => {
+    if (!canManageSubscriptions) {
+      setSnapshot(null);
+      setLoadError(null);
+      return;
+    }
+    setLoading(true);
+    setLoadError(null);
     try {
-      const msg = fn();
-      refreshView();
-      pushToast({ variant: 'success', title: msg });
+      const data = await subscriptionIntegrationService.loadSnapshot(authCtx);
+      setSnapshot(data);
     } catch (err) {
+      setSnapshot(null);
+      setLoadError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setLoading(false);
+    }
+  }, [authCtx, canManageSubscriptions]);
+
+  useEffect(() => {
+    void loadData();
+  }, [loadData]);
+
+  if (!canManageSubscriptions) {
+    return (
+      <div className="mx-auto max-w-2xl rounded-xl border border-red-300/60 bg-white px-6 py-12 text-center dark:border-red-900/60 dark:bg-slate-900">
+        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-red-600 dark:bg-red-950/60 dark:text-red-400">
+          <Lock className="h-6 w-6" />
+        </div>
+        <h2 className="mt-4 text-lg font-bold text-slate-900 dark:text-[#F5E9C6]">
+          {isAr
+            ? 'صلاحية subscriptions.manage مطلوبة'
+            : 'subscriptions.manage Permission Required'}
+        </h2>
+        <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
+          {isAr
+            ? 'إدارة اشتراكات المطاعم والخطط والمنح مفصولة أمنيًا عن إدارة المطاعم. امتلاك صلاحية restaurants.manage وحدها لا يمنح الوصول إلى هذا القسم.'
+            : 'Subscription management is strictly separated from restaurant management. Holding restaurants.manage alone does not grant access.'}
+        </p>
+      </div>
+    );
+  }
+
+  const runMutation = async (fn: () => Promise<void>, successMessage: string) => {
+    setBusy(true);
+    try {
+      await fn();
+      pushToast({ variant: 'success', title: successMessage });
+      await loadData();
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
       pushToast({
         variant: 'error',
-        title: isAr ? 'تعذر تنفيذ الإجراء' : 'Action failed',
-        description: err instanceof Error ? err.message : undefined,
+        title: isAr ? 'تعذر تنفيذ العملية في Supabase' : 'Supabase operation failed',
+        description: message,
       });
+      throw err;
+    } finally {
+      setBusy(false);
     }
   };
 
-  const handleDecideAccount = (
-    requestId: string,
-    decision: Exclude<AccountApprovalDecision, 'pending'>,
-  ) => {
-    handleAction(() => {
-      const res = subscriptionApprovalService.decideAccount(requestId, decision, adminCtx);
-      if (res.request.effectiveOutcome === 'account_rejected_blocked') {
-        return isAr
-          ? 'تم رفض الحساب — لم يُفعّل الحساب ولا أي خطة (محاكاة).'
-          : 'Account rejected — neither account nor plan activated (Mock).';
-      }
-      if (res.request.effectiveOutcome === 'account_approved_free_fallback') {
-        return isAr
-          ? 'تم اعتماد الحساب وتفعيل الخطة المجانية تلقائيًا (4 بطاقات/شهر).'
-          : 'Account approved and Free plan auto-activated (4 cards/1 mo).';
-      }
-      if (res.request.effectiveOutcome === 'account_and_paid_activated') {
-        return isAr
-          ? 'تم اعتماد الحساب وتفعيل الخطة المدفوعة بنجاح (محاكاة).'
-          : 'Account approved and paid plan activated (Mock).';
-      }
-      return isAr
-        ? 'تم تسجيل قرار اعتماد الحساب (بانتظار قرار الخطة).'
-        : 'Account decision recorded (awaiting plan decision).';
-    });
+  const handleCreatePlan = async (input: UpsertSubscriptionPlanInput) => {
+    await runMutation(
+      async () => {
+        await subscriptionIntegrationService.createPlan(authCtx, input);
+      },
+      isAr ? 'تم إنشاء الخطة في Supabase بنجاح.' : 'Plan created in Supabase.',
+    );
   };
 
-  const handleDecidePlan = (
-    requestId: string,
-    decision: Exclude<PlanApprovalDecision, 'pending'>,
-  ) => {
-    handleAction(() => {
-      const res = subscriptionApprovalService.decidePlan(requestId, decision, adminCtx);
-      if (res.request.effectiveOutcome === 'account_rejected_blocked') {
-        return isAr
-          ? 'تم تسجيل قرار الخطة فقط؛ الحساب مرفوض لذا لم يُفعّل شيء.'
-          : 'Plan decision logged; account is rejected so nothing was activated.';
-      }
-      if (res.request.effectiveOutcome === 'account_approved_free_fallback') {
-        return isAr
-          ? 'تم رفض الخطة وتفعيل الخطة المجانية تلقائيًا (4 بطاقات/شهر).'
-          : 'Plan rejected; Free plan auto-activated (4 cards/1 mo).';
-      }
-      if (res.request.effectiveOutcome === 'account_and_paid_activated') {
-        return isAr
-          ? 'تم اعتماد الخطة المدفوعة وتفعيل الاشتراك (محاكاة).'
-          : 'Paid plan approved and subscription activated (Mock).';
-      }
-      return isAr
-        ? 'تم تسجيل قرار الخطة (بانتظار قرار الحساب).'
-        : 'Plan decision recorded (awaiting account decision).';
-    });
+  const handleUpdatePlan = async (input: UpsertSubscriptionPlanInput) => {
+    await runMutation(
+      async () => {
+        await subscriptionIntegrationService.updatePlan(authCtx, input);
+      },
+      isAr ? 'تم تحديث الخطة في Supabase بنجاح.' : 'Plan updated in Supabase.',
+    );
   };
 
-  const handleDispatchPrepared = (notificationId: string, simulateFailure: boolean) => {
-    handleAction(() => {
-      subscriptionNotificationService.dispatchMockNotification(
-        notificationId,
-        simulateFailure,
-        adminCtx,
-      );
-      return simulateFailure
+  const handleToggleActive = async (plan: SubscriptionPlanRecord, nextActive: boolean) => {
+    await runMutation(
+      async () => {
+        await subscriptionIntegrationService.togglePlanActive(authCtx, plan, nextActive);
+      },
+      nextActive
         ? isAr
-          ? 'تم تسجيل فشل إرسال تجريبي فقط.'
-          : 'Simulated mock delivery failure recorded.'
+          ? 'تم تفعيل الخطة.'
+          : 'Plan activated.'
         : isAr
-          ? 'تم تسجيل إرسال تجريبي فقط (لم يُرسل لتطبيق المطعم).'
-          : 'Simulated mock delivery recorded.';
-    });
+          ? 'تم تعطيل الخطة.'
+          : 'Plan deactivated.',
+    );
   };
 
-  const handleAssignCustomPlan = (input: CustomPlanAssignmentInput) => {
-    handleAction(() => {
-      restaurantPlanAssignmentService.assignCustomPlan(input, adminCtx);
-      return isAr
-        ? 'تم حفظ التخصيص الإداري وتحديث محاكاة البطاقات (لم تتغير الأسعار العامة).'
-        : 'Custom override saved & card simulation updated (global prices unchanged).';
-    });
+  const handleToggleVisibility = async (plan: SubscriptionPlanRecord, nextVisible: boolean) => {
+    await runMutation(
+      async () => {
+        await subscriptionIntegrationService.togglePlanVisibility(authCtx, plan, nextVisible);
+      },
+      nextVisible
+        ? isAr
+          ? 'أصبحت الخطة ظاهرة للمطاعم.'
+          : 'Plan is now visible to restaurants.'
+        : isAr
+          ? 'تم إخفاء الخطة عن المطاعم.'
+          : 'Plan is now hidden from restaurants.',
+    );
   };
 
-  const handleToggleAdminCardSuspension = (restaurantId: string, cardId: string) => {
-    handleAction(() => {
-      subscriptionExpirationService.toggleAdminCardSuspension(restaurantId, cardId, adminCtx);
-      return isAr
-        ? 'تم تحديث حالة الإيقاف الإداري التجريبي للبطاقة.'
-        : 'Mock admin card suspension toggled.';
-    });
+  const handleCreateGrant = async (input: CreateAdminGrantInput) => {
+    await runMutation(
+      async () => {
+        await subscriptionIntegrationService.createAdminGrant(
+          authCtx,
+          input,
+          snapshot?.grants ?? [],
+        );
+      },
+      isAr
+        ? 'تم تسجيل المنحة الإدارية في Supabase بنجاح.'
+        : 'Admin grant recorded in Supabase.',
+    );
   };
 
-  const handleSendExpiringNotification = (
-    row: RestaurantPlanViewRow,
-    simulateMode: 'sent_mock' | 'failed_mock',
-  ) => {
-    handleAction(() => {
-      subscriptionNotificationService.sendOwnerNotification(
-        {
-          restaurantId: row.subscription.restaurantId,
-          restaurantName: row.subscription.restaurantName,
-          ownerEmail: row.subscription.ownerEmail,
-          type:
-            row.expirationStatus === 'grace_period' || row.expirationStatus === 'grace_expired'
-              ? 'grace_period_warning'
-              : 'expiring_reminder',
-          titleAr: `تذكير باشتراك ${row.subscription.restaurantName}`,
-          titleEn: `Subscription reminder for ${row.subscription.restaurantName}`,
-          bodyAr: `يرجى مراجعة وتجديد اشتراك مطعم ${row.subscription.restaurantName} قبل انتهاء المهلة.`,
-          bodyEn: `Please renew the subscription for ${row.subscription.restaurantName}.`,
-          simulateMode,
-        },
-        adminCtx,
-      );
-      return isAr
-        ? 'تم إعداد وإرسال التنبيه تجريبيًا فقط (لم يصل فعليًا لتطبيق Restaurant).'
-        : 'Notification simulated only (not delivered to Restaurant app).';
-    });
-  };
+  const tableStatuses = snapshot?.tableStatuses ?? [];
+  const failingTables = tableStatuses.filter((s) => !s.ok);
 
-  const handleRenewSamePlan = (restaurantId: string) => {
-    handleAction(() => {
-      subscriptionRenewalService.renewSamePlan(restaurantId, adminCtx);
-      return isAr
-        ? 'تم تجديد نفس الخطة مع الحفاظ على التخصيص الإداري (محاكاة).'
-        : 'Same plan renewed preserving custom override (Mock).';
-    });
-  };
-
-  const handleRenewDifferentPlan = (input: DifferentPlanRenewalInput) => {
-    handleAction(() => {
-      subscriptionRenewalService.renewWithDifferentPlan(input, adminCtx);
-      return isAr
-        ? 'تم التجديد بالخطة الجديدة وإعادة تشغيل الخدمة إن كانت موقوفة (محاكاة).'
-        : 'Renewed on different plan & restored service if suspended (Mock).';
-    });
-  };
-
-  const handleSuspendService = (restaurantId: string) => {
-    handleAction(() => {
-      subscriptionExpirationService.suspendServiceForRestaurant(restaurantId, adminCtx);
-      return isAr
-        ? 'تم إيقاف خدمة المنيو تجريبيًا مع حفظ كافة بيانات QR والطاولات والطلبات والفواتير.'
-        : 'Menu service suspended (Mock); all QR/tables/orders/invoices preserved.';
-    });
-  };
-
-  const handleResetMock = () => {
-    adminSubscriptionService.resetMockData();
-    refreshView();
-    pushToast({
-      variant: 'info',
-      title: isAr ? 'تمت إعادة ضبط البيانات التجريبية.' : 'Mock subscription data reset.',
-    });
-  };
-
-  const tabs: Array<{ id: SubscriptionTabId; label: string; count: number; icon: typeof Bell }> = [
-    {
-      id: 'approvals',
-      label: isAr ? 'التنبيهات والطلبات' : 'Alerts & Requests',
-      count: summary.pendingRequestsCount,
-      icon: Bell,
-    },
+  const tabs: Array<{
+    id: SubscriptionLiveTabId;
+    label: string;
+    count: number;
+    icon: typeof CreditCard;
+  }> = [
     {
       id: 'plans',
-      label: isAr ? 'خطط المطاعم' : 'Restaurant Plans',
-      count: planRows.length,
+      label: isAr ? 'الخطط (Plans)' : 'Plans',
+      count: snapshot?.plans.length ?? 0,
       icon: CreditCard,
     },
     {
-      id: 'expiring',
-      label: isAr ? 'الاشتراكات التي تنتهي' : 'Expiring Subscriptions',
-      count: expiringRows.length,
-      icon: Clock,
+      id: 'restaurants',
+      label: isAr ? 'اشتراكات المطاعم والمنح' : 'Subscriptions & Grants',
+      count: snapshot?.overviews.length ?? 0,
+      icon: Store,
+    },
+    {
+      id: 'events',
+      label: isAr ? 'سجل الأحداث' : 'Events Log',
+      count: snapshot?.events.length ?? 0,
+      icon: FileClock,
     },
   ];
 
@@ -253,37 +214,66 @@ export function RestaurantSubscriptionsPage() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 className="text-xl font-bold text-slate-900 dark:text-[#F5E9C6]">
-            {isAr ? 'اشتراكات المطاعم' : 'Restaurant Subscriptions'}
+            {isAr ? 'إدارة اشتراكات المطاعم' : 'Restaurant Subscriptions Management'}
           </h2>
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
             {isAr
-              ? 'إدارة خطط المطاعم والتخصيصات الإدارية واعتماد الطلبات ومهل السماح (المرحلة الثانية — بيئة تجريبية Mock).'
-              : 'Manage restaurant plans, custom overrides, dual approvals, and grace periods (Phase 2 — Mock Mode).'}
+              ? `مربوط مباشرة بجداول الاشتراكات في Supabase (${SUPABASE_PROJECT_REF}) بصلاحية subscriptions.manage المستقلة.`
+              : `Connected directly to Supabase (${SUPABASE_PROJECT_REF}) subscription tables under dedicated subscriptions.manage permission.`}
           </p>
         </div>
 
         <button
           type="button"
-          onClick={handleResetMock}
-          className="inline-flex min-h-[40px] items-center justify-center gap-1.5 self-start rounded-lg border border-[#b89024]/35 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-[#D4AF37]/10 sm:self-auto dark:border-[#D4AF37]/25 dark:bg-slate-800 dark:text-[#E2C15A]"
+          onClick={() => void loadData()}
+          disabled={loading || busy}
+          className="inline-flex min-h-[40px] items-center justify-center gap-1.5 self-start rounded-lg border border-[#b89024]/35 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-[#D4AF37]/10 disabled:opacity-50 sm:self-auto dark:border-[#D4AF37]/25 dark:bg-slate-800 dark:text-[#E2C15A]"
         >
-          <RotateCcw className="h-3.5 w-3.5" />
-          <span>{isAr ? 'إعادة ضبط البيانات التجريبية' : 'Reset Mock Data'}</span>
+          <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
+          <span>{isAr ? 'تحديث من Supabase' : 'Refresh from Supabase'}</span>
         </button>
       </div>
 
-      {/* Explicit Honest Mock Mode Banner */}
-      <div className="flex items-start gap-2.5 rounded-xl border border-amber-300/80 bg-amber-50/90 px-4 py-3 text-xs text-amber-950 dark:border-amber-700/70 dark:bg-amber-950/35 dark:text-amber-200">
-        <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
-        <div>
-          <span className="font-bold">
-            {isAr ? 'وضع تجريبي (Mock Data) — غير متصل بقاعدة بيانات Supabase: ' : 'Mock / Experimental Mode — Not connected to Supabase: '}
-          </span>
-          {isAr
-            ? 'جميع البيانات والإشعارات وقرارات الاشتراكات في هذا القسم محلية ومستقلة تمامًا ولا تعدّل جداول أو طلبات اعتماد المطاعم الفعلية.'
-            : 'All records, decisions, card simulations, and notifications here are strictly local mock state and do not modify Supabase or live restaurant approvals.'}
+      {/* Live Connection & Scope Notice */}
+      <div className="flex items-start gap-2.5 rounded-xl border border-[#b89024]/35 bg-white px-4 py-3 text-xs text-slate-700 dark:border-[#D4AF37]/25 dark:bg-slate-900 dark:text-slate-300">
+        <Database className="mt-0.5 h-4 w-4 shrink-0 text-[#9f7b16] dark:text-[#E2C15A]" />
+        <div className="space-y-1">
+          <p>
+            <span className="font-bold text-slate-900 dark:text-[#F5E9C6]">
+              {isAr ? 'النطاق المعتمد فقط: ' : 'Authorized Tables Only: '}
+            </span>
+            <span className="font-mono text-[11px]">
+              subscription_plans · restaurant_subscription_grants · restaurant_subscriptions · subscription_payments · subscription_events
+            </span>
+          </p>
+          <p className="text-[11px] text-slate-500 dark:text-slate-400">
+            {isAr
+              ? 'مع قراءة الحقول التعريفية الدنيا فقط من restaurants (id, restaurant_name, registration_status). لا يتم عرض بيانات Mock أو مدفوعات وهمية، ولا تُنفذ المنحة الانتقالية تلقائيًا.'
+              : 'Reads only minimal identity columns from restaurants (id, restaurant_name, registration_status). No mock data, no fake payments, and no automatic transitional grants.'}
+          </p>
         </div>
       </div>
+
+      {failingTables.length > 0 && (
+        <div className="flex items-start gap-2.5 rounded-xl border border-amber-300/80 bg-amber-50/90 px-4 py-3 text-xs text-amber-950 dark:border-amber-700/70 dark:bg-amber-950/35 dark:text-amber-200">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
+          <div className="space-y-1">
+            <p className="font-bold">
+              {isAr
+                ? `تعذر قراءة ${formatNumber(failingTables.length, language)} من الجداول من Supabase:`
+                : `${failingTables.length} table(s) returned errors from Supabase:`}
+            </p>
+            <ul className="space-y-0.5 font-mono text-[11px]">
+              {failingTables.map((t) => (
+                <li key={t.table}>
+                  {t.table}: {t.errorCode ? `[${t.errorCode}] ` : ''}
+                  {t.error}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      )}
 
       {/* Tabs */}
       <div className="flex flex-wrap gap-2 border-b border-[#b89024]/25 pb-3 dark:border-[#D4AF37]/20">
@@ -317,38 +307,46 @@ export function RestaurantSubscriptionsPage() {
         })}
       </div>
 
-      {activeTab === 'approvals' && (
-        <SubscriptionApprovalsTab
-          requests={requests}
-          notifications={notifications}
-          canManage={canManage}
-          onDecideAccount={handleDecideAccount}
-          onDecidePlan={handleDecidePlan}
-          onDispatchPrepared={handleDispatchPrepared}
-        />
-      )}
+      <DataStateWrapper
+        loading={loading && !snapshot}
+        error={loadError}
+        isPermissionError={Boolean(loadError?.toLowerCase().includes('subscriptions.manage'))}
+        isEmpty={false}
+        onRetry={() => void loadData()}
+        skeletonRows={5}
+      >
+        {snapshot && activeTab === 'plans' && (
+          <LiveSubscriptionPlansTab
+            plans={snapshot.plans}
+            tableStatus={tableStatuses.find((s) => s.table === 'subscription_plans')}
+            language={language}
+            busy={busy}
+            onCreatePlan={handleCreatePlan}
+            onUpdatePlan={handleUpdatePlan}
+            onToggleActive={handleToggleActive}
+            onToggleVisibility={handleToggleVisibility}
+          />
+        )}
 
-      {activeTab === 'plans' && (
-        <SubscriptionPlansTab
-          globalCatalog={globalCatalog}
-          rows={planRows}
-          canManage={canManage}
-          onAssignCustomPlan={handleAssignCustomPlan}
-          onToggleAdminCardSuspension={handleToggleAdminCardSuspension}
-        />
-      )}
+        {snapshot && activeTab === 'restaurants' && (
+          <LiveRestaurantSubscriptionsTab
+            overviews={snapshot.overviews}
+            plans={snapshot.plans}
+            tableStatuses={tableStatuses}
+            language={language}
+            busy={busy}
+            onCreateGrant={handleCreateGrant}
+          />
+        )}
 
-      {activeTab === 'expiring' && (
-        <SubscriptionExpiringTab
-          globalCatalog={globalCatalog}
-          rows={expiringRows}
-          canManage={canManage}
-          onSendNotification={handleSendExpiringNotification}
-          onRenewSamePlan={handleRenewSamePlan}
-          onRenewDifferentPlan={handleRenewDifferentPlan}
-          onSuspendService={handleSuspendService}
-        />
-      )}
+        {snapshot && activeTab === 'events' && (
+          <LiveSubscriptionEventsTab
+            events={snapshot.events}
+            tableStatus={tableStatuses.find((s) => s.table === 'subscription_events')}
+            language={language}
+          />
+        )}
+      </DataStateWrapper>
     </div>
   );
 }

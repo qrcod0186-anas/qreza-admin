@@ -479,6 +479,7 @@ export const ar = {
       'admins.manage': 'إدارة المديرين والصلاحيات',
       'settings.manage': 'تعديل إعدادات المنصة',
       'restaurants.manage': 'إدارة طلبات تسجيل المطاعم',
+      'subscriptions.manage': 'إدارة اشتراكات المطاعم والخطط والمنح',
     },
   },
   settings: {
