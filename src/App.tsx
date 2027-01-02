@@ -18,6 +18,7 @@ import { AuditLogsPage } from '@/src/pages/AuditLogsPage';
 import { CardsPage } from '@/src/pages/CardsPage';
 import { DashboardPage } from '@/src/pages/DashboardPage';
 import { DeletedAccountsPage } from '@/src/pages/DeletedAccountsPage';
+import { InstaPaySettingsPage } from '@/src/pages/InstaPaySettingsPage';
 import { LoginPage } from '@/src/pages/LoginPage';
 import { QrRecoveryPage } from '@/src/pages/QrRecoveryPage';
 import { RestaurantMenuPage } from '@/src/pages/RestaurantMenuPage';
@@ -27,6 +28,7 @@ import { RestaurantSubscriptionsPage } from '@/src/pages/RestaurantSubscriptions
 import { RestaurantTablesPage } from '@/src/pages/RestaurantTablesPage';
 import { ServicesPage } from '@/src/pages/ServicesPage';
 import { SettingsPage } from '@/src/pages/SettingsPage';
+import { SubscriptionPaymentsPage } from '@/src/pages/SubscriptionPaymentsPage';
 import { UsersPage } from '@/src/pages/UsersPage';
 import { VisitorProtectionPage } from '@/src/pages/VisitorProtectionPage';
 import type { NavSectionId } from '@/src/types';
@@ -72,7 +74,12 @@ function AdminAppShell() {
       setActiveSection('dashboard');
       return;
     }
-    if (section === 'restaurant-subscriptions' && !hasPermission('subscriptions.manage')) {
+    if (
+      (section === 'restaurant-subscriptions' ||
+        section === 'subscription-payments' ||
+        section === 'subscription-payment-settings') &&
+      !hasPermission('subscriptions.manage')
+    ) {
       setActiveSection('dashboard');
       return;
     }
@@ -219,6 +226,8 @@ function AdminAppShell() {
         }
         return <RestaurantTablesPage />;
       case 'restaurant-subscriptions':
+      case 'subscription-payments':
+      case 'subscription-payment-settings':
         if (!hasPermission('subscriptions.manage')) {
           return (
             <div className="mx-auto max-w-2xl rounded-xl border border-red-300/60 bg-white px-6 py-12 text-center dark:border-red-900/60 dark:bg-slate-900">
@@ -232,11 +241,17 @@ function AdminAppShell() {
               </h2>
               <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
                 {language === 'ar'
-                  ? 'إدارة اشتراكات المطاعم مفصولة أمنيًا عن إدارة المطاعم؛ امتلاك restaurants.manage لا يكفي للوصول إلى هذا القسم.'
-                  : 'Subscription management is strictly separated from restaurant management; holding restaurants.manage alone does not grant access.'}
+                  ? 'إدارة اشتراكات المطاعم ومدفوعاتها وإعدادات InstaPay مفصولة أمنيًا عن إدارة المطاعم؛ امتلاك restaurants.manage لا يكفي للوصول إلى هذا القسم.'
+                  : 'Subscription management, payments, and InstaPay settings are strictly separated from restaurant management; holding restaurants.manage alone does not grant access.'}
               </p>
             </div>
           );
+        }
+        if (activeSection === 'subscription-payments') {
+          return <SubscriptionPaymentsPage />;
+        }
+        if (activeSection === 'subscription-payment-settings') {
+          return <InstaPaySettingsPage />;
         }
         return <RestaurantSubscriptionsPage />;
       case 'settings':

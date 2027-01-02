@@ -3,6 +3,7 @@ import {
   Activity,
   ArchiveRestore,
   ArrowUpCircle,
+  Banknote,
   Building2,
   ClipboardList,
   CreditCard,
@@ -38,7 +39,10 @@ export type NavTranslationKey =
   | 'restaurantRecords'
   | 'restaurantMenu'
   | 'restaurantTables'
+  | 'subscriptionsManagement'
   | 'restaurantSubscriptions'
+  | 'subscriptionPayments'
+  | 'instaPaySettings'
   | 'settings';
 
 export interface NavSubItemConfig {
@@ -49,7 +53,7 @@ export interface NavSubItemConfig {
 }
 
 export interface NavItemConfig {
-  id: NavSectionId | 'restaurant-management';
+  id: NavSectionId | 'restaurant-management' | 'subscriptions-management';
   translationKey: NavTranslationKey;
   icon: LucideIcon;
   group: 'core' | 'operations' | 'governance';
@@ -95,11 +99,31 @@ export const NAV_ITEMS: NavItemConfig[] = [
     ],
   },
   {
-    id: 'restaurant-subscriptions',
-    translationKey: 'restaurantSubscriptions',
+    id: 'subscriptions-management',
+    translationKey: 'subscriptionsManagement',
     icon: CreditCard,
     group: 'operations',
     requiredPermission: 'subscriptions.manage',
+    children: [
+      {
+        id: 'restaurant-subscriptions',
+        translationKey: 'restaurantSubscriptions',
+        icon: CreditCard,
+        requiredPermission: 'subscriptions.manage',
+      },
+      {
+        id: 'subscription-payments',
+        translationKey: 'subscriptionPayments',
+        icon: Banknote,
+        requiredPermission: 'subscriptions.manage',
+      },
+      {
+        id: 'subscription-payment-settings',
+        translationKey: 'instaPaySettings',
+        icon: Settings,
+        requiredPermission: 'subscriptions.manage',
+      },
+    ],
   },
   { id: 'deleted-accounts', translationKey: 'deletedAccounts', icon: ArchiveRestore, group: 'governance' },
   { id: 'services', translationKey: 'services', icon: Layers, group: 'core' },

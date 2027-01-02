@@ -1,0 +1,118 @@
+import type { InstaPayPaymentRequestPreview } from '@/src/types/subscriptionPaymentReview';
+
+/**
+ * Isolated UI-only design preview fixtures.
+ * NEVER saved to localStorage, sessionStorage, or Supabase.
+ * All identifiers are clearly synthetic placeholders so they cannot be mistaken for real payments.
+ */
+export function createInstaPayDesignPreview(): InstaPayPaymentRequestPreview[] {
+  return [
+    {
+      id: 'preview-req-001',
+      referenceNumber: 'PREVIEW-SUB-001',
+      restaurantId: 'preview-rest-id-001',
+      restaurantName: 'مطعم معاينة تصميمية (أ)',
+      accountLabel: 'نموذج عرض واجهة فقط',
+      planName: 'نموذج خطة — شهر واحد',
+      expectedAmount: 500,
+      currencyCode: 'EGP',
+      durationLabelAr: 'شهر واحد',
+      durationLabelEn: '1 month',
+      instapayReference: 'PREVIEW-TXN-1001',
+      submittedAt: '2027-01-02T09:15:00Z',
+      status: 'pending_review',
+      reviewerName: null,
+      reviewedAt: null,
+      rejectionReason: null,
+      auditHistory: [
+        {
+          id: 'preview-aud-001',
+          decision: 'pending_review',
+          reviewedBy: null,
+          reviewedAt: '2027-01-02T09:15:00Z',
+          rejectionReason: null,
+          verifiedFundsManually: false,
+          note: 'إرسال طلب دفع معاينة — بانتظار المراجعة اليدوية.',
+        },
+      ],
+      isDesignPreview: true,
+    },
+    {
+      id: 'preview-req-002',
+      referenceNumber: 'PREVIEW-SUB-002',
+      restaurantId: 'preview-rest-id-002',
+      restaurantName: 'مطعم معاينة تصميمية (ب)',
+      accountLabel: 'نموذج عرض واجهة فقط',
+      planName: 'نموذج خطة — 3 أشهر',
+      expectedAmount: 1350,
+      currencyCode: 'EGP',
+      durationLabelAr: '3 أشهر',
+      durationLabelEn: '3 months',
+      instapayReference: 'PREVIEW-TXN-1002',
+      submittedAt: '2027-01-01T14:40:00Z',
+      status: 'confirmed',
+      reviewerName: 'مسؤول المعاينة (واجهة فقط)',
+      reviewedAt: '2027-01-01T16:05:00Z',
+      rejectionReason: null,
+      auditHistory: [
+        {
+          id: 'preview-aud-002-a',
+          decision: 'pending_review',
+          reviewedBy: null,
+          reviewedAt: '2027-01-01T14:40:00Z',
+          rejectionReason: null,
+          verifiedFundsManually: false,
+          note: 'إرسال طلب دفع معاينة.',
+        },
+        {
+          id: 'preview-aud-002-b',
+          decision: 'confirmed',
+          reviewedBy: 'مسؤول المعاينة (واجهة فقط)',
+          reviewedAt: '2027-01-01T16:05:00Z',
+          rejectionReason: null,
+          verifiedFundsManually: true,
+          note: 'مثال لقرار تأكيد بعد التحقق اليدوي من وصول المبلغ (غير محفوظ في قاعدة البيانات).',
+        },
+      ],
+      isDesignPreview: true,
+    },
+    {
+      id: 'preview-req-003',
+      referenceNumber: 'PREVIEW-SUB-003',
+      restaurantId: 'preview-rest-id-003',
+      restaurantName: 'مطعم معاينة تصميمية (ج)',
+      accountLabel: 'نموذج عرض واجهة فقط',
+      planName: 'نموذج خطة — شهر واحد',
+      expectedAmount: 500,
+      currencyCode: 'EGP',
+      durationLabelAr: 'شهر واحد',
+      durationLabelEn: '1 month',
+      instapayReference: 'PREVIEW-TXN-1001',
+      submittedAt: '2026-12-30T11:20:00Z',
+      status: 'rejected',
+      reviewerName: 'مسؤول المعاينة (واجهة فقط)',
+      reviewedAt: '2026-12-30T12:10:00Z',
+      rejectionReason: 'مثال سبب رفض: رقم العملية مكرر مع طلب آخر ولم يظهر تحويل مستقل.',
+      auditHistory: [
+        {
+          id: 'preview-aud-003-a',
+          decision: 'pending_review',
+          reviewedBy: null,
+          reviewedAt: '2026-12-30T11:20:00Z',
+          rejectionReason: null,
+          verifiedFundsManually: false,
+          note: 'إرسال طلب دفع معاينة.',
+        },
+        {
+          id: 'preview-aud-003-b',
+          decision: 'rejected',
+          reviewedBy: 'مسؤول المعاينة (واجهة فقط)',
+          reviewedAt: '2026-12-30T12:10:00Z',
+          rejectionReason: 'مثال سبب رفض: رقم العملية مكرر مع طلب آخر ولم يظهر تحويل مستقل.',
+          verifiedFundsManually: false,
+        },
+      ],
+      isDesignPreview: true,
+    },
+  ];
+}

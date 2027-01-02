@@ -17,6 +17,8 @@ export type NavSectionId =
   | 'restaurant-menu'
   | 'restaurant-tables'
   | 'restaurant-subscriptions'
+  | 'subscription-payments'
+  | 'subscription-payment-settings'
   | 'settings';
 
 export interface ServiceResult<T> {
